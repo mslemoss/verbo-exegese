@@ -1,0 +1,9 @@
+{
+  "name": "Verbo & Exegese — Estudo Bíblico e Pregações",
+  "short_name": "Verbo & Exegese",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#B45309",
+  "description": "Aplicativo de estudo bíblico indutivo, línguas originais (grego e hebraico), comentários reformados e acervo de pregações."
+}
