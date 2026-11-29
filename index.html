@@ -1625,19 +1625,25 @@
         const ctrlY = Math.max(8, baseY - radiusY * 1.45);
         const col = tgtBook ? (GENRE_COLORS[getBookGenreBucket(tgtBook)] || "#d97706") : "#d97706";
         const strokeW = r.score >= 80 ? 2.1 : (r.score >= 40 ? 1.4 : 0.9);
-        const opacity = r.score >= 80 ? 0.85 : 0.52;
+        const isDarkArc = document.documentElement.classList.contains("dark");
+        const opacity = r.score >= 80 ? (isDarkArc ? 0.85 : 0.92) : (isDarkArc ? 0.52 : 0.65);
         return `<path d="M ${srcX.toFixed(1)} ${baseY} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${tgtX.toFixed(1)} ${baseY}" fill="none" stroke="${col}" stroke-width="${strokeW}" stroke-opacity="${opacity}"><title>${tgtBook ? tgtBook.name : ''} ${r.chapter}:${r.verse}</title></path>`;
       }).join("");
 
+      const isDark = document.documentElement.classList.contains("dark");
+      const labelFill = isDark ? "#94a3b8" : "#64748b";
+      const accentFill = isDark ? "#f59e0b" : "#b45309";
+      const dividerStroke = isDark ? "#94a3b8" : "#cbd5e1";
+
       return `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block rounded-lg bg-slate-950/95 p-1">
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block rounded-lg bg-[#FAF8F5] dark:bg-slate-950/95 border border-stone-200 dark:border-slate-800 p-1 transition-colors">
           ${arcs}
-          <line x1="${ntDividerX.toFixed(1)}" y1="${baseY - 8}" x2="${ntDividerX.toFixed(1)}" y2="${baseY + 12}" stroke="#94a3b8" stroke-dasharray="2 2" stroke-width="1" />
+          <line x1="${ntDividerX.toFixed(1)}" y1="${baseY - 8}" x2="${ntDividerX.toFixed(1)}" y2="${baseY + 12}" stroke="${dividerStroke}" stroke-dasharray="2 2" stroke-width="1" />
           ${bars}
           <circle cx="${srcX.toFixed(1)}" cy="${baseY + 3}" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2" />
-          <text x="${padX}" y="${H - 4}" fill="#94a3b8" font-size="9" font-family="Inter, sans-serif">Gênesis (AT)</text>
-          <text x="${ntDividerX.toFixed(1)}" y="${H - 4}" fill="#f59e0b" font-size="9" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">AT | NT</text>
-          <text x="${W - padX}" y="${H - 4}" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter, sans-serif">Apocalipse (NT)</text>
+          <text x="${padX}" y="${H - 4}" fill="${labelFill}" font-size="9" font-family="Inter, sans-serif">Gênesis (AT)</text>
+          <text x="${ntDividerX.toFixed(1)}" y="${H - 4}" fill="${accentFill}" font-size="9" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">AT | NT</text>
+          <text x="${W - padX}" y="${H - 4}" fill="${labelFill}" font-size="9" text-anchor="end" font-family="Inter, sans-serif">Apocalipse (NT)</text>
         </svg>
       `;
     }
@@ -1654,10 +1660,15 @@
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      // Dark refined Reformed card background
+      const isDark = document.documentElement.classList.contains("dark");
       const grad = ctx.createLinearGradient(0, 0, 0, 1350);
-      grad.addColorStop(0, "#0f172a");
-      grad.addColorStop(1, "#1e1b18");
+      if (isDark) {
+        grad.addColorStop(0, "#0f172a");
+        grad.addColorStop(1, "#1e1b18");
+      } else {
+        grad.addColorStop(0, "#FAF8F5");
+        grad.addColorStop(1, "#F3EFE6");
+      }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 1350);
 
@@ -1666,12 +1677,12 @@
       ctx.fillRect(88, 96, 84, 6);
 
       // Reference title
-      ctx.fillStyle = "#fbbf24";
+      ctx.fillStyle = isDark ? "#fbbf24" : "#b45309";
       ctx.font = "700 42px Inter, sans-serif";
       ctx.fillText(`${book.name} ${state.chapter}:${verseNum} (${state.ptVersion})`, 88, 165);
 
       // Wrapped verse text
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = isDark ? "#f8fafc" : "#1e293b";
       ctx.font = "400 46px Georgia, serif";
       const words = vText.split(/\s+/);
       let line = "", y = 260, maxW = 904, lineH = 66;
@@ -1713,10 +1724,10 @@
         ctx.fillRect(x, b.id === state.bookId ? baseY - 6 : baseY, Math.max(4, segW - 2), b.id === state.bookId ? 20 : 12);
       });
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
       ctx.font = "500 24px Inter, sans-serif";
       ctx.fillText(`${refs.length} referências cruzadas na Escritura • Verbo & Exegese`, 88, 1255);
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = isDark ? "#64748b" : "#64748b";
       ctx.font = "400 20px Inter, sans-serif";
       ctx.fillText("Dados de referências: OpenBible.info (CC BY 4.0) • Scriptura Scripturam interpretat", 88, 1295);
 
@@ -2914,6 +2925,7 @@
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle("dark");
       try { localStorage.setItem("ve_dark", isDark ? "1" : "0"); } catch (e) {}
+      if (state.inductiveTab === "xref") renderInductivePanel();
     }
 
     function adjustFontSize(delta) {

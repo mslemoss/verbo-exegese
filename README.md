@@ -7,8 +7,6 @@ Aplicativo web estático (100% front-end) para estudo bíblico indutivo, leitura
 - `manifest.json` — Permite instalar o site na tela inicial do celular/tablet como aplicativo.
 - `.nojekyll` — Garante publicação direta no GitHub Pages.
 
-## Como publicar no GitHub Pages
-1. Crie um repositório **Public** no GitHub (ex.: `verbo-exegese`).
-2. Descompacte este ZIP e envie os arquivos (`index.html`, `manifest.json`, `.nojekyll`, `README.md`) na raiz via **Add file > Upload files** e **Commit changes**.
-3. Acesse **Settings > Pages**, selecione **Deploy from a branch**, escolha `main` e `/ (root)` e clique em **Save**.
-4. Aguarde 1–2 minutos e abra o link exibido em **Visit site**.
+## Como atualizar no GitHub Pages
+1. Descompacte este ZIP e substitua o `index.html` no seu repositório (via **Add file > Upload files** e **Commit changes**).
+2. Aguarde 1–2 minutos e recarregue o site publicado.
