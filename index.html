@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#B45309" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -63,9 +70,35 @@
     .orig-word:hover { background-color: rgba(180, 83, 9, 0.22); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    /* Mobile & Samsung Galaxy Z Fold Adaptive Layout */
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @media (max-width: 659px) {
+      main { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+      #scripture-container { max-height: none !important; }
+      #inductive-panel-body { max-height: 70dvh !important; }
+    }
+    /* Galaxy Z Fold unfolded (660px+) dual-pane side-by-side when panel is open */
+    @media (min-width: 660px) {
+      .fold-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+      .fold-full { grid-column: span 12 / span 12; }
+      .fold-left { grid-column: span 6 / span 6; }
+      .fold-right { grid-column: span 6 / span 6; position: sticky; top: 4.25rem; }
+    }
+    @media (min-width: 1024px) {
+      .fold-left { grid-column: span 7 / span 7; }
+      .fold-right { grid-column: span 5 / span 5; }
+    }
+    /* Native Hinge / Dual-Screen Support for Foldables (Chrome on Galaxy Z Fold) */
+    @media (horizontal-viewport-segments: 2) {
+      .fold-grid.fold-split-active {
+        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+        column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+      }
+      .fold-grid.fold-split-active .fold-left { grid-column: 1; }
+      .fold-grid.fold-split-active .fold-right { grid-column: 2; }
+    }
+    .bottom-nav-safe { padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px)); }
   </style>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#B45309" />
 </head>
 <body class="bg-[#FAF8F5] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -81,7 +114,7 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 bg-stone-100 dark:bg-slate-800 p-1 rounded-lg overflow-x-auto">
+      <nav class="hidden sm:flex items-center gap-1 bg-stone-100 dark:bg-slate-800 p-1 rounded-lg overflow-x-auto">
         <button id="tab-btn-bible" onclick="switchTab('bible')" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm flex items-center gap-1.5 shrink-0">
           <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
           <span>Estudo Bíblico</span>
@@ -111,6 +144,10 @@
         </label>
         <button onclick="adjustFontSize(-1)" title="Diminuir fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A-</button>
         <button onclick="adjustFontSize(1)" title="Aumentar fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A+</button>
+        <button id="btn-pwa-install" onclick="triggerPwaInstall()" title="Instalar aplicativo no dispositivo" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Instalar</span>
+        </button>
         <button id="theme-toggle" onclick="toggleDarkMode()" title="Alternar tema" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
@@ -201,10 +238,10 @@
       </div>
 
       <!-- Main Bible + Exegetical/Inductive Study Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div id="bible-fold-grid" class="fold-grid grid grid-cols-1 gap-4 items-start">
 
         <!-- Left/Center: Scripture Reader (full width when panel collapsed, 7 cols when open) -->
-        <div id="reader-col" class="lg:col-span-12 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
+        <div id="reader-col" class="fold-full bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
           <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/70 dark:bg-slate-800/50">
             <div>
               <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Salmos 90</h2>
@@ -224,7 +261,7 @@
         </div>
 
         <!-- Right: Exegetical, Commentary, Word Study & Inductive Panel (Collapsible by default) -->
-        <div id="panel-col" class="lg:col-span-12 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
+        <div id="panel-col" class="fold-full bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
           <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/50 dark:bg-slate-800/60">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <button onclick="toggleExegeticalPanel()" class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 hover:underline">
@@ -422,6 +459,28 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Bottom Navigation Bar (Z Fold Cover Screen & Phones) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800 bottom-nav-safe">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5 text-[11px] font-medium">
+      <button id="mob-tab-bible" onclick="switchTab('bible')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-amber-800 dark:text-amber-300 font-semibold">
+        <i data-lucide="book-open-check" class="w-4 h-4"></i>
+        <span>Bíblia</span>
+      </button>
+      <button id="mob-tab-sermons" onclick="switchTab('sermons')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
+        <i data-lucide="library" class="w-4 h-4"></i>
+        <span>Pregações</span>
+      </button>
+      <button id="mob-tab-reformed" onclick="switchTab('reformed')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
+        <i data-lucide="scroll-text" class="w-4 h-4"></i>
+        <span>Teologia</span>
+      </button>
+      <button id="mob-tab-search" onclick="switchTab('search')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>Busca</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
@@ -1236,20 +1295,23 @@
       if (btnCollapse) btnCollapse.textContent = state.panelExpanded ? "Recolher ▴" : "Expandir ▸";
       if (btnHdr) btnHdr.textContent = state.panelExpanded ? "Ocultar Painel ▴" : "Painel Exegético ▸";
 
+      const foldGrid = document.getElementById("bible-fold-grid");
       if (readerCol && panelCol) {
         if (state.panelExpanded) {
-          readerCol.classList.remove("lg:col-span-12");
-          readerCol.classList.add("lg:col-span-7");
-          panelCol.classList.remove("lg:col-span-12");
-          panelCol.classList.add("lg:col-span-5");
+          readerCol.classList.remove("fold-full");
+          readerCol.classList.add("fold-left");
+          panelCol.classList.remove("fold-full");
+          panelCol.classList.add("fold-right");
+          if (foldGrid) foldGrid.classList.add("fold-split-active");
         } else {
-          readerCol.classList.remove("lg:col-span-7");
-          readerCol.classList.add("lg:col-span-12");
-          panelCol.classList.remove("lg:col-span-5");
-          panelCol.classList.add("lg:col-span-12");
+          readerCol.classList.remove("fold-left");
+          readerCol.classList.add("fold-full");
+          panelCol.classList.remove("fold-right");
+          panelCol.classList.add("fold-full");
+          if (foldGrid) foldGrid.classList.remove("fold-split-active");
         }
       }
-      if (state.panelExpanded && scrollIntoViewIfMobile && panelCol && window.innerWidth < 1024) {
+      if (state.panelExpanded && scrollIntoViewIfMobile && panelCol && window.innerWidth < 660) {
         setTimeout(() => panelCol.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       }
     }
@@ -2914,11 +2976,53 @@
       ["bible", "sermons", "reformed", "search"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tab) {
-          btn.className = "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm flex items-center gap-1.5 shrink-0";
-        } else {
-          btn.className = "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0";
+        if (btn) {
+          btn.className = t === tab
+            ? "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm flex items-center gap-1.5 shrink-0"
+            : "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0";
         }
+        const mbtn = document.getElementById(`mob-tab-${t}`);
+        if (mbtn) {
+          mbtn.className = t === tab
+            ? "flex flex-col items-center gap-0.5 py-1 rounded-lg text-amber-800 dark:text-amber-300 font-semibold bg-amber-50/70 dark:bg-amber-950/30"
+            : "flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400";
+        }
+      });
+    }
+
+    // ==================== 19. PWA INSTALL & SERVICE WORKER ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btn-pwa-install");
+      if (btn) {
+        btn.classList.remove("hidden");
+        btn.classList.add("inline-flex");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btn-pwa-install");
+      if (btn) btn.classList.add("hidden");
+      showToast("Verbo & Exegese instalado na tela inicial!");
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") showToast("Instalando Verbo & Exegese...");
+        deferredInstallPrompt = null;
+      } else {
+        showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+      }
+    }
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
