@@ -4,36 +4,111 @@ function getBookLiteraryStructureUrl(bookId) {
   return slug ? `http://www.bible.literarystructure.info/bible/${slug}` : "http://bible.literarystructure.info/bible/";
 }
 
-function getBookHomileticsHtml(bookId, chapter) {
+function searchSibGoiania(query) {
+  const q = (query || "").trim();
+  if (!q) return;
+  window.open(`https://www.sibgoiania.org/?s=${encodeURIComponent(q)}`, "_blank", "noopener");
+}
+
+function searchSiteDoPastor(query) {
+  const q = (query || "").trim();
+  if (!q) return;
+  window.open(`https://sitedopastor.com.br/?s=${encodeURIComponent(q)}`, "_blank", "noopener");
+}
+
+function renderStructureTabHtml(bookId, chapter) {
   const book = BOOKS.find(b => b.id === bookId);
   if (!book) return "";
   const chiasm = HOMILETICS.curatedChiasms && HOMILETICS.curatedChiasms[`${bookId}:${chapter}`];
   const litUrl = getBookLiteraryStructureUrl(bookId);
-  const leandroMatches = (HOMILETICS.leandroPeixotoSeries || []).filter(s => s.books.includes(bookId));
-  const qBook = encodeURIComponent(book.name);
+  const notes = getNoteData();
 
   return `
-    <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="text-xs font-bold text-amber-900 dark:text-amber-300">Estrutura Literária &amp; Recursos Homiléticos (${book.name})</div>
-        <a href="${litUrl}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline shrink-0">Quiasmos do Livro ↗</a>
+    <div class="space-y-3">
+      <div class="p-3 rounded-lg bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Estrutura Literária &amp; Quiasmos</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">${book.name} ${chapter}</div>
+        </div>
+        <a href="${litUrl}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold shrink-0">Abrir no Bible Literary Structure ↗</a>
       </div>
+
       ${chiasm ? `
-        <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs space-y-1">
-          <div class="font-bold text-slate-900 dark:text-white">${chiasm.title}</div>
-          <pre class="font-sans text-[11px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">${chiasm.pattern.join("\n")}</pre>
+        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 space-y-2">
+          <div class="text-xs font-bold text-amber-800 dark:text-amber-300">${chiasm.title}</div>
+          <pre class="font-sans text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-stone-50 dark:bg-slate-900/70 p-2.5 rounded-lg border border-stone-200/70 dark:border-slate-700">${chiasm.pattern.join("\n")}</pre>
         </div>
-      ` : ""}
-      ${leandroMatches.length ? `
-        <div class="space-y-1">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Série Expositiva — Pr. Leandro B. Peixoto (SIB Goiânia)</div>
-          ${leandroMatches.map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="block p-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-medium text-amber-800 dark:text-amber-300">🎙️ ${s.title} ↗</a>`).join("")}
+      ` : `
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          Use o botão acima para consultar os quiasmos, estruturas concêntricas e divisões de perícopes de <strong>${book.name}</strong> diretamente no <em>Bible Literary Structure</em> e registre abaixo a estrutura do capítulo.
         </div>
-      ` : ""}
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        <a href="https://sitedopastor.com.br/?s=${qBook}" target="_blank" rel="noopener" class="text-[11px] px-2 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500">Ilustrações/Esboços (${book.name}) ↗</a>
-        <a href="https://www.igrejabatistadopaiva.com/editoriais" target="_blank" rel="noopener" class="text-[11px] px-2 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500">Editoriais IB do Paiva ↗</a>
-        <button onclick="switchTab('homiletics')" class="text-[11px] px-2 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold">Abrir Hub Homilético</button>
+      `}
+
+      <div>
+        <label class="block text-xs font-bold mb-1">Anotação de Estrutura / Quiasmo (${book.name} ${chapter})</label>
+        <textarea oninput="saveNoteField('structure', this.value)" rows="4" placeholder="A (v.1-2)...&#10;  B (v.3-5)...&#10;A' (v.6-8)..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(notes.structure || "").replace(/</g, "&lt;")}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function renderHomileticsTabHtml(bookId, chapter) {
+  const book = BOOKS.find(b => b.id === bookId);
+  if (!book) return "";
+  const leandroMatches = (HOMILETICS.leandroPeixotoSeries || []).filter(s => s.books.includes(bookId));
+  const defaultQuery = `${book.name} ${chapter}`;
+  const matchingIlus = (state.illustrations || []).filter(i =>
+    i.ref.toLowerCase().includes(book.name.toLowerCase()) ||
+    i.body.toLowerCase().includes(book.name.toLowerCase())
+  );
+
+  return `
+    <div class="space-y-3">
+      <!-- Pr. Leandro B. Peixoto (SIB Goiânia) Direct Search & Series -->
+      <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Pr. Leandro B. Peixoto — SIB Goiânia</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Pregações Expositivas &amp; Séries em ${book.name}</div>
+          </div>
+          <a href="https://www.sibgoiania.org/pr-leandro-b-peixoto/" target="_blank" rel="noopener" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0">Todas ↗</a>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="sib-panel-search" type="text" value="${defaultQuery}" placeholder="Buscar sermão ou série na SIB Goiânia..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+          <button onclick="searchSibGoiania(document.getElementById('sib-panel-search').value)" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
+        </div>
+        ${leandroMatches.length ? `
+          <div class="space-y-1.5">
+            ${leandroMatches.map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-semibold text-amber-900 dark:text-amber-300"><span>🎙️ ${s.title}</span><span class="text-[10px] shrink-0">Série ↗</span></a>`).join("")}
+          </div>
+        ` : `<p class="text-[11px] text-slate-600 dark:text-slate-400">Use a busca acima para localizar mensagens do Pr. Leandro B. Peixoto sobre <strong>${book.name} ${chapter}</strong> direto no site da SIB Goiânia.</p>`}
+      </div>
+
+      <!-- Site do Pastor: Illustrations & Outlines -->
+      <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-2">
+        <div class="text-xs font-bold text-slate-900 dark:text-white">Site do Pastor — Ilustrações &amp; Esboços</div>
+        <div class="flex gap-1.5">
+          <input id="sdp-panel-search" type="text" value="${book.name}" placeholder="Buscar tema ou livro..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+          <button onclick="searchSiteDoPastor(document.getElementById('sdp-panel-search').value)" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <a href="https://sitedopastor.com.br/ilustracoes/" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500">Ilustrações Temáticas (588+) ↗</a>
+          <a href="https://sitedopastor.com.br/esbocos-de-sermao/" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500">Esboços de Sermão ↗</a>
+        </div>
+      </div>
+
+      <!-- Personal Illustrations for this Book + Link to Full Bank -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-900 dark:text-white">Suas Ilustrações (${matchingIlus.length ? matchingIlus.length + ' em ' + book.name : (state.illustrations || []).length + ' no banco'})</span>
+          <button onclick="switchTab('homiletics')" class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline">Gerenciar Banco &rarr;</button>
+        </div>
+        ${(matchingIlus.length ? matchingIlus : (state.illustrations || []).slice(0, 2)).map(i => `
+          <div class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-xs space-y-0.5">
+            <div class="font-bold text-slate-900 dark:text-white">${i.title} <span class="text-[10px] font-normal text-amber-700 dark:text-amber-400">(${i.ref})</span></div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">${i.body.replace(/</g, "&lt;")}</p>
+          </div>
+        `).join("")}
       </div>
     </div>
   `;
@@ -87,6 +162,10 @@ function renderHomileticsView() {
       <div class="lg:col-span-6 space-y-4">
         <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">Fontes Homiléticas &amp; Estrutura Bíblica</h3>
+          <div class="flex gap-1.5">
+            <input id="sib-hub-search" type="text" placeholder="Buscar no site do Pr. Leandro B. Peixoto (SIB Goiânia)..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none" />
+            <button onclick="searchSibGoiania(document.getElementById('sib-hub-search').value)" class="px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar SIB ↗</button>
+          </div>
           <div class="space-y-2">
             ${(HOMILETICS.sources || []).map(s => `
               <a href="${s.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 bg-stone-50/70 dark:bg-slate-800/60 transition">
@@ -99,7 +178,7 @@ function renderHomileticsView() {
             `).join("")}
           </div>
           <div class="p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 flex items-center justify-between gap-2">
-            <div class="text-xs text-sky-950 dark:text-sky-200"><strong>Livro aberto agora:</strong> ${book.name} — veja os quiasmos e perícopes direto no Bible Literary Structure.</div>
+            <div class="text-xs text-sky-950 dark:text-sky-200"><strong>Livro aberto agora:</strong> ${book.name} — quiasmos e perícopes no Bible Literary Structure.</div>
             <a href="${litUrl}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-semibold shrink-0">Abrir ${book.name} ↗</a>
           </div>
         </div>
@@ -109,7 +188,7 @@ function renderHomileticsView() {
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Séries Expositivas — Pr. Leandro B. Peixoto (${filteredSeries.length})</h3>
             <a href="https://www.sibgoiania.org/pr-leandro-b-peixoto/" target="_blank" rel="noopener" class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold hover:underline">Ver todas ↗</a>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
             ${filteredSeries.map(s => `
               <a href="${s.url}" target="_blank" rel="noopener" class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-medium text-slate-800 dark:text-slate-200 bg-stone-50/50 dark:bg-slate-800/50 transition">${s.title} ↗</a>
             `).join("")}
@@ -124,7 +203,7 @@ function renderHomileticsView() {
             <input id="ilus-title" type="text" placeholder="Título da ilustração..." class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
             <input id="ilus-theme" type="text" placeholder="Tema (ex: Graça, Oração, Fé)" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
             <input id="ilus-ref" type="text" placeholder="Referência (ex: Salmos 90:12)" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
-            <input id="ilus-source" type="text" placeholder="Fonte (ex: Site do Pastor, IB do Paiva)" class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
+            <input id="ilus-source" type="text" placeholder="Fonte (ex: Site do Pastor, SIB Goiânia)" class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
             <textarea id="ilus-body" rows="3" placeholder="Cole ou escreva a ilustração aqui..." class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none"></textarea>
           </div>
           <button onclick="saveNewIllustration()" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Ilustração</button>

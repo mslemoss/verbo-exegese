@@ -251,6 +251,7 @@
       populateChapterSelect();
       loadAvailableCommentariesCatalog();
       loadAvailableDatasetsCatalog();
+      renderHomileticsView();
       loadChapter();
     }
 
@@ -918,7 +919,7 @@
     // ==================== 14. RIGHT PANEL (OBS / INT / APP / COMMENTARIES / WORD STUDY) ====================
     function switchInductiveTab(tab) {
       state.inductiveTab = tab;
-      ["obs", "int", "app", "comm", "xref", "lex"].forEach(t => {
+      ["obs", "int", "app", "comm", "xref", "struct", "hom", "lex"].forEach(t => {
         const btn = document.getElementById(`ind-tab-${t}`);
         if (t === tab) {
           btn.className = "py-1.5 px-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm truncate";
@@ -989,7 +990,6 @@
                 ${genreQs.map(q => `<li>${q}</li>`).join("")}
               </ul>
               <textarea oninput="saveNoteField('obs', this.value)" rows="4" placeholder="Registre suas observações sobre ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${notes.obs || ""}</textarea>
-            ${getBookHomileticsHtml(state.bookId, state.chapter)}
             </div>
           </div>
         `;
@@ -1217,6 +1217,10 @@
             <div class="text-[10px] text-slate-400 text-center">Base: OpenBible.info / Treasury of Scripture Knowledge (CC BY 4.0)</div>
           </div>
         `;
+      } else if (state.inductiveTab === "struct") {
+        body.innerHTML = renderStructureTabHtml(state.bookId, state.chapter);
+      } else if (state.inductiveTab === "hom") {
+        body.innerHTML = renderHomileticsTabHtml(state.bookId, state.chapter);
       } else {
         // WORD STUDY & LEXICON TAB
         const ws = state.wordStudy;
@@ -1681,6 +1685,7 @@
     function switchTab(tab) {
       const sub = document.getElementById("active-page-subtitle");
       if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
+      if (tab === "homiletics") renderHomileticsView();
       ["bible", "sermons", "reformed", "homiletics", "search"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
