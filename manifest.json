@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Verbo & Exegese — Estudo Bíblico e Pregações",
   "short_name": "Verbo & Exegese",
-  "description": "Estudo bíblico indutivo, comparação de versões com destaque de diferenças, línguas originais (grego e hebraico transliterados), comentários reformados, referências cruzadas com arcos e acervo de pregações.",
+  "description": "Estudo bíblico indutivo, comparação de versões com destaque de diferenças, línguas originais, comentários reformados, referências cruzadas com arcos, estrutura literária e acervo de pregações.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
