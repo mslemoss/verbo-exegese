@@ -225,8 +225,8 @@
             <button onclick="toggleWordSymbols()" id="btn-word-symbols" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-medium transition" title="Mostrar ou ocultar símbolos indutivos ao lado das palavras">
               👑 Símbolos: ON
             </button>
-            <button onclick="toggleExegeticalPanel()" id="btn-header-panel" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
-              Painel Exegético ▸
+            <button onclick="onTopVersionsClick()" id="btn-toggle-side-ver" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition">
+              Versões: ON
             </button>
           </div>
         </div>
@@ -291,9 +291,6 @@
               <p id="reader-subheading" class="text-xs text-slate-500 dark:text-slate-400">Gênero: Poesia / Sabedoria • Antigo Testamento</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="toggleSideVersions()" id="btn-toggle-side-ver" class="hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition">
-                Versões ao lado: ON
-              </button>
               <button onclick="toggleAllOriginals()" id="btn-toggle-all-orig" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition">
                 Mostrar Original ▸
               </button>
@@ -317,6 +314,7 @@
               <h3 id="side-versions-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Salmos 90:1</h3>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleVersionDiffs()" id="btn-version-diffs" title="Destacar palavras diferentes em relação à versão ativa" class="px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition">Diferenças: ON</button>
               <button onclick="selectVerseForSideVersions(Math.max(1, (state.selectedVerseForComm||1)-1))" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
               <button onclick="selectVerseForSideVersions((state.selectedVerseForComm||1)+1)" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
             </div>
@@ -925,6 +923,7 @@
       panelExpanded: false,
       sideVersionsOpen: true,
       scriptureCollapsed: false,
+      showVersionDiffs: true,
       sideVersionsCache: {},
       customKeywords: [],
       inductiveTab: "obs",
@@ -1356,18 +1355,37 @@
       if (btn) btn.textContent = state.scriptureCollapsed ? "Expandir ▸" : "Recolher ▴";
     }
 
+    function onTopVersionsClick() {
+      if (window.innerWidth >= 540) {
+        toggleSideVersions();
+      } else {
+        openCompareVerse(state.selectedVerseForComm || 1);
+      }
+    }
+
     function toggleSideVersions() {
       state.sideVersionsOpen = !state.sideVersionsOpen;
       const grid = document.getElementById("fold-versions-grid");
       const btn = document.getElementById("btn-toggle-side-ver");
       if (grid) grid.classList.toggle("versions-side-open", state.sideVersionsOpen);
       if (btn) {
-        btn.textContent = state.sideVersionsOpen ? "Versões ao lado: ON" : "Versões ao lado: OFF";
+        btn.textContent = state.sideVersionsOpen ? "Versões: ON" : "Versões: OFF";
         btn.className = state.sideVersionsOpen
-          ? "hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition"
-          : "hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-medium transition";
+          ? "text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition"
+          : "text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-medium transition";
       }
       if (state.sideVersionsOpen) renderSideVersionsPanel(state.selectedVerseForComm || 1);
+    }
+
+    function openVerseVersions(verseNum) {
+      state.selectedVerseForComm = verseNum;
+      if (window.innerWidth >= 540) {
+        if (!state.sideVersionsOpen) toggleSideVersions();
+        if (state.scriptureCollapsed) toggleScriptureCollapse();
+        renderSideVersionsPanel(verseNum);
+      } else {
+        openCompareVerse(verseNum);
+      }
     }
 
     function selectVerseForSideVersions(verseNum) {
@@ -1431,20 +1449,98 @@
       }
     }
 
+    function normalizeDiffWord(w) {
+      return (w || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function computeDiffHighlight(baseText, targetText) {
+      const baseTokens = (baseText || "").trim().split(/\s+/).filter(Boolean);
+      const tgtTokens = (targetText || "").trim().split(/\s+/).filter(Boolean);
+      const bNorm = baseTokens.map(normalizeDiffWord);
+      const tNorm = tgtTokens.map(normalizeDiffWord);
+      const n = bNorm.length, m = tNorm.length;
+
+      // LCS table (verses are short, typically 10-45 words -> instant!)
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+          if (bNorm[i] && bNorm[i] === tNorm[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+          else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+        }
+      }
+
+      const matchedTgt = new Array(m).fill(false);
+      let i = 0, j = 0;
+      while (i < n && j < m) {
+        if (bNorm[i] && bNorm[i] === tNorm[j]) {
+          matchedTgt[j] = true;
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          i++;
+        } else {
+          j++;
+        }
+      }
+
+      let diffCount = 0;
+      const htmlOut = tgtTokens.map((tok, idx) => {
+        const safe = tok.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        if (matchedTgt[idx] || !tNorm[idx]) return safe;
+        diffCount++;
+        return `<mark class="bg-emerald-100/95 dark:bg-emerald-900/55 text-emerald-950 dark:text-emerald-200 px-1 rounded font-medium">${safe}</mark>`;
+      }).join(" ");
+
+      return { html: htmlOut, diffCount };
+    }
+
+    function toggleVersionDiffs() {
+      state.showVersionDiffs = !state.showVersionDiffs;
+      const btn = document.getElementById("btn-version-diffs");
+      if (btn) {
+        btn.textContent = state.showVersionDiffs ? "Diferenças: ON" : "Diferenças: OFF";
+        btn.className = state.showVersionDiffs
+          ? "px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition"
+          : "px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-500 text-[10px] font-medium transition";
+      }
+      renderSideVersionsPanel(state.selectedVerseForComm || 1);
+    }
+
     function paintSideVersions(body, items) {
       if (!items || !items.length) {
         body.innerHTML = `<p class="text-xs text-slate-500">Comparação online indisponível no momento.</p>`;
         return;
       }
-      body.innerHTML = items.map(r => `
-        <div class="p-2.5 rounded-lg border ${r.isCurrent ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"}">
-          <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">${r.label}</span>
-            ${r.isCurrent ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-700 text-white font-semibold shrink-0">Ativa</span>` : ""}
+      const activeItem = items.find(x => x.slug === state.ptVersion) || items.find(x => x.isCurrent) || items[0];
+      const baseText = activeItem ? activeItem.text : "";
+
+      const legend = state.showVersionDiffs
+        ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 px-0.5 pb-0.5 flex items-center gap-1.5">
+            <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/55 text-emerald-900 dark:text-emerald-200 font-semibold">destaque</span>
+            <span>= palavras diferentes da versão ativa (<strong>${state.ptVersion}</strong>)</span>
+          </div>`
+        : "";
+
+      body.innerHTML = legend + items.map(r => {
+        const isBase = r.slug === state.ptVersion;
+        let renderedText = r.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        let diffBadge = "";
+        if (!isBase && state.showVersionDiffs && baseText) {
+          const diff = computeDiffHighlight(baseText, r.text);
+          renderedText = diff.html;
+          diffBadge = diff.diffCount === 0
+            ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium shrink-0">Idêntico</span>`
+            : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-semibold shrink-0">${diff.diffCount} dif.</span>`;
+        }
+        return `
+          <div class="p-2.5 rounded-lg border ${isBase ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"}">
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">${r.label}</span>
+              ${isBase ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-700 text-white font-semibold shrink-0">Ativa</span>` : diffBadge}
+            </div>
+            <div class="scripture-text text-[14px] leading-relaxed text-slate-800 dark:text-slate-100">${renderedText}</div>
           </div>
-          <div class="scripture-text text-[14px] leading-relaxed text-slate-800 dark:text-slate-100">${r.text}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
     function toggleExegeticalPanel() {
       setPanelExpanded(!state.panelExpanded, true);
@@ -2264,12 +2360,30 @@
         }
       }));
 
-      body.innerHTML = results.filter(r => r.text).map(r => `
-        <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 ${r.orig ? "bg-amber-50/70 dark:bg-amber-950/30" : "bg-stone-50/60 dark:bg-slate-800/60"}">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">${r.label}</div>
-          <div class="${r.orig ? (r.heb ? "hebrew-text" : "greek-text") : "scripture-text text-base"}">${r.text}</div>
-        </div>
-      `).join("") || `<p class="text-xs text-slate-500">Comparação online indisponível no momento.</p>`;
+      const validRes = results.filter(r => r.text);
+      const baseVObj = state.versesPrimary.find(x => x.verse === verseNum);
+      const basePtText = baseVObj ? stripHtml(baseVObj.text) : "";
+      body.innerHTML = validRes.map(r => {
+        const isBase = !r.orig && r.slug === state.ptVersion;
+        let displayTxt = r.text;
+        let badge = isBase ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-700 text-white font-semibold">Ativa</span>` : "";
+        if (!r.orig && !isBase && state.showVersionDiffs && basePtText) {
+          const d = computeDiffHighlight(basePtText, r.text);
+          displayTxt = d.html;
+          badge = d.diffCount === 0
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Idêntico</span>`
+            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-semibold">${d.diffCount} diferenças</span>`;
+        }
+        return `
+          <div class="p-3 rounded-xl border ${isBase ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700"} ${r.orig ? "bg-amber-50/70 dark:bg-amber-950/30" : (isBase ? "" : "bg-stone-50/60 dark:bg-slate-800/60")}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">${r.label}</div>
+              ${badge}
+            </div>
+            <div class="${r.orig ? (r.heb ? "hebrew-text" : "greek-text") : "scripture-text text-base"}">${displayTxt}</div>
+          </div>
+        `;
+      }).join("") || `<p class="text-xs text-slate-500">Comparação online indisponível no momento.</p>`;
     }
 
     function closeCompareModal() { document.getElementById("compare-modal").classList.add("hidden"); }
