@@ -1333,13 +1333,11 @@
       const body = document.getElementById("inductive-panel-body");
       const chev = document.getElementById("panel-chevron");
       const btnCollapse = document.getElementById("btn-panel-collapse");
-      const btnHdr = document.getElementById("btn-header-panel");
 
       if (tabs) tabs.classList.toggle("hidden", !state.panelExpanded);
       if (body) body.classList.toggle("hidden", !state.panelExpanded);
       if (chev) chev.textContent = state.panelExpanded ? "▾" : "▸";
       if (btnCollapse) btnCollapse.textContent = state.panelExpanded ? "Recolher ▴" : "Expandir ▸";
-      if (btnHdr) btnHdr.textContent = state.panelExpanded ? "Ocultar Painel ▴" : "Painel Exegético ▸";
       if (state.panelExpanded && scrollIntoView && panelCol) {
         setTimeout(() => panelCol.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       }
