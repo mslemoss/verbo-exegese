@@ -1,0 +1,585 @@
+{
+  "WORD_THEOLOGY": {
+    "refúgio": {
+      "pt": "Habitação segura, abrigo protetor onde o povo da aliança encontra descanso em meio às tribulações.",
+      "heb": "מָעוֹן (ma'on — H4583)",
+      "grk": "καταφυγή (kataphygē — G2703)",
+      "queryOrig": "מָעוֹן",
+      "curiosity": "Em Salmos 90:1, Moisés — que viveu 40 anos sem casa fixa no deserto — chama o próprio Deus de 'morada/habitação' (ma'on) de Israel.",
+      "keyRefs": [
+        {
+          "b": 19,
+          "c": 90,
+          "v": 1,
+          "label": "Sl 90:1"
+        },
+        {
+          "b": 19,
+          "c": 91,
+          "v": 1,
+          "label": "Sl 91:1"
+        },
+        {
+          "b": 19,
+          "c": 46,
+          "v": 1,
+          "label": "Sl 46:1"
+        },
+        {
+          "b": 58,
+          "c": 6,
+          "v": 18,
+          "label": "Hb 6:18"
+        }
+      ]
+    },
+    "senhor": {
+      "pt": "Soberano, Mestre absoluto; no AT frequentemente traduz o Tetragrama YHWH (o Deus eterno da aliança) ou Adonai (Senhor soberano).",
+      "heb": "יְהוָה (YHWH — H3068) / אֲדֹנָי (Adonai — H136)",
+      "grk": "κύριος (kyrios — G2962)",
+      "queryOrig": "אֲדֹנָי",
+      "curiosity": "A Septuaginta (LXX) traduziu YHWH por Kyrios; quando o NT chama Jesus de Kyrios (Fp 2:11; Rm 10:9), afirma diretamente Sua plena divindade.",
+      "keyRefs": [
+        {
+          "b": 2,
+          "c": 3,
+          "v": 14,
+          "label": "Êx 3:14"
+        },
+        {
+          "b": 19,
+          "c": 90,
+          "v": 1,
+          "label": "Sl 90:1"
+        },
+        {
+          "b": 50,
+          "c": 2,
+          "v": 11,
+          "label": "Fp 2:11"
+        }
+      ]
+    },
+    "deus": {
+      "pt": "O Criador eterno, autossuficiente e soberano sobre toda a criação e redenção.",
+      "heb": "אֱלֹהִים (Elohim — H430) / אֵל (El — H410)",
+      "grk": "θεός (theos — G2316)",
+      "queryOrig": "אֱלֹהִים",
+      "curiosity": "Elohim tem forma gramatical plural (plural de majestade), mas rege verbos no singular em Gênesis 1:1 ('criou'), ressaltando unidade e majestade.",
+      "keyRefs": [
+        {
+          "b": 1,
+          "c": 1,
+          "v": 1,
+          "label": "Gn 1:1"
+        },
+        {
+          "b": 19,
+          "c": 90,
+          "v": 2,
+          "label": "Sl 90:2"
+        },
+        {
+          "b": 43,
+          "c": 1,
+          "v": 1,
+          "label": "Jo 1:1"
+        }
+      ]
+    },
+    "graça": {
+      "pt": "Favor imerecido e soberano de Deus concedido a pecadores que mereciam condenação; fonte da eleição, justificação e santificação.",
+      "heb": "חֵן (chen — H2580) / חֶסֶד (chesed — H2617)",
+      "grk": "χάρις (charis — G5485)",
+      "queryOrig": "χάρις",
+      "curiosity": "Em Efésios 2:8-9, Paulo usa charis para eliminar qualquer vanglória humana — coração do Sola Gratia da Reforma.",
+      "keyRefs": [
+        {
+          "b": 49,
+          "c": 2,
+          "v": 8,
+          "label": "Ef 2:8"
+        },
+        {
+          "b": 45,
+          "c": 3,
+          "v": 24,
+          "label": "Rm 3:24"
+        },
+        {
+          "b": 43,
+          "c": 1,
+          "v": 14,
+          "label": "Jo 1:14"
+        }
+      ]
+    },
+    "fé": {
+      "pt": "Confiança pessoal, firme e perseverante na pessoa e na obra suficiente de Jesus Cristo — dom de Deus que se evidencia em frutos.",
+      "heb": "אֱמוּנָה (emunah — H530)",
+      "grk": "πίστις (pistis — G4102)",
+      "queryOrig": "πίστις",
+      "curiosity": "Na teologia reformada clássica, a fé salvífica envolve três elementos: notitia (conhecimento), assensus (assentimento) e fiducia (confiança).",
+      "keyRefs": [
+        {
+          "b": 45,
+          "c": 1,
+          "v": 17,
+          "label": "Rm 1:17"
+        },
+        {
+          "b": 58,
+          "c": 11,
+          "v": 1,
+          "label": "Hb 11:1"
+        },
+        {
+          "b": 59,
+          "c": 2,
+          "v": 17,
+          "label": "Tg 2:17"
+        }
+      ]
+    },
+    "amor": {
+      "pt": "Entrega voluntária, sacrificial e pactual; essência do caráter de Deus (1Jo 4:8) demonstrada supremamente na cruz.",
+      "heb": "אַהֲבָה (ahavah — H160) / חֶסֶד (chesed — H2617)",
+      "grk": "ἀγάπη (agapē — G26)",
+      "queryOrig": "ἀγάπη",
+      "curiosity": "No grego clássico agapē era pouco usada; o NT a elevou para expressar o amor redentor e incondicional de Deus em Cristo.",
+      "keyRefs": [
+        {
+          "b": 43,
+          "c": 3,
+          "v": 16,
+          "label": "Jo 3:16"
+        },
+        {
+          "b": 45,
+          "c": 5,
+          "v": 8,
+          "label": "Rm 5:8"
+        },
+        {
+          "b": 62,
+          "c": 4,
+          "v": 16,
+          "label": "1Jo 4:16"
+        }
+      ]
+    },
+    "paz": {
+      "pt": "Integridade plena, reconciliação objetiva com Deus (Rm 5:1) e descanso subjetivo que guarda a mente em Cristo (Fp 4:7).",
+      "heb": "שָׁלוֹם (shalom — H7965)",
+      "grk": "εἰρήνη (eirēnē — G1515)",
+      "queryOrig": "εἰρήνη",
+      "curiosity": "Em Fp 4:7, o verbo 'guardará' (phroureō) é termo militar: a paz de Deus monta sentinela ao redor do coração do crente.",
+      "keyRefs": [
+        {
+          "b": 50,
+          "c": 4,
+          "v": 7,
+          "label": "Fp 4:7"
+        },
+        {
+          "b": 45,
+          "c": 5,
+          "v": 1,
+          "label": "Rm 5:1"
+        },
+        {
+          "b": 23,
+          "c": 53,
+          "v": 5,
+          "label": "Is 53:5"
+        }
+      ]
+    },
+    "sabedoria": {
+      "pt": "Habilidade piedosa de viver sob o temor do Senhor, discernindo a brevidade da vida e aplicando a verdade divina.",
+      "heb": "חָכְמָה (chokmah — H2451)",
+      "grk": "σοφία (sophia — G4678)",
+      "queryOrig": "חָכְמָה",
+      "curiosity": "Em Sl 90:12, 'coração sábio' (levav chokmah) une intelecto, vontade e afetos; em 1Co 1:30, o próprio Cristo se tornou nossa sabedoria.",
+      "keyRefs": [
+        {
+          "b": 19,
+          "c": 90,
+          "v": 12,
+          "label": "Sl 90:12"
+        },
+        {
+          "b": 20,
+          "c": 1,
+          "v": 7,
+          "label": "Pv 1:7"
+        },
+        {
+          "b": 59,
+          "c": 1,
+          "v": 5,
+          "label": "Tg 1:5"
+        }
+      ]
+    },
+    "ira": {
+      "pt": "Justa e santa indignação de Deus contra o pecado e a rebelião — nunca capricho emocional, mas resposta moral de Sua santidade.",
+      "heb": "אַף (af — H639) / חֵמָה (chemah — H2534)",
+      "grk": "ὀργή (orgē — G3709)",
+      "queryOrig": "ὀργή",
+      "curiosity": "Na cruz, Cristo satisfez a ira justa de Deus por meio da propiciação (hilastērion, Rm 3:25), reconciliando os eleitos.",
+      "keyRefs": [
+        {
+          "b": 19,
+          "c": 90,
+          "v": 7,
+          "label": "Sl 90:7"
+        },
+        {
+          "b": 45,
+          "c": 1,
+          "v": 18,
+          "label": "Rm 1:18"
+        },
+        {
+          "b": 43,
+          "c": 3,
+          "v": 36,
+          "label": "Jo 3:36"
+        }
+      ]
+    },
+    "pecado": {
+      "pt": "Errar o alvo da glória de Deus; transgressão da lei divina (1Jo 3:4) e corrupção herdada de Adão (Rm 5:12).",
+      "heb": "חַטָּאת (chattat — H2403)",
+      "grk": "ἁμαρτία (hamartia — G266)",
+      "queryOrig": "ἁμαρτία",
+      "curiosity": "O termo hamartia era usado no tiro com arco para a flecha que não atingia o alvo; teologicamente inclui tanto culpa quanto corrupção.",
+      "keyRefs": [
+        {
+          "b": 45,
+          "c": 3,
+          "v": 23,
+          "label": "Rm 3:23"
+        },
+        {
+          "b": 49,
+          "c": 2,
+          "v": 1,
+          "label": "Ef 2:1"
+        },
+        {
+          "b": 62,
+          "c": 3,
+          "v": 4,
+          "label": "1Jo 3:4"
+        }
+      ]
+    },
+    "obras": {
+      "pt": "Ações concretas de obediência e amor ao próximo; jamais causa meritória da salvação (Ef 2:9), mas fruto indispensável da fé viva (Tg 2:17; Ef 2:10).",
+      "heb": "מַעֲשֶׂה (ma'aseh — H4639)",
+      "grk": "ἔργον (ergon — G2041)",
+      "queryOrig": "ἔργον",
+      "curiosity": "Não há contradição entre Paulo e Tiago: Paulo combate o legalismo (obras para merecer salvação); Tiago combate o antinomismo (fé morta sem frutos).",
+      "keyRefs": [
+        {
+          "b": 59,
+          "c": 2,
+          "v": 17,
+          "label": "Tg 2:17"
+        },
+        {
+          "b": 49,
+          "c": 2,
+          "v": 10,
+          "label": "Ef 2:10"
+        },
+        {
+          "b": 40,
+          "c": 5,
+          "v": 16,
+          "label": "Mt 5:16"
+        }
+      ]
+    },
+    "misericórdia": {
+      "pt": "Compaixão ativa de Deus que não nos dá o castigo que merecemos e socorre o aflito.",
+      "heb": "רַחֲמִים (rachamim — H7356) / חֶסֶד (chesed — H2617)",
+      "grk": "ἔλεος (eleos — G1656) / σπλάγχνον (splanchnon — G4698)",
+      "queryOrig": "ἔλεος",
+      "curiosity": "Em Cl 3:12, 'ternos afetos de misericórdia' (splanchna oiktirmou) remete literalmente às entranhas — sentir a dor do irmão no próprio corpo.",
+      "keyRefs": [
+        {
+          "b": 49,
+          "c": 2,
+          "v": 4,
+          "label": "Ef 2:4"
+        },
+        {
+          "b": 51,
+          "c": 3,
+          "v": 12,
+          "label": "Cl 3:12"
+        },
+        {
+          "b": 25,
+          "c": 3,
+          "v": 22,
+          "label": "Lm 3:22"
+        }
+      ]
+    },
+    "eternidade": {
+      "pt": "Existência sem princípio nem fim, atributo exclusivo de Deus que transcende o tempo criado.",
+      "heb": "עוֹלָם (olam — H5769)",
+      "grk": "αἰών (aiōn — G165)",
+      "queryOrig": "עוֹלָם",
+      "curiosity": "Em Sl 90:2, 'de eternidade a eternidade' (me'olam ad-olam) contrasta o Deus imutável com o homem efêmero como a relva (v.5-6).",
+      "keyRefs": [
+        {
+          "b": 19,
+          "c": 90,
+          "v": 2,
+          "label": "Sl 90:2"
+        },
+        {
+          "b": 43,
+          "c": 17,
+          "v": 3,
+          "label": "Jo 17:3"
+        },
+        {
+          "b": 45,
+          "c": 11,
+          "v": 36,
+          "label": "Rm 11:36"
+        }
+      ]
+    },
+    "justiça": {
+      "pt": "Retidão perfeita de Deus e retidão imputada ao crente pela fé em Cristo (justificação forense).",
+      "heb": "צֶדֶק (tsedeq — H6664)",
+      "grk": "δικαιοσύνη (dikaiosynē — G1343)",
+      "queryOrig": "δικαιοσύνη",
+      "curiosity": "A compreensão de Rm 1:17 ('a justiça de Deus') como justiça imputada pela fé, e não punitiva, foi a virada espiritual de Lutero na Reforma.",
+      "keyRefs": [
+        {
+          "b": 45,
+          "c": 1,
+          "v": 17,
+          "label": "Rm 1:17"
+        },
+        {
+          "b": 47,
+          "c": 5,
+          "v": 21,
+          "label": "2Co 5:21"
+        },
+        {
+          "b": 54,
+          "c": 6,
+          "v": 11,
+          "label": "1Tm 6:11"
+        }
+      ]
+    },
+    "aliança": {
+      "pt": "Pacto soberano administrado por Deus com Seu povo, com promessas, termos e selo, culminando na Nova Aliança no sangue de Cristo.",
+      "heb": "בְּרִית (berit — H1285)",
+      "grk": "διαθήκη (diathēkē — G1242)",
+      "queryOrig": "בְּרִית",
+      "curiosity": "Na CFBL 1689 (Cap. 7), a Teologia do Pacto distingue o Pacto das Obras com Adão e o Pacto da Graça revelado progressivamente até ser formalmente estabelecido em Cristo.",
+      "keyRefs": [
+        {
+          "b": 1,
+          "c": 17,
+          "v": 7,
+          "label": "Gn 17:7"
+        },
+        {
+          "b": 24,
+          "c": 31,
+          "v": 31,
+          "label": "Jr 31:31"
+        },
+        {
+          "b": 58,
+          "c": 8,
+          "v": 6,
+          "label": "Hb 8:6"
+        }
+      ]
+    },
+    "palavra": {
+      "pt": "Revelação verbal, inspirada, infalível e suficiente de Deus; no Evangelho de João, título do próprio Filho eterno encarnado.",
+      "heb": "דָּבָר (davar — H1697)",
+      "grk": "λόγος (logos — G3056) / ῥῆμα (rhēma — G4487)",
+      "queryOrig": "λόγος",
+      "curiosity": "Em 2Tm 3:16, 'inspirada por Deus' (theopneustos) significa literalmente 'soprada por Deus' — fundamento do Sola Scriptura.",
+      "keyRefs": [
+        {
+          "b": 43,
+          "c": 1,
+          "v": 1,
+          "label": "Jo 1:1"
+        },
+        {
+          "b": 55,
+          "c": 3,
+          "v": 16,
+          "label": "2Tm 3:16"
+        },
+        {
+          "b": 19,
+          "c": 119,
+          "v": 105,
+          "label": "Sl 119:105"
+        }
+      ]
+    },
+    "ansiosos": {
+      "pt": "Mente dividida e inquieta, puxada em várias direções pela preocupação com o futuro.",
+      "heb": "דְּאָגָה (de'agah — H1674)",
+      "grk": "μεριμνάω (merimnaō — G3309)",
+      "queryOrig": "μεριμνάω",
+      "curiosity": "A raiz grega merizō ('dividir') revela que a ansiedade fragmenta a mente; Paulo prescreve oração, súplica e ação de graças em Fp 4:6.",
+      "keyRefs": [
+        {
+          "b": 50,
+          "c": 4,
+          "v": 6,
+          "label": "Fp 4:6"
+        },
+        {
+          "b": 40,
+          "c": 6,
+          "v": 25,
+          "label": "Mt 6:25"
+        },
+        {
+          "b": 60,
+          "c": 5,
+          "v": 7,
+          "label": "1Pe 5:7"
+        }
+      ]
+    },
+    "igreja": {
+      "pt": "Assembleia dos chamados para fora por Cristo; composta por crentes regenerados e batizados em confissão de fé.",
+      "heb": "קָהָל (qahal — H6951)",
+      "grk": "ἐκκλησία (ekklēsia — G1577)",
+      "queryOrig": "ἐκκλησία",
+      "curiosity": "Na eclesiologia Batista Reformada (CFBL 1689, Cap. 26), Cristo é o único Cabeça da igreja universal e local, governada por presbíteros e servida por diáconos.",
+      "keyRefs": [
+        {
+          "b": 40,
+          "c": 16,
+          "v": 18,
+          "label": "Mt 16:18"
+        },
+        {
+          "b": 49,
+          "c": 1,
+          "v": 22,
+          "label": "Ef 1:22"
+        },
+        {
+          "b": 54,
+          "c": 3,
+          "v": 15,
+          "label": "1Tm 3:15"
+        }
+      ]
+    }
+  },
+  "CURATED_COMMENTARIES": {
+    "19:90": {
+      "overview": "Oração de Moisés, o homem de Deus (c. 1400 a.C.). Derek Kidner (SCB) compara o Salmo 90 a Isaías 40 pela majestosa contraposição entre a eternidade imutável de Deus e a brevidade do ser humano sob a maldição do pecado.",
+      "verses": {
+        "1": "Moisés chama o Senhor (Adonai) de 'refúgio/morada' (ma'on). Para um povo peregrino no deserto sem lar permanente, o próprio Deus da aliança é a habitação segura de geração em geração.",
+        "2": "Declaração clássica da asseidade e eternidade de Deus ('de eternidade a eternidade tu és El'). Antes da criação física, Deus já existe em plenitude.",
+        "12": "Clímax pedagógico do salmo: a consciência da finitude humana não gera desespero, mas conduz à oração por um 'coração sábio' (levav chokmah) que invista os dias na glória de Deus."
+      }
+    },
+    "59:2": {
+      "overview": "Tiago trata da coerência prática da fé genuína (Kistemaker; Comentário Esperança). Não contradiz Paulo (Rm 3:28): Paulo fala da justificação diante de Deus pela fé somente; Tiago fala da demonstração/evidência dessa fé diante dos homens.",
+      "verses": {
+        "14": "As duas perguntas retóricas esperam resposta negativa ('mē dynatai' no grego). Uma profissão meramente verbal ('dizer que tem fé') sem frutos de obediência não é a fé salvífica verdadeira.",
+        "17": "A fé salvífica é sempre sozinha na justificação, mas jamais permanece só (Reforma: Sola Fide, mas a fé que justifica nunca está desacompanhada de boas obras — CFBL 1689, Cap. 11.2)."
+      }
+    },
+    "50:4": {
+      "overview": "Exortações finais de Paulo a partir da prisão em Roma (Hendriksen; Comentário Esperança). O apóstolo ensina a estabilidade emocional e espiritual enraizada na soberania e proximidade de Cristo.",
+      "verses": {
+        "4": "Imperativo presente contínuo ('chairete pantote'): a alegria cristã não é emoção passageira sujeita às circunstâncias, mas postura cultivada 'no Senhor'.",
+        "6": "Proibição clara da ansiedade ('mēden merimnate' — mente dividida) acompanhada do antídoto tríplice: oração (adoração), súplica (pedidos específicos) e ação de graças (memória da fidelidade divina).",
+        "7": "Promessa da paz de Deus que 'guardará' (phroureō, termo de guarnição militar) tanto os afetos ('corações') quanto os pensamentos ('mentes') em Cristo Jesus."
+      }
+    }
+  },
+  "GENRE_QUESTIONS": {
+    "Epístola": [
+      "Qual problema pastoral ou doutrinário da igreja motivou o autor a escrever este trecho?",
+      "Quais verbos estão no indicativo (o que Deus fez em Cristo) e quais estão no imperativo (o que devemos fazer)?",
+      "Como os conectivos lógicos ('portanto', 'pois', 'mas', 'porque') constroem a argumentação do apóstolo?"
+    ],
+    "Evangelho": [
+      "Quem está interagindo com Jesus nesta cena (discípulos, multidão, líderes religiosos ou marginalizados)?",
+      "Que atributo ou missão de Jesus (Rei, Servo, Filho de Deus, Salvador) é revelado por Suas palavras ou sinais?",
+      "Qual reação (fé, espanto, rejeição, obediência) o encontro com Jesus provoca nos ouvintes?"
+    ],
+    "Poesia / Sabedoria": [
+      "Quais paralelismos (sinonímicos, antitéticos ou sintéticos) e metáforas o autor usa para expressar a verdade?",
+      "Qual emoção ou postura diante de Deus (lamento, confiança, gratidão, temor, arrependimento) predomina no texto?",
+      "Como o contraste entre a grandeza eterna de Deus e a fragilidade humana molda a sabedoria ensinada?"
+    ],
+    "Narrativa Histórica": [
+      "Qual é o cenário histórico, os personagens principais e o conflito central desta narrativa?",
+      "O texto está descrevendo um fato histórico (descritivo) ou prescrevendo um princípio normativo (prescritivo)?",
+      "Como Deus age nos bastidores ou diretamente para cumprir Sua aliança apesar das falhas humanas?"
+    ],
+    "Profecia": [
+      "Qual pecado ou crise espiritual o profeta confronta no povo daquela época?",
+      "Há promessas de juízo, chamado ao arrependimento ou esperança messiânica/restauração futura?",
+      "Como o cumprimento dessa mensagem aponta para Cristo e para o Reino de Deus?"
+    ],
+    "Apocalíptico": [
+      "Quais símbolos, números ou imagens do Antigo Testamento ecoam nesta visão?",
+      "Qual mensagem de consolo e perseverança este texto comunicava à igreja perseguida?",
+      "Como a soberania final de Cristo e do Cordeiro vence o mal nesta passagem?"
+    ]
+  },
+  "INDUCTIVE_SYMBOLS": [
+    {
+      "id": "deus",
+      "icon": "👑",
+      "label": "Deus / Soberania"
+    },
+    {
+      "id": "mandamento",
+      "icon": "📌",
+      "label": "Mandamento"
+    },
+    {
+      "id": "promessa",
+      "icon": "✨",
+      "label": "Promessa"
+    },
+    {
+      "id": "contraste",
+      "icon": "⚡",
+      "label": "Contraste"
+    },
+    {
+      "id": "tempo",
+      "icon": "⏱️",
+      "label": "Tempo / Época"
+    },
+    {
+      "id": "lugar",
+      "icon": "📍",
+      "label": "Lugar Geográfico"
+    }
+  ]
+}

@@ -1,0 +1,747 @@
+{
+  "BOOKS": [
+    {
+      "id": 1,
+      "name": "Gênesis",
+      "abbr": "Gn",
+      "chapters": 50,
+      "test": "AT",
+      "genre": "Narrativa / Lei"
+    },
+    {
+      "id": 2,
+      "name": "Êxodo",
+      "abbr": "Êx",
+      "chapters": 40,
+      "test": "AT",
+      "genre": "Narrativa / Lei"
+    },
+    {
+      "id": 3,
+      "name": "Levítico",
+      "abbr": "Lv",
+      "chapters": 27,
+      "test": "AT",
+      "genre": "Lei"
+    },
+    {
+      "id": 4,
+      "name": "Números",
+      "abbr": "Nm",
+      "chapters": 36,
+      "test": "AT",
+      "genre": "Narrativa / Lei"
+    },
+    {
+      "id": 5,
+      "name": "Deuteronômio",
+      "abbr": "Dt",
+      "chapters": 34,
+      "test": "AT",
+      "genre": "Lei / Discurso"
+    },
+    {
+      "id": 6,
+      "name": "Josué",
+      "abbr": "Js",
+      "chapters": 24,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 7,
+      "name": "Juízes",
+      "abbr": "Jz",
+      "chapters": 21,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 8,
+      "name": "Rute",
+      "abbr": "Rt",
+      "chapters": 4,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 9,
+      "name": "1 Samuel",
+      "abbr": "1Sm",
+      "chapters": 31,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 10,
+      "name": "2 Samuel",
+      "abbr": "2Sm",
+      "chapters": 24,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 11,
+      "name": "1 Reis",
+      "abbr": "1Rs",
+      "chapters": 22,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 12,
+      "name": "2 Reis",
+      "abbr": "2Rs",
+      "chapters": 25,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 13,
+      "name": "1 Crônicas",
+      "abbr": "1Cr",
+      "chapters": 29,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 14,
+      "name": "2 Crônicas",
+      "abbr": "2Cr",
+      "chapters": 36,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 15,
+      "name": "Esdras",
+      "abbr": "Ed",
+      "chapters": 10,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 16,
+      "name": "Neemias",
+      "abbr": "Ne",
+      "chapters": 13,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 17,
+      "name": "Ester",
+      "abbr": "Et",
+      "chapters": 10,
+      "test": "AT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 18,
+      "name": "Jó",
+      "abbr": "Jó",
+      "chapters": 42,
+      "test": "AT",
+      "genre": "Poesia / Sabedoria"
+    },
+    {
+      "id": 19,
+      "name": "Salmos",
+      "abbr": "Sl",
+      "chapters": 150,
+      "test": "AT",
+      "genre": "Poesia / Sabedoria"
+    },
+    {
+      "id": 20,
+      "name": "Provérbios",
+      "abbr": "Pv",
+      "chapters": 31,
+      "test": "AT",
+      "genre": "Poesia / Sabedoria"
+    },
+    {
+      "id": 21,
+      "name": "Eclesiastes",
+      "abbr": "Ec",
+      "chapters": 12,
+      "test": "AT",
+      "genre": "Poesia / Sabedoria"
+    },
+    {
+      "id": 22,
+      "name": "Cantares",
+      "abbr": "Ct",
+      "chapters": 8,
+      "test": "AT",
+      "genre": "Poesia / Sabedoria"
+    },
+    {
+      "id": 23,
+      "name": "Isaías",
+      "abbr": "Is",
+      "chapters": 66,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 24,
+      "name": "Jeremias",
+      "abbr": "Jr",
+      "chapters": 52,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 25,
+      "name": "Lamentações",
+      "abbr": "Lm",
+      "chapters": 5,
+      "test": "AT",
+      "genre": "Poesia / Profecia"
+    },
+    {
+      "id": 26,
+      "name": "Ezequiel",
+      "abbr": "Ez",
+      "chapters": 48,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 27,
+      "name": "Daniel",
+      "abbr": "Dn",
+      "chapters": 12,
+      "test": "AT",
+      "genre": "Profecia / Apocalíptico"
+    },
+    {
+      "id": 28,
+      "name": "Oséias",
+      "abbr": "Os",
+      "chapters": 14,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 29,
+      "name": "Joel",
+      "abbr": "Jl",
+      "chapters": 3,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 30,
+      "name": "Amós",
+      "abbr": "Am",
+      "chapters": 9,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 31,
+      "name": "Obadias",
+      "abbr": "Ob",
+      "chapters": 1,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 32,
+      "name": "Jonas",
+      "abbr": "Jn",
+      "chapters": 4,
+      "test": "AT",
+      "genre": "Profecia / Narrativa"
+    },
+    {
+      "id": 33,
+      "name": "Miquéias",
+      "abbr": "Mq",
+      "chapters": 7,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 34,
+      "name": "Naum",
+      "abbr": "Na",
+      "chapters": 3,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 35,
+      "name": "Habacuque",
+      "abbr": "Hc",
+      "chapters": 3,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 36,
+      "name": "Sofonias",
+      "abbr": "Sf",
+      "chapters": 3,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 37,
+      "name": "Ageu",
+      "abbr": "Ag",
+      "chapters": 2,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 38,
+      "name": "Zacarias",
+      "abbr": "Zc",
+      "chapters": 14,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 39,
+      "name": "Malaquias",
+      "abbr": "Ml",
+      "chapters": 4,
+      "test": "AT",
+      "genre": "Profecia"
+    },
+    {
+      "id": 40,
+      "name": "Mateus",
+      "abbr": "Mt",
+      "chapters": 28,
+      "test": "NT",
+      "genre": "Evangelho"
+    },
+    {
+      "id": 41,
+      "name": "Marcos",
+      "abbr": "Mc",
+      "chapters": 16,
+      "test": "NT",
+      "genre": "Evangelho"
+    },
+    {
+      "id": 42,
+      "name": "Lucas",
+      "abbr": "Lc",
+      "chapters": 24,
+      "test": "NT",
+      "genre": "Evangelho"
+    },
+    {
+      "id": 43,
+      "name": "João",
+      "abbr": "Jo",
+      "chapters": 21,
+      "test": "NT",
+      "genre": "Evangelho"
+    },
+    {
+      "id": 44,
+      "name": "Atos",
+      "abbr": "At",
+      "chapters": 28,
+      "test": "NT",
+      "genre": "Narrativa Histórica"
+    },
+    {
+      "id": 45,
+      "name": "Romanos",
+      "abbr": "Rm",
+      "chapters": 16,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 46,
+      "name": "1 Coríntios",
+      "abbr": "1Co",
+      "chapters": 16,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 47,
+      "name": "2 Coríntios",
+      "abbr": "2Co",
+      "chapters": 13,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 48,
+      "name": "Gálatas",
+      "abbr": "Gl",
+      "chapters": 6,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 49,
+      "name": "Efésios",
+      "abbr": "Ef",
+      "chapters": 6,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 50,
+      "name": "Filipenses",
+      "abbr": "Fp",
+      "chapters": 4,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 51,
+      "name": "Colossenses",
+      "abbr": "Cl",
+      "chapters": 4,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 52,
+      "name": "1 Tessalonicenses",
+      "abbr": "1Ts",
+      "chapters": 5,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 53,
+      "name": "2 Tessalonicenses",
+      "abbr": "2Ts",
+      "chapters": 3,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 54,
+      "name": "1 Timóteo",
+      "abbr": "1Tm",
+      "chapters": 6,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 55,
+      "name": "2 Timóteo",
+      "abbr": "2Tm",
+      "chapters": 4,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 56,
+      "name": "Tito",
+      "abbr": "Tt",
+      "chapters": 3,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 57,
+      "name": "Filemom",
+      "abbr": "Fm",
+      "chapters": 1,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 58,
+      "name": "Hebreus",
+      "abbr": "Hb",
+      "chapters": 13,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 59,
+      "name": "Tiago",
+      "abbr": "Tg",
+      "chapters": 5,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 60,
+      "name": "1 Pedro",
+      "abbr": "1Pe",
+      "chapters": 5,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 61,
+      "name": "2 Pedro",
+      "abbr": "2Pe",
+      "chapters": 3,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 62,
+      "name": "1 João",
+      "abbr": "1Jo",
+      "chapters": 5,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 63,
+      "name": "2 João",
+      "abbr": "2Jo",
+      "chapters": 1,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 64,
+      "name": "3 João",
+      "abbr": "3Jo",
+      "chapters": 1,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 65,
+      "name": "Judas",
+      "abbr": "Jd",
+      "chapters": 1,
+      "test": "NT",
+      "genre": "Epístola"
+    },
+    {
+      "id": 66,
+      "name": "Apocalipse",
+      "abbr": "Ap",
+      "chapters": 22,
+      "test": "NT",
+      "genre": "Apocalíptico"
+    }
+  ],
+  "DEFAULT_PT_VERSIONS": [
+    {
+      "short_name": "NVI",
+      "full_name": "Nova Versão Internacional (PT)"
+    },
+    {
+      "short_name": "ARA",
+      "full_name": "Almeida Revista e Atualizada"
+    },
+    {
+      "short_name": "ACF",
+      "full_name": "Almeida Corrigida Fiel"
+    },
+    {
+      "short_name": "ARC",
+      "full_name": "Almeida Revista e Corrigida"
+    },
+    {
+      "short_name": "NTLH",
+      "full_name": "Nova Tradução na Linguagem de Hoje"
+    },
+    {
+      "short_name": "NVT",
+      "full_name": "Nova Versão Transformadora"
+    },
+    {
+      "short_name": "NAA",
+      "full_name": "Nova Almeida Atualizada"
+    },
+    {
+      "short_name": "KJA",
+      "full_name": "King James Atualizada"
+    },
+    {
+      "short_name": "A21",
+      "full_name": "Almeida Século 21"
+    },
+    {
+      "short_name": "TB",
+      "full_name": "Tradução Brasileira"
+    }
+  ],
+  "DEFAULT_ORIG_VERSIONS": [
+    {
+      "short_name": "WLC",
+      "full_name": "Hebraico — Westminster Leningrad Codex (AT)",
+      "lang": "he"
+    },
+    {
+      "short_name": "WLCC",
+      "full_name": "Hebraico — WLC Consonantal (AT)",
+      "lang": "he"
+    },
+    {
+      "short_name": "SBLGNT",
+      "full_name": "Grego — SBL Greek New Testament (NT)",
+      "lang": "el"
+    },
+    {
+      "short_name": "TR",
+      "full_name": "Grego — Textus Receptus (NT)",
+      "lang": "el"
+    },
+    {
+      "short_name": "LXX",
+      "full_name": "Grego — Septuaginta (AT)",
+      "lang": "el"
+    }
+  ],
+  "OFFLINE_CORPUS": {
+    "NVI:19:90": [
+      {
+        "verse": 1,
+        "text": "Senhor, tu tens sido o nosso refúgio de geração em geração."
+      },
+      {
+        "verse": 2,
+        "text": "Antes que os montes nascessem e que criasses a terra e o mundo, de eternidade a eternidade tu és Deus."
+      },
+      {
+        "verse": 3,
+        "text": "Fazes os homens voltarem ao pó, dizendo: 'Retornem ao pó, seres humanos!'"
+      },
+      {
+        "verse": 4,
+        "text": "De fato, mil anos para ti são como o dia de ontem que passou, como as horas da noite."
+      },
+      {
+        "verse": 5,
+        "text": "Como uma correnteza, tu arrastas os homens; são breves como o sono, são como a relva que brota ao amanhecer;"
+      },
+      {
+        "verse": 6,
+        "text": "germina e brota pela manhã, mas, à tarde, murcha e seca."
+      },
+      {
+        "verse": 7,
+        "text": "Somos consumidos pela tua ira e aterrorizados pelo teu furor."
+      },
+      {
+        "verse": 8,
+        "text": "Conheces as nossas iniquidades; não escapam os nossos pecados secretos à luz da tua presença."
+      },
+      {
+        "verse": 9,
+        "text": "Todos os nossos dias passam debaixo do teu furor; vão-se como um murmúrio."
+      },
+      {
+        "verse": 10,
+        "text": "Os anos de nossa vida chegam a setenta, ou a oitenta para os que têm mais vigor; entretanto, são anos difíceis e cheios de sofrimento, pois a vida passa depressa, e nós voamos!"
+      },
+      {
+        "verse": 11,
+        "text": "Quem conhece o poder da tua ira? Pois o teu furor é tão grande quanto o temor que te é devido."
+      },
+      {
+        "verse": 12,
+        "text": "Ensina-nos a contar os nossos dias para que o nosso coração alcance sabedoria."
+      },
+      {
+        "verse": 13,
+        "text": "Volta-te, Senhor! Até quando será assim? Tem compaixão dos teus servos!"
+      },
+      {
+        "verse": 14,
+        "text": "Satisfaze-nos pela manhã com o teu amor leal, e todos os nossos dias cantaremos felizes."
+      },
+      {
+        "verse": 15,
+        "text": "Dá-nos alegria pelo tempo que nos afligiste, pelos anos em que tanto sofremos."
+      },
+      {
+        "verse": 16,
+        "text": "Sejam manifestos os teus feitos aos teus servos, e aos filhos deles o teu esplendor!"
+      },
+      {
+        "verse": 17,
+        "text": "Seja sobre nós a bondade do nosso Deus soberano. Consolida, para nós, a obra de nossas mãos; consolida a obra de nossas mãos!"
+      }
+    ],
+    "WLC:19:90": [
+      {
+        "verse": 1,
+        "text": "תְּפִלָּה לְמֹשֶׁה אִישׁ־הָאֱלֹהִים אֲדֹנָי מָעוֹן אַתָּה הָיִיתָ לָּנוּ בְּדֹר וָדֹר׃"
+      },
+      {
+        "verse": 2,
+        "text": "בְּטֶרֶם הָרִים יֻלָּדוּ וַתְּחוֹלֵל אֶרֶץ וְתֵבֵל וּמֵעוֹלָם עַד־עוֹלָם אַתָּה אֵל׃"
+      },
+      {
+        "verse": 12,
+        "text": "לִמְנוֹת יָמֵינוּ כֵּן הוֹדַע וְנָבִא לְבַב חָכְמָה׃"
+      }
+    ],
+    "NVI:59:2": [
+      {
+        "verse": 14,
+        "text": "De que adianta, meus irmãos, alguém dizer que tem fé, se não tem obras? Acaso a fé pode salvá-lo?"
+      },
+      {
+        "verse": 15,
+        "text": "Se um irmão ou irmã estiver necessitando de roupas e do alimento de cada dia"
+      },
+      {
+        "verse": 16,
+        "text": "e um de vocês lhe disser: 'Vá em paz, aqueça-se e alimente-se até satisfazer-se', sem porém lhe dar nada, de que adianta isso?"
+      },
+      {
+        "verse": 17,
+        "text": "Assim também a fé, por si só, se não for acompanhada de obras, está morta."
+      }
+    ],
+    "SBLGNT:59:2": [
+      {
+        "verse": 14,
+        "text": "Τί τὸ ὄφελος, ἀδελφοί μου, ἐὰν πίστιν λέγῃ τις ἔχειν ἔργα δὲ μὴ ἔχῃ; μὴ δύναται ἡ πίστις σῶσαι αὐτόν;"
+      },
+      {
+        "verse": 17,
+        "text": "οὕτως καὶ ἡ πίστις, ἐὰν μὴ ἔχῃ ἔργα, νεκρά ἐστιν καθ’ ἑαυτήν."
+      }
+    ],
+    "NVI:50:4": [
+      {
+        "verse": 4,
+        "text": "Alegrem-se sempre no Senhor. Novamente direi: alegrem-se!"
+      },
+      {
+        "verse": 5,
+        "text": "Seja a amabilidade de vocês conhecida por todos. Perto está o Senhor."
+      },
+      {
+        "verse": 6,
+        "text": "Não andem ansiosos por coisa alguma, mas em tudo, pela oração e súplicas, e com ação de graças, apresentem seus pedidos a Deus."
+      },
+      {
+        "verse": 7,
+        "text": "E a paz de Deus, que excede todo o entendimento, guardará os seus corações e as suas mentes em Cristo Jesus."
+      }
+    ],
+    "SBLGNT:50:4": [
+      {
+        "verse": 4,
+        "text": "Χαίρετε ἐν κυρίῳ πάντοτε· πάλιν ἐρῶ, χαίρετε."
+      },
+      {
+        "verse": 6,
+        "text": "μηδὲν μεριμνᾶτε, ἀλλ’ ἐν παντὶ τῇ προσευχῇ καὶ τῇ δεήσει μετὰ εὐχαριστίας τὰ αἰτήματα ὑμῶν γνωριζέσθω πρὸς τὸν θεόν."
+      },
+      {
+        "verse": 7,
+        "text": "καὶ ἡ εἰρήνη τοῦ θεοῦ ἡ ὑπερέχουσα πάντα νοῦν φρουρήσει τὰς καρδίας ὑμῶν καὶ τὰ νοήματα ὑμῶν ἐν Χριστῷ Ἰησοῦ."
+      }
+    ]
+  }
+}

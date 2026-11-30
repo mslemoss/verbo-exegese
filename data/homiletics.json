@@ -1,0 +1,306 @@
+{
+  "sources": [
+    {
+      "id": "sibgoiania",
+      "name": "Pr. Leandro B. Peixoto (SIB Goiânia)",
+      "type": "Pregações Expositivas",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/",
+      "desc": "Séries expositivas bíblicas e mensagens reformadas do Pr. Leandro B. Peixoto."
+    },
+    {
+      "id": "ibpaiva",
+      "name": "Igreja Batista do Paiva — Editoriais",
+      "type": "Editoriais & Pastoral",
+      "url": "https://www.igrejabatistadopaiva.com/editoriais",
+      "desc": "Editoriais, reflexões pastorais e ensino da Igreja Batista do Paiva."
+    },
+    {
+      "id": "sitedopastor-ilus",
+      "name": "Site do Pastor — Ilustrações (588+)",
+      "type": "Ilustrações",
+      "url": "https://sitedopastor.com.br/ilustracoes/",
+      "desc": "Acervo temático e alfabético com mais de 588 ilustrações para sermões."
+    },
+    {
+      "id": "sitedopastor-esb",
+      "name": "Site do Pastor — Esboços de Sermão",
+      "type": "Esboços",
+      "url": "https://sitedopastor.com.br/esbocos-de-sermao/",
+      "desc": "Esboços expositivos e temáticos organizados por livro da Bíblia."
+    },
+    {
+      "id": "literarystructure",
+      "name": "Bible Literary Structure (Quiasmos)",
+      "type": "Estrutura Literária",
+      "url": "http://bible.literarystructure.info/bible/",
+      "desc": "Mapeamento de estruturas quiásticas, concêntricas e paralelas por livro e perícope."
+    }
+  ],
+  "literaryStructureSlugs": {
+    "1": "01_Genesis_pericope_e.html",
+    "2": "02_Exodus_pericope_e.html",
+    "3": "03_Leviticus_pericope_e.html",
+    "4": "04_Numbers_pericope_e.html",
+    "5": "05_Deuteronomy_pericope_e.html",
+    "6": "06_Joshua_pericope_e.html",
+    "7": "07_Judges_pericope_e.html",
+    "8": "08_Ruth_pericope_e.html",
+    "9": "09_Samuel_e.html",
+    "10": "09_Samuel_e.html",
+    "11": "11_Kings_e.html",
+    "12": "11_Kings_e.html",
+    "13": "13_Chronicles_e.html",
+    "14": "13_Chronicles_e.html",
+    "15": "15_EzraNehemiah_e.html",
+    "16": "15_EzraNehemiah_e.html",
+    "17": "17_Esther_e.html",
+    "18": "18_Job_e.html",
+    "19": "19_Psalms_e.html",
+    "20": "20_Proverbs_e.html",
+    "21": "21_Ecclesiastes_e.html",
+    "22": "22_SongofSolomon_e.html",
+    "23": "23_Isaiah_e.html",
+    "24": "24_Jeremiah_e.html",
+    "25": "25_Lamentations_e.html",
+    "26": "26_Ezekiel_e.html",
+    "27": "27_Daniel_e.html",
+    "40": "40_Matthew_pericope_e.html",
+    "41": "41_Mark_pericope_e.html",
+    "42": "42_Luke_pericope_e.html",
+    "43": "43_John_pericope_e.html",
+    "44": "44_Acts_pericope_e.html",
+    "45": "45_Romans_pericope_e.html",
+    "46": "46_1Corinthians_pericope_e.html",
+    "47": "47_2Corinthians_pericope_e.html",
+    "48": "48_Galatians_pericope_e.html",
+    "49": "49_Ephesians_pericope_e.html",
+    "50": "50_Philippians_pericope_e.html",
+    "51": "51_Colossians_pericope_e.html",
+    "52": "52_1Thessalonians_pericope_e.html",
+    "53": "53_2Thessalonians_pericope_e.html",
+    "54": "54_1Timothy_pericope_e.html",
+    "55": "55_2Timothy_pericope_e.html",
+    "56": "56_Titus_pericope_e.html",
+    "57": "57_Philemon_pericope_e.html",
+    "58": "58_Hebrews_pericope_e.html",
+    "59": "59_James_pericope_e.html",
+    "60": "60_1Peter_pericope_e.html",
+    "61": "61_2Peter_pericope_e.html",
+    "62": "62_1John_pericope_e.html",
+    "63": "63_2John_pericope_e.html",
+    "64": "64_3John_pericope_e.html",
+    "65": "65_Jude_pericope_e.html",
+    "66": "66_Revelation_pericope_e.html"
+  },
+  "curatedChiasms": {
+    "19:90": {
+      "title": "Estrutura Quiástica & Concêntrica — Salmo 90",
+      "pattern": [
+        "A (v.1-2): A eternidade imutável de Deus, nosso refúgio de geração em geração",
+        "  B (v.3-6): A fugacidade humana diante do tempo divino (pó, vigília, relva)",
+        "    C (v.7-11 — Centro de Tensão): A raiz da brevidade — o pecado humano sob a ira santa de Deus",
+        "  B' (v.12-15): Súplica por sabedoria para contar os dias e alegria proporcional à aflição",
+        "A' (v.16-17): Que a obra e a graça do Senhor permaneçam de geração em geração"
+      ]
+    },
+    "43:1": {
+      "title": "Prólogo Quiástico — João 1:1-18",
+      "pattern": [
+        "A (v.1-2): O Verbo eterno com Deus",
+        "  B (v.3-5): Criação e Vida/Luz nas trevas",
+        "    C (v.6-8): Testemunho de João Batista",
+        "      D (v.9-11): A Luz verdadeira vem aos seus",
+        "        E (v.12-13 — Eixo Central): Adoção soberana — nascidos de Deus pela fé!",
+        "      D' (v.14): O Verbo se fez carne e habitou entre nós",
+        "    C' (v.15): Testemunho de João Batista",
+        "  B' (v.16-17): Graça sobre graça por meio de Jesus Cristo",
+        "A' (v.18): O Filho unigênito no seio do Pai o revelou"
+      ]
+    },
+    "49:2": {
+      "title": "Contraste Redentor — Efésios 2:1-10",
+      "pattern": [
+        "A (v.1-3): Mortos em delitos e pecados, filhos da ira por natureza",
+        "  B (v.4-7 — Virada 'Mas Deus'): Rico em misericórdia, nos vivificou e assentou em Cristo",
+        "A' (v.8-10): Salvos pela graça mediante a fé — feitura de Deus para boas obras"
+      ]
+    },
+    "59:2": {
+      "title": "Estrutura Argumentativa — Tiago 2:14-26",
+      "pattern": [
+        "A (v.14-17): Tese — Fé sem obras é morta em si mesma (ilustração do irmão necessitado)",
+        "  B (v.18-20): Diálogo com o objetor — até os demônios creem e estremecem",
+        "    C (v.21-25): Provas bíblicas complementares — Abraão (patriarca) e Raabe (estrangeira)",
+        "A' (v.26): Conclusão — Assim como o corpo sem espírito é morto, também a fé sem obras é morta"
+      ]
+    },
+    "50:4": {
+      "title": "Caminho para a Paz — Filipenses 4:4-9",
+      "pattern": [
+        "A (v.4-5): Alegria no Senhor e moderação (o Senhor está perto)",
+        "  B (v.6-7): Antídoto à ansiedade — oração, súplica e ações de graças → Paz de Deus guarda o coração",
+        "A' (v.8-9): Disciplina da mente e prática apostólica → O Deus da paz estará convosco"
+      ]
+    }
+  },
+  "leandroPeixotoSeries": [
+    {
+      "books": [
+        1
+      ],
+      "title": "Gênesis — O Livro das Origens / Aliança",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        2
+      ],
+      "title": "Êxodo — A Redenção",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        3
+      ],
+      "title": "Levítico — Santidade ao Senhor",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        4
+      ],
+      "title": "Números — Perseverança na Fé",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        5
+      ],
+      "title": "Deuteronômio — A Instrução do Senhor",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        18
+      ],
+      "title": "A Saga de Jó",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        19
+      ],
+      "title": "Salmo 119 — Lâmpada Para os Pés / Peregrinos (Salmos de Romagem)",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        25
+      ],
+      "title": "Lamentações de Jeremias — Ouse ter Esperança",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        32
+      ],
+      "title": "Jonas — O Profeta Relutante",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        35
+      ],
+      "title": "Habacuque — A Arte de Ter Fé",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        37
+      ],
+      "title": "Ageu — O Segredo do Contentamento",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        43
+      ],
+      "title": "Evangelho de João / A Essência do Evangelho (Jo 3.16)",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        44
+      ],
+      "title": "Atos dos Apóstolos",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        45
+      ],
+      "title": "A Igreja de Cristo em Romanos 16",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        51
+      ],
+      "title": "Meditações em Colossenses",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        57
+      ],
+      "title": "Filemom — A Mensagem do Poder do Amor",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        58
+      ],
+      "title": "Hebreus — A Superioridade de Cristo",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        59
+      ],
+      "title": "Cristianismo Vintage — A Carta de Tiago",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        65
+      ],
+      "title": "Judas — Em Defesa da Fé",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    },
+    {
+      "books": [
+        66
+      ],
+      "title": "Apocalipse — Eis que ele vem",
+      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+    }
+  ],
+  "defaultIllustrations": [
+    {
+      "id": "ilus-1",
+      "title": "O alicerce invisível da casa na rocha",
+      "theme": "Fé & Obediência",
+      "ref": "Mateus 7:24-27",
+      "source": "Acervo Pessoal",
+      "body": "Duas casas podem ter a mesma fachada, pintura e telhado sob o sol; só a tempestade revela quem cavou fundo até a rocha. A diferença não está em ouvir o sermão, mas em praticar a Palavra de Cristo."
+    },
+    {
+      "id": "ilus-2",
+      "title": "O relógio de areia e o valor de cada dia",
+      "theme": "Brevidade da Vida / Sabedoria",
+      "ref": "Salmos 90:12",
+      "source": "Homilética Reformada",
+      "body": "Não sabemos quantos grãos restam na parte superior da ampulheta da nossa vida; contar os nossos dias não é morbidez, mas sabedoria para investir o tempo no que ecoa na eternidade."
+    }
+  ]
+}
