@@ -8,13 +8,6 @@
       "desc": "Séries expositivas bíblicas e mensagens reformadas do Pr. Leandro B. Peixoto."
     },
     {
-      "id": "ibpaiva",
-      "name": "Igreja Batista do Paiva — Editoriais",
-      "type": "Editoriais & Pastoral",
-      "url": "https://www.igrejabatistadopaiva.com/editoriais",
-      "desc": "Editoriais, reflexões pastorais e ensino da Igreja Batista do Paiva."
-    },
-    {
       "id": "sitedopastor-ilus",
       "name": "Site do Pastor — Ilustrações (588+)",
       "type": "Ilustrações",
@@ -148,141 +141,137 @@
       "books": [
         1
       ],
-      "title": "Gênesis — O Livro das Origens / Aliança",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "title": "Gênesis — O Livro das Origens",
+      "url": "https://www.sibgoiania.org/serie/genesis-o-livro-das-origens/"
     },
     {
       "books": [
         2
       ],
       "title": "Êxodo — A Redenção",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
-    },
-    {
-      "books": [
-        3
-      ],
-      "title": "Levítico — Santidade ao Senhor",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
-    },
-    {
-      "books": [
-        4
-      ],
-      "title": "Números — Perseverança na Fé",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/exodo-a-redencao/"
     },
     {
       "books": [
         5
       ],
       "title": "Deuteronômio — A Instrução do Senhor",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/deuteronomio-a-instrucao-do-senhor/"
     },
     {
       "books": [
         18
       ],
       "title": "A Saga de Jó",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/a-saga-de-jo/"
     },
     {
       "books": [
         19
       ],
-      "title": "Salmo 119 — Lâmpada Para os Pés / Peregrinos (Salmos de Romagem)",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "title": "Salmo 119 — Lâmpada Para os Pés e Luz Para o Caminho",
+      "url": "https://www.sibgoiania.org/serie/salmo-119-lampada-para-os-pes-e-luz-para-o-caminho/"
+    },
+    {
+      "books": [
+        19
+      ],
+      "title": "Peregrinos — Uma Jornada à Presença de Deus (Salmos 120–134)",
+      "url": "https://www.sibgoiania.org/serie/peregrinos-uma-jornada-a-presenca-de-deus/"
     },
     {
       "books": [
         25
       ],
       "title": "Lamentações de Jeremias — Ouse ter Esperança",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
-    },
-    {
-      "books": [
-        32
-      ],
-      "title": "Jonas — O Profeta Relutante",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/lamentacoes-de-jeremias-ouse-ter-esperanca/"
     },
     {
       "books": [
         35
       ],
       "title": "Habacuque — A Arte de Ter Fé",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/habacuque-a-arte-de-ter-fe/"
     },
     {
       "books": [
         37
       ],
       "title": "Ageu — O Segredo do Contentamento",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/ageu-o-segredo-do-contentamento/"
     },
     {
       "books": [
         43
       ],
-      "title": "Evangelho de João / A Essência do Evangelho (Jo 3.16)",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "title": "Evangelho de João",
+      "url": "https://www.sibgoiania.org/serie/evangelho-de-joao/"
     },
     {
       "books": [
         44
       ],
       "title": "Atos dos Apóstolos",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/atos-dos-apostolos/"
     },
     {
       "books": [
         45
       ],
       "title": "A Igreja de Cristo em Romanos 16",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/a-igreja-de-cristo-em-romanos-16/"
     },
     {
       "books": [
-        51
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
       ],
-      "title": "Meditações em Colossenses",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "title": "Cartas do Novo Mundo (As 13 Cartas de Paulo)",
+      "url": "https://www.sibgoiania.org/serie/cartas-do-novo-mundo/"
     },
     {
       "books": [
         57
       ],
       "title": "Filemom — A Mensagem do Poder do Amor",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/filemom-a-mensagem-do-poder-do-amor/"
     },
     {
       "books": [
         58
       ],
       "title": "Hebreus — A Superioridade de Cristo",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/hebreus-a-superioridade-de-cristo/"
     },
     {
       "books": [
         59
       ],
       "title": "Cristianismo Vintage — A Carta de Tiago",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
-    },
-    {
-      "books": [
-        65
-      ],
-      "title": "Judas — Em Defesa da Fé",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/cristianismo-vintage-a-carta-de-tiago/"
     },
     {
       "books": [
         66
       ],
       "title": "Apocalipse — Eis que ele vem",
-      "url": "https://www.sibgoiania.org/pr-leandro-b-peixoto/"
+      "url": "https://www.sibgoiania.org/serie/apocalipse-eis-que-ele-vem/"
+    },
+    {
+      "books": [],
+      "title": "Koinonia — Pequenos Grupos",
+      "url": "https://www.sibgoiania.org/serie/koinonia-uma-introducao-a-pratica-dos-pequenos-grupos/"
     }
   ],
   "defaultIllustrations": [
