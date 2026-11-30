@@ -70,90 +70,133 @@
     .orig-word:hover { background-color: rgba(180, 83, 9, 0.22); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
-    /* Mobile & Samsung Galaxy Z Fold Adaptive Layout */
+    /* Galaxy Z Fold & Desktop Layout: Left = Bible, Right = Selected Verse Versions, Bottom = Exegetical Panel */
     body { padding-bottom: env(safe-area-inset-bottom, 0px); }
-    @media (max-width: 659px) {
-      main { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important; }
-      #scripture-container { max-height: none !important; }
-      #inductive-panel-body { max-height: 70dvh !important; }
+    #app-sidebar-panel { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    #fold-versions-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
     }
-    /* Galaxy Z Fold unfolded (660px+) dual-pane side-by-side when panel is open */
-    @media (min-width: 660px) {
-      .fold-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-      .fold-full { grid-column: span 12 / span 12; }
-      .fold-left { grid-column: span 6 / span 6; }
-      .fold-right { grid-column: span 6 / span 6; position: sticky; top: 4.25rem; }
-    }
-    @media (min-width: 1024px) {
-      .fold-left { grid-column: span 7 / span 7; }
-      .fold-right { grid-column: span 5 / span 5; }
-    }
-    /* Native Hinge / Dual-Screen Support for Foldables (Chrome on Galaxy Z Fold) */
-    @media (horizontal-viewport-segments: 2) {
-      .fold-grid.fold-split-active {
-        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
-        column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    #side-versions-col { display: none; }
+    @media (min-width: 540px) {
+      #fold-versions-grid.versions-side-open {
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        gap: 1rem;
       }
-      .fold-grid.fold-split-active .fold-left { grid-column: 1; }
-      .fold-grid.fold-split-active .fold-right { grid-column: 2; }
+      #fold-versions-grid.versions-side-open #reader-col {
+        grid-column: span 7 / span 7 !important;
+      }
+      #fold-versions-grid.versions-side-open #side-versions-col {
+        display: block;
+        grid-column: span 5 / span 5 !important;
+        position: sticky;
+        top: 4.25rem;
+      }
     }
-    .bottom-nav-safe { padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 540px) and (max-width: 900px) {
+      #fold-versions-grid.versions-side-open #reader-col { grid-column: span 6 / span 6 !important; }
+      #fold-versions-grid.versions-side-open #side-versions-col { grid-column: span 6 / span 6 !important; }
+    }
+    @media (horizontal-viewport-segments: 2) {
+      #fold-versions-grid.versions-side-open {
+        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0) !important;
+        column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)) !important;
+      }
+      #fold-versions-grid.versions-side-open #reader-col { grid-column: 1 !important; }
+      #fold-versions-grid.versions-side-open #side-versions-col { grid-column: 2 !important; }
+    }
   </style>
 </head>
 <body class="bg-[#FAF8F5] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation Bar (Minimal, Pages tucked in Sidebar) -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-200 dark:border-slate-800">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebar(true)" aria-label="Abrir menu" title="Menu de páginas" class="p-2 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
         <div class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center shrink-0 shadow-sm">
           <i data-lucide="book-open" class="w-4 h-4"></i>
         </div>
-        <div class="truncate">
+        <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">Verbo &amp; Exegese</h1>
+          <div id="active-page-subtitle" class="text-[10px] font-medium text-amber-700 dark:text-amber-400 leading-none truncate">Estudo Bíblico</div>
         </div>
       </div>
 
-      <nav class="hidden sm:flex items-center gap-1 bg-stone-100 dark:bg-slate-800 p-1 rounded-lg overflow-x-auto">
-        <button id="tab-btn-bible" onclick="switchTab('bible')" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm flex items-center gap-1.5 shrink-0">
-          <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
-          <span>Estudo Bíblico</span>
-        </button>
-        <button id="tab-btn-sermons" onclick="switchTab('sermons')" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0">
-          <i data-lucide="library" class="w-3.5 h-3.5"></i>
-          <span>Pregações</span>
-          <span id="sermon-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold">28</span>
-        </button>
-        <button id="tab-btn-reformed" onclick="switchTab('reformed')" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0">
-          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
-          <span>Teologia &amp; Biblioteca</span>
-        </button>
-        <button id="tab-btn-search" onclick="switchTab('search')" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0">
-          <i data-lucide="search" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">Busca</span>
-        </button>
-      </nav>
-
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="exportBackupJson()" title="Exportar backup dos estudos e pregações" class="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Backup</span>
-        </button>
-        <label title="Restaurar backup JSON" class="hidden md:flex cursor-pointer items-center gap-1 px-2 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">
-          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
-        </label>
-        <button onclick="adjustFontSize(-1)" title="Diminuir fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A-</button>
-        <button onclick="adjustFontSize(1)" title="Aumentar fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A+</button>
-        <button id="btn-pwa-install" onclick="triggerPwaInstall()" title="Instalar aplicativo no dispositivo" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
+        <button id="btn-pwa-install" onclick="triggerPwaInstall()" title="Instalar aplicativo no dispositivo" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
           <span>Instalar</span>
         </button>
+        <button onclick="adjustFontSize(-1)" title="Diminuir fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A-</button>
+        <button onclick="adjustFontSize(1)" title="Aumentar fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A+</button>
         <button id="theme-toggle" onclick="toggleDarkMode()" title="Alternar tema" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Slide-out Navigation Sidebar Drawer -->
+  <div id="app-sidebar" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleSidebar(false)" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
+    <aside id="app-sidebar-panel" class="relative w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 border-r border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between">
+      <div>
+        <div class="px-4 h-14 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-amber-700 text-white flex items-center justify-center">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            </div>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">Verbo &amp; Exegese</span>
+          </div>
+          <button onclick="toggleSidebar(false)" aria-label="Fechar menu" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <nav class="p-3 space-y-1">
+          <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navegação</div>
+          <button id="tab-btn-bible" onclick="switchTab('bible'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center gap-2.5 text-left">
+            <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i>
+            <span>Estudo Bíblico</span>
+          </button>
+          <button id="tab-btn-sermons" onclick="switchTab('sermons'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center justify-between text-left">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="library" class="w-4 h-4 shrink-0"></i>
+              <span>Pregações</span>
+            </span>
+            <span id="sermon-count-badge" class="text-[11px] bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-semibold">28</span>
+          </button>
+          <button id="tab-btn-reformed" onclick="switchTab('reformed'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+            <i data-lucide="scroll-text" class="w-4 h-4 shrink-0"></i>
+            <span>Teologia &amp; Biblioteca</span>
+          </button>
+          <button id="tab-btn-search" onclick="switchTab('search'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+            <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
+            <span>Busca Global</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-stone-200 dark:border-slate-800 space-y-1.5">
+        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ferramentas &amp; Dados</div>
+        <button onclick="exportBackupJson(); toggleSidebar(false);" class="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-amber-700"></i> Exportar Backup (JSON)
+        </button>
+        <label class="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-700"></i> Importar Backup (JSON)
+          <input type="file" accept=".json" onchange="importBackupJson(event); toggleSidebar(false);" class="hidden" />
+        </label>
+        <button onclick="triggerPwaInstall(); toggleSidebar(false);" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white flex items-center gap-2 justify-center mt-1">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Instalar no Dispositivo
+        </button>
+      </div>
+    </aside>
+  </div>
 
   <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4">
@@ -237,62 +280,85 @@
         <div id="custom-kw-chips" class="px-3.5 pb-2 flex flex-wrap gap-1.5 hidden"></div>
       </div>
 
-      <!-- Main Bible + Exegetical/Inductive Study Grid -->
-      <div id="bible-fold-grid" class="fold-grid grid grid-cols-1 gap-4 items-start">
+      <!-- Main Fold Grid: Left = Scripture Reader | Right (Fold/Desktop) = Selected Verse Versions -->
+      <div id="fold-versions-grid" class="versions-side-open">
 
-        <!-- Left/Center: Scripture Reader (full width when panel collapsed, 7 cols when open) -->
-        <div id="reader-col" class="fold-full bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
-          <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/70 dark:bg-slate-800/50">
+        <!-- Left: Scripture Reader -->
+        <div id="reader-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/70 dark:bg-slate-800/50">
             <div>
               <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Salmos 90</h2>
               <p id="reader-subheading" class="text-xs text-slate-500 dark:text-slate-400">Gênero: Poesia / Sabedoria • Antigo Testamento</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="toggleSideVersions()" id="btn-toggle-side-ver" class="hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition">
+                Versões ao lado: ON
+              </button>
               <button onclick="toggleAllOriginals()" id="btn-toggle-all-orig" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition">
                 Mostrar Original ▸
+              </button>
+              <button onclick="toggleScriptureCollapse()" id="btn-collapse-scripture" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
+                Recolher ▴
               </button>
               <span id="api-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">Pronto</span>
             </div>
           </div>
 
-          <div id="scripture-container" class="p-4 sm:p-6 max-h-[72vh] overflow-y-auto space-y-2 text-lg">
+          <div id="scripture-container" class="p-3 sm:p-5 max-h-[56vh] sm:max-h-[60vh] overflow-y-auto space-y-1.5 text-lg">
             <!-- Verses rendered here -->
           </div>
         </div>
 
-        <!-- Right: Exegetical, Commentary, Word Study & Inductive Panel (Collapsible by default) -->
-        <div id="panel-col" class="fold-full bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
-          <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/50 dark:bg-slate-800/60">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button onclick="toggleExegeticalPanel()" class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 hover:underline">
-                <i data-lucide="compass" class="w-4 h-4"></i>
-                <span>Painel Exegético &amp; Indutivo</span>
-                <span id="panel-chevron" class="text-xs ml-0.5">▸</span>
-              </button>
-              <div class="flex items-center gap-1.5">
-                <button onclick="createSermonFromStudy()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium flex items-center gap-1">
-                  <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> Gerar Esboço
-                </button>
-                <button onclick="toggleExegeticalPanel()" id="btn-panel-collapse" class="text-xs px-2 py-1 rounded-lg border border-amber-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">
-                  Expandir ▸
-                </button>
-              </div>
+        <!-- Right (Galaxy Z Fold Unfolded & Desktop): Versions of Selected Verse -->
+        <aside id="side-versions-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/60 dark:bg-slate-800/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Versões do Versículo</div>
+              <h3 id="side-versions-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Salmos 90:1</h3>
             </div>
-            <div id="inductive-panel-tabs" class="hidden flex flex-wrap gap-1 text-[11px] mt-2">
-              <button onclick="switchInductiveTab('obs')" id="ind-tab-obs" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm whitespace-nowrap">1. Observação</button>
-              <button onclick="switchInductiveTab('int')" id="ind-tab-int" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">2. Interpretação</button>
-              <button onclick="switchInductiveTab('app')" id="ind-tab-app" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">3. Aplicação</button>
-              <button onclick="switchInductiveTab('comm')" id="ind-tab-comm" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Comentários</button>
-              <button onclick="switchInductiveTab('xref')" id="ind-tab-xref" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Referências</button>
-              <button onclick="switchInductiveTab('lex')" id="ind-tab-lex" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Léxico / Notas</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="selectVerseForSideVersions(Math.max(1, (state.selectedVerseForComm||1)-1))" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
+              <button onclick="selectVerseForSideVersions((state.selectedVerseForComm||1)+1)" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
             </div>
           </div>
+          <div id="side-versions-body" class="p-3 max-h-[56vh] sm:max-h-[60vh] overflow-y-auto space-y-2 text-sm">
+            <p class="text-xs text-slate-500">Toque em qualquer versículo ao lado para comparar todas as traduções aqui.</p>
+          </div>
+        </aside>
 
-          <div id="inductive-panel-body" class="hidden p-4 max-h-[66vh] overflow-y-auto space-y-4 text-sm">
-            <!-- Dynamic exegetical/inductive content -->
+      </div>
+
+      <!-- Bottom: Exegetical, Commentary, Cross-Refs, Word Study & Inductive Panel (Collapsible by default, below Scripture) -->
+      <div id="panel-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
+        <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/50 dark:bg-slate-800/60">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="toggleExegeticalPanel()" class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 hover:underline">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+              <span>Painel Exegético &amp; Indutivo</span>
+              <span id="panel-chevron" class="text-xs ml-0.5">▸</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="createSermonFromStudy()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium flex items-center gap-1">
+                <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> Gerar Esboço
+              </button>
+              <button onclick="toggleExegeticalPanel()" id="btn-panel-collapse" class="text-xs px-2 py-1 rounded-lg border border-amber-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">
+                Expandir ▸
+              </button>
+            </div>
+          </div>
+          <div id="inductive-panel-tabs" class="hidden flex flex-wrap gap-1 text-[11px] mt-2">
+            <button onclick="switchInductiveTab('obs')" id="ind-tab-obs" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm whitespace-nowrap">1. Observação</button>
+            <button onclick="switchInductiveTab('int')" id="ind-tab-int" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">2. Interpretação</button>
+            <button onclick="switchInductiveTab('app')" id="ind-tab-app" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">3. Aplicação</button>
+            <button onclick="switchInductiveTab('comm')" id="ind-tab-comm" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Comentários</button>
+            <button onclick="switchInductiveTab('xref')" id="ind-tab-xref" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Referências</button>
+            <button onclick="switchInductiveTab('lex')" id="ind-tab-lex" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Léxico / Notas</button>
           </div>
         </div>
 
+        <div id="inductive-panel-body" class="hidden p-4 max-h-[68vh] overflow-y-auto space-y-4 text-sm">
+          <!-- Dynamic exegetical/inductive content -->
+        </div>
       </div>
     </section>
 
@@ -459,28 +525,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Mobile Bottom Navigation Bar (Z Fold Cover Screen & Phones) -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800 bottom-nav-safe">
-    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5 text-[11px] font-medium">
-      <button id="mob-tab-bible" onclick="switchTab('bible')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-amber-800 dark:text-amber-300 font-semibold">
-        <i data-lucide="book-open-check" class="w-4 h-4"></i>
-        <span>Bíblia</span>
-      </button>
-      <button id="mob-tab-sermons" onclick="switchTab('sermons')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
-        <i data-lucide="library" class="w-4 h-4"></i>
-        <span>Pregações</span>
-      </button>
-      <button id="mob-tab-reformed" onclick="switchTab('reformed')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
-        <i data-lucide="scroll-text" class="w-4 h-4"></i>
-        <span>Teologia</span>
-      </button>
-      <button id="mob-tab-search" onclick="switchTab('search')" class="flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400">
-        <i data-lucide="search" class="w-4 h-4"></i>
-        <span>Busca</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
@@ -879,6 +923,9 @@
       showWordSymbols: true,
       controlsExpanded: false,
       panelExpanded: false,
+      sideVersionsOpen: true,
+      scriptureCollapsed: false,
+      sideVersionsCache: {},
       customKeywords: [],
       inductiveTab: "obs",
       reformedSub: "cfbl",
@@ -1167,6 +1214,7 @@
       } else {
         badge.textContent = `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
         renderScripture();
+        renderSideVersionsPanel(state.selectedVerseForComm || 1);
       }
       renderInductivePanel();
     }
@@ -1279,9 +1327,8 @@
       renderScripture();
     }
 
-    function setPanelExpanded(expanded, scrollIntoViewIfMobile = false) {
+    function setPanelExpanded(expanded, scrollIntoView = false) {
       state.panelExpanded = !!expanded;
-      const readerCol = document.getElementById("reader-col");
       const panelCol = document.getElementById("panel-col");
       const tabs = document.getElementById("inductive-panel-tabs");
       const body = document.getElementById("inductive-panel-body");
@@ -1294,28 +1341,111 @@
       if (chev) chev.textContent = state.panelExpanded ? "▾" : "▸";
       if (btnCollapse) btnCollapse.textContent = state.panelExpanded ? "Recolher ▴" : "Expandir ▸";
       if (btnHdr) btnHdr.textContent = state.panelExpanded ? "Ocultar Painel ▴" : "Painel Exegético ▸";
-
-      const foldGrid = document.getElementById("bible-fold-grid");
-      if (readerCol && panelCol) {
-        if (state.panelExpanded) {
-          readerCol.classList.remove("fold-full");
-          readerCol.classList.add("fold-left");
-          panelCol.classList.remove("fold-full");
-          panelCol.classList.add("fold-right");
-          if (foldGrid) foldGrid.classList.add("fold-split-active");
-        } else {
-          readerCol.classList.remove("fold-left");
-          readerCol.classList.add("fold-full");
-          panelCol.classList.remove("fold-right");
-          panelCol.classList.add("fold-full");
-          if (foldGrid) foldGrid.classList.remove("fold-split-active");
-        }
-      }
-      if (state.panelExpanded && scrollIntoViewIfMobile && panelCol && window.innerWidth < 660) {
+      if (state.panelExpanded && scrollIntoView && panelCol) {
         setTimeout(() => panelCol.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       }
     }
 
+    function toggleScriptureCollapse() {
+      state.scriptureCollapsed = !state.scriptureCollapsed;
+      const sc = document.getElementById("scripture-container");
+      const svb = document.getElementById("side-versions-body");
+      const btn = document.getElementById("btn-collapse-scripture");
+      if (sc) sc.classList.toggle("hidden", state.scriptureCollapsed);
+      if (svb) svb.classList.toggle("hidden", state.scriptureCollapsed);
+      if (btn) btn.textContent = state.scriptureCollapsed ? "Expandir ▸" : "Recolher ▴";
+    }
+
+    function toggleSideVersions() {
+      state.sideVersionsOpen = !state.sideVersionsOpen;
+      const grid = document.getElementById("fold-versions-grid");
+      const btn = document.getElementById("btn-toggle-side-ver");
+      if (grid) grid.classList.toggle("versions-side-open", state.sideVersionsOpen);
+      if (btn) {
+        btn.textContent = state.sideVersionsOpen ? "Versões ao lado: ON" : "Versões ao lado: OFF";
+        btn.className = state.sideVersionsOpen
+          ? "hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition"
+          : "hidden sm:inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-medium transition";
+      }
+      if (state.sideVersionsOpen) renderSideVersionsPanel(state.selectedVerseForComm || 1);
+    }
+
+    function selectVerseForSideVersions(verseNum) {
+      const maxV = state.versesPrimary.length || 999;
+      const vNum = Math.min(maxV, Math.max(1, verseNum));
+      state.selectedVerseForComm = vNum;
+      renderSideVersionsPanel(vNum);
+      if (state.inductiveTab === "comm" || state.inductiveTab === "xref") renderInductivePanel();
+    }
+
+    async function renderSideVersionsPanel(verseNum) {
+      const titleEl = document.getElementById("side-versions-title");
+      const body = document.getElementById("side-versions-body");
+      if (!titleEl || !body) return;
+      const book = BOOKS.find(b => b.id === state.bookId);
+      if (!book) return;
+      const vNum = verseNum || state.selectedVerseForComm || 1;
+      titleEl.textContent = `${book.name} ${state.chapter}:${vNum}`;
+
+      const cacheKey = `${state.bookId}:${state.chapter}:${vNum}`;
+      if (state.sideVersionsCache[cacheKey]) {
+        paintSideVersions(body, state.sideVersionsCache[cacheKey]);
+        return;
+      }
+
+      // Show current primary version immediately while fetching others
+      const curV = state.versesPrimary.find(x => x.verse === vNum);
+      body.innerHTML = `
+        ${curV ? `<div class="p-2.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-0.5">${state.ptVersion} (Atual)</div>
+          <div class="scripture-text text-sm leading-relaxed">${stripHtml(curV.text)}</div>
+        </div>` : ""}
+        <div class="py-4 text-center text-xs text-slate-500">Carregando demais versões de ${book.name} ${state.chapter}:${vNum}...</div>
+      `;
+
+      // Priority Portuguese versions + remaining sorted versions (up to 8)
+      const priority = ["ARA", "NAA", "NVI", "NVT", "ACF", "ARC", "NTLH", "KJA"];
+      const availableSlugs = new Set(state.ptVersions.map(v => v.short_name));
+      const picked = [];
+      priority.forEach(s => { if (availableSlugs.has(s)) picked.push(state.ptVersions.find(v => v.short_name === s)); });
+      state.ptVersions.forEach(v => { if (picked.length < 8 && !picked.some(x => x.short_name === v.short_name)) picked.push(v); });
+
+      const list = picked.map(v => ({ slug: v.short_name, label: `${v.short_name} — ${v.full_name}`, isCurrent: v.short_name === state.ptVersion }));
+
+      const results = await Promise.all(list.map(async v => {
+        if (v.isCurrent && curV) return { ...v, text: stripHtml(curV.text) };
+        try {
+          const res = await fetch(`https://bolls.life/get-verse/${encodeURIComponent(v.slug)}/${state.bookId}/${state.chapter}/${vNum}/`);
+          if (!res.ok) return { ...v, text: null };
+          const d = await res.json();
+          return { ...v, text: d && d.text ? stripHtml(d.text) : null };
+        } catch (e) {
+          return { ...v, text: null };
+        }
+      }));
+
+      const valid = results.filter(r => r.text);
+      state.sideVersionsCache[cacheKey] = valid;
+      if ((state.selectedVerseForComm || 1) === vNum) {
+        paintSideVersions(body, valid);
+      }
+    }
+
+    function paintSideVersions(body, items) {
+      if (!items || !items.length) {
+        body.innerHTML = `<p class="text-xs text-slate-500">Comparação online indisponível no momento.</p>`;
+        return;
+      }
+      body.innerHTML = items.map(r => `
+        <div class="p-2.5 rounded-lg border ${r.isCurrent ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"}">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">${r.label}</span>
+            ${r.isCurrent ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-700 text-white font-semibold shrink-0">Ativa</span>` : ""}
+          </div>
+          <div class="scripture-text text-[14px] leading-relaxed text-slate-800 dark:text-slate-100">${r.text}</div>
+        </div>
+      `).join("");
+    }
     function toggleExegeticalPanel() {
       setPanelExpanded(!state.panelExpanded, true);
     }
@@ -1491,7 +1621,8 @@
       state.activeVerseMenu = state.activeVerseMenu === verseNum ? null : verseNum;
       state.selectedVerseForComm = verseNum;
       renderScripture();
-      if (state.inductiveTab === "comm") renderInductivePanel();
+      renderSideVersionsPanel(verseNum);
+      if (state.inductiveTab === "comm" || state.inductiveTab === "xref") renderInductivePanel();
     }
 
     const USFM_BY_BOOK_ID = {
@@ -2095,7 +2226,7 @@
         ` : "";
 
         return `
-          <div onclick="toggleVerseMenu(${v.verse})" class="cursor-pointer p-3 rounded-xl hover:bg-stone-50 dark:hover:bg-slate-800/50 transition border ${hlClass}">
+          <div onclick="toggleVerseMenu(${v.verse})" class="cursor-pointer px-2.5 py-2 rounded-xl hover:bg-stone-50 dark:hover:bg-slate-800/50 transition border ${hlClass}">
             <div class="flex items-start gap-2.5">
               <button onclick="event.stopPropagation(); openVerseCommentary(${v.verse})" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[11px] font-sans font-bold text-amber-800 dark:text-amber-300 hover:border-amber-600 mt-1 select-none shrink-0">${v.verse}</button>
               <div class="flex-1 min-w-0">
@@ -2972,20 +3103,32 @@
     }
 
     // ==================== 18. NAVIGATION & THEME ====================
+    const TAB_LABELS = {
+      bible: "Estudo Bíblico",
+      sermons: "Acervo de Pregações",
+      reformed: "Teologia & Biblioteca",
+      search: "Busca Global"
+    };
+
+    function toggleSidebar(open) {
+      const el = document.getElementById("app-sidebar");
+      if (!el) return;
+      const shouldOpen = typeof open === "boolean" ? open : el.classList.contains("hidden");
+      el.classList.toggle("hidden", !shouldOpen);
+      if (shouldOpen && window.lucide) lucide.createIcons();
+    }
+
     function switchTab(tab) {
+      const sub = document.getElementById("active-page-subtitle");
+      if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
       ["bible", "sermons", "reformed", "search"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (btn) {
+          const isSerm = t === "sermons";
           btn.className = t === tab
-            ? "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm flex items-center gap-1.5 shrink-0"
-            : "px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5 shrink-0";
-        }
-        const mbtn = document.getElementById(`mob-tab-${t}`);
-        if (mbtn) {
-          mbtn.className = t === tab
-            ? "flex flex-col items-center gap-0.5 py-1 rounded-lg text-amber-800 dark:text-amber-300 font-semibold bg-amber-50/70 dark:bg-amber-950/30"
-            : "flex flex-col items-center gap-0.5 py-1 rounded-lg text-slate-500 dark:text-slate-400";
+            ? `w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center ${isSerm ? "justify-between" : "gap-2.5"} text-left`
+            : `w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center ${isSerm ? "justify-between" : "gap-2.5"} text-left`;
         }
       });
     }
