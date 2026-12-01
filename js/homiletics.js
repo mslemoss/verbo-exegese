@@ -139,6 +139,7 @@ function saveNewIllustration() {
   ["ilus-title", "ilus-theme", "ilus-ref", "ilus-source", "ilus-body"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   renderHomileticsView();
   showToast("Ilustração salva no seu banco!");
+  if (typeof authState !== "undefined" && authState.accessToken) saveTextToGoogleDocs(`Ilustração — ${title}`, `Tema: ${theme}\nReferência: ${ref}\nFonte: ${source}\n\n${body}`);
 }
 
 function deleteIllustration(id) {

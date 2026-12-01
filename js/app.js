@@ -28,6 +28,7 @@
       panelExpanded: false,
       sideVersionsOpen: true,
       scriptureCollapsed: false,
+      bookContextCollapsed: false,
       showVersionDiffs: true,
       sideVersionsCache: {},
       customKeywords: [],
@@ -111,6 +112,8 @@
       state.ptVersions = [...DEFAULT_PT_VERSIONS];
       state.origVersions = [...DEFAULT_ORIG_VERSIONS];
       loadIllustrationsState();
+      loadAuthSettings();
+      fetchCommunityPublicSermons();
       loadSavedState();
       populateBookSelect();
       populateChapterSelect();
@@ -451,6 +454,31 @@
       if (state.panelExpanded && scrollIntoView && panelCol) {
         setTimeout(() => panelCol.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       }
+    }
+
+    function renderBookContextBanner(bookId) {
+      const box = document.getElementById("book-context-content");
+      if (!box) return;
+      const ctx = BOOK_CONTEXT && BOOK_CONTEXT[String(bookId)];
+      if (!ctx) { box.innerHTML = ""; return; }
+      if (state.bookContextCollapsed) {
+        box.innerHTML = `<div class="text-[11px] text-amber-900 dark:text-amber-300 font-medium"><strong>Contexto Histórico:</strong> ${ctx.author} • ${ctx.date}</div>`;
+      } else {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
+            <span><strong class="text-amber-900 dark:text-amber-300">Autor:</strong> <span class="text-slate-800 dark:text-slate-200">${ctx.author}</span></span>
+            <span><strong class="text-amber-900 dark:text-amber-300">Ano provável:</strong> <span class="text-slate-800 dark:text-slate-200">${ctx.date}</span></span>
+          </div>
+          <p class="text-[11.5px] text-slate-700 dark:text-slate-300 leading-relaxed"><strong class="text-amber-900 dark:text-amber-300">Contexto da época:</strong> ${ctx.context}</p>
+        `;
+      }
+    }
+
+    function toggleBookContextBanner() {
+      state.bookContextCollapsed = !state.bookContextCollapsed;
+      const btn = document.getElementById("btn-toggle-book-ctx");
+      if (btn) btn.textContent = state.bookContextCollapsed ? "Ver contexto ▸" : "Ocultar ▴";
+      renderBookContextBanner(state.bookId);
     }
 
     function toggleScriptureCollapse() {
@@ -1483,6 +1511,7 @@
               ${s.bookId ? `<button onclick="openBibleAt(${s.bookId}, ${s.chapter || 1})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>` : ""}
               ${s.driveUrl ? `<a href="${s.driveUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>` : ""}
               <button onclick="openSermonModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Editar</button>
+              <button onclick="saveExistingSermonToGDocs('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>
               <button onclick="exportSermonMd('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Exportar .md</button>
             </div>
           </div>
@@ -1536,7 +1565,20 @@
       return { bookId: state.bookId, chapter: state.chapter };
     }
 
-    function saveSermonForm() {
+    async function saveExistingSermonToGDocs(id) {
+      const s = state.sermons.find(x => x.id === id);
+      if (!s) return;
+      const bodyTxt = `Texto-Base: ${s.ref}\nTipo: ${s.type} | Data: ${s.date} | Local: ${s.church}\nVisibilidade: ${(s.visibility||"private")==="public" ? "Pública" : "Privada"}\n\n${s.content}`;
+      const saved = await saveTextToGoogleDocs(s.title, bodyTxt, s.googleDocId || null);
+      if (saved && saved.url) {
+        s.googleDocId = saved.id;
+        if (!s.driveUrl) s.driveUrl = saved.url;
+        persistSermons();
+        selectSermon(s.id);
+      }
+    }
+
+    async function saveSermonForm() {
       const title = document.getElementById("form-sermon-title").value.trim();
       const ref = document.getElementById("form-sermon-ref").value.trim();
       if (!title) { showToast("Informe o título da pregação."); return; }
@@ -1551,6 +1593,8 @@
         date: document.getElementById("form-sermon-date").value.trim(),
         church: document.getElementById("form-sermon-church").value.trim(),
         driveUrl: document.getElementById("form-sermon-url").value.trim(),
+        visibility: document.getElementById("form-sermon-visibility")?.value || "private",
+        authorName: authState.user ? authState.user.name : "Acervo Pessoal",
         content: document.getElementById("form-sermon-body").value
       };
       if (state.editingSermonId) state.sermons = state.sermons.map(x => x.id === state.editingSermonId ? item : x);
@@ -1560,7 +1604,20 @@
       closeSermonModal();
       switchTab("sermons");
       selectSermon(item.id);
-      showToast("Pregação salva no acervo.");
+      const wantGDocs = document.getElementById("form-sermon-sync-gdocs")?.checked;
+      if (item.visibility === "public") syncPublicSermonToCloud(item);
+      if (wantGDocs) {
+        const bodyTxt = `Texto-Base: ${item.ref}\nTipo: ${item.type} | Data: ${item.date} | Local: ${item.church}\nVisibilidade: ${item.visibility === "public" ? "Pública" : "Privada"}\n\n${item.content}`;
+        const savedDoc = await saveTextToGoogleDocs(item.title, bodyTxt, item.googleDocId || null);
+        if (savedDoc && savedDoc.url) {
+          item.googleDocId = savedDoc.id;
+          if (!item.driveUrl) item.driveUrl = savedDoc.url;
+          persistSermons();
+          selectSermon(item.id);
+        }
+      } else {
+        showToast("Pregação salva no acervo.");
+      }
     }
 
     function importSermonFile(evt) {
