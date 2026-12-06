@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v18";
+const CACHE_NAME = "verbo-exegese-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -29,6 +29,7 @@ const APP_SHELL = [
   "./js/liturgy.js",
   "./js/concilio.js",
   "./js/auth-gdocs.js",
+  "./js/offline-bible.js",
   "./js/app.js"
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(APP_SHELL)).then(() => self.skipWaiting())); });
