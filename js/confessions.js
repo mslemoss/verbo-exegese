@@ -38,10 +38,10 @@ function openConfessionFromVerse(confId) {
   state.selectedConfessionId = confId;
   state.reformedSub = "confessions";
   switchTab("reformed");
-  renderReformedView();
+  renderReformedTab();
 }
 
 function selectConfessionStandard(confId) {
   state.selectedConfessionId = confId;
-  renderReformedView();
+  renderReformedTab();
 }

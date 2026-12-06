@@ -120,6 +120,7 @@
       state.origVersions = [...DEFAULT_ORIG_VERSIONS];
       loadIllustrationsState();
       loadAuthSettings();
+      if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
       fetchCommunityPublicSermons();
       loadSavedState();
       populateBookSelect();
@@ -283,6 +284,12 @@
     async function fetchTranslationChapter(slug, bookId, chapter) {
       if (!slug || slug === "NONE") return [];
       const key = `${slug}:${bookId}:${chapter}`;
+      // 1. Check downloaded IndexedDB full-Bible cache first (instant & 100% offline!)
+      if (typeof getOfflineBibleChapter === "function") {
+        const cached = await getOfflineBibleChapter(slug, bookId, chapter);
+        if (Array.isArray(cached) && cached.length > 0) return cached;
+      }
+      // 2. Live fetch from Bolls.life API
       try {
         const res = await fetch(`https://bolls.life/get-text/${encodeURIComponent(slug)}/${bookId}/${chapter}/`);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1171,12 +1178,13 @@
             <!-- 5 Reformed Confessions Cross-Reference for this Verse -->
             ${renderVerseConfessionsHtml(state.bookId, state.chapter, vNum)}
 
-            <!-- Monergism & Ligonier PT Reformed Base -->
+            <!-- Monergism, Ligonier PT & Spurgeon Reformed Base -->
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Base Reformada — Monergism &amp; Ligonier (R.C. Sproul)</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Base Reformada — Ligonier PT, Monergism &amp; Spurgeon</div>
               <div class="flex flex-wrap gap-1.5">
-                <a href="https://pt.ligonier.org/search/?q=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Ligonier PT (${book.name} ${state.chapter}) ↗</a>
-                <a href="https://www.monergism.com/search?keywords=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Monergism (${book.name} ${state.chapter}) ↗</a>
+                <a href="https://pt.ligonier.org/?s=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Ligonier PT (${book.name} ${state.chapter}) ↗</a>
+                <a href="https://www.monergism.com/search?keywords=${encodeURIComponent(getEnBookName(state.bookId) + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Monergism (${getEnBookName(state.bookId)} ${state.chapter}) ↗</a>
+                <a href="https://www.spurgeon.org/resource-library/sermons/?_sf_s=${encodeURIComponent(getEnBookName(state.bookId) + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 text-sky-800 dark:text-sky-300 hover:border-sky-500 font-medium">Spurgeon (${book.name} ${state.chapter}) ↗</a>
               </div>
             </div>
 
@@ -1408,7 +1416,7 @@
         const list = activeConf ? (activeConf.items || []).filter(item =>
           !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
         ) : [];
-        area.innerHTML = `
+        wrap.innerHTML = `
           <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap gap-1.5">
               ${(CONFESSIONS || []).map(c => `
@@ -1420,7 +1428,7 @@
                 <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? activeConf.name : "Confissões Reformadas"}</h3>
                 <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + list.length + " seções/artigos" : ""}</p>
               </div>
-              <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; renderReformedView()" placeholder="Filtrar tema ou artigo..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-60 outline-none" />
+              <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; renderReformedTab()" placeholder="Filtrar tema ou artigo..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-60 outline-none" />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${list.map(item => `
@@ -1775,6 +1783,7 @@
     function switchTab(tab) {
       const sub = document.getElementById("active-page-subtitle");
       if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
+      if (tab === "reformed") renderReformedTab();
       if (tab === "homiletics") renderHomileticsView();
       if (tab === "liturgy") renderLiturgyView();
       if (tab === "concilio") renderConcilioView();

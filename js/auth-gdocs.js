@@ -153,6 +153,13 @@ function renderAccountModal() {
             </div>
             <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
           </div>
+          <div class="pt-2 border-t border-amber-200/70 dark:border-amber-900/60 space-y-1.5">
+            <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-300">Pasta de Pregações no Google Drive</label>
+            <div class="flex gap-1.5">
+              <input id="modal-drive-folder-input" type="url" value="${(u.driveFolderUrl || "").replace(/"/g, "&quot;")}" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+              <button onclick="saveDriveFolderFromModal()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Salvar</button>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 pt-1">
             <button onclick="syncAllUserDataToSheets()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Agora</button>
             <button onclick="saveStudyNotesToGoogleDocs()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
@@ -392,4 +399,12 @@ function renderDriveFolderEmbed() {
   if (status) {
     status.textContent = fid ? "Pasta conectada — visualize e abra seus arquivos diretamente abaixo." : "Cole acima o link da sua pasta do Google Drive (compartilhada como 'Qualquer pessoa com o link') para listar suas pregações aqui.";
   }
+}
+
+async function saveDriveFolderFromModal() {
+  const inp = document.getElementById("modal-drive-folder-input");
+  const mainInp = document.getElementById("user-drive-folder-input");
+  if (inp && mainInp) mainInp.value = inp.value;
+  await saveUserDriveFolder();
+  renderAccountModal();
 }

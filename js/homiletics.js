@@ -1,3 +1,17 @@
+
+const EN_BOOK_NAMES = {
+  1:"Genesis",2:"Exodus",3:"Leviticus",4:"Numbers",5:"Deuteronomy",6:"Joshua",7:"Judges",8:"Ruth",
+  9:"1 Samuel",10:"2 Samuel",11:"1 Kings",12:"2 Kings",13:"1 Chronicles",14:"2 Chronicles",15:"Ezra",16:"Nehemiah",
+  17:"Esther",18:"Job",19:"Psalms",20:"Proverbs",21:"Ecclesiastes",22:"Song of Solomon",23:"Isaiah",24:"Jeremiah",
+  25:"Lamentations",26:"Ezekiel",27:"Daniel",28:"Hosea",29:"Joel",30:"Amos",31:"Obadiah",32:"Jonah",
+  33:"Micah",34:"Nahum",35:"Habakkuk",36:"Zephaniah",37:"Haggai",38:"Zechariah",39:"Malachi",
+  40:"Matthew",41:"Mark",42:"Luke",43:"John",44:"Acts",45:"Romans",46:"1 Corinthians",47:"2 Corinthians",
+  48:"Galatians",49:"Ephesians",50:"Philippians",51:"Colossians",52:"1 Thessalonians",53:"2 Thessalonians",
+  54:"1 Timothy",55:"2 Timothy",56:"Titus",57:"Philemon",58:"Hebrews",59:"James",60:"1 Peter",61:"2 Peter",
+  62:"1 John",63:"2 John",64:"3 John",65:"Jude",66:"Revelation"
+};
+function getEnBookName(bookId) { return EN_BOOK_NAMES[bookId] || "Genesis"; }
+
 // ==================== HOMILETICS, LITERARY STRUCTURE & ILLUSTRATIONS ====================
 function getBookLiteraryStructureUrl(bookId) {
   const slug = HOMILETICS.literaryStructureSlugs && HOMILETICS.literaryStructureSlugs[String(bookId)];
@@ -86,6 +100,21 @@ function renderHomileticsTabHtml(bookId, chapter) {
             ${leandroMatches.map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-semibold text-amber-900 dark:text-amber-300"><span>🎙️ ${s.title}</span><span class="text-[10px] shrink-0">Série ↗</span></a>`).join("")}
           </div>
         ` : `<p class="text-[11px] text-slate-600 dark:text-slate-400">Use a busca acima para localizar mensagens do Pr. Leandro B. Peixoto sobre <strong>${book.name} ${chapter}</strong> direto no site da SIB Goiânia.</p>`}
+      </div>
+
+      <!-- Charles H. Spurgeon — Sermões por Passagem (spurgeon.org/sermons/scripture) -->
+      <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Charles H. Spurgeon — O Príncipe dos Pregadores</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Sermões em ${book.name} ${chapter}</div>
+          </div>
+          <a href="https://www.spurgeon.org/sermons/scripture" target="_blank" rel="noopener" class="text-[11px] font-semibold text-sky-800 dark:text-sky-300 hover:underline shrink-0">Índice Bíblico ↗</a>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <a href="https://www.spurgeon.org/resource-library/sermons/?_sf_s=${encodeURIComponent(getEnBookName(bookId) + ' ' + chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Buscar Sermões de Spurgeon (${book.name} ${chapter}) ↗</a>
+          <a href="https://www.spurgeon.org/sermons/scripture" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md border border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 font-medium">Todos os Sermões por Livro ↗</a>
+        </div>
       </div>
 
       <!-- Site do Pastor: Illustrations & Outlines -->

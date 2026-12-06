@@ -112,15 +112,26 @@ function renderLiturgyView() {
         </div>
         <div class="space-y-1.5 max-h-[62vh] overflow-y-auto pr-1">
           ${hymns.map(h => `
-            <div class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 dark:text-white"><span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 mr-1">${h.hymnal} ${h.num}</span>${h.title}</div>
-                <div class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">${h.theme} • Ref.: ${h.refs}</div>
+            <details class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 group">
+              <summary class="cursor-pointer list-none flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 dark:text-white"><span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 mr-1">${h.hymnal} ${h.num}</span>${h.title}</div>
+                  <div class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">${h.theme} • Ref.: ${h.refs}</div>
+                </div>
+                <span class="text-[10px] font-semibold text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">Ver Letra ▸</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-stone-200/80 dark:border-slate-700 space-y-2">
+                <pre class="font-sans text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-stone-200/70 dark:border-slate-700">${(h.lyrics || "").replace(/</g, "&lt;")}</pre>
+                <button onclick="copyHymnLyrics('${(h.hymnal + ' ' + h.num + ' — ' + h.title).replace(/'/g, "\'")}', this.previousElementSibling.textContent)" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500 font-semibold">Copiar Letra</button>
               </div>
-            </div>
+            </details>
           `).join("") || `<p class="text-xs text-slate-500">Nenhum hino encontrado.</p>`}
         </div>
       </div>
     </div>
   `;
+}
+
+function copyHymnLyrics(title, text) {
+  navigator.clipboard?.writeText(title + "\n\n" + text).then(() => showToast("Letra copiada!")).catch(() => showToast("Selecione e copie a letra."));
 }
