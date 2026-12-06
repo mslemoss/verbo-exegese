@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v17";
+const CACHE_NAME = "verbo-exegese-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
