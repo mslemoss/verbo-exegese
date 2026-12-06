@@ -8,6 +8,13 @@
       "desc": "Séries expositivas bíblicas e mensagens reformadas do Pr. Leandro B. Peixoto."
     },
     {
+      "id": "spurgeon",
+      "name": "Charles H. Spurgeon — Sermões por Escritura",
+      "type": "Sermões Clássicos",
+      "url": "https://www.spurgeon.org/sermons/scripture",
+      "desc": "Mais de 3.500 sermões expositivos de C.H. Spurgeon organizados por livro e versículo."
+    },
+    {
       "id": "sitedopastor-ilus",
       "name": "Site do Pastor — Ilustrações (588+)",
       "type": "Ilustrações",
