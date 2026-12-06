@@ -19,7 +19,7 @@ async function sha256Hex(str) {
 function loadAuthSettings() {
   try {
     const savedCfg = JSON.parse(localStorage.getItem("ve_sheets_cfg") || "{}");
-    authState.sheetsApiUrl = savedCfg.sheetsApiUrl || (APP_CONFIG && APP_CONFIG.sheetsApiUrl) || "";
+    authState.sheetsApiUrl = (APP_CONFIG && APP_CONFIG.sheetsApiUrl) || savedCfg.sheetsApiUrl || "";
     const savedUser = localStorage.getItem("ve_auth_user");
     if (savedUser) authState.user = JSON.parse(savedUser);
   } catch (e) {}
@@ -35,45 +35,70 @@ function saveSheetsConfig() {
   renderAccountModal();
 }
 
+function callSheetsJsonp(payload) {
+  return new Promise((resolve) => {
+    const cbName = "__veSheetsCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    let settled = false;
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({ ok: false, error: "Tempo esgotado ao conectar com a planilha." });
+    }, 15000);
+    window[cbName] = (data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(data || { ok: false, error: "Resposta vazia." });
+    };
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve({ ok: false, error: "Não foi possível conectar ao Apps Script. Confira se a URL termina em /exec e está pública ('Qualquer pessoa')." });
+    };
+    const qs = new URLSearchParams({
+      action: payload.action || "ping",
+      callback: cbName,
+      data: JSON.stringify(payload)
+    });
+    script.src = `${authState.sheetsApiUrl}?${qs.toString()}`;
+    document.head.appendChild(script);
+  });
+}
+
 async function callSheetsApi(payload) {
   if (!authState.sheetsApiUrl) return { ok: false, noConfig: true, error: "Serviço de contas indisponível." };
-  // 1. Try standard CORS-simple POST (no custom headers -> zero preflight, follows Google 302 redirect)
+  const payloadStr = JSON.stringify(payload);
+  // Use JSONP first for lightweight calls (< 6 KB) — 100% immune to Apps Script CORS & 302 redirects!
+  if (payloadStr.length < 6000) {
+    const jsonpRes = await callSheetsJsonp(payload);
+    if (jsonpRes && (jsonpRes.ok || (jsonpRes.error && !jsonpRes.error.includes("Não foi possível conectar")))) {
+      return jsonpRes;
+    }
+  }
+  // Fallback to CORS-simple POST for large payloads (full study notes / long sermons)
   try {
     const res = await fetch(authState.sheetsApiUrl, {
       method: "POST",
       mode: "cors",
       credentials: "omit",
       redirect: "follow",
-      body: JSON.stringify(payload)
+      body: payloadStr
     });
     const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (parseErr) {
-      if (text.includes("accounts.google.com") || text.includes("Sign in") || text.includes("Fazer login")) {
-        return { ok: false, error: "O Apps Script precisa estar implantado como 'Quem pode acessar: Qualquer pessoa'." };
-      }
-      return { ok: false, error: "Resposta inesperada do servidor. Verifique a implantação do Apps Script." };
-    }
+    return JSON.parse(text);
   } catch (e) {
-    // 2. Fallback via GET query string for lightweight actions (register / login / save_drive_folder)
-    if (["register", "login", "save_drive_folder"].includes(payload.action)) {
-      try {
-        const qs = new URLSearchParams({ action: payload.action, data: JSON.stringify(payload) });
-        const res2 = await fetch(`${authState.sheetsApiUrl}?${qs.toString()}`, {
-          method: "GET",
-          mode: "cors",
-          credentials: "omit",
-          redirect: "follow"
-        });
-        const text2 = await res2.text();
-        return JSON.parse(text2);
-      } catch (e2) {}
-    }
-    return { ok: false, error: "Erro de conexão com o servidor de contas. Verifique se o Apps Script foi implantado como 'Qualquer pessoa'." };
+    return { ok: false, error: "Erro de conexão com o servidor de contas. Verifique se o Apps Script foi implantado como App da Web (/exec) para 'Qualquer pessoa'." };
   }
 }
-
 function renderAuthHeaderBadge() {
   const btn = document.getElementById("btn-auth-account");
   const sideLbl = document.getElementById("sidebar-user-status");
