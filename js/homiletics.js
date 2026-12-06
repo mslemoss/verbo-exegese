@@ -19,39 +19,43 @@ function searchSiteDoPastor(query) {
 function renderStructureTabHtml(bookId, chapter) {
   const book = BOOKS.find(b => b.id === bookId);
   if (!book) return "";
-  const chiasm = HOMILETICS.curatedChiasms && HOMILETICS.curatedChiasms[`${bookId}:${chapter}`];
-  const litUrl = getBookLiteraryStructureUrl(bookId);
+  const bookStruct = LITERARY_STRUCTURES.books && LITERARY_STRUCTURES.books[String(bookId)];
+  const chStruct = LITERARY_STRUCTURES.chapters && LITERARY_STRUCTURES.chapters[`${bookId}:${chapter}`];
   const notes = getNoteData();
 
   return `
     <div class="space-y-3">
-      <div class="p-3 rounded-lg bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 flex items-center justify-between gap-2">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Estrutura Literária &amp; Quiasmos</div>
-          <div class="text-sm font-bold text-slate-900 dark:text-white">${book.name} ${chapter}</div>
-        </div>
-        <a href="${litUrl}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold shrink-0">Abrir no Bible Literary Structure ↗</a>
+      <div class="p-3 rounded-lg bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Banco Interno de Estrutura Literária &amp; Quiasmos</div>
+        <div class="text-sm font-bold text-slate-900 dark:text-white">${bookStruct ? bookStruct.title : book.name}</div>
+        ${bookStruct ? `<div class="text-[11px] text-sky-800 dark:text-sky-300 font-medium mt-0.5">${bookStruct.type}</div>` : ""}
       </div>
 
-      ${chiasm ? `
+      ${chStruct ? `
+        <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 space-y-1.5">
+          <div class="text-xs font-bold text-amber-900 dark:text-amber-300">Quiasmo / Estrutura de ${book.name} ${chapter}: ${chStruct.title}</div>
+          <pre class="font-sans text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-white/80 dark:bg-slate-900/70 p-2.5 rounded-lg border border-amber-200/70 dark:border-amber-900/60">${chStruct.pattern.join("\n")}</pre>
+        </div>
+      ` : ""}
+
+      ${bookStruct ? `
         <div class="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 space-y-2">
-          <div class="text-xs font-bold text-amber-800 dark:text-amber-300">${chiasm.title}</div>
-          <pre class="font-sans text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-stone-50 dark:bg-slate-900/70 p-2.5 rounded-lg border border-stone-200/70 dark:border-slate-700">${chiasm.pattern.join("\n")}</pre>
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Macroestrutura Completa de ${book.name}</div>
+          <div class="space-y-1.5">
+            ${bookStruct.sections.map(sec => `
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-900/70 border border-stone-200/70 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">${sec}</div>
+            `).join("")}
+          </div>
         </div>
-      ` : `
-        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Use o botão acima para consultar os quiasmos, estruturas concêntricas e divisões de perícopes de <strong>${book.name}</strong> diretamente no <em>Bible Literary Structure</em> e registre abaixo a estrutura do capítulo.
-        </div>
-      `}
+      ` : ""}
 
       <div>
-        <label class="block text-xs font-bold mb-1">Anotação de Estrutura / Quiasmo (${book.name} ${chapter})</label>
-        <textarea oninput="saveNoteField('structure', this.value)" rows="4" placeholder="A (v.1-2)...&#10;  B (v.3-5)...&#10;A' (v.6-8)..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(notes.structure || "").replace(/</g, "&lt;")}</textarea>
+        <label class="block text-xs font-bold mb-1">Sua Anotação de Estrutura / Quiasmo (${book.name} ${chapter})</label>
+        <textarea oninput="saveNoteField('structure', this.value)" rows="3" placeholder="A (v.1-2)...&#10;  B (v.3-5)...&#10;A' (v.6-8)..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(notes.structure || "").replace(/</g, "&lt;")}</textarea>
       </div>
     </div>
   `;
 }
-
 function renderHomileticsTabHtml(bookId, chapter) {
   const book = BOOKS.find(b => b.id === bookId);
   if (!book) return "";

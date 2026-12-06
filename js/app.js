@@ -14,8 +14,8 @@
 
     // ==================== 9. APP STATE ====================
     let state = {
-      bookId: 19,
-      chapter: 90,
+      bookId: 1,
+      chapter: 1,
       ptVersion: "ARA",
       parallelVersion: "WLC",
       ptVersions: [],
@@ -34,6 +34,13 @@
       customKeywords: [],
       inductiveTab: "obs",
       reformedSub: "cfbl",
+      selectedConfessionId: "cfbl1689",
+      selectedLiturgyTheme: "",
+      hymnFilter: "",
+      hymnalFilter: "ALL",
+      concilioCat: "conversao",
+      concilioFilter: "",
+      concilioQuizMode: false,
       cfblFilter: "",
       libFilter: "",
       selectedVerseForComm: 1,
@@ -326,6 +333,7 @@
       } else {
         badge.textContent = `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
         renderScripture();
+        renderMeasuresBanner(state.versesPrimary);
         renderSideVersionsPanel(state.selectedVerseForComm || 1);
       }
       renderInductivePanel();
@@ -1160,6 +1168,18 @@
               </div>
             </div>
 
+            <!-- 5 Reformed Confessions Cross-Reference for this Verse -->
+            ${renderVerseConfessionsHtml(state.bookId, state.chapter, vNum)}
+
+            <!-- Monergism & Ligonier PT Reformed Base -->
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Base Reformada — Monergism &amp; Ligonier (R.C. Sproul)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <a href="https://pt.ligonier.org/search/?q=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Ligonier PT (${book.name} ${state.chapter}) ↗</a>
+                <a href="https://www.monergism.com/search?keywords=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Monergism (${book.name} ${state.chapter}) ↗</a>
+              </div>
+            </div>
+
             <!-- Personal Exegetical Commentary Note for this verse -->
             <div>
               <label class="block text-xs font-bold mb-1">Sua Nota Exegética para ${book.name} ${state.chapter}:${vNum}</label>
@@ -1382,22 +1402,33 @@
 
     function renderReformedTab() {
       const wrap = document.getElementById("reformed-content-area");
-      if (state.reformedSub === "cfbl") {
+      if (state.reformedSub === "cfbl" || state.reformedSub === "confessions") {
+        const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
         const q = state.cfblFilter.toLowerCase();
-        const items = CFBL_1689.filter(c => !q || c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q) || String(c.cap) === q);
-        wrap.innerHTML = `
-          <div class="space-y-3">
-            <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; renderReformedTab()" placeholder="Filtrar capítulos da Confissão de Fé Batista de Londres de 1689 (ex: pacto, igreja, batismo, justificação)..." class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${items.map(c => `
-                <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col justify-between gap-2.5">
-                  <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Capítulo ${c.cap} • CFBL 1689</span>
-                    <h4 class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${c.title}</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${c.summary}</p>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100 dark:border-slate-800">
-                    ${c.refs.map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[11px] px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 font-semibold hover:bg-amber-100">${r.label}</button>`).join("")}
+        const list = activeConf ? (activeConf.items || []).filter(item =>
+          !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
+        ) : [];
+        area.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${(CONFESSIONS || []).map(c => `
+                <button onclick="selectConfessionStandard('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${c.short} (${c.year})</button>
+              `).join("")}
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-stone-200 dark:border-slate-800">
+              <div>
+                <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? activeConf.name : "Confissões Reformadas"}</h3>
+                <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + list.length + " seções/artigos" : ""}</p>
+              </div>
+              <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; renderReformedView()" placeholder="Filtrar tema ou artigo..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-60 outline-none" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${list.map(item => `
+                <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-1.5">
+                  <div class="text-xs font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1">${item.code}</span> ${item.title}</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${item.summary}</p>
+                  <div class="flex flex-wrap gap-1 pt-0.5">
+                    ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
                   </div>
                 </div>
               `).join("")}
@@ -1728,6 +1759,8 @@
       sermons: "Acervo de Pregações",
       reformed: "Teologia & Biblioteca",
       homiletics: "Estrutura & Homilética",
+      liturgy: "Liturgia & Hinários",
+      concilio: "Concílio Batista",
       search: "Busca Global"
     };
 
@@ -1743,7 +1776,9 @@
       const sub = document.getElementById("active-page-subtitle");
       if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
       if (tab === "homiletics") renderHomileticsView();
-      ["bible", "sermons", "reformed", "homiletics", "search"].forEach(t => {
+      if (tab === "liturgy") renderLiturgyView();
+      if (tab === "concilio") renderConcilioView();
+      ["bible", "sermons", "reformed", "homiletics", "liturgy", "concilio", "search"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (btn) {

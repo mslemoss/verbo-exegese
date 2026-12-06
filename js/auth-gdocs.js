@@ -1,38 +1,52 @@
-// ==================== AUTH (GOOGLE SIGN-IN / LOCAL) & GOOGLE DOCS SYNC ====================
+// ==================== GOOGLE SHEETS AUTH (LOGIN/SENHA) + USER DATA + GOOGLE DOCS ====================
 const authState = {
-  user: null,          // { id, name, email, picture, mode: 'google' | 'local' }
-  accessToken: null,
-  tokenExpiry: 0,
-  driveFolderId: null,
-  googleClientId: "",
-  firebaseProjectId: "",
-  firebaseApiKey: ""
+  user: null, // { email, name, driveFolderUrl, mode: 'sheets' | 'local' }
+  sheetsApiUrl: "",
+  authTab: "login"
 };
+
+async function sha256Hex(str) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+    return "fallback_" + Math.abs(h).toString(16);
+  }
+}
 
 function loadAuthSettings() {
   try {
-    const savedCfg = JSON.parse(localStorage.getItem("ve_cloud_cfg") || "{}");
-    authState.googleClientId = savedCfg.googleClientId || (APP_CONFIG && APP_CONFIG.googleClientId) || "";
-    authState.firebaseProjectId = savedCfg.firebaseProjectId || (APP_CONFIG && APP_CONFIG.firebaseConfig && APP_CONFIG.firebaseConfig.projectId) || "";
-    authState.firebaseApiKey = savedCfg.firebaseApiKey || (APP_CONFIG && APP_CONFIG.firebaseConfig && APP_CONFIG.firebaseConfig.apiKey) || "";
+    const savedCfg = JSON.parse(localStorage.getItem("ve_sheets_cfg") || "{}");
+    authState.sheetsApiUrl = savedCfg.sheetsApiUrl || (APP_CONFIG && APP_CONFIG.sheetsApiUrl) || "";
     const savedUser = localStorage.getItem("ve_auth_user");
     if (savedUser) authState.user = JSON.parse(savedUser);
   } catch (e) {}
   renderAuthHeaderBadge();
+  renderDriveFolderEmbed();
 }
 
-function saveCloudSettings() {
-  const gcid = (document.getElementById("cfg-google-client-id")?.value || "").trim();
-  const fbProj = (document.getElementById("cfg-fb-project")?.value || "").trim();
-  const fbKey = (document.getElementById("cfg-fb-key")?.value || "").trim();
-  authState.googleClientId = gcid;
-  authState.firebaseProjectId = fbProj;
-  authState.firebaseApiKey = fbKey;
-  try {
-    localStorage.setItem("ve_cloud_cfg", JSON.stringify({ googleClientId: gcid, firebaseProjectId: fbProj, firebaseApiKey: fbKey }));
-  } catch (e) {}
-  showToast("Configurações de conta e Google Docs salvas!");
+function saveSheetsConfig() {
+  const url = (document.getElementById("cfg-sheets-url")?.value || "").trim();
+  authState.sheetsApiUrl = url;
+  try { localStorage.setItem("ve_sheets_cfg", JSON.stringify({ sheetsApiUrl: url })); } catch (e) {}
+  showToast("URL do Google Sheets (Apps Script) salva!");
   renderAccountModal();
+}
+
+async function callSheetsApi(payload) {
+  if (!authState.sheetsApiUrl) return { ok: false, noConfig: true, error: "URL do Google Sheets não configurada." };
+  try {
+    const res = await fetch(authState.sheetsApiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: "Erro de conexão com o Google Sheets." };
+  }
 }
 
 function renderAuthHeaderBadge() {
@@ -41,17 +55,15 @@ function renderAuthHeaderBadge() {
   if (btn) {
     if (authState.user) {
       const first = (authState.user.name || "Usuário").split(" ")[0];
-      btn.innerHTML = authState.user.picture
-        ? `<img src="${authState.user.picture}" alt="" class="w-4 h-4 rounded-full" /><span class="hidden sm:inline max-w-[85px] truncate">${first}</span>`
-        : `<span class="w-4 h-4 rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${first.charAt(0).toUpperCase()}</span><span class="hidden sm:inline max-w-[85px] truncate">${first}</span>`;
+      btn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${first.charAt(0).toUpperCase()}</span><span class="hidden sm:inline max-w-[90px] truncate">${first}</span>`;
     } else {
       btn.innerHTML = `<i data-lucide="user-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Entrar</span>`;
     }
   }
   if (sideLbl) {
     sideLbl.textContent = authState.user
-      ? `${authState.user.name} (${authState.user.mode === "google" ? "Google Docs ativo" : "Conta Local"})`
-      : "Entrar / Conectar Google Docs";
+      ? `${authState.user.name} (${authState.user.mode === "sheets" ? "Google Sheets" : "Local"})`
+      : "Entrar / Cadastrar (Sheets)";
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -66,223 +78,174 @@ function closeAccountModal() {
   document.getElementById("account-modal").classList.add("hidden");
 }
 
+function switchAuthModalTab(t) {
+  authState.authTab = t;
+  renderAccountModal();
+}
+
 function renderAccountModal() {
   const body = document.getElementById("account-modal-body");
   if (!body) return;
   const u = authState.user;
-  const hasGcid = !!authState.googleClientId;
-  const hasToken = !!authState.accessToken && Date.now() < authState.tokenExpiry;
+  const hasSheets = !!authState.sheetsApiUrl;
 
   body.innerHTML = `
     <div class="space-y-4">
       ${u ? `
-        <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${u.picture ? `<img src="${u.picture}" class="w-10 h-10 rounded-full border border-amber-400" />` : `<div class="w-10 h-10 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center">${(u.name||"U").charAt(0).toUpperCase()}</div>`}
-            <div class="min-w-0">
-              <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${u.name}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email || "Perfil Local"} • ${hasToken ? "🟢 Google Docs conectado" : (u.mode === "google" ? "Clique em Reconectar Docs" : "Modo Local")}</div>
+        <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center shrink-0">${(u.name||"U").charAt(0).toUpperCase()}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${u.name}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email || "Perfil Local"} • ${u.mode === "sheets" ? "🟢 Sincronizado no Google Sheets" : "Modo Local"}</div>
+              </div>
             </div>
+            <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
           </div>
-          <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="syncAllUserDataToSheets()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Dados no Sheets</button>
+            <button onclick="saveStudyNotesToGoogleDocs()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
+          </div>
         </div>
       ` : `
         <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-3">
-          <div class="text-xs font-bold text-slate-900 dark:text-white">Entrar na sua conta</div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Entre com o Google para gravar suas pregações, pensamentos e anotações automaticamente no seu <strong>Google Docs</strong>, ou crie um perfil local rápido para identificar suas pregações.</p>
-          <button onclick="loginWithGoogle()" class="w-full py-2.5 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
-            <span>Entrar com Google (Gravar no Google Docs)</span>
-          </button>
-          <div class="border-t border-stone-200 dark:border-slate-700 pt-2.5 space-y-2">
-            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Ou entrar com perfil rápido (sem configurar API ainda):</div>
-            <div class="flex gap-1.5">
-              <input id="local-login-name" type="text" placeholder="Seu nome (ex: Matheus Lemos)" class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
-              <button onclick="loginLocalUser()" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold">Entrar</button>
-            </div>
+          <div class="flex gap-1 bg-stone-200/70 dark:bg-slate-900 p-1 rounded-lg text-xs font-semibold">
+            <button onclick="switchAuthModalTab('login')" class="flex-1 py-1.5 rounded-md ${authState.authTab==='login'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Entrar</button>
+            <button onclick="switchAuthModalTab('register')" class="flex-1 py-1.5 rounded-md ${authState.authTab==='register'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Criar Conta</button>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            ${authState.authTab === "register" ? `<input id="auth-name" type="text" placeholder="Seu nome completo" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />` : ""}
+            <input id="auth-email" type="email" placeholder="Seu e-mail" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />
+            <input id="auth-password" type="password" placeholder="Sua senha" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />
+            ${authState.authTab === "register" ? `<input id="auth-drive-folder" type="url" placeholder="Link da sua pasta de pregações no Drive (opcional)" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />` : ""}
+            <button onclick="${authState.authTab==='login'?'submitLogin()':'submitRegister()'}" class="w-full py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold shadow-sm">
+              ${authState.authTab === "login" ? "Entrar com E-mail e Senha" : "Criar Conta no Google Sheets"}
+            </button>
+            <p class="text-[10px] text-slate-500 text-center">${hasSheets ? "🟢 Conectado à sua planilha Google Sheets." : "Sem planilha configurada ainda? O cadastro funciona localmente neste aparelho e sincroniza assim que você colar a URL do Apps Script abaixo."}</p>
           </div>
         </div>
       `}
 
-      ${u && !hasToken && hasGcid ? `
-        <button onclick="loginWithGoogle()" class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Autorizar Gravação no Google Docs</button>
-      ` : ""}
-
-      <details class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60" ${!hasGcid ? "open" : ""}>
-        <summary class="text-xs font-bold text-amber-800 dark:text-amber-300 cursor-pointer">Configurar Google Docs (OAuth Client ID) &amp; Comunidade Pública</summary>
-        <div class="mt-2.5 space-y-2.5 text-xs">
+      <details class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60" ${!hasSheets ? "open" : ""}>
+        <summary class="text-xs font-bold text-amber-800 dark:text-amber-300 cursor-pointer">Configurar Planilha Google Sheets (Login + Dados + Google Docs)</summary>
+        <div class="mt-2.5 space-y-2 text-xs">
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            Para gravar diretamente no <strong>Google Docs</strong> no seu domínio GitHub Pages, crie um <em>OAuth Client ID (Aplicativo da Web)</em> gratuito no Google Cloud Console ativando a <strong>Google Drive API</strong> e adicione <code>${location.origin}</code> em <em>Origens JavaScript autorizadas</em>.
+            Abra sua <a href="https://docs.google.com/spreadsheets/d/15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito/edit?usp=sharing" target="_blank" rel="noopener" class="underline text-amber-700 dark:text-amber-300 font-semibold">Planilha do Verbo &amp; Exegese ↗</a>, vá em <strong>Extensões &gt; Apps Script</strong>, cole o arquivo <code>google-apps-script/Code.gs</code> que veio no ZIP e clique em <strong>Implantar &gt; Nova implantação &gt; App da Web (Qualquer pessoa)</strong>. Cole a URL gerada abaixo (ou salve em <code>data/config.json</code>):
           </p>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Google OAuth Client ID</label>
-            <input id="cfg-google-client-id" type="text" value="${authState.googleClientId.replace(/"/g, "&quot;")}" placeholder="xxxx.apps.googleusercontent.com" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Firebase Project ID (opcional — feed público)</label>
-              <input id="cfg-fb-project" type="text" value="${authState.firebaseProjectId.replace(/"/g, "&quot;")}" placeholder="meu-verbo-exegese" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Firebase Web API Key (opcional)</label>
-              <input id="cfg-fb-key" type="text" value="${authState.firebaseApiKey.replace(/"/g, "&quot;")}" placeholder="AIzaSy..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
-            </div>
-          </div>
-          <button onclick="saveCloudSettings()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Configurações</button>
+          <input id="cfg-sheets-url" type="url" value="${authState.sheetsApiUrl.replace(/"/g, "&quot;")}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none" />
+          <button onclick="saveSheetsConfig()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar URL do Google Sheets</button>
         </div>
       </details>
     </div>
   `;
 }
 
-function loginLocalUser() {
-  const name = (document.getElementById("local-login-name")?.value || "").trim();
-  if (!name) { showToast("Digite seu nome para entrar."); return; }
-  authState.user = { id: "local-" + Date.now(), name, email: "", picture: "", mode: "local" };
-  try { localStorage.setItem("ve_auth_user", JSON.stringify(authState.user)); } catch (e) {}
+async function submitRegister() {
+  const name = (document.getElementById("auth-name")?.value || "").trim();
+  const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
+  const pass = document.getElementById("auth-password")?.value || "";
+  const driveFolderUrl = (document.getElementById("auth-drive-folder")?.value || "").trim();
+  if (!name || !email || pass.length < 4) { showToast("Preencha nome, e-mail e senha (mín. 4 caracteres)."); return; }
+  const passwordHash = await sha256Hex(email + ":" + pass);
+
+  if (authState.sheetsApiUrl) {
+    showToast("Criando conta no Google Sheets...");
+    const resp = await callSheetsApi({ action: "register", name, email, passwordHash, driveFolderUrl });
+    if (!resp.ok) { showToast(resp.error || "Erro ao cadastrar."); return; }
+    authState.user = { email, name, driveFolderUrl, mode: "sheets" };
+  } else {
+    const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
+    locals[email] = { email, name, passwordHash, driveFolderUrl };
+    localStorage.setItem("ve_local_users", JSON.stringify(locals));
+    authState.user = { email, name, driveFolderUrl, mode: "local" };
+  }
+  localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
   renderAuthHeaderBadge();
   renderAccountModal();
+  renderDriveFolderEmbed();
+  showToast(`Conta criada! Bem-vindo, ${name}.`);
+}
+
+async function submitLogin() {
+  const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
+  const pass = document.getElementById("auth-password")?.value || "";
+  if (!email || !pass) { showToast("Informe e-mail e senha."); return; }
+  const passwordHash = await sha256Hex(email + ":" + pass);
+
+  if (authState.sheetsApiUrl) {
+    showToast("Validando login no Google Sheets...");
+    const resp = await callSheetsApi({ action: "login", email, passwordHash });
+    if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
+    authState.user = { ...resp.user, mode: "sheets" };
+    if (resp.userData) {
+      if (resp.userData.studyNotes) { state.studyNotes = { ...state.studyNotes, ...resp.userData.studyNotes }; persistNotes(); }
+      if (resp.userData.verseMarks) { state.verseMarks = { ...state.verseMarks, ...resp.userData.verseMarks }; persistMarks(); }
+      if (resp.userData.illustrations && resp.userData.illustrations.length) { state.illustrations = resp.userData.illustrations; persistIllustrations(); }
+    }
+    if (resp.sermons && resp.sermons.length) {
+      resp.sermons.forEach(s => { if (!state.sermons.some(x => x.id === s.id)) state.sermons.unshift(s); });
+      persistSermons();
+    }
+  } else {
+    const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
+    const u = locals[email];
+    if (!u || u.passwordHash !== passwordHash) { showToast("Conta local não encontrada ou senha incorreta."); return; }
+    authState.user = { email: u.email, name: u.name, driveFolderUrl: u.driveFolderUrl || "", mode: "local" };
+  }
+  localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+  renderAuthHeaderBadge();
+  renderAccountModal();
+  renderDriveFolderEmbed();
   renderSermons();
-  showToast(`Bem-vindo, ${name}!`);
+  renderScripture();
+  renderInductivePanel();
+  showToast(`Bem-vindo de volta, ${authState.user.name}!`);
 }
 
 function logoutUser() {
   authState.user = null;
-  authState.accessToken = null;
-  authState.tokenExpiry = 0;
   try { localStorage.removeItem("ve_auth_user"); } catch (e) {}
   renderAuthHeaderBadge();
   renderAccountModal();
-  renderSermons();
+  renderDriveFolderEmbed();
   showToast("Você saiu da conta.");
 }
 
-function loadGisScript() {
-  return new Promise((resolve, reject) => {
-    if (window.google && window.google.accounts && window.google.accounts.oauth2) { resolve(); return; }
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Falha ao carregar Google Identity Services"));
-    document.head.appendChild(s);
-  });
-}
-
-async function loginWithGoogle() {
-  if (!authState.googleClientId) {
-    showToast("Cole seu Google OAuth Client ID abaixo para ativar o login com Google Docs.");
+async function syncAllUserDataToSheets() {
+  if (!authState.user || !authState.sheetsApiUrl) {
+    showToast("Configure a URL do Google Sheets e faça login para sincronizar na nuvem.");
     return;
   }
-  try {
-    await loadGisScript();
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: authState.googleClientId,
-      scope: "openid profile email https://www.googleapis.com/auth/drive.file",
-      callback: async (resp) => {
-        if (resp.error) { showToast("Login Google cancelado ou bloqueado."); return; }
-        authState.accessToken = resp.access_token;
-        authState.tokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
-        try {
-          const uRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-            headers: { Authorization: `Bearer ${authState.accessToken}` }
-          });
-          const info = await uRes.json();
-          authState.user = {
-            id: info.sub || "google-user",
-            name: info.name || info.email || "Usuário Google",
-            email: info.email || "",
-            picture: info.picture || "",
-            mode: "google"
-          };
-          localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
-        } catch (e) {}
-        renderAuthHeaderBadge();
-        renderAccountModal();
-        renderSermons();
-        showToast("Conectado ao Google Docs com sucesso!");
-      }
-    });
-    tokenClient.requestAccessToken({ prompt: "consent" });
-  } catch (e) {
-    showToast("Não foi possível iniciar o login com Google.");
-  }
+  const resp = await callSheetsApi({
+    action: "save_user_data",
+    email: authState.user.email,
+    studyNotes: state.studyNotes,
+    verseMarks: state.verseMarks,
+    illustrations: state.illustrations
+  });
+  showToast(resp.ok ? "Anotações, marcações e ilustrações salvas no Google Sheets!" : (resp.error || "Erro ao sincronizar."));
 }
 
-async function ensureVerboDriveFolder() {
-  if (authState.driveFolderId) return authState.driveFolderId;
-  const q = encodeURIComponent("name='Verbo & Exegese' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-  const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-    headers: { Authorization: `Bearer ${authState.accessToken}` }
-  });
-  const sData = await searchRes.json();
-  if (sData.files && sData.files.length) {
-    authState.driveFolderId = sData.files[0].id;
-    return authState.driveFolderId;
-  }
-  const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${authState.accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "Verbo & Exegese", mimeType: "application/vnd.google-apps.folder" })
-  });
-  const created = await createRes.json();
-  authState.driveFolderId = created.id;
-  return authState.driveFolderId;
-}
-
-async function saveTextToGoogleDocs(title, bodyText, existingDocId = null) {
-  if (!authState.accessToken || Date.now() >= authState.tokenExpiry) {
-    if (authState.googleClientId) {
-      showToast("Conecte sua conta Google para gravar no Google Docs...");
-      openAccountModal();
-      return null;
+async function saveTextToGoogleDocs(title, bodyText) {
+  if (authState.sheetsApiUrl) {
+    showToast("Gravando documento no Google Docs...");
+    const resp = await callSheetsApi({ action: "save_doc", title, text: bodyText, email: authState.user ? authState.user.email : "" });
+    if (resp.ok && resp.docUrl) {
+      showToast("Gravado no Google Docs com sucesso!");
+      return { id: resp.docId, url: resp.docUrl };
     }
-    // Fallback when Google Client ID is not configured yet: download .doc (Word/Google Docs compatible HTML) + inform user!
-    const safeHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title></head><body style="font-family:Georgia,serif;line-height:1.6;"><h1>${title}</h1><pre style="font-family:Georgia,serif;white-space:pre-wrap;">${(bodyText||"").replace(/</g,"&lt;")}</pre></body></html>`;
-    const blob = new Blob([safeHtml], { type: "application/msword;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.doc`;
-    a.click();
-    showToast("Arquivo .doc baixado (configure o Google Client ID em Entrar para gravar direto na nuvem).");
-    return null;
   }
-
-  try {
-    showToast("Gravando no seu Google Docs...");
-    const folderId = await ensureVerboDriveFolder();
-    const boundary = "-------verboExegeseBoundary";
-    const metadata = existingDocId
-      ? { name: title }
-      : { name: title, mimeType: "application/vnd.google-apps.document", parents: [folderId] };
-    const htmlDoc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"></head><body><h1>${title.replace(/</g,"&lt;")}</h1><p style="white-space:pre-wrap;">${(bodyText||"").replace(/</g,"&lt;").replace(/\n/g,"<br>")}</p></body></html>`;
-    const multipartBody =
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
-      JSON.stringify(metadata) +
-      `\r\n--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n` +
-      htmlDoc +
-      `\r\n--${boundary}--`;
-
-    const url = existingDocId
-      ? `https://www.googleapis.com/upload/drive/v3/files/${existingDocId}?uploadType=multipart&fields=id,webViewLink`
-      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink`;
-
-    const res = await fetch(url, {
-      method: existingDocId ? "PATCH" : "POST",
-      headers: {
-        Authorization: `Bearer ${authState.accessToken}`,
-        "Content-Type": `multipart/related; boundary=${boundary}`
-      },
-      body: multipartBody
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const file = await res.json();
-    const link = file.webViewLink || `https://docs.google.com/document/d/${file.id}/edit`;
-    showToast("Salvo com sucesso no seu Google Docs!");
-    return { id: file.id, url: link };
-  } catch (e) {
-    showToast("Erro ao gravar no Google Docs. Verifique a autorização em Entrar.");
-    return null;
-  }
+  // Fallback: instant .doc file compatible with Google Docs / Word
+  const safeHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title></head><body style="font-family:Georgia,serif;line-height:1.6;"><h1>${title}</h1><pre style="font-family:Georgia,serif;white-space:pre-wrap;">${(bodyText||"").replace(/</g,"&lt;")}</pre></body></html>`;
+  const blob = new Blob([safeHtml], { type: "application/msword;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.doc`;
+  a.click();
+  showToast("Arquivo .doc baixado (configure o Apps Script em Entrar para gravar direto no Google Docs).");
+  return null;
 }
 
 async function saveStudyNotesToGoogleDocs() {
@@ -291,87 +254,101 @@ async function saveStudyNotesToGoogleDocs() {
   const title = `Estudo Indutivo — ${book.name} ${state.chapter}`;
   const fullText = [
     `Livro/Capítulo: ${book.name} ${state.chapter} (${state.ptVersion})`,
-    `Autor da Nota: ${authState.user ? authState.user.name : "Usuário"}`,
-    `Data: ${new Date().toLocaleDateString("pt-BR")}`,
+    `Usuário: ${authState.user ? authState.user.name : "Local"} | Data: ${new Date().toLocaleDateString("pt-BR")}`,
     "",
-    "=== 1. OBSERVAÇÃO ===",
-    notes.obs || "(vazio)",
+    "=== 1. OBSERVAÇÃO ===", notes.obs || "(vazio)",
     "",
-    "=== 2. INTERPRETAÇÃO ===",
-    `Ideia Central: ${notes.centralIdea || "-"}`,
-    `Versículo-Chave: ${notes.keyVerse || "-"}`,
-    notes.int || "(vazio)",
+    "=== 2. INTERPRETAÇÃO ===", `Ideia Central: ${notes.centralIdea || "-"}`, `Versículo-Chave: ${notes.keyVerse || "-"}`, notes.int || "(vazio)",
     "",
-    "=== 3. APLICAÇÃO ===",
-    notes.app || "(vazio)",
+    "=== 3. APLICAÇÃO ===", notes.app || "(vazio)",
     "",
-    "=== ESTRUTURA / QUIASMO ===",
-    notes.structure || "(vazio)",
+    "=== ESTRUTURA LITERÁRIA ===", notes.structure || "(vazio)",
     "",
-    "=== PENSAMENTOS & ANOTAÇÕES LIVRES ===",
-    notes.free || "(vazio)"
+    "=== PENSAMENTOS & ANOTAÇÕES ===", notes.free || "(vazio)"
   ].join("\n");
-  const saved = await saveTextToGoogleDocs(title, fullText, notes.googleDocId || null);
-  if (saved && saved.id) {
-    saveNoteField("googleDocId", saved.id);
-    saveNoteField("googleDocUrl", saved.url);
-    renderInductivePanel();
-  }
+  await saveTextToGoogleDocs(title, fullText);
+  if (authState.user && authState.sheetsApiUrl) syncAllUserDataToSheets();
 }
 
-// Optional Firebase Firestore REST sync for Public Sermons across users
-async function syncPublicSermonToCloud(sermon) {
-  if (!authState.firebaseProjectId || !authState.firebaseApiKey || sermon.visibility !== "public") return;
-  try {
-    const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(authState.firebaseProjectId)}/databases/(default)/documents/public_sermons/${encodeURIComponent(sermon.id)}?key=${encodeURIComponent(authState.firebaseApiKey)}`;
-    const fields = {
-      id: { stringValue: String(sermon.id) },
-      title: { stringValue: String(sermon.title || "") },
-      ref: { stringValue: String(sermon.ref || "Geral") },
-      type: { stringValue: String(sermon.type || "Sermão") },
-      date: { stringValue: String(sermon.date || "") },
-      church: { stringValue: String(sermon.church || "") },
-      authorName: { stringValue: String(sermon.authorName || "Comunidade") },
-      driveUrl: { stringValue: String(sermon.driveUrl || "") },
-      content: { stringValue: String(sermon.content || "") },
-      visibility: { stringValue: "public" }
-    };
-    await fetch(endpoint, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields })
-    });
-  } catch (e) {}
+async function syncPublicSermonToCloud(sermon, createGoogleDoc = false) {
+  if (!authState.sheetsApiUrl) return null;
+  return await callSheetsApi({
+    action: "save_sermon",
+    email: authState.user ? authState.user.email : "publico@verboexegese",
+    sermon,
+    createGoogleDoc
+  });
 }
 
 async function fetchCommunityPublicSermons() {
-  if (!authState.firebaseProjectId || !authState.firebaseApiKey) return;
+  if (!authState.sheetsApiUrl) return;
   try {
-    const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(authState.firebaseProjectId)}/databases/(default)/documents/public_sermons?key=${encodeURIComponent(authState.firebaseApiKey)}`;
-    const res = await fetch(endpoint);
-    if (!res.ok) return;
+    const res = await fetch(`${authState.sheetsApiUrl}?action=public_sermons`);
     const data = await res.json();
-    const docs = data.documents || [];
-    let added = 0;
-    docs.forEach(d => {
-      const f = d.fields || {};
-      const id = f.id?.stringValue;
-      if (id && !state.sermons.some(s => s.id === id)) {
-        state.sermons.push({
-          id,
-          title: f.title?.stringValue || "Pregação Pública",
-          ref: f.ref?.stringValue || "Geral",
-          type: f.type?.stringValue || "Sermão",
-          date: f.date?.stringValue || "",
-          church: f.church?.stringValue || "Comunidade",
-          authorName: f.authorName?.stringValue || "Comunidade",
-          driveUrl: f.driveUrl?.stringValue || "",
-          content: f.content?.stringValue || "",
-          visibility: "public"
-        });
-        added++;
-      }
-    });
-    if (added > 0) renderSermons();
+    if (data && data.ok && Array.isArray(data.sermons)) {
+      let added = 0;
+      data.sermons.forEach(s => {
+        if (s.id && !state.sermons.some(x => x.id === s.id)) { state.sermons.push(s); added++; }
+      });
+      if (added > 0) renderSermons();
+    }
   } catch (e) {}
+}
+
+// ==================== SIMPLE 1-CLICK DRIVE FOLDER EMBED FOR SERMONS ====================
+function extractDriveFolderId(url) {
+  if (!url) return null;
+  const m = url.match(/\/folders\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : null;
+}
+
+function getActiveDriveFolderUrl() {
+  if (authState.user && authState.user.driveFolderUrl) return authState.user.driveFolderUrl;
+  try {
+    const saved = localStorage.getItem("ve_user_drive_folder");
+    if (saved) return saved;
+  } catch (e) {}
+  return (APP_CONFIG && APP_CONFIG.defaultDriveFolderUrl) || "";
+}
+
+async function saveUserDriveFolder() {
+  const inp = document.getElementById("user-drive-folder-input");
+  const url = (inp ? inp.value : "").trim();
+  if (url && !extractDriveFolderId(url)) {
+    showToast("Cole um link válido de pasta do Google Drive (ex: drive.google.com/drive/folders/...).");
+    return;
+  }
+  try { localStorage.setItem("ve_user_drive_folder", url); } catch (e) {}
+  if (authState.user) {
+    authState.user.driveFolderUrl = url;
+    localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+    if (authState.sheetsApiUrl) {
+      await callSheetsApi({ action: "save_drive_folder", email: authState.user.email, driveFolderUrl: url });
+    }
+  }
+  renderDriveFolderEmbed();
+  showToast(url ? "Pasta do Google Drive conectada!" : "Pasta desconectada.");
+}
+
+function toggleDriveFolderBox() {
+  const wrap = document.getElementById("drive-folder-embed-wrap");
+  const btn = document.getElementById("btn-toggle-drive-folder");
+  if (!wrap) return;
+  const isHidden = wrap.classList.toggle("hidden");
+  if (btn) btn.textContent = isHidden ? "Abrir Pasta do Drive ▸" : "Ocultar Pasta ▴";
+}
+
+function renderDriveFolderEmbed() {
+  const inp = document.getElementById("user-drive-folder-input");
+  const frame = document.getElementById("drive-folder-iframe");
+  const status = document.getElementById("drive-folder-status");
+  const url = getActiveDriveFolderUrl();
+  if (inp) inp.value = url;
+  const fid = extractDriveFolderId(url);
+  if (frame) {
+    frame.src = fid ? `https://drive.google.com/embeddedfolderview?id=${fid}#list` : "about:blank";
+  }
+  if (status) {
+    status.textContent = fid ? "Pasta conectada — visualize e abra seus arquivos diretamente abaixo." : "Cole acima o link da sua pasta do Google Drive (compartilhada como 'Qualquer pessoa com o link') para listar suas pregações aqui.";
+  }
 }
