@@ -105,6 +105,14 @@
             <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
             <span>Estrutura &amp; Homilética</span>
           </button>
+          <button id="tab-btn-liturgy" onclick="switchTab('liturgy'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+            <i data-lucide="music" class="w-4 h-4 shrink-0"></i>
+            <span>Liturgia &amp; Hinários</span>
+          </button>
+          <button id="tab-btn-concilio" onclick="switchTab('concilio'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+            <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+            <span>Concílio Batista</span>
+          </button>
           <button id="tab-btn-search" onclick="switchTab('search'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
             <span>Busca Global</span>
@@ -143,7 +151,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <button onclick="toggleControlsBar()" id="btn-toggle-controls" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-xs font-semibold text-slate-800 dark:text-slate-100 transition">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-700"></i>
-              <span id="controls-summary-label">Salmos 90 • ARA • WLC</span>
+              <span id="controls-summary-label">Gênesis 1 • ARA • WLC</span>
               <span id="controls-chevron" class="text-amber-700 dark:text-amber-400">▸</span>
             </button>
             <div class="flex items-center gap-1">
@@ -218,11 +226,12 @@
       <div id="fold-versions-grid" class="versions-side-open">
 
         <!-- Left: Scripture Reader -->
-        <div id="reader-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/70 dark:bg-slate-800/50">
+        <div id="reader-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm">
+          <div id="reader-sticky-head" class="sticky top-14 z-20 rounded-t-xl overflow-hidden shadow-sm">
+          <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/95 dark:bg-slate-800/95 backdrop-blur">
             <div>
-              <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Salmos 90</h2>
-              <p id="reader-subheading" class="text-xs text-slate-500 dark:text-slate-400">Gênero: Poesia / Sabedoria • Antigo Testamento</p>
+              <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Gênesis 1</h2>
+              <p id="reader-subheading" class="text-xs text-slate-500 dark:text-slate-400">Gênero: Lei / Pentateuco • Antigo Testamento</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="toggleAllOriginals()" id="btn-toggle-all-orig" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition">
@@ -236,14 +245,16 @@
           </div>
 
           <!-- Book Historical Context Banner (Author, Date, Historical Setting) -->
-          <div id="book-context-banner" class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/45 dark:bg-amber-950/20 text-xs">
+          <div id="book-context-banner" class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-[#FDF9F1]/95 dark:bg-slate-900/95 backdrop-blur text-xs">
             <div class="flex items-start justify-between gap-2">
               <div id="book-context-content" class="space-y-1 min-w-0"></div>
               <button onclick="toggleBookContextBanner()" id="btn-toggle-book-ctx" class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0 mt-0.5">Ocultar ▴</button>
             </div>
           </div>
 
-          <div id="scripture-container" class="p-3 sm:p-5 max-h-[56vh] sm:max-h-[60vh] overflow-y-auto space-y-1.5 text-lg">
+          </div>
+          <div id="chapter-measures-banner" class="hidden px-3 sm:px-5 pt-3"></div>
+                    <div id="scripture-container" class="p-3 sm:p-5 max-h-[56vh] sm:max-h-[60vh] overflow-y-auto space-y-1.5 text-lg">
             <!-- Verses rendered here -->
           </div>
         </div>
@@ -253,7 +264,7 @@
           <div class="px-3.5 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/60 dark:bg-slate-800/70 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Versões do Versículo</div>
-              <h3 id="side-versions-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Salmos 90:1</h3>
+              <h3 id="side-versions-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Gênesis 1:1</h3>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="toggleVersionDiffs()" id="btn-version-diffs" title="Destacar palavras diferentes em relação à versão ativa" class="px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition">Diferenças: ON</button>
@@ -309,6 +320,23 @@
 
     <!-- ==================== TAB 2: ACERVO DE PREGAÇÕES ==================== -->
     <section id="view-sermons" class="hidden space-y-4">
+      <!-- Easy 1-Click User Google Drive Sermon Folder -->
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="folder-open" class="w-4 h-4"></i> Minha Pasta de Pregações no Google Drive (Acesso Direto)
+          </div>
+          <button onclick="toggleDriveFolderBox()" id="btn-toggle-drive-folder" class="text-xs px-2.5 py-1 rounded-lg border border-amber-300 dark:border-slate-700 bg-amber-50 dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">Abrir Pasta do Drive ▸</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="user-drive-folder-input" type="url" placeholder="Cole aqui o link da sua pasta do Google Drive (https://drive.google.com/drive/folders/...)" class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-600" />
+          <button onclick="saveUserDriveFolder()" class="px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Conectar Pasta</button>
+        </div>
+        <p id="drive-folder-status" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        <div id="drive-folder-embed-wrap" class="hidden rounded-xl overflow-hidden border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 h-[360px]">
+          <iframe id="drive-folder-iframe" src="about:blank" class="w-full h-full border-0"></iframe>
+        </div>
+      </div>
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Acervo de Pregações (Google Drive)</h2>
@@ -359,10 +387,10 @@
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teologia Batista Reformada &amp; Biblioteca do Drive</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão de Fé Batista de Londres de 1689, 5 Solas, Doutrinas da Graça, Alianças e seus Comentários Exegéticos do Drive.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP e Biblioteca do Drive.</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="switchReformedSub('cfbl')" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">CFBL 1689 (32 Caps.)</button>
+          <button onclick="switchReformedSub('cfbl')" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">5 Confissões Reformadas</button>
           <button onclick="switchReformedSub('solas')" id="ref-sub-solas" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">5 Solas, TULIP &amp; Pactos</button>
           <button onclick="switchReformedSub('library')" id="ref-sub-library" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Biblioteca do Drive</button>
         </div>
@@ -378,6 +406,24 @@
         <p class="text-xs text-slate-500 dark:text-slate-400">Bible Literary Structure (quiasmos), séries expositivas do Pr. Leandro B. Peixoto (SIB Goiânia), Site do Pastor e seu banco pessoal de ilustrações.</p>
       </div>
       <div id="homiletics-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: LITURGIA & HINÁRIOS ==================== -->
+    <section id="view-liturgy" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Liturgia, Hinários (HCC &amp; Cantor Cristão) &amp; Boletim</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sugestões litúrgicas por tema conectadas à passagem aberta, hinos do HCC e Cantor Cristão e modelo de boletim pronto para copiar ou gravar no Google Docs.</p>
+      </div>
+      <div id="liturgy-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: CONCÍLIO BATISTA ==================== -->
+    <section id="view-concilio" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Preparatório para Concílio Batista</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Perguntas e respostas divididas por Conversão e Batismo, Teologia e Eclesiologia, baseadas na Teologia Sistemática (Zacarias Aguiar Severa) e nos seus materiais de Concílio do Drive.</p>
+      </div>
+      <div id="concilio-content-area"></div>
     </section>
 
     <!-- ==================== TAB 4: BUSCA GLOBAL ==================== -->
@@ -519,6 +565,10 @@
   <script src="./js/xrefs.js"></script>
   <script src="./js/versions.js"></script>
   <script src="./js/homiletics.js"></script>
+  <script src="./js/measures.js"></script>
+  <script src="./js/confessions.js"></script>
+  <script src="./js/liturgy.js"></script>
+  <script src="./js/concilio.js"></script>
   <script src="./js/auth-gdocs.js"></script>
   <script src="./js/app.js"></script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v12";
+const CACHE_NAME = "verbo-exegese-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,11 @@ const APP_SHELL = [
   "./data/book-context.json",
   "./data/config.json",
   "./data/cfbl1689.json",
+  "./data/confessions.json",
+  "./data/literary-structures.json",
+  "./data/liturgy.json",
+  "./data/concilio.json",
+  "./data/bible-measures.json",
   "./data/sermons.json",
   "./data/drive-library.json",
   "./data/word-theology.json",
@@ -19,6 +24,10 @@ const APP_SHELL = [
   "./js/xrefs.js",
   "./js/versions.js",
   "./js/homiletics.js",
+  "./js/measures.js",
+  "./js/confessions.js",
+  "./js/liturgy.js",
+  "./js/concilio.js",
   "./js/auth-gdocs.js",
   "./js/app.js"
 ];
