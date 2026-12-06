@@ -1,0 +1,119 @@
+[
+  {
+    "id": "denario",
+    "pattern": "\\b(denários?|dinheiros?)\\b",
+    "name": "Denário",
+    "cat": "Moeda (NT)",
+    "metric": "~3,8 g de prata",
+    "brValue": "≈ R$ 100 a R$ 150 (1 dia inteiro de trabalho no Brasil)",
+    "note": "Salário padrão de um trabalhador rural na época de Jesus (Mt 20:2)."
+  },
+  {
+    "id": "dracma",
+    "pattern": "\\b(dracmas?)\\b",
+    "name": "Dracma",
+    "cat": "Moeda (NT)",
+    "metric": "~3,5 g de prata",
+    "brValue": "≈ R$ 100 a R$ 150 (1 dia de trabalho)",
+    "note": "Moeda grega de prata equivalente ao denário romano (Lc 15:8 — a dracma perdida)."
+  },
+  {
+    "id": "estater",
+    "pattern": "\\b(estáter|estater|estáteres|didracmas?)\\b",
+    "name": "Estáter / Didracma",
+    "cat": "Moeda (NT)",
+    "metric": "Estáter ≈ 14 g de prata (4 dracmas)",
+    "brValue": "Estáter ≈ R$ 400–600; Didracma ≈ R$ 200–300",
+    "note": "O estáter na boca do peixe pagava o imposto do Templo de Jesus e Pedro (Mt 17:24-27)."
+  },
+  {
+    "id": "lepto",
+    "pattern": "\\b(leptos?|ceitis|ceitil|quadrantes?|asse|asses)\\b",
+    "name": "Lepto / Ceitil / Asse",
+    "cat": "Moeda (NT)",
+    "metric": "Moeda mínima de cobre/bronze",
+    "brValue": "Lepto ≈ R$ 0,80 a R$ 1,20; Asse ≈ R$ 6 a R$ 9",
+    "note": "Os dois leptos da viúva pobre (Mc 12:42) valiam cerca de R$ 2 hoje, mas eram todo o seu sustento."
+  },
+  {
+    "id": "siclo",
+    "pattern": "\\b(siclos?)\\b",
+    "name": "Siclo (Shekel)",
+    "cat": "Peso / Moeda (AT)",
+    "metric": "≈ 11,4 gramas de prata ou ouro",
+    "brValue": "~4 dias de trabalho (≈ R$ 400–500 em poder de compra)",
+    "note": "30 siclos de prata (Êx 21:32; Mt 26:15) ≈ 342 g de prata (~4 meses de trabalho ≈ R$ 12.000–15.000)."
+  },
+  {
+    "id": "talento",
+    "pattern": "\\b(talentos?)\\b",
+    "name": "Talento",
+    "cat": "Peso / Moeda (AT/NT)",
+    "metric": "≈ 34 kg (3.000 siclos ou 6.000 denários)",
+    "brValue": "1 talento de prata ≈ 20 anos de salário (≈ R$ 600 mil a R$ 900 mil); em ouro ≈ R$ 15 milhões+",
+    "note": "Maior unidade de peso e valor da Bíblia — na parábola (Mt 18:24), 10.000 talentos eram uma dívida impagável."
+  },
+  {
+    "id": "mina",
+    "pattern": "\\b(minas?|arráteis|arrátel|libras?)\\b",
+    "name": "Mina / Libra (Arrátel)",
+    "cat": "Peso / Moeda",
+    "metric": "Mina ≈ 570 g (100 dracmas); Libra romana ≈ 327 g",
+    "brValue": "1 mina ≈ 3 a 4 meses de salário (≈ R$ 10.000 a R$ 15.000)",
+    "note": "Usada na parábola das dez minas (Lc 19:13) e no perfume de nardo de Maria (Jo 12:3 — ~327 g)."
+  },
+  {
+    "id": "covado",
+    "pattern": "\\b(côvados?|covados?)\\b",
+    "name": "Côvado",
+    "cat": "Comprimento",
+    "metric": "≈ 45 cm (côvado comum) ou ≈ 52 cm (côvado real)",
+    "brValue": "45 cm (distância do cotovelo à ponta do dedo médio)",
+    "note": "Arca de Noé (300×50×30 côvados, Gn 6:15) ≈ 135 m × 22,5 m × 13,5 m; Golias (6 côvados e 1 palmo) ≈ 2,90 m."
+  },
+  {
+    "id": "palmo",
+    "pattern": "\\b(palmos?)\\b",
+    "name": "Palmo",
+    "cat": "Comprimento",
+    "metric": "≈ 22,5 cm (palmo maior) ou ≈ 7,5 cm (4 dedos)",
+    "brValue": "22,5 cm (meio côvado)",
+    "note": "Medida corporal comum no AT (Êx 25:25; 1Sm 17:4)."
+  },
+  {
+    "id": "estadio",
+    "pattern": "\\b(estádios?|estadios?)\\b",
+    "name": "Estádio",
+    "cat": "Distância (NT)",
+    "metric": "≈ 185 metros",
+    "brValue": "185 m (~2 campos de futebol)",
+    "note": "Emaús ficava a 60 estádios de Jerusalém (Lc 24:13) ≈ 11,1 km; Betânia a 15 estádios (Jo 11:18) ≈ 2,8 km."
+  },
+  {
+    "id": "milha",
+    "pattern": "\\b(milhas?)\\b",
+    "name": "Milha Romana",
+    "cat": "Distância (NT)",
+    "metric": "≈ 1,48 km (1.000 passos duplos)",
+    "brValue": "≈ 1,5 km",
+    "note": "'Se alguém te obrigar a andar uma milha, vai com ele duas' (Mt 5:41) ≈ caminhar 3 km."
+  },
+  {
+    "id": "efa",
+    "pattern": "\\b(efas?|ômer|omer|gômer|seás?|alqueires?)\\b",
+    "name": "Efa / Ômer / Seá",
+    "cat": "Volume (Secos)",
+    "metric": "Efa ≈ 22 litros; Ômer ≈ 2,2 litros; Seá ≈ 7,3 litros",
+    "brValue": "1 ômer de maná (Êx 16:16) ≈ 2,2 litros/dia",
+    "note": "Rute colheu quase 1 efa de cevada (Rt 2:17) ≈ 22 litros (~14 kg)."
+  },
+  {
+    "id": "bato",
+    "pattern": "\\b(batos?|coros?|hins?|him|cântaros?|metretas?)\\b",
+    "name": "Bato / Coro / Him / Cântaro",
+    "cat": "Volume (Líquidos)",
+    "metric": "Bato ≈ 22 L; Him ≈ 3,7 L; Coro ≈ 220 L; Metreta/Cântaro (Jo 2:6) ≈ 39 L",
+    "brValue": "As 6 talhas de Caná (Jo 2:6) somavam ≈ 450 a 700 litros!",
+    "note": "O 'mar de fundição' do Templo de Salomão (2.000 batos, 1Rs 7:26) comportava cerca de 44.000 litros."
+  }
+]

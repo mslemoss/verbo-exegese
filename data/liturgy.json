@@ -1,0 +1,379 @@
+{
+  "hymns": [
+    {
+      "hymnal": "HCC",
+      "num": 4,
+      "title": "Santo! Santo! Santo!",
+      "theme": "Adoração & Soberania",
+      "refs": "Is 6:3; Ap 4:8"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 17,
+      "title": "Castelo Forte É Nosso Deus",
+      "theme": "Soberania & Proteção",
+      "refs": "Sl 46; Sl 90:1"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 24,
+      "title": "Ao Deus de Abraão Louvai",
+      "theme": "Adoração & Soberania",
+      "refs": "Gn 12; Êx 3:14"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 31,
+      "title": "Tu És Fiel, Senhor",
+      "theme": "Fidelidade & Providência",
+      "refs": "Lm 3:22-23; Sl 90"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 36,
+      "title": "Grandioso És Tu",
+      "theme": "Criação & Adoração",
+      "refs": "Gn 1:1; Sl 19:1"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 52,
+      "title": "Saudai o Nome de Jesus",
+      "theme": "Cristo & Exaltação",
+      "refs": "Fp 2:9-11; Ap 5"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 115,
+      "title": "Rude Cruz",
+      "theme": "Cruz & Redenção",
+      "refs": "Gl 6:14; 1Co 1:18"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 124,
+      "title": "Oh, Fronte Ensanguentada",
+      "theme": "Cruz & Ceia",
+      "refs": "Is 53; Mt 27"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 144,
+      "title": "Porque Ele Vive",
+      "theme": "Ressurreição & Esperança",
+      "refs": "Jo 11:25; 1Co 15"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 191,
+      "title": "A Tua Palavra",
+      "theme": "Palavra de Deus",
+      "refs": "Sl 119:105; 2Tm 3:16"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 203,
+      "title": "Maravilhosa Graça",
+      "theme": "Graça & Salvação",
+      "refs": "Ef 2:8-9; Rm 5:20"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 227,
+      "title": "Rocha Eterna",
+      "theme": "Graça & Salvação",
+      "refs": "Is 26:4; 1Co 10:4"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 258,
+      "title": "Justo És, Senhor",
+      "theme": "Arrependimento & Confissão",
+      "refs": "Sl 51; 1Jo 1:9"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 315,
+      "title": "Vem, Pecador",
+      "theme": "Evangelismo & Missões",
+      "refs": "Mt 11:28; Is 55:1"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 389,
+      "title": "Sou Feliz com Jesus",
+      "theme": "Consolo & Esperança",
+      "refs": "Fp 4:6-7; Rm 8:28"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 405,
+      "title": "Firme nas Promessas",
+      "theme": "Fidelidade & Providência",
+      "refs": "2Co 1:20; Hb 10:23"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 438,
+      "title": "Mais de Cristo",
+      "theme": "Santificação & Consagração",
+      "refs": "Jo 3:30; Fp 3:8"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 506,
+      "title": "Comunhão Preciosa",
+      "theme": "Cruz & Ceia",
+      "refs": "1Co 11:23-26"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 556,
+      "title": "A Mensagem da Cruz / Missões",
+      "theme": "Evangelismo & Missões",
+      "refs": "Mt 28:19-20; At 1:8"
+    },
+    {
+      "hymnal": "HCC",
+      "num": 589,
+      "title": "Abençoa Este Lar",
+      "theme": "Família & Ação de Graças",
+      "refs": "Gn 2:24; Sl 127:1"
+    },
+    {
+      "hymnal": "CC",
+      "num": 1,
+      "title": "Antífona (Vinde Adorar)",
+      "theme": "Adoração & Soberania",
+      "refs": "Sl 95:6; Sl 100"
+    },
+    {
+      "hymnal": "CC",
+      "num": 13,
+      "title": "Louvamos-Te, ó Deus",
+      "theme": "Adoração & Soberania",
+      "refs": "Sl 103:1-5"
+    },
+    {
+      "hymnal": "CC",
+      "num": 15,
+      "title": "Exultação (A Deus Demos Glória)",
+      "theme": "Graça & Salvação",
+      "refs": "Jo 3:16; Rm 5:8"
+    },
+    {
+      "hymnal": "CC",
+      "num": 33,
+      "title": "Maravilhosa Graça",
+      "theme": "Graça & Salvação",
+      "refs": "Ef 2:8-9"
+    },
+    {
+      "hymnal": "CC",
+      "num": 91,
+      "title": "O Sangue de Jesus",
+      "theme": "Cruz & Redenção",
+      "refs": "1Jo 1:7; Hb 9:22"
+    },
+    {
+      "hymnal": "CC",
+      "num": 103,
+      "title": "Vencendo Vem Jesus",
+      "theme": "Cristo & Exaltação",
+      "refs": "Ap 19:11-16"
+    },
+    {
+      "hymnal": "CC",
+      "num": 149,
+      "title": "A Bíblia Sagrada",
+      "theme": "Palavra de Deus",
+      "refs": "Sl 119:105; 2Tm 3:16"
+    },
+    {
+      "hymnal": "CC",
+      "num": 196,
+      "title": "Tal Qual Estou",
+      "theme": "Arrependimento & Confissão",
+      "refs": "Jo 6:37; Sl 51:17"
+    },
+    {
+      "hymnal": "CC",
+      "num": 274,
+      "title": "Firme nas Promessas",
+      "theme": "Fidelidade & Providência",
+      "refs": "2Pe 1:4; Hb 6:19"
+    },
+    {
+      "hymnal": "CC",
+      "num": 323,
+      "title": "Castelo Forte",
+      "theme": "Soberania & Proteção",
+      "refs": "Sl 46; Sl 90:1"
+    },
+    {
+      "hymnal": "CC",
+      "num": 370,
+      "title": "Que Segurança! Sou de Jesus",
+      "theme": "Consolo & Esperança",
+      "refs": "Rm 8:1; 1Jo 5:13"
+    },
+    {
+      "hymnal": "CC",
+      "num": 438,
+      "title": "Trabalhai e Orai",
+      "theme": "Evangelismo & Missões",
+      "refs": "Jo 4:35; Mt 9:37"
+    },
+    {
+      "hymnal": "CC",
+      "num": 462,
+      "title": "A Ceia do Senhor",
+      "theme": "Cruz & Ceia",
+      "refs": "1Co 11:23-26"
+    },
+    {
+      "hymnal": "CC",
+      "num": 526,
+      "title": "Conta as Bênçãos",
+      "theme": "Família & Ação de Graças",
+      "refs": "Sl 103:2; 1Ts 5:18"
+    }
+  ],
+  "themes": [
+    {
+      "id": "adoracao",
+      "name": "Adoração, Criação & Soberania de Deus",
+      "books": [
+        1,
+        18,
+        19,
+        23,
+        27,
+        66
+      ],
+      "callToWorship": "Salmos 95:1-7 ou Salmos 100:1-5 — Chamado à adoração ao Criador soberano.",
+      "confessionText": "Isaías 6:5 e Salmos 51:1-4 — Reconhecimento da santidade de Deus e da nossa pequenez.",
+      "assuranceText": "Salmos 103:8-12 — Quanto dista o Oriente do Ocidente, assim afasta de nós as nossas transgressões.",
+      "hymnsSuggested": [
+        "HCC 4 — Santo! Santo! Santo!",
+        "HCC 36 — Grandioso És Tu",
+        "CC 1 — Antífona",
+        "HCC 17 / CC 323 — Castelo Forte"
+      ],
+      "benediction": "Números 6:24-26 — O SENHOR te abençoe e te guarde..."
+    },
+    {
+      "id": "graca",
+      "name": "Graça, Justificação & Salvação em Cristo",
+      "books": [
+        43,
+        45,
+        48,
+        49,
+        51,
+        56,
+        58,
+        62
+      ],
+      "callToWorship": "Efésios 1:3-6 — Bendito o Deus e Pai que nos abençoou com toda sorte de bênção espiritual em Cristo.",
+      "confessionText": "Romanos 3:10-12, 23 e Efésios 2:1-3 — Confissão da nossa incapacidade e dependência total da graça.",
+      "assuranceText": "Romanos 5:1 e 8:1 — Justificados pela fé, temos paz com Deus; nenhuma condenação há para os que estão em Cristo.",
+      "hymnsSuggested": [
+        "HCC 203 / CC 33 — Maravilhosa Graça",
+        "HCC 227 — Rocha Eterna",
+        "CC 15 — Exultação",
+        "HCC 115 — Rude Cruz"
+      ],
+      "benediction": "2 Coríntios 13:13 — A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo..."
+    },
+    {
+      "id": "ceia",
+      "name": "Ceia do Senhor & Memorial da Cruz",
+      "books": [
+        2,
+        3,
+        23,
+        40,
+        41,
+        42,
+        46
+      ],
+      "callToWorship": "Apocalipse 5:9-13 — Digno é o Cordeiro que foi morto de receber o poder, a riqueza e a glória.",
+      "confessionText": "1 Coríntios 11:27-29 — Autoexame sincero e confissão silenciosa diante da mesa do Senhor.",
+      "assuranceText": "1 João 1:7-9 e Isaías 53:5 — O sangue de Jesus nos purifica de todo pecado.",
+      "hymnsSuggested": [
+        "HCC 124 — Oh, Fronte Ensanguentada",
+        "HCC 506 — Comunhão Preciosa",
+        "CC 91 — O Sangue de Jesus",
+        "CC 462 — A Ceia do Senhor"
+      ],
+      "benediction": "Hebreus 13:20-21 — Ora, o Deus da paz, que tornou a trazer dentre os mortos a Jesus..."
+    },
+    {
+      "id": "palavra",
+      "name": "Suficiência da Palavra & Santificação",
+      "books": [
+        5,
+        19,
+        20,
+        54,
+        55,
+        59,
+        60,
+        61
+      ],
+      "callToWorship": "Salmos 119:105 e Isaías 40:8 — A palavra do nosso Deus permanece eternamente.",
+      "confessionText": "Tiago 1:22-25 — Confissão de termos sido apenas ouvintes e não praticantes da Palavra.",
+      "assuranceText": "Salmos 19:7-8 e João 17:17 — A lei do SENHOR é perfeita e restaura a alma.",
+      "hymnsSuggested": [
+        "HCC 191 — A Tua Palavra",
+        "CC 149 — A Bíblia Sagrada",
+        "HCC 438 — Mais de Cristo"
+      ],
+      "benediction": "Judas 24-25 — Àquele que é poderoso para vos guardar de tropeços..."
+    },
+    {
+      "id": "missoes",
+      "name": "Missões, Evangelismo & Igreja",
+      "books": [
+        32,
+        40,
+        44,
+        47,
+        52,
+        53
+      ],
+      "callToWorship": "Salmos 67:1-5 — Seja conhecido na terra o teu caminho e, em todas as nações, a tua salvação.",
+      "confessionText": "Jonas 1:1-3 e Mateus 28:19 — Confissão pela omissão no testemunho do evangelho.",
+      "assuranceText": "Atos 1:8 e Mateus 28:20 — Recebereis poder ao descer sobre vós o Espírito Santo; eis que estou convosco todos os dias.",
+      "hymnsSuggested": [
+        "HCC 315 — Vem, Pecador",
+        "HCC 556 — Missões",
+        "CC 438 — Trabalhai e Orai"
+      ],
+      "benediction": "Romanos 15:13 — E o Deus da esperança vos encha de todo o gozo e paz no vosso crer..."
+    },
+    {
+      "id": "consolo",
+      "name": "Consolo, Esperança & Ação de Graças",
+      "books": [
+        8,
+        17,
+        25,
+        35,
+        50,
+        57
+      ],
+      "callToWorship": "Lamentações 3:22-26 — As misericórdias do SENHOR se renovam cada manhã.",
+      "confessionText": "Filipenses 4:6-7 — Confissão de ansiedade e falta de confiança na providência divina.",
+      "assuranceText": "Romanos 8:28-39 — Todas as coisas cooperam para o bem daqueles que amam a Deus.",
+      "hymnsSuggested": [
+        "HCC 31 — Tu És Fiel, Senhor",
+        "HCC 389 — Sou Feliz com Jesus",
+        "CC 370 — Que Segurança!",
+        "CC 526 — Conta as Bênçãos"
+      ],
+      "benediction": "Filipenses 4:7 — E a paz de Deus, que excede todo o entendimento, guardará o vosso coração..."
+    }
+  ]
+}

@@ -1,0 +1,695 @@
+{
+  "books": {
+    "1": {
+      "title": "Gênesis — As 10 Gerações (Toledot)",
+      "type": "Estrutura Paralela & Toledot",
+      "sections": [
+        "Prólogo (1:1–2:3): Criação em 6 dias paralelos (Dias 1–3 Formação ↔ Dias 4–6 Preenchimento) + 7º Dia Descanso",
+        "I. História Primordial (2:4–11:26): Queda, Caim/Abel, Dilúvio (Quiasmo em 6–9 com 8:1 'Lembrou-se Deus de Noé' no centro) e Babel",
+        "II. Ciclo de Abraão (11:27–25:18): Chamado, Aliança (cap. 15 e 17), Isaque e prova no Moriá (cap. 22)",
+        "III. Ciclo de Isaque e Jacó (25:19–36:43): Eleição soberana, luta em Peniel e retorno a Canaã",
+        "IV. Ciclo de José (37:1–50:26): Do poço ao trono no Egito — providência divina ('vós intentastes o mal, Deus o tornou em bem', 50:20)"
+      ]
+    },
+    "2": {
+      "title": "Êxodo — Da Escravidão à Habitação da Glória",
+      "type": "Estrutura Quiástica (A-B-C-B'-A')",
+      "sections": [
+        "A (1–15): Libertação do Egito — Pragas, Páscoa e travessia do Mar Vermelho",
+        "  B (16–18): Jornada no deserto — Maná, água da rocha e vitória sobre Amaleque",
+        "    C (19–24 — Centro): A Aliança no Monte Sinai — Decálogo e Livro da Aliança",
+        "  B' (25–31): Instruções para o Tabernáculo e o Sacerdócio",
+        "A' (32–40): Quebra e renovação da Aliança (Bezerro de ouro) → Construção do Tabernáculo e a Glória do SENHOR enche o santuário"
+      ]
+    },
+    "3": {
+      "title": "Levítico — Santidade ao SENHOR",
+      "type": "Estrutura Quiástica Centrada no Dia da Expiação",
+      "sections": [
+        "A (1–7): Leis dos Sacrifícios (Holocausto, Cereais, Paz, Pecado, Culpa)",
+        "  B (8–10): Consagração do Sacerdócio e juízo sobre Nadabe e Abiú",
+        "    C (11–15): Leis de Pureza e Impureza Ritual",
+        "      D (16 — Centro do Pentateuco): O Dia da Expiação (Yom Kippur)",
+        "    C' (17–20): Código de Santidade Moral e Sexual",
+        "  B' (21–22): Santidade dos Sacerdotes e das Ofertas",
+        "A' (23–27): Festas Solenes, Ano Sabático, Jubileu, Bênçãos/Maldições e Votos"
+      ]
+    },
+    "4": {
+      "title": "Números — Duas Gerações no Deserto",
+      "type": "Estrutura em 3 Etapas Geográficas",
+      "sections": [
+        "I. Preparo no Sinai (1:1–10:10): Primeiro censo, organização do acampamento ao redor do Tabernáculo",
+        "II. Peregrinação e Rebelião em Cades (10:11–21:35): Espias, incredulidade, 40 anos de disciplina e serpente de bronze",
+        "III. Nova Geração em Moabe (22:1–36:13): Oráculos de Balaão, segundo censo (cap. 26) e preparo para entrar em Canaã"
+      ]
+    },
+    "5": {
+      "title": "Deuteronômio — Tratado de Renovação da Aliança",
+      "type": "Tratado de Suserania do Antigo Oriente",
+      "sections": [
+        "1. Preâmbulo e Prólogo Histórico (1:1–4:43): 1º Discurso — Fidelidade de Deus do Horebe a Moabe",
+        "2. Estipulações Gerais (4:44–11:32): 2º Discurso — Decálogo, Shemá (6:4-9) e amor exclusivo ao SENHOR",
+        "3. Estipulações Específicas (12:1–26:19): Culto centralizado, liderança, justiça social e santidade",
+        "4. Bênçãos, Maldições e Testemunhas (27:1–30:20): 3º Discurso — Aliança em Moabe e circuncisão do coração",
+        "5. Sucessão e Cântico (31:1–34:12): Josué constituído líder, Cântico de Moisés, bênção às tribos e morte no Nebo"
+      ]
+    },
+    "6": {
+      "title": "Josué — Conquista, Repartição e Fidelidade",
+      "type": "Estrutura em 4 Blocos Simétricos",
+      "sections": [
+        "I. Entrada na Terra Prometida (1–5): Comissionamento de Josué, Raabe, travessia do Jordão e circuncisão em Gilgal",
+        "II. Conquista de Canaã (6–12): Campanhas Central (Jericó/Ai), Sul e Norte",
+        "III. Distribuição da Herança (13–21): Territórios das 12 tribos, cidades de refúgio e cidades levíticas",
+        "IV. Renovação da Aliança em Siquém (22–24): 'Eu e a minha casa serviremos ao SENHOR' (24:15)"
+      ]
+    },
+    "7": {
+      "title": "Juízes — Espiral Descendente da Apostasia",
+      "type": "Introdução Dupla + Ciclos + Epílogo Duplo",
+      "sections": [
+        "I. Prólogo Duplo (1:1–3:6): Conquista incompleta e o padrão cíclico (Pecado → Opressão → Clamor → Juiz → Paz)",
+        "II. Os Ciclos dos Juízes (3:7–16:31): Otniel, Eúde, Débora/Baraque, Gideão (ponto de virada), Jefté e Sansão",
+        "III. Epílogo Duplo (17–21): Idolatria de Mica/Dã e degradação moral em Gibeá — 'Não havia rei em Israel'"
+      ]
+    },
+    "8": {
+      "title": "Rute — Da Vazio à Plenitude pelo Resgatador",
+      "type": "Quiasmo em 4 Atos",
+      "sections": [
+        "A (Cap. 1): Fome, luto e vazio em Moabe → Retorno de Noemi e voto fiel de Rute",
+        "  B (Cap. 2): Providência no campo de Boaz — Graça (hesed) nos olhos do resgatador",
+        "  B' (Cap. 3): Petição na eira — Compromisso de redenção de Boaz",
+        "A' (Cap. 4): Redenção na porta da cidade → Casamento, nascimento de Obede e genealogia do rei Davi"
+      ]
+    },
+    "9": {
+      "title": "1 Samuel — Do Profeta ao Rei Segundo Deus",
+      "type": "Transição em 3 Biografias Entrelaçadas",
+      "sections": [
+        "I. Samuel: O Último Juiz e Profeta (1–7): Cântico de Ana (tema da inversão soberana), arca e vitória em Ebenézer",
+        "II. Ascensão e Rejeição de Saul (8–15): Pedido por rei, vitórias iniciais e desobediência em Amaleque",
+        "III. Ascensão de Davi e Declínio de Saul (16–31): Unção de Davi, Golias, perseguição no deserto e morte de Saul"
+      ]
+    },
+    "10": {
+      "title": "2 Samuel — O Reinado de Davi e a Aliança Eterna",
+      "type": "Estrutura Quiástica no Epílogo (21–24)",
+      "sections": [
+        "I. Triunfos de Davi (1–10): Rei em Hebrom e Jerusalém, Arca em Sião e a Aliança Davídica (cap. 7)",
+        "II. Pecado e Crise (11–20): Adultério com Bate-Seba, repreensão de Natã, rebelião de Absalão e restauração",
+        "III. Apêndice Quiástico (21–24): A Fome (21) / B Valentes (21) / C Cântico de Davi (22) / C' Últimas Palavras (23) / B' Valentes (23) / A' Praga e Altar de Araúna (24)"
+      ]
+    },
+    "11": {
+      "title": "1 Reis — Glória de Salomão e Divisão do Reino",
+      "type": "Estrutura em 3 Partes",
+      "sections": [
+        "I. Reinado de Salomão (1–11): Sabedoria, construção e dedicação do Templo (cap. 8) e queda na idolatria",
+        "II. Cisma e Reis Divididos (12–16): Roboão (Judá) e Jeroboão (Israel — bezerros em Betel e Dã)",
+        "III. Ministério de Elias contra Acabe (17–22): Seca, Monte Carmelo (cap. 18), Horebe e vinha de Nabote"
+      ]
+    },
+    "12": {
+      "title": "2 Reis — Do Ministério de Eliseu ao Exílio",
+      "type": "Declínio Paralelo de Israel e Judá",
+      "sections": [
+        "I. Ministério de Eliseu e Dinastia de Jeú (1–10): Arrebatamento de Elias, Naamã e juízo sobre a casa de Acabe",
+        "II. Queda do Reino do Norte (11–17): Profetas ignorados → Deportação de Israel pela Assíria em 722 a.C.",
+        "III. Últimos Reis de Judá e Exílio (18–25): Reformas de Ezequias e Josias → Queda de Jerusalém (586 a.C.) e centelha de esperança com Joaquim (25:27-30)"
+      ]
+    },
+    "13": {
+      "title": "1 Crônicas — Linhagem Redentora e Culto",
+      "type": "Estrutura Teológica Pós-Exílica",
+      "sections": [
+        "I. Genealogias de Adão ao Pós-Exílio (1–9): Continuidade do povo da aliança (foco em Judá e Levi)",
+        "II. Reinado de Davi e Preparo do Templo (10–29): Arca em Jerusalém, Aliança Davídica (17), organização dos levitas e músicos, entrega dos planos do Templo a Salomão"
+      ]
+    },
+    "14": {
+      "title": "2 Crônicas — O Templo, Reformas e Retorno",
+      "type": "Foco na Dinastia Davídica de Judá",
+      "sections": [
+        "I. Salomão e a Glória do Templo (1–9): Construção, oração de dedicação (7:14) e visita da rainha de Sabá",
+        "II. Reis de Judá (10–36): Ciclos de reforma (Asa, Josafá, Ezequias, Josias) e infidelidade → Exílio e Decreto de Ciro (36:22-23)"
+      ]
+    },
+    "15": {
+      "title": "Esdras — Reconstrução do Templo e do Povo",
+      "type": "Estrutura em 2 Retornos",
+      "sections": [
+        "I. Primeiro Retorno sob Zorobabel (1–6): Decreto de Ciro, altar, oposição, pregação de Ageu/Zacarias e dedicação do Segundo Templo",
+        "II. Segundo Retorno sob Esdras (7–10): O escriba preparado na Lei (7:10), confissão nacional e purificação da comunidade"
+      ]
+    },
+    "16": {
+      "title": "Neemias — Muros Reconstruídos e Aliança Renovada",
+      "type": "Estrutura em 2 Metades Simétricas",
+      "sections": [
+        "I. Reconstrução dos Muros (1–7): Oração de Neemias, inspeção, trabalho em equipe, superação da oposição e conclusão em 52 dias",
+        "II. Reconstrução Espiritual (8–13): Leitura pública da Lei por Esdras (cap. 8), confissão (cap. 9), selamento da aliança e reformas finais"
+      ]
+    },
+    "17": {
+      "title": "Ester — Providência em Grande Quiasmo",
+      "type": "Quiasmo Perfeito em Todo o Livro",
+      "sections": [
+        "A (1–2): Grandeza do rei Assuero, banquetes e Ester torna-se rainha",
+        "  B (3): Promoção de Hamã e decreto de extermínio dos judeus",
+        "    C (4–5): Jejum, coragem de Ester ('se perecer, pereci') e 1º banquete",
+        "      D (6:1 — Ponto de Virada): A noite de insônia do rei e exaltação inesperada de Mardoqueu!",
+        "    C' (7): 2º banquete de Ester e execução de Hamã na própria forca",
+        "  B' (8): Promoção de Mardoqueu e decreto de defesa dos judeus",
+        "A' (9–10): Livramento, instituição da festa de Purim e grandeza de Mardoqueu"
+      ]
+    },
+    "18": {
+      "title": "Jó — Sabedoria e Soberania no Sofrimento",
+      "type": "Moldura em Prosa + Ciclos Poéticos",
+      "sections": [
+        "Prólogo em Prosa (1–2): Conselho celestial e provação dupla de Jó",
+        "I. Lamento e 3 Ciclos de Debates com os Amigos (3–27): Elifaz, Bildade e Zofar defendem retribuição mecânica; Jó clama por um Redentor (19:25)",
+        "II. Hino à Sabedoria (28) e Discurso Final de Jó (29–31)",
+        "III. Discursos de Eliú (32–37) e Resposta do SENHOR no Redemoinho (38–42:6)",
+        "Epílogo em Prosa (42:7-17): Arrependimento de Jó, intercessão pelos amigos e restauração em dobro"
+      ]
+    },
+    "19": {
+      "title": "Salmos — O Saltério em 5 Livros",
+      "type": "5 Livros Espelhando o Pentateuco",
+      "sections": [
+        "Introdução (Sl 1–2): A Bem-Aventurança da Lei (Sl 1) e o Reinado do Messias (Sl 2)",
+        "Livro I (Sl 3–41): Salmos de Davi — Conflito e confiança",
+        "Livro II (Sl 42–72): Filhos de Corá e Davi — Anseio por Deus e o Rei justo",
+        "Livro III (Sl 73–89): Asafe e Etã — Crise nacional e aliança davídica",
+        "Livro IV (Sl 90–106): Moisés e salmos do Reino — 'O SENHOR reina!' (resposta ao exílio)",
+        "Livro V (Sl 107–150): Retorno, Sl 119, Cânticos de Romagem (120–134) e Doxologia Final (Sl 146–150)"
+      ]
+    },
+    "20": {
+      "title": "Provérbios — A Sabedoria que Começa no Temor do SENHOR",
+      "type": "7 Coleções Sapienciais",
+      "sections": [
+        "I. Prólogo e 10 Discursos Paternais (1–9): Lema (1:7), Sabedoria personificada (cap. 8) e convite dos dois caminhos (cap. 9)",
+        "II. Provérbios de Salomão (10:1–22:16): Contrastes antitéticos entre sábio e insensato",
+        "III. Palavras dos Sábios (22:17–24:34) e Coleção de Ezequias (25–29)",
+        "IV. Palavras de Agur (30), Rei Lemuel (31:1-9) e Acróstico da Mulher Virtuosa (31:10-31)"
+      ]
+    },
+    "21": {
+      "title": "Eclesiastes — Vaidade Debaixo do Sol vs. Temor de Deus",
+      "type": "Inclusio (1:2 ↔ 12:8)",
+      "sections": [
+        "Prólogo (1:1-11): Tese 'Vaidade de vaidades' e ciclos da natureza",
+        "I. Investigação Empírica (1:12–6:12): Prazer, trabalho, tempo (cap. 3) e riquezas não preenchem a eternidade no coração (3:11)",
+        "II. Conselhos de Sabedoria em um Mundo Caído (7:1–11:6): Limites humanos e alegria na providência",
+        "Epílogo (11:7–12:14): Lembra-te do teu Criador na mocidade; conclusão: 'Teme a Deus e guarda os seus mandamentos' (12:13)"
+      ]
+    },
+    "22": {
+      "title": "Cantares — O Poema do Amor Conjugal",
+      "type": "Estrutura Quiástica Lírica",
+      "sections": [
+        "A (1:2–2:7): Anseio mútuo e namoro",
+        "  B (2:8–3:5): Busca e encontro dos amados",
+        "    C (3:6–5:1 — Centro): Cortejo nupcial e consumação do casamento",
+        "  B' (5:2–6:3): Distanciamento momentâneo, busca e reconciliação",
+        "A' (6:4–8:14): Maturidade do amor — 'Forte como a morte é o amor' (8:6)"
+      ]
+    },
+    "23": {
+      "title": "Isaías — O Evangelho do Antigo Testamento",
+      "type": "Bipartição em 66 Capítulos (Juízo 1–39 | Consolo 40–66)",
+      "sections": [
+        "I. Livro do Juízo e do Emanuel (1–35): Chamado de Isaías (cap. 6), Emanuel (7–12), oráculos às nações (13–23), Apocalipse de Isaías (24–27)",
+        "II. Ponte Histórica (36–39): Livramento de Ezequias contra a Assíria e anúncio do exílio babilônico",
+        "III. Livro da Consolação (40–55): Grandeza do Criador (40), 4 Cânticos do Servo Sofredor (42, 49, 50, 52:13–53:12)",
+        "IV. Glória Futura e Novos Céus (56–66): Novo êxodo, arrependimento e nova criação"
+      ]
+    },
+    "24": {
+      "title": "Jeremias — Juízo Inevitável e a Nova Aliança",
+      "type": "Antologia Temática e Biográfica",
+      "sections": [
+        "I. Chamado e Oráculos contra Judá (1–25): Sermão do Templo (cap. 7), Confissões de Jeremias, profecia dos 70 anos",
+        "II. Conflitos e Livro da Consolação (26–33): Falsos profetas e a promessa da Nova Aliança escrita no coração (31:31-34)",
+        "III. Queda de Jerusalém e Pós-Queda (34–45): Cerco, destruição e fuga para o Egito",
+        "IV. Oráculos contra as Nações (46–51) e Apêndice Histórico (52)"
+      ]
+    },
+    "25": {
+      "title": "Lamentações — 5 Poemas Acrósticos sobre Sião",
+      "type": "Quiasmo Centrado na Esperança (Cap. 3)",
+      "sections": [
+        "A (Cap. 1 — 22 versos): Jerusalém como viúva abandonada",
+        "  B (Cap. 2 — 22 versos): A ira justa do SENHOR sobre Sião",
+        "    C (Cap. 3 — 66 versos, Centro): Lamento pessoal que culmina em 'As misericórdias do SENHOR são a causa de não sermos consumidos' (3:22-24)",
+        "  B' (Cap. 4 — 22 versos): Contraste entre a glória passada e a ruína presente",
+        "A' (Cap. 5 — 22 versos): Oração comunitária — 'Converte-nos a ti, SENHOR, e seremos convertidos'"
+      ]
+    },
+    "26": {
+      "title": "Ezequiel — A Partida e o Retorno da Glória de Deus",
+      "type": "Estrutura Simétrica em 3 Blocos",
+      "sections": [
+        "I. Juízo sobre Judá e Partida da Glória (1–24): Visão do trono (cap. 1), atalaia, a Glória deixa o Templo (caps. 8–11)",
+        "II. Juízo sobre as Nações (25–32): Soberania de Deus sobre Tiro, Egito e vizinhos",
+        "III. Restauração e Retorno da Glória (33–48): Bom Pastor (34), Novo Coração (36), Vale de Ossos Secos (37), Novo Templo e Rio da Vida (40–48 — 'O SENHOR Está Ali')"
+      ]
+    },
+    "27": {
+      "title": "Daniel — O Reino Inabalável de Deus",
+      "type": "Narrativas Quiásticas (2–7 em Aramaico) + Visões",
+      "sections": [
+        "Prólogo (Cap. 1): Fidelidade de Daniel na corte da Babilônia",
+        "Quiasmo Aramaico (2–7): A Estátua dos 4 Reinos (2) / B Fornalha (3) / C Humilhação de Nabucodonosor (4) / C' Queda de Belsazar (5) / B' Cova dos Leões (6) / A' 4 Animais e o Filho do Homem (7)",
+        "Visões Proféticas em Hebraico (8–12): Carneiro/Bode, 70 Semanas (cap. 9), conflito dos reinos e ressurreição final (cap. 12)"
+      ]
+    },
+    "28": {
+      "title": "Oséias — Amor Fiel a uma Esposa Infiel",
+      "type": "Drama Conjugal + Oráculos",
+      "sections": [
+        "I. Casamento Simbólico (1–3): Oséias e Gômer retratam o amor redentor de Deus por Israel",
+        "II. Acusações e Juízo (4–13): Falta de conhecimento de Deus, idolatria e alianças políticas",
+        "III. Chamado ao Arrependimento e Cura (14): 'Eu curarei a sua infidelidade, eu de boa vontade os amarei'"
+      ]
+    },
+    "29": {
+      "title": "Joel — O Dia do SENHOR e o Derramamento do Espírito",
+      "type": "Estrutura em 2 Metades (Juízo ↔ Restauração)",
+      "sections": [
+        "I. Praga de Gafanhotos e Chamado ao Jejum (1:1–2:17): 'Rasgai o vosso coração, e não as vossas vestes'",
+        "II. Resposta de Deus, Espírito e Juízo Final (2:18–3:21): Restauração dos anos perdidos e promessa de Pentecostes (2:28-32)"
+      ]
+    },
+    "30": {
+      "title": "Amós — Justiça e Retidão como Rio Perene",
+      "type": "Oráculos + Sermões + 5 Visões",
+      "sections": [
+        "I. Juízo sobre as Nações e Israel (1–2): 8 oráculos convergindo para o Reino do Norte",
+        "II. 3 Mensagens de Acusação (3–6): Luxo opressor e culto hipócrita (5:24)",
+        "III. 5 Visões de Juízo (7:1–9:10) e Promessa da Restauração do Tabernáculo de Davi (9:11-15)"
+      ]
+    },
+    "31": {
+      "title": "Obadias — O Orgulho de Edom e o Reino do SENHOR",
+      "type": "Oráculo Conciso em 3 Movimentos",
+      "sections": [
+        "1. Humilhação do orgulho de Edom (v.1-9)",
+        "2. Acusação: violência e indiferença contra o irmão Jacó (v.10-14)",
+        "3. O Dia do SENHOR sobre todas as nações — 'E o reino será do SENHOR' (v.15-21)"
+      ]
+    },
+    "32": {
+      "title": "Jonas — A Compaixão Soberana de Deus",
+      "type": "Paralelismo Simétrico (Caps. 1–2 ↔ Caps. 3–4)",
+      "sections": [
+        "A (Cap. 1): 1º Chamado → Fuga de Jonas → Marinheiros gentios temem ao SENHOR",
+        "  B (Cap. 2): Oração no ventre do peixe — 'Ao SENHOR pertence a salvação'",
+        "A' (Cap. 3): 2º Chamado → Pregação em Nínive → Ninivitas se arrependem",
+        "  B' (Cap. 4): Diálogo fora da cidade — Lição da planta sobre a misericórdia de Deus"
+      ]
+    },
+    "33": {
+      "title": "Miqueias — Juízo, Messias em Belém e Perdão",
+      "type": "3 Ciclos de 'Ouvi!' (Juízo → Esperança)",
+      "sections": [
+        "Ciclo 1 (1–2): Juízo sobre Samaria/Jerusalém → Promessa do Pastor reunindo o remanescente",
+        "Ciclo 2 (3–5): Contra líderes corruptos → Exaltação de Sião e nascimento do Governante em Belém (5:2)",
+        "Ciclo 3 (6–7): Processo da aliança (6:8) → Hino final de perdão: 'Quem, ó Deus, é semelhante a ti?' (7:18-20)"
+      ]
+    },
+    "34": {
+      "title": "Naum — Consolo a Judá na Queda de Nínive",
+      "type": "Hino + Cerco + Sentença",
+      "sections": [
+        "Cap. 1: Hino acróstico à justiça e bondade de Deus (1:7)",
+        "Cap. 2: Descrição vívida da invasão e saque de Nínive",
+        "Cap. 3: Causas morais da ruína irreparável da Assíria"
+      ]
+    },
+    "35": {
+      "title": "Habacuque — Do Questionamento à Adoração",
+      "type": "Diálogo + 5 Ais + Salmo",
+      "sections": [
+        "Cap. 1: Duas queixas de Habacuque sobre injustiça em Judá e uso da Babilônia",
+        "Cap. 2: Resposta divina na torre de vigia — 'O justo viverá pela sua fé' (2:4) + 5 Ais contra a Babilônia",
+        "Cap. 3: Oração em estilo de salmo — Alegria inabalável mesmo sem figos na figueira (3:17-19)"
+      ]
+    },
+    "36": {
+      "title": "Sofonias — O Grande Dia do SENHOR e o Remanescente",
+      "type": "Juízo Universal → Alegria Divina",
+      "sections": [
+        "1:1–2:3: Juízo sobre toda a terra e Judá + chamado à humildade",
+        "2:4–3:8: Oráculos contra nações vizinhas e Jerusalém rebelde",
+        "3:9-20: Conversão das nações e o SENHOR cantando de alegria sobre seu povo redimido (3:17)"
+      ]
+    },
+    "37": {
+      "title": "Ageu — Prioridades do Reino e Glória da Casa",
+      "type": "4 Mensagens Datadas (520 a.C.)",
+      "sections": [
+        "1ª Mensagem (1:1-15): Considerai o vosso passado — reconstruí o Templo",
+        "2ª Mensagem (2:1-9): A glória desta última casa será maior que a da primeira",
+        "3ª e 4ª Mensagens (2:10-23): Chamado à pureza e promessa messiânica ao anel de selar (Zorobabel)"
+      ]
+    },
+    "38": {
+      "title": "Zacarias — Visões Noturnas e o Rei Traspassado",
+      "type": "8 Visões + 2 Oráculos Messiânicos",
+      "sections": [
+        "I. 8 Visões Noturnas em Quiasmo (1–6): Encorajamento à reconstrução e coroação de Josué",
+        "II. Pergunta sobre Jejuns (7–8): Justiça verdadeira e bênçãos futuras de Sião",
+        "III. Dois Oráculos Messiânicos (9–14): O Rei humilde no jumentinho (9:9), o Pastor traspassado (12:10; 13:7) e o Dia do SENHOR"
+      ]
+    },
+    "39": {
+      "title": "Malaquias — 6 Disputas da Aliança",
+      "type": "6 Diálogos ('Em que...?')",
+      "sections": [
+        "1–3 (1:2–2:16): Amor eletivo de Deus, culto desprezado pelos sacerdotes e infidelidade conjugal",
+        "4–6 (2:17–4:6): Mensageiro da aliança (3:1), fidelidade nos dízimos (3:8-12), livro memorial e vinda de Elias antes do Dia do SENHOR"
+      ]
+    },
+    "40": {
+      "title": "Mateus — Jesus, o Rei-Messias em 5 Discursos",
+      "type": "5 Discursos Espelhando o Pentateuco",
+      "sections": [
+        "Prólogo (1–4): Genealogia, nascimento, batismo e tentação do Rei",
+        "1. Sermão do Monte (5–7) + Milagres (8–9)",
+        "2. Discurso Missionário (10) + Rejeição crescente (11–12)",
+        "3. Parábolas do Reino (13) + Confissão de Pedro e Transfiguração (14–17)",
+        "4. Vida na Igreja (18) + Caminho para Jerusalém (19–22)",
+        "5. Discurso das Oliveiras (23–25) + Paixão, Ressurreição e Grande Comissão (26–28)"
+      ]
+    },
+    "41": {
+      "title": "Marcos — O Filho de Deus e Servo Sofredor",
+      "type": "Estrutura em 2 Metades (Pivot em 8:27-30)",
+      "sections": [
+        "I. Quem é Jesus? — Autoridade na Galileia (1:1–8:26): Milagres, exorcismos e parábolas em ritmo imediato",
+        "Eixo Central (8:27–10:52): Confissão de Pedro + 3 Anúncios da Paixão ('dar a sua vida em resgate de muitos', 10:45)",
+        "II. O que Jesus veio fazer? — Paixão em Jerusalém (11–16): Semana final, cruz, confissão do centurião (15:39) e túmulo vazio"
+      ]
+    },
+    "42": {
+      "title": "Lucas — O Salvador de Todos os Povos",
+      "type": "Jornada Geográfica para Jerusalém",
+      "sections": [
+        "I. Infância e Preparação (1:1–4:13): Cânticos (Magnificat, Benedictus) e unção pelo Espírito",
+        "II. Ministério na Galileia (4:14–9:50): Pregação em Nazaré, discipulado e compaixão",
+        "III. A Grande Viagem a Jerusalém (9:51–19:27): Parábolas exclusivas (Bom Samaritano, Filho Pródigo, Zaqueu)",
+        "IV. Jerusalém, Cruz, Emaús e Ascensão (19:28–24:53): Escrituras cumpridas em Cristo (24:27, 44)"
+      ]
+    },
+    "43": {
+      "title": "João — O Livro dos Sinais e o Livro da Glória",
+      "type": "Prólogo + 2 Livros + Epílogo (Propósito em 20:31)",
+      "sections": [
+        "Prólogo (1:1-18): Quiasmo do Verbo encarnado",
+        "I. Livro dos Sinais (1:19–12:50): 7 Sinais públicos e discursos 'Eu Sou' (Pão da Vida, Luz, Bom Pastor, Ressurreição)",
+        "II. Livro da Glória (13–20): Cenáculo (lava-pés, Videira, Espírito, Oração Sacerdotal cap. 17), Cruz e Ressurreição",
+        "Epílogo (21): Restauração de Pedro junto ao mar da Galileia"
+      ]
+    },
+    "44": {
+      "title": "Atos — Expansão do Evangelho em 6 Relatórios",
+      "type": "Mapa de Atos 1:8",
+      "sections": [
+        "I. Testemunho em Jerusalém (1:1–6:7): Ascensão, Pentecostes, igreja primitiva e diáconos",
+        "II. Judeia e Samaria (6:8–9:31): Estêvão, Filipe em Samaria e conversão de Saulo",
+        "III. Abertura aos Gentios (9:32–12:24): Pedro/Cornélio e igreja de Antioquia",
+        "IV. Viagens Missionárias de Paulo (12:25–19:20): 1ª, 2ª e 3ª viagens + Concílio de Jerusalém (cap. 15)",
+        "V. Prisão e Chegada a Roma (19:21–28:31): Defesas diante de governadores e pregação livre em Roma"
+      ]
+    },
+    "45": {
+      "title": "Romanos — A Justiça de Deus Revelada no Evangelho",
+      "type": "Exposição Sistemática (Tese em 1:16-17)",
+      "sections": [
+        "I. Condenação Universal (1:18–3:20): Gentios e judeus todos debaixo do pecado",
+        "II. Justificação pela Fé (3:21–5:21): Propiciação em Cristo, exemplo de Abraão, Adão vs. Cristo",
+        "III. Santificação e Segurança no Espírito (6–8): Mortos para o pecado, vida no Espírito e amor inseparável (cap. 8)",
+        "IV. Soberania de Deus e Israel (9–11): Eleição soberana, enxerto dos gentios e doxologia (11:33-36)",
+        "V. Ética do Evangelho (12–16): Sacrifício vivo, autoridades, irmãos fracos/fortes e saudações"
+      ]
+    },
+    "46": {
+      "title": "1 Coríntios — A Cruz Aplicada aos Problemas da Igreja",
+      "type": "Relatos Recebidos (1–6) + Carta de Corinto (7–16)",
+      "sections": [
+        "I. Divisões e Sabedoria da Cruz (1–4) + Disciplina e Pureza (5–6)",
+        "II. Respostas à Carta ('Quanto a...'): Casamento (7), Carne a ídolos (8–10), Culto e Ceia (11), Dons e Amor (12–14)",
+        "III. Clímax Doutrinário (15): A Ressurreição de Cristo e dos crentes + Coleta final (16)"
+      ]
+    },
+    "47": {
+      "title": "2 Coríntios — Poder na Fraqueza e Ministério da Nova Aliança",
+      "type": "3 Grandes Seções",
+      "sections": [
+        "I. Defesa e Glória do Ministério Apostólico (1–7): Consolação, Nova Aliança (cap. 3), tesouro em vasos de barro (4) e reconciliação (5)",
+        "II. Generosidade Cristã (8–9): Coleta para os santos da Judeia inspirada na graça de Cristo (8:9)",
+        "III. Defesa contra os 'Superapóstolos' (10–13): Espinho na carne — 'A minha graça te basta' (12:9)"
+      ]
+    },
+    "48": {
+      "title": "Gálatas — A Liberdade da Justificação Somente pela Fé",
+      "type": "Estrutura Clássica em 3 Blocos (2+2+2)",
+      "sections": [
+        "I. Defesa Pessoal do Evangelho (1–2): Autoridade apostólica e confronto em Antioquia (2:16, 20)",
+        "II. Defesa Doutrinária (3–4): Abraão justificado pela fé, propósito pedagógico da Lei e adoção de filhos",
+        "III. Defesa Prática (5–6): Liberdade cristã, Carne vs. Fruto do Espírito (5:22-23) e lei de Cristo"
+      ]
+    },
+    "49": {
+      "title": "Efésios — Riqueza em Cristo e Caminhar Digno",
+      "type": "Indicativo (1–3) → Imperativo (4–6)",
+      "sections": [
+        "I. Nossa Posição em Cristo (1–3): Eleição trinitária (1:3-14), salvos pela graça (2:1-10), judeus e gentios unidos num só corpo",
+        "II. Nossa Prática no Mundo (4–6): Unidade e dons (4), novo homem, lar cristão (5:22–6:9) e Armadura de Deus (6:10-20)"
+      ]
+    },
+    "50": {
+      "title": "Filipenses — Alegria e Humildade em Cristo",
+      "type": "Carta de Amizade Centrada no Hino de Cristo (2:5-11)",
+      "sections": [
+        "Cap. 1: Avanço do evangelho nas prisões — 'Para mim o viver é Cristo'",
+        "Cap. 2: Unidade pela humildade — Hino da Kenosis e exaltação de Cristo (2:5-11)",
+        "Cap. 3: Justiça pela fé contra legalistas — Prosseguindo para o alvo",
+        "Cap. 4: Alegria, paz contra ansiedade (4:4-7) e contentamento em Cristo (4:13)"
+      ]
+    },
+    "51": {
+      "title": "Colossenses — A Absoluta Supremacia e Suficiência de Cristo",
+      "type": "Cristologia (1–2) → Vida Nova (3–4)",
+      "sections": [
+        "I. Supremacia de Cristo (1:1–2:5): Hino cristológico — Criador, Cabeça da Igreja e Reconciliador (1:15-20)",
+        "II. Alerta contra Heresias (2:6-23): Plenitude em Cristo contra filosofias vazias e legalismo",
+        "III. Vida Ressurreta (3:1–4:18): Buscar as coisas do alto, virtudes da graça (3:12-17) e oração"
+      ]
+    },
+    "52": {
+      "title": "1 Tessalonicenses — Santidade e Esperança na Volta de Cristo",
+      "type": "Retrospectiva (1–3) + Exortação (4–5)",
+      "sections": [
+        "I. Gratidão e Ministério em Tessalônica (1–3): Igreja modelo e cuidado pastoral de Paulo",
+        "II. Santificação e Volta do Senhor (4–5): Pureza moral, consolo sobre os que dormem (4:13-18) e vigilância no Dia do Senhor"
+      ]
+    },
+    "53": {
+      "title": "2 Tessalonicenses — Firmeza diante de Falsos Alarmes",
+      "type": "3 Capítulos Concisos",
+      "sections": [
+        "Cap. 1: Consolo na perseguição e justo juízo na revelação de Cristo",
+        "Cap. 2: Esclarecimento sobre o Dia do Senhor e o homem da iniquidade + Eleição para salvação (2:13)",
+        "Cap. 3: Oração pela Palavra e disciplina contra a ociosidade"
+      ]
+    },
+    "54": {
+      "title": "1 Timóteo — Ordem na Casa de Deus",
+      "type": "Manual Pastoral em 6 Capítulos",
+      "sections": [
+        "Cap. 1: Combate a falsas doutrinas e testemunho da graça de Paulo",
+        "Caps. 2–3: Oração no culto, qualificações de presbíteros/diáconos e a igreja como coluna da verdade (3:15)",
+        "Caps. 4–6: Piedade pessoal, cuidado com viúvas/presbíteros e bom combate da fé (6:11-12)"
+      ]
+    },
+    "55": {
+      "title": "2 Timóteo — Fidelidade ao Evangelho até o Fim",
+      "type": "Testamento Final de Paulo",
+      "sections": [
+        "Cap. 1: Reavivar o dom sem covardia — guardar o bom depósito",
+        "Cap. 2: Soldado, atleta, lavrador e obreiro aprovado que maneja bem a Palavra (2:15)",
+        "Caps. 3–4: Tempos trabalhosos, inspiração plena da Escritura (3:16-17), 'Prega a Palavra' (4:2) e coroa da justiça"
+      ]
+    },
+    "56": {
+      "title": "Tito — Sã Doutrina que Produz Boas Obras",
+      "type": "Estrutura em 3 Capítulos",
+      "sections": [
+        "Cap. 1: Estabelecer presbíteros qualificados e silenciar falsos mestres em Creta",
+        "Cap. 2: Conduta de cada grupo na igreja fundamentada na graça educadora de Cristo (2:11-14)",
+        "Cap. 3: Cidadania cristã e salvação pelo lavar regenerador do Espírito (3:4-7)"
+      ]
+    },
+    "57": {
+      "title": "Filemom — O Evangelho Transformando Relacionamentos",
+      "type": "Carta Pessoal Quiástica",
+      "sections": [
+        "A (v.1-7): Saudação e ação de graças pelo amor e fé de Filemom",
+        "  B (v.8-16): Apelo em favor de Onésimo — não mais escravo, mas irmão amado",
+        "    C (v.17-19 — Centro): Imputação da dívida ('lança isso na minha conta' — eco da graça!)",
+        "A' (v.20-25): Confiança na obediência, pedido de hospedagem e bênção final"
+      ]
+    },
+    "58": {
+      "title": "Hebreus — A Superioridade Absoluta de Cristo",
+      "type": "Exposição + 5 Alertas Pastorais",
+      "sections": [
+        "I. Cristo Superior aos Profetas, Anjos e Moisés (1:1–4:13): Alerta contra negligência e incredulidade",
+        "II. Sumo Sacerdote Superior segundo Melquisedeque (4:14–10:18): Nova Aliança e sacrifício único e perfeito",
+        "III. Perseverança na Fé (10:19–13:25): Galeria da fé (cap. 11), disciplina filial, Monte Sião e exortações finais"
+      ]
+    },
+    "59": {
+      "title": "Tiago — Sabedoria Prática e Fé que Opera",
+      "type": "Temas Anunciados no Cap. 1 e Desenvolvidos em 2–5",
+      "sections": [
+        "Cap. 1: Provações com alegria, sabedoria e praticantes da Palavra",
+        "Cap. 2: Sem acepção de pessoas + Fé genuína provada pelas obras (2:14-26)",
+        "Cap. 3: Domínio da língua e sabedoria do alto vs. terrena",
+        "Caps. 4–5: Humildade diante de Deus, submissão à providência, paciência e oração eficaz"
+      ]
+    },
+    "60": {
+      "title": "1 Pedro — Eleitos Peregrinos Firmes na Graça",
+      "type": "Identidade (1:1–2:10) → Submissão (2:11–4:11) → Sofrimento (4:12–5:14)",
+      "sections": [
+        "I. Salvação Viva e Povo Sacerdotal (1:1–2:10): Novo nascimento, santidade e pedra angular",
+        "II. Testemunho Santo no Mundo (2:11–4:11): Submissão civil, no trabalho e no lar seguindo os passos de Cristo",
+        "III. Sofrimento por Cristo e Liderança Humilde (4:12–5:14): Pastoreio fiel e resistência ao diabo"
+      ]
+    },
+    "61": {
+      "title": "2 Pedro — Crescer na Graça contra Falsos Mestres",
+      "type": "3 Capítulos Complementares",
+      "sections": [
+        "Cap. 1: Virtudes cristãs, vocação confirmada e certeza da Palavra profética inspirada (1:19-21)",
+        "Cap. 2: Retrato e juízo certo dos falsos mestres",
+        "Cap. 3: Certeza da volta do Senhor, paciência divina (3:8-9) e novos céus e nova terra"
+      ]
+    },
+    "62": {
+      "title": "1 João — Testes de Certeza da Vida Eterna",
+      "type": "Espiral Recorrente (Luz, Justiça e Amor)",
+      "sections": [
+        "Prólogo (1:1-4): Testemunho ocular do Verbo da Vida",
+        "Ciclo 1 (1:5–2:28): Deus é Luz — confissão de pecados, obediência e alerta contra anticristos",
+        "Ciclo 2 (2:29–4:6): Deus é Justo — filhos de Deus praticam justiça e provam os espíritos",
+        "Ciclo 3 (4:7–5:21): Deus é Amor — segurança no amor perfeito e certeza da vida eterna (5:13)"
+      ]
+    },
+    "63": {
+      "title": "2 João — Andar na Verdade e no Amor com Discernimento",
+      "type": "Bilhete Pastoral em 13 Versículos",
+      "sections": [
+        "1. Alegria pelos filhos que andam na verdade e no mandamento do amor (v.1-6)",
+        "2. Alerta firme contra enganadores que negam a encarnação de Cristo (v.7-13)"
+      ]
+    },
+    "64": {
+      "title": "3 João — Hospitalidade Fiel vs. Orgulho Autoritário",
+      "type": "Contraste de 3 Personagens",
+      "sections": [
+        "1. Gaio (v.1-8): Elogio pela hospitalidade fiel aos cooperadores da verdade",
+        "2. Diótrefes (v.9-11): Repreensão ao líder soberbo que rejeita autoridade apostólica",
+        "3. Demétrio (v.12-15): Bom testemunho da própria verdade"
+      ]
+    },
+    "65": {
+      "title": "Judas — Batalhar pela Fé Entregue aos Santos",
+      "type": "Estrutura em Tríades + Doxologia",
+      "sections": [
+        "1. Chamado urgente a batalhar pela fé (v.1-4)",
+        "2. Exemplos históricos de juízo e perfil dos falsos mestres (v.5-16)",
+        "3. Edificação na fé santíssima e grande doxologia da preservação (v.17-25)"
+      ]
+    },
+    "66": {
+      "title": "Apocalipse — A Vitória do Cordeiro em 7 Ciclos",
+      "type": "Paralelismo Progressivo (Recapitulação)",
+      "sections": [
+        "1. Cristo Glorificado e as 7 Cartas às Igrejas (1–3)",
+        "2. Sala do Trono e os 7 Selos (4–7): O Cordeiro digno de abrir o livro",
+        "3. As 7 Trombetas (8–11): Juízos parciais e testemunho da igreja",
+        "4. Conflito Cósmico — Mulher, Dragão e Bestas (12–14)",
+        "5. As 7 Taças da Ira (15–16) e Queda da Babilônia (17–19:10)",
+        "6. Vitória Final, Milênio, Juízo e Nova Jerusalém (19:11–22:21)"
+      ]
+    }
+  },
+  "chapters": {
+    "1:1": {
+      "title": "Paralelismo dos 6 Dias da Criação — Gênesis 1",
+      "pattern": [
+        "Dia 1 (v.3-5): Luz separada das trevas      ↔  Dia 4 (v.14-19): Luminares (sol, lua, estrelas)",
+        "Dia 2 (v.6-8): Firmamento e águas           ↔  Dia 5 (v.20-23): Aves do céu e peixes do mar",
+        "Dia 3 (v.9-13): Terra seca e vegetação      ↔  Dia 6 (v.24-31): Animais terrestres e o Homem (Imago Dei)",
+        "Coroação — Dia 7 (2:1-3): Descanso soberano e santificação do sábado"
+      ]
+    },
+    "19:90": {
+      "title": "Estrutura Quiástica — Salmo 90",
+      "pattern": [
+        "A (v.1-2): A eternidade imutável de Deus, nosso refúgio de geração em geração",
+        "  B (v.3-6): A fugacidade humana diante do tempo divino (pó, vigília, relva)",
+        "    C (v.7-11 — Centro): A raiz da brevidade — o pecado humano sob a ira santa de Deus",
+        "  B' (v.12-15): Súplica por sabedoria para contar os dias e alegria proporcional à aflição",
+        "A' (v.16-17): Que a obra e a graça do Senhor permaneçam de geração em geração"
+      ]
+    },
+    "43:1": {
+      "title": "Prólogo Quiástico — João 1:1-18",
+      "pattern": [
+        "A (v.1-2): O Verbo eterno com Deus",
+        "  B (v.3-5): Criação e Vida/Luz nas trevas",
+        "    C (v.6-8): Testemunho de João Batista",
+        "      D (v.9-11): A Luz verdadeira vem aos seus",
+        "        E (v.12-13 — Eixo Central): Adoção soberana — nascidos de Deus pela fé!",
+        "      D' (v.14): O Verbo se fez carne e habitou entre nós",
+        "    C' (v.15): Testemunho de João Batista",
+        "  B' (v.16-17): Graça sobre graça por meio de Jesus Cristo",
+        "A' (v.18): O Filho unigênito no seio do Pai o revelou"
+      ]
+    },
+    "49:2": {
+      "title": "Contraste Redentor — Efésios 2:1-10",
+      "pattern": [
+        "A (v.1-3): Mortos em delitos e pecados, filhos da ira por natureza",
+        "  B (v.4-7 — Virada 'Mas Deus'): Rico em misericórdia, nos vivificou e assentou em Cristo",
+        "A' (v.8-10): Salvos pela graça mediante a fé — feitura de Deus para boas obras"
+      ]
+    },
+    "50:4": {
+      "title": "Caminho para a Paz — Filipenses 4:4-9",
+      "pattern": [
+        "A (v.4-5): Alegria no Senhor e moderação (o Senhor está perto)",
+        "  B (v.6-7): Antídoto à ansiedade — oração, súplica e gratidão → Paz de Deus guarda o coração",
+        "A' (v.8-9): Disciplina da mente e prática apostólica → O Deus da paz estará convosco"
+      ]
+    },
+    "59:2": {
+      "title": "Estrutura Argumentativa — Tiago 2:14-26",
+      "pattern": [
+        "A (v.14-17): Tese — Fé sem obras é morta (ilustração do irmão necessitado)",
+        "  B (v.18-20): Diálogo com o objetor — até os demônios creem e estremecem",
+        "    C (v.21-25): Provas bíblicas — Abraão (patriarca) e Raabe (estrangeira)",
+        "A' (v.26): Conclusão — Assim como o corpo sem espírito, a fé sem obras é morta"
+      ]
+    }
+  }
+}

@@ -1,8 +1,6 @@
 {
-  "googleClientId": "",
-  "firebaseConfig": {
-    "apiKey": "",
-    "authDomain": "",
-    "projectId": ""
-  }
+  "sheetsApiUrl": "https://script.google.com/macros/s/AKfycbxBjjsW2RsboPNNWGUDTUxLGdmeDW8DlQam18movQaUYM0zckrQS74Bd2ZQGsMmPytR/exec",
+  "defaultDriveFolderUrl": "https://drive.google.com/drive/folders/12ceUNqZhH1GHDBuxF7bkbDPRZHafmLTY",
+  "spreadsheetId": "15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito/edit?usp=sharing"
 }

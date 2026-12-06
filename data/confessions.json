@@ -1,0 +1,1354 @@
+[
+  {
+    "id": "cfbl1689",
+    "short": "CFBL 1689",
+    "name": "2ª Confissão de Fé Batista de Londres (1689)",
+    "year": "1689",
+    "tradition": "Batista Reformada",
+    "items": [
+      {
+        "code": "Cap. 1",
+        "title": "Das Escrituras Sagradas",
+        "summary": "A Escritura Sagrada é a única regra suficiente, certa e infalível de todo conhecimento, fé e obediência salvíficos (Sola Scriptura).",
+        "refs": [
+          {
+            "b": 55,
+            "c": 3,
+            "label": "2Tm 3:16"
+          },
+          {
+            "b": 61,
+            "c": 1,
+            "label": "2Pe 1:21"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 2",
+        "title": "De Deus e da Santíssima Trindade",
+        "summary": "Há um só Deus vivo e verdadeiro, infinito em ser e perfeição, subsistindo eternamente em três pessoas: Pai, Filho e Espírito Santo.",
+        "refs": [
+          {
+            "b": 5,
+            "c": 6,
+            "label": "Dt 6:4"
+          },
+          {
+            "b": 40,
+            "c": 28,
+            "label": "Mt 28:19"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 3",
+        "title": "Do Decreto de Deus",
+        "summary": "Deus decretou livre e imutavelmente tudo o que acontece, sem ser autor do pecado; elegeu em Cristo para a vida eterna segundo o beneplácito de Sua vontade.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "label": "Ef 1:4-11"
+          },
+          {
+            "b": 45,
+            "c": 9,
+            "label": "Rm 9:15-16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 4",
+        "title": "Da Criação",
+        "summary": "No princípio aprouve ao Deus Triúno criar do nada o mundo e tudo o que nele há, e o homem à Sua imagem em conhecimento, justiça e santidade.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "label": "Gn 1:1-27"
+          },
+          {
+            "b": 58,
+            "c": 11,
+            "label": "Hb 11:3"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 5",
+        "title": "Da Divina Providência",
+        "summary": "Deus sustenta, dirige, dispõe e governa todas as criaturas e ações pela Sua sabedoria e poder, ordenando tudo para Sua glória e o bem da Igreja.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 8,
+            "label": "Rm 8:28"
+          },
+          {
+            "b": 58,
+            "c": 1,
+            "label": "Hb 1:3"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 6",
+        "title": "Da Queda do Homem, do Pecado e de Seu Castigo",
+        "summary": "Pela transgressão de Adão, cabeça federal da humanidade, o pecado, a culpa e a corrupção total foram imputados e transmitidos a toda a sua posteridade.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 5,
+            "label": "Rm 5:12-19"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "label": "Ef 2:1-3"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 7",
+        "title": "Do Pacto de Deus",
+        "summary": "Pela condescendência voluntária de Deus em forma de pacto, o Pacto da Graça oferece salvação em Cristo, revelado progressivamente no AT e formalmente concluído na Nova Aliança.",
+        "refs": [
+          {
+            "b": 58,
+            "c": 8,
+            "label": "Hb 8:6-13"
+          },
+          {
+            "b": 48,
+            "c": 3,
+            "label": "Gl 3:16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 8",
+        "title": "De Cristo, o Mediador",
+        "summary": "Jesus Cristo, verdadeiro Deus e verdadeiro homem em uma só pessoa, exerce os ofícios de Profeta, Sacerdote e Rei, cumprindo plenamente a redenção dos eleitos.",
+        "refs": [
+          {
+            "b": 54,
+            "c": 2,
+            "label": "1Tm 2:5"
+          },
+          {
+            "b": 43,
+            "c": 10,
+            "label": "Jo 10:15"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 9",
+        "title": "Do Livre-Arbítrio",
+        "summary": "Após a queda, o homem perdeu toda capacidade espiritual de querer qualquer bem salvífico até ser regenerado pela graça eficaz de Deus.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 6,
+            "label": "Jo 6:44"
+          },
+          {
+            "b": 45,
+            "c": 8,
+            "label": "Rm 8:7-8"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 10",
+        "title": "Da Vocação Eficaz",
+        "summary": "Aqueles que Deus predestinou para a vida Ele chama eficazmente, no tempo determinado, pela Palavra e pelo Espírito, renovando-lhes a mente e a vontade.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 8,
+            "label": "Rm 8:30"
+          },
+          {
+            "b": 26,
+            "c": 36,
+            "label": "Ez 36:26"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 11",
+        "title": "Da Justificação",
+        "summary": "Deus justifica gratuitamente os eleitos perdoando seus pecados e imputando-lhes a obediência ativa e passiva de Cristo, recebida unicamente pela fé.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "label": "Rm 3:24-28"
+          },
+          {
+            "b": 47,
+            "c": 5,
+            "label": "2Co 5:21"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 12",
+        "title": "Da Adoção",
+        "summary": "Todos os justificados são recebidos na família de Deus como filhos adotivos, recebendo o Espírito de adoção e herança eterna.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "label": "Ef 1:5"
+          },
+          {
+            "b": 45,
+            "c": 8,
+            "label": "Rm 8:15-17"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 13",
+        "title": "Da Santificação",
+        "summary": "Os unidos a Cristo são santificados progressivamente pela Palavra e pelo Espírito, mortificando o pecado e crescendo em santidade real.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 17,
+            "label": "Jo 17:17"
+          },
+          {
+            "b": 52,
+            "c": 4,
+            "label": "1Ts 4:3"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 14",
+        "title": "Da Fé Salvífica",
+        "summary": "A graça da fé é obra do Espírito de Cristo no coração, ordinariamente operada pelo ministério da Palavra, pela qual o pecador aceita e descansa somente em Cristo.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 10,
+            "label": "Rm 10:17"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "label": "Ef 2:8"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 15",
+        "title": "Do Arrependimento para a Vida e Salvação",
+        "summary": "O arrependimento evangélico é graça pela qual o pecador se volta do pecado para Deus com tristeza piedosa e propósito de nova obediência.",
+        "refs": [
+          {
+            "b": 44,
+            "c": 11,
+            "label": "At 11:18"
+          },
+          {
+            "b": 47,
+            "c": 7,
+            "label": "2Co 7:10"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 16",
+        "title": "Das Boas Obras",
+        "summary": "Boas obras são apenas as ordenadas por Deus na Escritura; não merecem perdão nem vida eterna, mas são frutos e evidências de fé viva.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 2,
+            "label": "Ef 2:10"
+          },
+          {
+            "b": 59,
+            "c": 2,
+            "label": "Tg 2:17"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 17",
+        "title": "Da Perseverança dos Santos",
+        "summary": "Os aceitos no Amado e santificados pelo Espírito jamais cairão total nem finalmente do estado de graça, mas perseverarão até o fim.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 10,
+            "label": "Jo 10:28-29"
+          },
+          {
+            "b": 50,
+            "c": 1,
+            "label": "Fp 1:6"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 18",
+        "title": "Da Certeza da Graça e da Salvação",
+        "summary": "Os verdadeiros crentes podem alcançar certeza infalível de salvação, fundamentada no sangue de Cristo, nas promessas da Palavra e no testemunho do Espírito.",
+        "refs": [
+          {
+            "b": 62,
+            "c": 4,
+            "label": "1Jo 4:13"
+          },
+          {
+            "b": 62,
+            "c": 5,
+            "label": "1Jo 5:13"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 19",
+        "title": "Da Lei de Deus",
+        "summary": "A lei moral (sumariada nos Dez Mandamentos) permanece regra perpétua de vida para todos; as leis cerimoniais foram cumpridas e abrogadas em Cristo.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 7,
+            "label": "Rm 7:12"
+          },
+          {
+            "b": 40,
+            "c": 5,
+            "label": "Mt 5:17-19"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 20",
+        "title": "Do Evangelho e da Extensão da Sua Graça",
+        "summary": "O Evangelho foi revelado somente pela Palavra soberana de Deus, e o Espírito opera eficazmente para conduzir os eleitos à fé em Cristo.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 1,
+            "label": "Rm 1:16"
+          },
+          {
+            "b": 46,
+            "c": 1,
+            "label": "1Co 1:21"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 21",
+        "title": "Da Liberdade Cristã e da Liberdade de Consciência",
+        "summary": "Só Deus é Senhor da consciência, deixando-a livre de doutrinas e mandamentos humanos contrários ou acrescidos à Sua Palavra.",
+        "refs": [
+          {
+            "b": 48,
+            "c": 5,
+            "label": "Gl 5:1"
+          },
+          {
+            "b": 59,
+            "c": 4,
+            "label": "Tg 4:12"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 22",
+        "title": "Do Culto Religioso e do Dia do Senhor",
+        "summary": "O culto aceitável é regulado pela Escritura (Princípio Regulador do Culto) e o primeiro dia da semana é separado como o Dia do Senhor.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 4,
+            "label": "Jo 4:24"
+          },
+          {
+            "b": 51,
+            "c": 3,
+            "label": "Cl 3:16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 23",
+        "title": "Dos Juramentos e Votos Lícitos",
+        "summary": "Um juramento lícito deve ser prestado somente em nome de Deus, com temor e verdade, em ocasiões solenes.",
+        "refs": [
+          {
+            "b": 58,
+            "c": 6,
+            "label": "Hb 6:16"
+          },
+          {
+            "b": 59,
+            "c": 5,
+            "label": "Tg 5:12"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 24",
+        "title": "Do Magistrado Civil",
+        "summary": "Deus ordenou as autoridades civis sob Ele para a defesa dos bons e punição dos malfeitores; os cristãos devem orar por elas e obedecer no Senhor.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 13,
+            "label": "Rm 13:1-7"
+          },
+          {
+            "b": 54,
+            "c": 2,
+            "label": "1Tm 2:1-2"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 25",
+        "title": "Do Casamento",
+        "summary": "O casamento é instituição divina entre um homem e uma mulher para auxílio mútuo, multiplicação legítima e pureza moral.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 2,
+            "label": "Gn 2:24"
+          },
+          {
+            "b": 49,
+            "c": 5,
+            "label": "Ef 5:22-33"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 26",
+        "title": "Da Igreja",
+        "summary": "Cristo é o único Cabeça da Igreja; a igreja local é congregação de crentes professos, autônoma sob Cristo, com oficiais bíblicos (presbíteros/bispos e diáconos).",
+        "refs": [
+          {
+            "b": 49,
+            "c": 4,
+            "label": "Ef 4:11-16"
+          },
+          {
+            "b": 54,
+            "c": 3,
+            "label": "1Tm 3:1-15"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 27",
+        "title": "Da Comunhão dos Santos",
+        "summary": "Todos os santos unidos a Cristo têm comunhão uns com os outros em amor, edificando-se e socorrendo-se mutuamente.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 4,
+            "label": "Ef 4:15-16"
+          },
+          {
+            "b": 62,
+            "c": 1,
+            "label": "1Jo 1:3"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 28",
+        "title": "Do Batismo e da Ceia do Senhor",
+        "summary": "São as duas ordenanças positivas instituídas por Cristo para continuar na igreja até o fim do mundo.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 28,
+            "label": "Mt 28:19"
+          },
+          {
+            "b": 46,
+            "c": 11,
+            "label": "1Co 11:23-26"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 29",
+        "title": "Do Batismo",
+        "summary": "Ordenança do NT para aqueles que professam arrependimento e fé em Cristo (credobatismo), administrada por imersão em água em nome do Pai, do Filho e do Espírito Santo.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 6,
+            "label": "Rm 6:3-4"
+          },
+          {
+            "b": 44,
+            "c": 8,
+            "label": "At 8:36-38"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 30",
+        "title": "Da Ceia do Senhor",
+        "summary": "Memorial perpétuo do sacrifício único de Cristo, no qual os crentes se alimentam espiritualmente pela fé do corpo e sangue do Senhor.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 10,
+            "label": "1Co 10:16"
+          },
+          {
+            "b": 46,
+            "c": 11,
+            "label": "1Co 11:23-29"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 31",
+        "title": "Do Estado do Homem Após a Morte e da Ressurreição dos Mortos",
+        "summary": "Após a morte, as almas dos justos vão imediatamente à presença de Cristo; no último dia todos ressuscitarão corporalmente.",
+        "refs": [
+          {
+            "b": 50,
+            "c": 1,
+            "label": "Fp 1:23"
+          },
+          {
+            "b": 46,
+            "c": 15,
+            "label": "1Co 15:42-44"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 32",
+        "title": "Do Juízo Final",
+        "summary": "Deus estabeleceu um dia em que julgará o mundo com justiça por meio de Jesus Cristo, revelando plenamente Sua glória na salvação dos eleitos e condenação dos ímpios.",
+        "refs": [
+          {
+            "b": 44,
+            "c": 17,
+            "label": "At 17:31"
+          },
+          {
+            "b": 66,
+            "c": 20,
+            "label": "Ap 20:11-15"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "belga",
+    "short": "Confissão Belga",
+    "name": "Confissão de Fé Belga (Guido de Brès)",
+    "year": "1561",
+    "tradition": "Reformada Continental",
+    "items": [
+      {
+        "code": "Art. 1–2",
+        "title": "O Único Deus e os Meios de Conhecê-lo",
+        "summary": "Há um só Deus espiritual e eterno; Ele se dá a conhecer de dois modos: pela criação/governo do universo (livro da natureza) e mais claramente pela sua Santa e Divina Palavra.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 1,
+            "label": "Gn 1:1"
+          },
+          {
+            "b": 19,
+            "c": 19,
+            "v": 1,
+            "label": "Sl 19:1"
+          },
+          {
+            "b": 45,
+            "c": 1,
+            "v": 20,
+            "label": "Rm 1:20"
+          }
+        ]
+      },
+      {
+        "code": "Art. 3–7",
+        "title": "A Palavra Escrita, Cânon e Suficiência das Escrituras",
+        "summary": "A Escritura Sagrada não procede da vontade humana, mas homens santos falaram movidos pelo Espírito Santo; os 66 livros canônicos contêm perfeitamente a vontade de Deus e são suficientes para toda fé e salvação.",
+        "refs": [
+          {
+            "b": 55,
+            "c": 3,
+            "v": 16,
+            "label": "2Tm 3:16"
+          },
+          {
+            "b": 61,
+            "c": 1,
+            "v": 21,
+            "label": "2Pe 1:21"
+          },
+          {
+            "b": 48,
+            "c": 1,
+            "v": 8,
+            "label": "Gl 1:8"
+          }
+        ]
+      },
+      {
+        "code": "Art. 8–11",
+        "title": "A Santíssima Trindade (Pai, Filho e Espírito Santo)",
+        "summary": "Deus é único em essência, mas realmente distinto em três pessoas desde a eternidade: Pai (causa e princípio), Filho (Verbo eterno e verdadeiro Deus) e Espírito Santo (eterno poder que procede do Pai e do Filho).",
+        "refs": [
+          {
+            "b": 40,
+            "c": 3,
+            "v": 16,
+            "label": "Mt 3:16-17"
+          },
+          {
+            "b": 40,
+            "c": 28,
+            "v": 19,
+            "label": "Mt 28:19"
+          },
+          {
+            "b": 43,
+            "c": 1,
+            "v": 1,
+            "label": "Jo 1:1"
+          }
+        ]
+      },
+      {
+        "code": "Art. 12–13",
+        "title": "Criação e Providência Soberana de Deus",
+        "summary": "O Pai criou do nada o céu, a terra e todas as criaturas (incluindo os anjos) por meio de sua Palavra; pela providência Ele sustenta e governa tudo, trazendo indizível consolo aos crentes.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 1,
+            "label": "Gn 1:1"
+          },
+          {
+            "b": 58,
+            "c": 1,
+            "v": 3,
+            "label": "Hb 1:3"
+          },
+          {
+            "b": 45,
+            "c": 8,
+            "v": 28,
+            "label": "Rm 8:28"
+          }
+        ]
+      },
+      {
+        "code": "Art. 14–15",
+        "title": "Criação, Queda e Pecado Original",
+        "summary": "Deus criou o homem bom à sua imagem, mas pela desobediência voluntária o homem se separou de Deus; o pecado original espalhou-se por toda a raça humana como corrupção hereditária.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 27,
+            "label": "Gn 1:27"
+          },
+          {
+            "b": 1,
+            "c": 3,
+            "v": 6,
+            "label": "Gn 3:6"
+          },
+          {
+            "b": 45,
+            "c": 5,
+            "v": 12,
+            "label": "Rm 5:12"
+          },
+          {
+            "b": 19,
+            "c": 51,
+            "v": 5,
+            "label": "Sl 51:5"
+          }
+        ]
+      },
+      {
+        "code": "Art. 16",
+        "title": "A Eleição Eterna",
+        "summary": "Deus revelou-se misericordioso e justo: misericordioso ao livrar e salvar aqueles que em seu eterno e imutável conselho escolheu em Cristo por pura bondade, sem consideração de obras.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "v": 4,
+            "label": "Ef 1:4-5"
+          },
+          {
+            "b": 45,
+            "c": 9,
+            "v": 15,
+            "label": "Rm 9:15-16"
+          }
+        ]
+      },
+      {
+        "code": "Art. 17–21",
+        "title": "Encarnação e Expiação de Cristo, Único Sumo Sacerdote",
+        "summary": "Deus buscou o homem caído prometendo a semente da mulher; o Filho assumiu verdadeira natureza humana sem pecado e satisfez plenamente a justiça divina na cruz.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 3,
+            "v": 15,
+            "label": "Gn 3:15"
+          },
+          {
+            "b": 43,
+            "c": 1,
+            "v": 14,
+            "label": "Jo 1:14"
+          },
+          {
+            "b": 45,
+            "c": 3,
+            "v": 25,
+            "label": "Rm 3:25"
+          },
+          {
+            "b": 58,
+            "c": 9,
+            "v": 12,
+            "label": "Hb 9:12"
+          }
+        ]
+      },
+      {
+        "code": "Art. 22–24",
+        "title": "Justificação pela Fé e Santificação",
+        "summary": "O Espírito Santo acende verdadeira fé que abraça Cristo e todos os seus méritos; nossa justiça diante de Deus consiste na remissão dos pecados por Cristo, e essa fé verdadeira opera pelo amor em boas obras.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 24,
+            "label": "Rm 3:24"
+          },
+          {
+            "b": 45,
+            "c": 5,
+            "v": 1,
+            "label": "Rm 5:1"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "v": 8,
+            "label": "Ef 2:8-10"
+          },
+          {
+            "b": 59,
+            "c": 2,
+            "v": 17,
+            "label": "Tg 2:17"
+          }
+        ]
+      },
+      {
+        "code": "Art. 27–32",
+        "title": "A Igreja Católica, Suas Marcas e Governo",
+        "summary": "A verdadeira Igreja é conhecida por três marcas: pura pregação do evangelho, pura administração dos sacramentos e prática da disciplina eclesiástica; Cristo é o único Cabeça.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 16,
+            "v": 18,
+            "label": "Mt 16:18"
+          },
+          {
+            "b": 49,
+            "c": 4,
+            "v": 4,
+            "label": "Ef 4:4-6"
+          },
+          {
+            "b": 40,
+            "c": 18,
+            "v": 15,
+            "label": "Mt 18:15-17"
+          }
+        ]
+      },
+      {
+        "code": "Art. 33–35",
+        "title": "Os Sacramentos (Batismo e Santa Ceia)",
+        "summary": "Sinais e selos visíveis instituídos por Cristo para selar em nós as promessas do evangelho e nutrir espiritualmente a fé.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 28,
+            "v": 19,
+            "label": "Mt 28:19"
+          },
+          {
+            "b": 46,
+            "c": 11,
+            "v": 23,
+            "label": "1Co 11:23-26"
+          }
+        ]
+      },
+      {
+        "code": "Art. 36–37",
+        "title": "Autoridades Civis e o Juízo Final",
+        "summary": "Deus instituiu magistrados para conter a desordem; no tempo determinado, Cristo voltará corporalmente com grande glória para julgar vivos e mortos e coroar os eleitos.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 13,
+            "v": 1,
+            "label": "Rm 13:1"
+          },
+          {
+            "b": 66,
+            "c": 20,
+            "v": 11,
+            "label": "Ap 20:11-15"
+          },
+          {
+            "b": 66,
+            "c": 21,
+            "v": 4,
+            "label": "Ap 21:4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heidelberg",
+    "short": "Heidelberg",
+    "name": "Catecismo de Heidelberg",
+    "year": "1563",
+    "tradition": "Reformada Continental",
+    "items": [
+      {
+        "code": "Dom. 1 (P.1–2)",
+        "title": "Nosso Único Consolo na Vida e na Morte",
+        "summary": "Que de corpo e alma, na vida e na morte, não pertenço a mim mesmo, mas ao meu fiel Salvador Jesus Cristo, que pagou por todos os meus pecados com seu precioso sangue e me preserva de modo que nenhum cabelo cai sem a vontade do Pai.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 6,
+            "v": 19,
+            "label": "1Co 6:19-20"
+          },
+          {
+            "b": 45,
+            "c": 14,
+            "v": 8,
+            "label": "Rm 14:8"
+          },
+          {
+            "b": 40,
+            "c": 10,
+            "v": 30,
+            "label": "Mt 10:30"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 2–4 (P.3–11)",
+        "title": "Primeira Parte: A Miséria do Homem",
+        "summary": "Conhecemos nossa miséria pela Lei de Deus (amar a Deus e ao próximo); criados bons, caímos em Adão e somos inclinados por natureza a odiar a Deus e ao próximo, merecendo castigo temporal e eterno.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 22,
+            "v": 37,
+            "label": "Mt 22:37-40"
+          },
+          {
+            "b": 45,
+            "c": 3,
+            "v": 20,
+            "label": "Rm 3:20"
+          },
+          {
+            "b": 45,
+            "c": 6,
+            "v": 23,
+            "label": "Rm 6:23"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 5–8 (P.12–25)",
+        "title": "Segunda Parte: O Mediador e a Verdadeira Fé",
+        "summary": "O Mediador precisa ser verdadeiro homem justo e verdadeiro Deus; a verdadeira fé é conhecimento seguro da Palavra e firme confiança operada pelo Espírito de que o perdão é dado gratuitamente por Cristo.",
+        "refs": [
+          {
+            "b": 54,
+            "c": 2,
+            "v": 5,
+            "label": "1Tm 2:5"
+          },
+          {
+            "b": 58,
+            "c": 11,
+            "v": 1,
+            "label": "Hb 11:1"
+          },
+          {
+            "b": 45,
+            "c": 10,
+            "v": 17,
+            "label": "Rm 10:17"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 9–10 (P.26–28)",
+        "title": "Deus Pai, Criação e Providência",
+        "summary": "O eterno Pai de Cristo criou do nada o céu e a terra e pela sua providência sustenta tudo; por isso podemos ser pacientes na adversidade, gratos na prosperidade e confiantes no futuro.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 1,
+            "label": "Gn 1:1"
+          },
+          {
+            "b": 19,
+            "c": 90,
+            "v": 1,
+            "label": "Sl 90:1-2"
+          },
+          {
+            "b": 45,
+            "c": 8,
+            "v": 38,
+            "label": "Rm 8:38-39"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 11–19 (P.29–52)",
+        "title": "Jesus Cristo: Ofícios, Cruz, Ressurreição e Retorno",
+        "summary": "Cristo (Ungido) é nosso Profeta, único Sumo Sacerdote e Rei eterno; sua morte suportou a ira de Deus em nosso lugar, sua ressurreição garante nossa justificação e vida nova, e sua volta traz consolo.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 1,
+            "v": 21,
+            "label": "Mt 1:21"
+          },
+          {
+            "b": 45,
+            "c": 4,
+            "v": 25,
+            "label": "Rm 4:25"
+          },
+          {
+            "b": 50,
+            "c": 2,
+            "v": 8,
+            "label": "Fp 2:8-11"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 20–24 (P.53–64)",
+        "title": "Espírito Santo, Igreja e Justificação Somente pela Fé",
+        "summary": "O Espírito Santo é verdadeiro e eterno Deus que me faz participante de Cristo; sou justo diante de Deus somente pela verdadeira fé em Jesus Cristo, cuja perfeita satisfação e justiça me são imputadas.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 28,
+            "label": "Rm 3:28"
+          },
+          {
+            "b": 47,
+            "c": 5,
+            "v": 21,
+            "label": "2Co 5:21"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "v": 8,
+            "label": "Ef 2:8-9"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 25–31 (P.65–85)",
+        "title": "Palavra, Sacramentos e Chaves do Reino",
+        "summary": "O Espírito opera fé pela pregação do santo evangelho e a confirma pelos sacramentos; as chaves do reino são a pregação do evangelho e a disciplina cristã.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 1,
+            "v": 16,
+            "label": "Rm 1:16"
+          },
+          {
+            "b": 40,
+            "c": 16,
+            "v": 19,
+            "label": "Mt 16:19"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 32–44 (P.86–115)",
+        "title": "Terceira Parte: Gratidão e os Dez Mandamentos",
+        "summary": "Fazemos boas obras não para merecer a salvação, mas por gratidão a Deus por seus benefícios, para dar segurança à nossa fé pelos frutos e ganhar o próximo para Cristo.",
+        "refs": [
+          {
+            "b": 2,
+            "c": 20,
+            "v": 1,
+            "label": "Êx 20:1-17"
+          },
+          {
+            "b": 40,
+            "c": 5,
+            "v": 16,
+            "label": "Mt 5:16"
+          },
+          {
+            "b": 45,
+            "c": 12,
+            "v": 1,
+            "label": "Rm 12:1-2"
+          }
+        ]
+      },
+      {
+        "code": "Dom. 45–52 (P.116–129)",
+        "title": "A Oração e o Pai Nosso",
+        "summary": "A oração é a parte principal da gratidão que Deus requer de nós; exposição petição por petição da Oração do Senhor.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 6,
+            "v": 9,
+            "label": "Mt 6:9-13"
+          },
+          {
+            "b": 50,
+            "c": 4,
+            "v": 6,
+            "label": "Fp 4:6-7"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dort",
+    "short": "Cânones de Dort",
+    "name": "Cânones de Dort (Cinco Pontos)",
+    "year": "1618–1619",
+    "tradition": "Sínodo de Dort",
+    "items": [
+      {
+        "code": "1º Ponto (Eleição)",
+        "title": "Eleição Incondicional e Reprovação",
+        "summary": "Como todos pecaram em Adão, Deus não faria injustiça se deixasse todos perecerem; mas em sua eterna graça elegeu em Cristo um número definido de pessoas para salvação, não por fé prevista, mas para que cressem.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "v": 4,
+            "label": "Ef 1:4-6"
+          },
+          {
+            "b": 45,
+            "c": 9,
+            "v": 11,
+            "label": "Rm 9:11-16"
+          },
+          {
+            "b": 44,
+            "c": 13,
+            "v": 48,
+            "label": "At 13:48"
+          }
+        ]
+      },
+      {
+        "code": "2º Ponto (Expiação)",
+        "title": "A Morte de Cristo e a Redenção Eficaz",
+        "summary": "A morte do Filho de Deus tem valor infinito e abundante para expiar os pecados do mundo inteiro, devendo ser anunciada a todos; todavia, o propósito eficaz de Deus é que o sangue de Cristo redima infalivelmente todos os eleitos.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 10,
+            "v": 11,
+            "label": "Jo 10:11,15"
+          },
+          {
+            "b": 49,
+            "c": 5,
+            "v": 25,
+            "label": "Ef 5:25"
+          },
+          {
+            "b": 40,
+            "c": 1,
+            "v": 21,
+            "label": "Mt 1:21"
+          }
+        ]
+      },
+      {
+        "code": "3º e 4º Pontos (Depravação & Graça)",
+        "title": "Corrupção Humana e Graça Irresistível (Regeneração)",
+        "summary": "O homem caído está espiritualmente morto e incapaz de voltar-se a Deus por si mesmo; na conversão, Deus não apenas persuade externamente pela Palavra, mas penetra o coração pelo Espírito, vivificando a vontade.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 2,
+            "v": 1,
+            "label": "Ef 2:1-5"
+          },
+          {
+            "b": 43,
+            "c": 6,
+            "v": 44,
+            "label": "Jo 6:44"
+          },
+          {
+            "b": 26,
+            "c": 36,
+            "v": 26,
+            "label": "Ez 36:26"
+          }
+        ]
+      },
+      {
+        "code": "5º Ponto (Perseverança)",
+        "title": "A Perseverança dos Santos",
+        "summary": "Embora os crentes ainda lutem contra o pecado remanescente e possam cair temporariamente, Deus é fiel e preserva neles a semente incorruptível da regeneração, renovando-os ao arrependimento até a glória final.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 10,
+            "v": 28,
+            "label": "Jo 10:28-29"
+          },
+          {
+            "b": 50,
+            "c": 1,
+            "v": 6,
+            "label": "Fp 1:6"
+          },
+          {
+            "b": 45,
+            "c": 8,
+            "v": 30,
+            "label": "Rm 8:30-39"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "helvetica",
+    "short": "2ª Helvética",
+    "name": "Segunda Confissão de Fé Helvética (Bullinger)",
+    "year": "1566",
+    "tradition": "Reformada Suíça",
+    "items": [
+      {
+        "code": "Caps. 1–2",
+        "title": "A Sagrada Escritura e Sua Interpretação",
+        "summary": "A Escritura canônica é a própria Palavra de Deus; a pregação da Palavra de Deus é Palavra de Deus. A interpretação autêntica vem da própria Escritura, comparando passagens à luz da analogia da fé.",
+        "refs": [
+          {
+            "b": 55,
+            "c": 3,
+            "v": 16,
+            "label": "2Tm 3:16"
+          },
+          {
+            "b": 45,
+            "c": 12,
+            "v": 6,
+            "label": "Rm 12:6"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 3–6",
+        "title": "Deus Uno e Trino, Culto Verdadeiro e Providência",
+        "summary": "Adoramos o único Deus trino em espírito e em verdade, rejeitando imagens e invocação de santos; todas as coisas são conservadas e governadas pela providência sábia de Deus, que também usa meios.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 4,
+            "v": 24,
+            "label": "Jo 4:24"
+          },
+          {
+            "b": 5,
+            "c": 6,
+            "v": 4,
+            "label": "Dt 6:4"
+          },
+          {
+            "b": 19,
+            "c": 103,
+            "v": 19,
+            "label": "Sl 103:19"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 7–9",
+        "title": "Criação, Queda, Pecado e Livre-Arbítrio",
+        "summary": "Deus criou tudo bom; pela queda de Adão, a humanidade tornou-se sujeita ao pecado e à morte, perdendo a liberdade para o bem espiritual até ser regenerada pelo Espírito Santo.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 31,
+            "label": "Gn 1:31"
+          },
+          {
+            "b": 45,
+            "c": 5,
+            "v": 12,
+            "label": "Rm 5:12"
+          },
+          {
+            "b": 43,
+            "c": 8,
+            "v": 36,
+            "label": "Jo 8:36"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 10–11",
+        "title": "Predestinação em Cristo e Pessoa de Jesus Cristo",
+        "summary": "Deus nos predestinou gratuitamente em Cristo desde a eternidade — devemos buscar a certeza da eleição olhando para Cristo; Ele é verdadeiro Deus e verdadeiro homem, único Mediador e Salvador.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "v": 4,
+            "label": "Ef 1:4"
+          },
+          {
+            "b": 43,
+            "c": 1,
+            "v": 14,
+            "label": "Jo 1:14"
+          },
+          {
+            "b": 44,
+            "c": 4,
+            "v": 12,
+            "label": "At 4:12"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 12–16",
+        "title": "Lei, Evangelho, Arrependimento, Justificação e Boas Obras",
+        "summary": "A Lei revela o pecado e orienta o crente; o Evangelho anuncia o perdão gratuito em Cristo. Somos justificados somente pela fé sem obras, mas a fé viva frutifica necessariamente em boas obras.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 21,
+            "label": "Rm 3:21-28"
+          },
+          {
+            "b": 48,
+            "c": 3,
+            "v": 24,
+            "label": "Gl 3:24"
+          },
+          {
+            "b": 59,
+            "c": 2,
+            "v": 14,
+            "label": "Tg 2:14-17"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 17–21",
+        "title": "Igreja, Ministros e Sacramentos",
+        "summary": "Há uma só Igreja universal da qual Cristo é o único Cabeça; Deus chama ministros para pregar a Palavra e administrar o Batismo e a Ceia do Senhor com reverência.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "v": 22,
+            "label": "Ef 1:22-23"
+          },
+          {
+            "b": 54,
+            "c": 3,
+            "v": 1,
+            "label": "1Tm 3:1-7"
+          },
+          {
+            "b": 46,
+            "c": 11,
+            "v": 23,
+            "label": "1Co 11:23"
+          }
+        ]
+      },
+      {
+        "code": "Caps. 22–30",
+        "title": "Culto, Oração, Dia do Senhor, Família e Magistrados",
+        "summary": "As assembleias sagradas devem ser ordenadas e edificantes em língua compreensível; o Dia do Senhor é dedicado ao culto e misericórdia; o casamento é honroso e o governo civil é ordenado por Deus.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 14,
+            "v": 26,
+            "label": "1Co 14:26,40"
+          },
+          {
+            "b": 58,
+            "c": 13,
+            "v": 4,
+            "label": "Hb 13:4"
+          },
+          {
+            "b": 45,
+            "c": 13,
+            "v": 1,
+            "label": "Rm 13:1-7"
+          }
+        ]
+      }
+    ]
+  }
+]

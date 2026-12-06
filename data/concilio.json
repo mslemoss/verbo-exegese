@@ -1,0 +1,548 @@
+{
+  "driveSources": [
+    {
+      "title": "Zacarias Aguiar Severa — Manual de Teologia Sistemática (PDF)",
+      "url": "https://drive.google.com/file/d/1DLpW6_qxeFesxpUr6GQkYQZMWxpyDl5w/view?usp=drivesdk"
+    },
+    {
+      "title": "Estudo Concílio — Teologia Sistemática (Doc)",
+      "url": "https://docs.google.com/document/d/1dRueSGXDVuXM7QAGpKeHTRMyZUcWjEEswEoVRcKKsNI/edit?usp=drivesdk"
+    },
+    {
+      "title": "Resumo — Estudo Concílio — Teologia Sistemática",
+      "url": "https://docs.google.com/document/d/19CHmw-xEl73cGoZMDPJcQs141l-drEmDXD2me0WJm9w/edit?usp=drivesdk"
+    },
+    {
+      "title": "Perguntas para Concílio — Pastor Célio",
+      "url": "https://docs.google.com/document/d/1htEE1gf2YwJL-6H56I--r2-EqFitGXsz18XeT_gZvXM/edit?usp=drivesdk"
+    },
+    {
+      "title": "Perguntas para Concílio — Eclesiologia (STBG)",
+      "url": "https://docs.google.com/document/d/1HYygps0ihXyVsh-oV83jrJ4tY7zVee-TOZa6x6Nou-E/edit?usp=drivesdk"
+    },
+    {
+      "title": "Perguntas para Concílio — Sem resposta (Simulado)",
+      "url": "https://docs.google.com/document/d/1scPWCjHcJv4r9DzkUR0Qkzl7so0uN8v8DGYncMBgIaU/edit?usp=drivesdk"
+    }
+  ],
+  "categories": [
+    {
+      "id": "conversao",
+      "name": "Conversão e Batismo",
+      "desc": "Regeneração, fé, arrependimento, vocação eficaz, batismo bíblico de crentes e testemunho.",
+      "questions": [
+        {
+          "q": "O que é Conversão e qual sua relação com a Regeneração?",
+          "a": "Segundo Zacarias Severa, a Regeneração é o novo nascimento — ato soberano e exclusivo do Espírito Santo que dá vida espiritual ao pecador morto (Jo 3:3-8; Ef 2:5) e precede a fé. A Conversão é a resposta humana à regeneração: fé (confiar em Cristo como Salvador e Senhor) e arrependimento (mudança de mente e abandono do pecado, Mc 1:15; At 2:38).",
+          "refs": [
+            {
+              "b": 43,
+              "c": 3,
+              "v": 3,
+              "label": "Jo 3:3-8"
+            },
+            {
+              "b": 49,
+              "c": 2,
+              "v": 5,
+              "label": "Ef 2:5"
+            },
+            {
+              "b": 44,
+              "c": 2,
+              "v": 38,
+              "label": "At 2:38"
+            }
+          ],
+          "source": "Zacarias Severa — Teologia Sistemática (Salvação)"
+        },
+        {
+          "q": "O que é Vocação Eficaz?",
+          "a": "É o chamado interno do Espírito Santo que toca o coração dos eleitos, tornando eficaz o chamado externo (a pregação do evangelho). Gera fé e arrependimento; é irresistível, mas não forçado, pois transforma a vontade (Jo 6:44; Rm 8:30).",
+          "refs": [
+            {
+              "b": 43,
+              "c": 6,
+              "v": 44,
+              "label": "Jo 6:44"
+            },
+            {
+              "b": 45,
+              "c": 8,
+              "v": 30,
+              "label": "Rm 8:30"
+            }
+          ],
+          "source": "Zacarias Severa — Teologia Sistemática"
+        },
+        {
+          "q": "O que salva: a graça ou a fé? Como definir Fé sem citar Hebreus 11?",
+          "a": "Somos salvos pela graça (causa eficiente — favor imerecido de Deus) mediante a fé (meio instrumental, Ef 2:8). Fé é a confiança pessoal e entrega submissa que liga o pecador carente ao Salvador suficiente — não apenas assentimento intelectual, mas compromisso de vida.",
+          "refs": [
+            {
+              "b": 49,
+              "c": 2,
+              "v": 8,
+              "label": "Ef 2:8-9"
+            },
+            {
+              "b": 48,
+              "c": 3,
+              "v": 26,
+              "label": "Gl 3:26"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "Qual o significado bíblico do Batismo e por que Batistas praticam a imersão?",
+          "a": "O termo grego baptizo significa mergulhar/imergir. O batismo é testemunho público de nova vida e identificação simbólica com Cristo em sua morte, sepultamento e ressurreição (Rm 6:3-6; Cl 2:12). Não regenera nem salva, mas segue a profissão de fé pessoal (Mt 28:19; At 2:41).",
+          "refs": [
+            {
+              "b": 45,
+              "c": 6,
+              "v": 4,
+              "label": "Rm 6:3-6"
+            },
+            {
+              "b": 51,
+              "c": 2,
+              "v": 12,
+              "label": "Cl 2:12"
+            },
+            {
+              "b": 40,
+              "c": 28,
+              "v": 19,
+              "label": "Mt 28:19"
+            }
+          ],
+          "source": "Zacarias Severa & CFBL 1689 Cap. 29"
+        },
+        {
+          "q": "Por que os Batistas não batizam bebês (pedobatismo)?",
+          "a": "Porque no Novo Testamento o batismo exige arrependimento e profissão pessoal de fé consciente (At 2:38; 8:36-38). A fé precede o batismo, e não o contrário. Como bebês não têm capacidade de professar fé pessoal, são apresentados e consagrados em oração, mas não batizados.",
+          "refs": [
+            {
+              "b": 44,
+              "c": 8,
+              "v": 36,
+              "label": "At 8:36-38"
+            },
+            {
+              "b": 44,
+              "c": 2,
+              "v": 41,
+              "label": "At 2:41"
+            }
+          ],
+          "source": "Eclesiologia STBG & Pr. Célio"
+        },
+        {
+          "q": "Qual a diferença entre Batismo no Espírito Santo e Plenitude do Espírito?",
+          "a": "Segundo Zacarias Severa: o Batismo no Espírito ocorre uma única vez no momento da conversão, unindo o crente a Cristo e ao seu corpo (1Co 12:13) — não há crente sem o Espírito. A Plenitude é contínua e progressiva (Ef 5:18), significando viver sob o controle do Espírito para santidade e serviço ('somos batizados para pertencer; cheios para servir').",
+          "refs": [
+            {
+              "b": 46,
+              "c": 12,
+              "v": 13,
+              "label": "1Co 12:13"
+            },
+            {
+              "b": 49,
+              "c": 5,
+              "v": 18,
+              "label": "Ef 5:18"
+            }
+          ],
+          "source": "Zacarias Severa — Pneumatologia"
+        },
+        {
+          "q": "O crente verdadeiro pode perder a salvação?",
+          "a": "Não. A Perseverança dos Santos ensina que os verdadeiramente regenerados são guardados pelo poder de Deus e selados pelo Espírito até a glorificação final (Jo 10:28-29; Fp 1:6; Rm 8:30-39). Quem abandona definitivamente a fé revela que nunca foi genuinamente regenerado (1Jo 2:19).",
+          "refs": [
+            {
+              "b": 43,
+              "c": 10,
+              "v": 28,
+              "label": "Jo 10:28-29"
+            },
+            {
+              "b": 50,
+              "c": 1,
+              "v": 6,
+              "label": "Fp 1:6"
+            },
+            {
+              "b": 62,
+              "c": 2,
+              "v": 19,
+              "label": "1Jo 2:19"
+            }
+          ],
+          "source": "Zacarias Severa — Salvação"
+        }
+      ]
+    },
+    {
+      "id": "teologia",
+      "name": "Teologia (Sistemática & Doutrina)",
+      "desc": "Bibliologia, Teontologia, Trindade, Antropologia, Hamartiologia, Cristologia, Soteriologia e Escatologia.",
+      "questions": [
+        {
+          "q": "O que é Teologia, quais suas 4 divisões e qual o melhor método de estudo?",
+          "a": "Teologia é o estudo ordenado sobre Deus e suas revelações. Zacarias Severa divide-a em: Teologia Bíblica, Histórica, Sistemática e Prática. Entre os métodos (dedutivo, místico e indutivo), o método INDUTIVO é o mais recomendado, pois parte da coleta e análise dos dados bíblicos para formular a doutrina sob autoridade da Escritura.",
+          "refs": [
+            {
+              "b": 40,
+              "c": 22,
+              "v": 37,
+              "label": "Mt 22:37"
+            },
+            {
+              "b": 55,
+              "c": 2,
+              "v": 15,
+              "label": "2Tm 2:15"
+            }
+          ],
+          "source": "Zacarias Severa — Prolegômenos"
+        },
+        {
+          "q": "Diferencie Revelação Geral de Revelação Especial, e explique Inspiração Verbal e Plenária.",
+          "a": "Revelação Geral (criação, história, consciência — Sl 19:1; Rm 1:20) é universal, contínua e indireta, tornando o homem indesculpável, mas não revela o plano de salvação. Revelação Especial (Cristo e Escrituras — Hb 1:1-2) é redentora. A inspiração é Verbal (as próprias palavras) e Plenária (toda a Escritura em sua totalidade — 2Tm 3:16; 2Pe 1:21), garantindo inerrância e autoridade suprema.",
+          "refs": [
+            {
+              "b": 19,
+              "c": 19,
+              "v": 1,
+              "label": "Sl 19:1"
+            },
+            {
+              "b": 55,
+              "c": 3,
+              "v": 16,
+              "label": "2Tm 3:16"
+            },
+            {
+              "b": 61,
+              "c": 1,
+              "v": 21,
+              "label": "2Pe 1:21"
+            }
+          ],
+          "source": "Zacarias Severa — Bibliologia"
+        },
+        {
+          "q": "Explique Transcendência, Imanência e a diferença entre Atributos Naturais e Morais de Deus.",
+          "a": "Transcendência: Deus está infinitamente acima e distinto da criação. Imanência: Deus está presente, sustentando e governando ativamente o mundo. Atributos Naturais/Incomunicáveis descrevem o ser de Deus (autoexistência, eternidade, imutabilidade, onipresença, onisciência, onipotência). Atributos Morais/Comunicáveis descrevem seu caráter ético (santidade, justiça, bondade, amor, misericórdia, verdade).",
+          "refs": [
+            {
+              "b": 23,
+              "c": 57,
+              "v": 15,
+              "label": "Is 57:15"
+            },
+            {
+              "b": 43,
+              "c": 4,
+              "v": 24,
+              "label": "Jo 4:24"
+            }
+          ],
+          "source": "Zacarias Severa — Teontologia"
+        },
+        {
+          "q": "Defina a Doutrina da Trindade e cite as principais heresias rejeitadas.",
+          "a": "Há um único Deus verdadeiro em essência (Dt 6:4), que subsiste eternamente em três pessoas distintas e coiguais: Pai, Filho e Espírito Santo (Mt 3:16-17; 28:19; 2Co 13:13). Heresias rejeitadas: Modalismo (uma pessoa em 3 máscaras), Triteísmo (3 deuses), Subordinacionismo/Arianismo (Filho inferior ou criado) e Unitarismo.",
+          "refs": [
+            {
+              "b": 5,
+              "c": 6,
+              "v": 4,
+              "label": "Dt 6:4"
+            },
+            {
+              "b": 40,
+              "c": 28,
+              "v": 19,
+              "label": "Mt 28:19"
+            },
+            {
+              "b": 47,
+              "c": 13,
+              "v": 13,
+              "label": "2Co 13:13"
+            }
+          ],
+          "source": "Zacarias Severa — Trindade"
+        },
+        {
+          "q": "O que é a União Hipostática (Calcedônia) e quais os 3 Ofícios de Cristo?",
+          "a": "O Concílio de Calcedônia (451) confessou que Cristo é verdadeiro Deus e verdadeiro homem, em duas naturezas unidas em uma só pessoa sem confusão, mudança, divisão ou separação (Jo 1:1,14; Cl 2:9). Como único Mediador (1Tm 2:5), exerce três ofícios: Profeta (revela Deus), Sacerdote (oferece sacrifício substitutivo penal e intercede) e Rei (governa e protege sua Igreja).",
+          "refs": [
+            {
+              "b": 43,
+              "c": 1,
+              "v": 14,
+              "label": "Jo 1:14"
+            },
+            {
+              "b": 51,
+              "c": 2,
+              "v": 9,
+              "label": "Cl 2:9"
+            },
+            {
+              "b": 54,
+              "c": 2,
+              "v": 5,
+              "label": "1Tm 2:5"
+            }
+          ],
+          "source": "Zacarias Severa — Cristologia"
+        },
+        {
+          "q": "Qual o significado da Expiação (Redenção, Propiciação, Reconciliação e Substituição)?",
+          "a": "Redenção: libertação do pecado mediante pagamento de resgate (Mc 10:45). Propiciação: aplacamento da justa ira de Deus sobre o pecado (Rm 3:25; 1Jo 4:10). Reconciliação: restauração da paz entre Deus e o pecador (2Co 5:18-19). Substituição Penal: Cristo morreu em nosso lugar carregando nossa culpa (Is 53:5; 2Co 5:21).",
+          "refs": [
+            {
+              "b": 23,
+              "c": 53,
+              "v": 5,
+              "label": "Is 53:5"
+            },
+            {
+              "b": 45,
+              "c": 3,
+              "v": 25,
+              "label": "Rm 3:25"
+            },
+            {
+              "b": 47,
+              "c": 5,
+              "v": 21,
+              "label": "2Co 5:21"
+            }
+          ],
+          "source": "Zacarias Severa & Pr. Célio"
+        },
+        {
+          "q": "O que é Justificação, Adoção e Santificação?",
+          "a": "Justificação é ato forense/legal instantâneo pelo qual Deus perdoa os pecados e imputa a justiça de Cristo ao pecador mediante a fé (Rm 3:24; 5:1). Adoção é o ato gracioso de receber o justificado como filho e herdeiro (Jo 1:12; Rm 8:15). Santificação é o processo progressivo pelo qual o Espírito conforma o crente à imagem de Cristo (1Ts 4:3; Hb 12:14).",
+          "refs": [
+            {
+              "b": 45,
+              "c": 5,
+              "v": 1,
+              "label": "Rm 5:1"
+            },
+            {
+              "b": 45,
+              "c": 8,
+              "v": 15,
+              "label": "Rm 8:15"
+            },
+            {
+              "b": 52,
+              "c": 4,
+              "v": 3,
+              "label": "1Ts 4:3"
+            }
+          ],
+          "source": "Zacarias Severa — Soteriologia"
+        },
+        {
+          "q": "Explique o Estado Intermediário e as 3 posições sobre o Milênio (Ap 20).",
+          "a": "Estado Intermediário: após a morte, corpo e alma se separam; a alma do justo vai conscientemente para a presença de Cristo (Lc 23:43; 2Co 5:8) e a do ímpio para sofrimento consciente (Lc 16:23), aguardando a ressurreição final (rejeita-se sono da alma e purgatório). Milênio: Pré-milenismo (Cristo volta antes de 1000 anos literais), Pós-milenismo (evangelho triunfa antes da volta) e Amilenismo (posição de Zacarias Severa: o milênio simboliza o reinado espiritual presente de Cristo entre a 1ª e a 2ª vinda).",
+          "refs": [
+            {
+              "b": 47,
+              "c": 5,
+              "v": 8,
+              "label": "2Co 5:8"
+            },
+            {
+              "b": 66,
+              "c": 20,
+              "v": 1,
+              "label": "Ap 20:1-6"
+            },
+            {
+              "b": 66,
+              "c": 21,
+              "v": 1,
+              "label": "Ap 21:1-4"
+            }
+          ],
+          "source": "Zacarias Severa — Escatologia"
+        }
+      ]
+    },
+    {
+      "id": "eclesiologia",
+      "name": "Eclesiologia",
+      "desc": "Natureza da Igreja, governo congregacional, autonomia, oficiais, disciplina, ordenanças e cooperação batista.",
+      "questions": [
+        {
+          "q": "O que é uma Igreja Batista e quem é seu fundador e Cabeça?",
+          "a": "Igreja (gr. ekklesia, 'chamados para fora') é uma congregação local de pessoas regeneradas e biblicamente batizadas, reunidas sob as leis de Cristo para adoração, ensino, comunhão, evangelismo e serviço. Seu único fundador e Cabeça é Jesus Cristo (Mt 16:18; Ef 1:22-23).",
+          "refs": [
+            {
+              "b": 40,
+              "c": 16,
+              "v": 18,
+              "label": "Mt 16:18"
+            },
+            {
+              "b": 49,
+              "c": 1,
+              "v": 22,
+              "label": "Ef 1:22-23"
+            }
+          ],
+          "source": "Eclesiologia STBG & Zacarias Severa"
+        },
+        {
+          "q": "Quais as formas de governo eclesiástico e como funcionam os 3 poderes na Igreja Batista?",
+          "a": "Formas: Monárquico (Católico), Episcopal (bispos), Presbiteriano (presbitérios) e Congregacional Democrático (Batistas — autonomia da igreja local). Funções de governo: Legislativo pertence somente a Cristo (Sua Palavra); Executivo exercido pela liderança/pastor; Judicial exercido pela própria igreja reunida em assembleia.",
+          "refs": [
+            {
+              "b": 40,
+              "c": 18,
+              "v": 17,
+              "label": "Mt 18:17"
+            },
+            {
+              "b": 44,
+              "c": 6,
+              "v": 3,
+              "label": "At 6:3-5"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Quais os oficiais bíblicos da Igreja e a diferença entre Pastor e Diácono?",
+          "a": "Dois oficiais permanentes: Pastor (também chamado presbítero/ancião ou bispo/supervisor — 1Tm 3:1-7; Tt 1:5-9), responsável pela pregação da Palavra, ensino e pastoreio; e Diácono (At 6:1-6; 1Tm 3:8-13), dedicado ao serviço prático e ministério de misericórdia. O pastor é consagrado ao ministério da Palavra; o diácono é consagrado para servir à igreja local.",
+          "refs": [
+            {
+              "b": 54,
+              "c": 3,
+              "v": 1,
+              "label": "1Tm 3:1-13"
+            },
+            {
+              "b": 44,
+              "c": 6,
+              "v": 1,
+              "label": "At 6:1-6"
+            },
+            {
+              "b": 56,
+              "c": 1,
+              "v": 5,
+              "label": "Tt 1:5-9"
+            }
+          ],
+          "source": "Eclesiologia STBG & Zacarias Severa"
+        },
+        {
+          "q": "Como uma pessoa ingressa e como sai do rol de membros de uma Igreja Batista?",
+          "a": "Ingresso: Batismo (após profissão de fé), Carta de Transferência (de outra igreja batista da mesma fé e ordem), Reconciliação ou Aclamação (quando impossível obter carta, após verificação do batismo por imersão e acordo doutrinário em assembleia). Saída: Transferência, Exclusão/Desligamento disciplinar ou Falecimento.",
+          "refs": [
+            {
+              "b": 44,
+              "c": 2,
+              "v": 41,
+              "label": "At 2:41-47"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Quais os 3 tipos de Disciplina Eclesiástica e qual o seu objetivo?",
+          "a": "1) Formativa: ensino contínuo pelo púlpito, EBD e discipulado. 2) Corretiva: admoestação amorosa e restauração do irmão surpreendido em falta (Mt 18:15-17; Gl 6:1). 3) Cirúrgica: exclusão do rol quando não há arrependimento e há perigo para a pureza do corpo (1Co 5). Visa a glória de Deus, a pureza da igreja e a restauração do pecador.",
+          "refs": [
+            {
+              "b": 40,
+              "c": 18,
+              "v": 15,
+              "label": "Mt 18:15-17"
+            },
+            {
+              "b": 48,
+              "c": 6,
+              "v": 1,
+              "label": "Gl 6:1"
+            },
+            {
+              "b": 46,
+              "c": 5,
+              "v": 4,
+              "label": "1Co 5:4-5"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Quais os pontos de vista sobre a Ceia do Senhor e os tipos de Ceia?",
+          "a": "Interpretações: Transubstanciação (Católica — elementos viram carne/sangue), Consubstanciação (Luterana), Presença Espiritual/Mística (Reformada/Calvino — comunhão real pelo Espírito) e Memorial (Zwingliana/Batista tradicional). Tipos de participação: Ultra-restrita (só igreja local), Restrita (igrejas batistas da mesma fé), Livre (crentes evangélicos batizados) e Ultra-livre.",
+          "refs": [
+            {
+              "b": 46,
+              "c": 11,
+              "v": 23,
+              "label": "1Co 11:23-29"
+            },
+            {
+              "b": 46,
+              "c": 10,
+              "v": 16,
+              "label": "1Co 10:16"
+            }
+          ],
+          "source": "Pr. Célio, Eclesiologia STBG & CFBL 1689 Cap. 30"
+        },
+        {
+          "q": "Quais são os Princípios Batistas fundamentais e a relação Igreja x Estado?",
+          "a": "1) Escrituras como única regra de fé e prática; 2) Igreja local autônoma e democrática de membros regenerados e batizados; 3) Sacerdócio universal dos crentes; 4) Competência da alma e liberdade de consciência; 5) Separação absoluta entre Igreja e Estado (Mt 22:21); 6) Cooperação voluntária missionária (Associação, Convenção Estadual e CBB).",
+          "refs": [
+            {
+              "b": 40,
+              "c": 22,
+              "v": 21,
+              "label": "Mt 22:21"
+            },
+            {
+              "b": 60,
+              "c": 2,
+              "v": 9,
+              "label": "1Pe 2:9"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Em caso de mudança de convicções doutrinárias, qual a atitude ética de um pastor batista?",
+          "a": "Agir com integridade: jamais dividir ou tentar levar a igreja local para outra denominação; deve entregar o pastorado com transparência, deixar a igreja seguir sua fé e ordem e desligar-se honestamente da denominação.",
+          "refs": [
+            {
+              "b": 58,
+              "c": 13,
+              "v": 18,
+              "label": "Hb 13:18"
+            },
+            {
+              "b": 47,
+              "c": 8,
+              "v": 21,
+              "label": "2Co 8:21"
+            }
+          ],
+          "source": "Eclesiologia STBG & Pr. Célio"
+        }
+      ]
+    }
+  ]
+}
