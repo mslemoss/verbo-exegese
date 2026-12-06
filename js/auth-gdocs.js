@@ -36,16 +36,41 @@ function saveSheetsConfig() {
 }
 
 async function callSheetsApi(payload) {
-  if (!authState.sheetsApiUrl) return { ok: false, noConfig: true, error: "URL do Google Sheets não configurada." };
+  if (!authState.sheetsApiUrl) return { ok: false, noConfig: true, error: "Serviço de contas indisponível." };
+  // 1. Try standard CORS-simple POST (no custom headers -> zero preflight, follows Google 302 redirect)
   try {
     const res = await fetch(authState.sheetsApiUrl, {
       method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      mode: "cors",
+      credentials: "omit",
+      redirect: "follow",
       body: JSON.stringify(payload)
     });
-    return await res.json();
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (parseErr) {
+      if (text.includes("accounts.google.com") || text.includes("Sign in") || text.includes("Fazer login")) {
+        return { ok: false, error: "O Apps Script precisa estar implantado como 'Quem pode acessar: Qualquer pessoa'." };
+      }
+      return { ok: false, error: "Resposta inesperada do servidor. Verifique a implantação do Apps Script." };
+    }
   } catch (e) {
-    return { ok: false, error: "Erro de conexão com o Google Sheets." };
+    // 2. Fallback via GET query string for lightweight actions (register / login / save_drive_folder)
+    if (["register", "login", "save_drive_folder"].includes(payload.action)) {
+      try {
+        const qs = new URLSearchParams({ action: payload.action, data: JSON.stringify(payload) });
+        const res2 = await fetch(`${authState.sheetsApiUrl}?${qs.toString()}`, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          redirect: "follow"
+        });
+        const text2 = await res2.text();
+        return JSON.parse(text2);
+      } catch (e2) {}
+    }
+    return { ok: false, error: "Erro de conexão com o servidor de contas. Verifique se o Apps Script foi implantado como 'Qualquer pessoa'." };
   }
 }
 
@@ -63,7 +88,7 @@ function renderAuthHeaderBadge() {
   if (sideLbl) {
     sideLbl.textContent = authState.user
       ? `${authState.user.name} (${authState.user.mode === "sheets" ? "Google Sheets" : "Local"})`
-      : "Entrar / Cadastrar (Sheets)";
+      : "Entrar / Criar Conta";
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -98,13 +123,13 @@ function renderAccountModal() {
               <div class="w-10 h-10 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center shrink-0">${(u.name||"U").charAt(0).toUpperCase()}</div>
               <div class="min-w-0">
                 <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${u.name}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email || "Perfil Local"} • ${u.mode === "sheets" ? "🟢 Sincronizado no Google Sheets" : "Modo Local"}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email || "Perfil Local"} • ${u.mode === "sheets" ? "🟢 Conta conectada" : "Modo Local"}</div>
               </div>
             </div>
             <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="syncAllUserDataToSheets()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Dados no Sheets</button>
+            <button onclick="syncAllUserDataToSheets()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Agora</button>
             <button onclick="saveStudyNotesToGoogleDocs()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
           </div>
         </div>
@@ -121,23 +146,14 @@ function renderAccountModal() {
             <input id="auth-password" type="password" placeholder="Sua senha" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />
             ${authState.authTab === "register" ? `<input id="auth-drive-folder" type="url" placeholder="Link da sua pasta de pregações no Drive (opcional)" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />` : ""}
             <button onclick="${authState.authTab==='login'?'submitLogin()':'submitRegister()'}" class="w-full py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold shadow-sm">
-              ${authState.authTab === "login" ? "Entrar com E-mail e Senha" : "Criar Conta no Google Sheets"}
+              ${authState.authTab === "login" ? "Entrar com E-mail e Senha" : "Criar Conta"}
             </button>
-            <p class="text-[10px] text-slate-500 text-center">${hasSheets ? "🟢 Conectado à sua planilha Google Sheets." : "Sem planilha configurada ainda? O cadastro funciona localmente neste aparelho e sincroniza assim que você colar a URL do Apps Script abaixo."}</p>
+            <p class="text-[10px] text-slate-500 text-center">${hasSheets ? "Suas anotações, marcações e pregações ficam salvas na sua conta." : "Sem planilha configurada ainda? O cadastro funciona localmente neste aparelho e sincroniza assim que você colar a URL do Apps Script abaixo."}</p>
           </div>
         </div>
       `}
 
-      <details class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60" ${!hasSheets ? "open" : ""}>
-        <summary class="text-xs font-bold text-amber-800 dark:text-amber-300 cursor-pointer">Configurar Planilha Google Sheets (Login + Dados + Google Docs)</summary>
-        <div class="mt-2.5 space-y-2 text-xs">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            Abra sua <a href="https://docs.google.com/spreadsheets/d/15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito/edit?usp=sharing" target="_blank" rel="noopener" class="underline text-amber-700 dark:text-amber-300 font-semibold">Planilha do Verbo &amp; Exegese ↗</a>, vá em <strong>Extensões &gt; Apps Script</strong>, cole o arquivo <code>google-apps-script/Code.gs</code> que veio no ZIP e clique em <strong>Implantar &gt; Nova implantação &gt; App da Web (Qualquer pessoa)</strong>. Cole a URL gerada abaixo (ou salve em <code>data/config.json</code>):
-          </p>
-          <input id="cfg-sheets-url" type="url" value="${authState.sheetsApiUrl.replace(/"/g, "&quot;")}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none" />
-          <button onclick="saveSheetsConfig()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar URL do Google Sheets</button>
-        </div>
-      </details>
+
     </div>
   `;
 }
@@ -151,7 +167,7 @@ async function submitRegister() {
   const passwordHash = await sha256Hex(email + ":" + pass);
 
   if (authState.sheetsApiUrl) {
-    showToast("Criando conta no Google Sheets...");
+    showToast("Criando sua conta...");
     const resp = await callSheetsApi({ action: "register", name, email, passwordHash, driveFolderUrl });
     if (!resp.ok) { showToast(resp.error || "Erro ao cadastrar."); return; }
     authState.user = { email, name, driveFolderUrl, mode: "sheets" };
@@ -175,7 +191,7 @@ async function submitLogin() {
   const passwordHash = await sha256Hex(email + ":" + pass);
 
   if (authState.sheetsApiUrl) {
-    showToast("Validando login no Google Sheets...");
+    showToast("Entrando na sua conta...");
     const resp = await callSheetsApi({ action: "login", email, passwordHash });
     if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
     authState.user = { ...resp.user, mode: "sheets" };
