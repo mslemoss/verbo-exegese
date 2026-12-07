@@ -40,7 +40,9 @@
       hymnalFilter: "ALL",
       concilioCat: "conversao",
       concilioFilter: "",
+      concilioPage: 1,
       concilioQuizMode: false,
+      confPage: 1,
       cfblFilter: "",
       libFilter: "",
       selectedVerseForComm: 1,
@@ -57,6 +59,9 @@
       ],
       liveCommCache: {},
       liveCommTranslations: {},
+      showCommOriginal: {},
+      autoTranslateComm: true,
+      ligonierCache: {},
       liveCommLoading: false,
       crossRefDatasetId: "open-cross-ref",
       crossRefCache: {},
@@ -88,6 +93,11 @@
         DRIVE_SERMONS.forEach(s => map.set(s.id, s));
         customSermons.forEach(s => map.set(s.id, s));
         state.sermons = Array.from(map.values());
+        const savedCommPt = localStorage.getItem("ve_comm_pt_cache");
+        if (savedCommPt) {
+          const parsedPt = JSON.parse(savedCommPt);
+          Object.keys(parsedPt).forEach(k => { state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
+        }
         const dark = localStorage.getItem("ve_dark");
         if (dark === "1") document.documentElement.classList.add("dark");
       } catch (e) {
@@ -120,6 +130,7 @@
       state.origVersions = [...DEFAULT_ORIG_VERSIONS];
       loadIllustrationsState();
       loadAuthSettings();
+      if (typeof loadLectionaryProgress === "function") loadLectionaryProgress();
       if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
       fetchCommunityPublicSermons();
       loadSavedState();
@@ -653,13 +664,29 @@
       renderInductivePanel();
     }
 
-    async function translateCommentaryToPt(commId, bookId, chapter, verseNum, rawText) {
-      const tKey = `${commId}:${bookId}:${chapter}:${verseNum}`;
-      state.liveCommTranslations[tKey] = { loading: true, text: "" };
-      renderInductivePanel();
+    function persistCommPtCache(tKey, text) {
       try {
-        // Split into <=450 char chunks for MyMemory free CORS API
-        const sentences = rawText.slice(0, 1800).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [rawText.slice(0, 450)];
+        const cur = JSON.parse(localStorage.getItem("ve_comm_pt_cache") || "{}");
+        const keys = Object.keys(cur);
+        if (keys.length > 60) delete cur[keys[0]];
+        cur[tKey] = text;
+        localStorage.setItem("ve_comm_pt_cache", JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    function toggleCommOriginalView(tKey) {
+      state.showCommOriginal[tKey] = !state.showCommOriginal[tKey];
+      renderInductivePanel();
+    }
+
+    async function translateCommentaryToPt(commId, bookId, chapter, verseNum, rawText) {
+      if (!rawText) return;
+      const tKey = `${commId}:${bookId}:${chapter}:${verseNum}`;
+      if (state.liveCommTranslations[tKey] && (state.liveCommTranslations[tKey].loading || state.liveCommTranslations[tKey].text)) return;
+      state.liveCommTranslations[tKey] = { loading: true, text: "" };
+      if (state.inductiveTab === "comm") renderInductivePanel();
+      try {
+        const sentences = rawText.slice(0, 2600).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [rawText.slice(0, 450)];
         const chunks = [];
         let cur = "";
         for (const s of sentences) {
@@ -669,19 +696,54 @@
         if (cur.trim()) chunks.push(cur.trim());
 
         const translatedParts = [];
-        for (const chunk of chunks.slice(0, 4)) {
+        for (const chunk of chunks.slice(0, 6)) {
           const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|pt-BR`);
           const d = await res.json();
           if (d && d.responseData && d.responseData.translatedText) translatedParts.push(d.responseData.translatedText);
         }
-        state.liveCommTranslations[tKey] = {
-          loading: false,
-          text: translatedParts.join(" ") || "Não foi possível traduzir automaticamente agora."
-        };
+        const finalPt = translatedParts.join(" ").trim();
+        if (finalPt) {
+          state.liveCommTranslations[tKey] = { loading: false, text: finalPt };
+          persistCommPtCache(tKey, finalPt);
+        } else {
+          state.liveCommTranslations[tKey] = { loading: false, text: "", error: true };
+        }
       } catch (e) {
-        state.liveCommTranslations[tKey] = { loading: false, text: "Tradução online indisponível no momento." };
+        state.liveCommTranslations[tKey] = { loading: false, text: "", error: true };
       }
-      renderInductivePanel();
+      if (state.inductiveTab === "comm") renderInductivePanel();
+    }
+
+    async function fetchLigonierArticlesInApp(bookName, chapter, force = false) {
+      const lKey = `${bookName}:${chapter}`;
+      if (!force && state.ligonierCache[lKey]) return state.ligonierCache[lKey];
+      state.ligonierCache[lKey] = { loading: true, articles: [], error: "" };
+      if (state.inductiveTab === "comm") renderInductivePanel();
+      let resp = await callSheetsApi({ action: "fetch_ligonier", query: `${bookName} ${chapter}` });
+      if (resp && resp.ok && (!resp.articles || !resp.articles.length)) {
+        resp = await callSheetsApi({ action: "fetch_ligonier", query: bookName });
+      }
+      if (resp && resp.ok) {
+        state.ligonierCache[lKey] = { loading: false, articles: resp.articles || [], error: "" };
+      } else {
+        const errMsg = (resp && resp.error) || "Artigos indisponíveis.";
+        state.ligonierCache[lKey] = {
+          loading: false,
+          articles: [],
+          error: errMsg.includes("Ação inválida")
+            ? "Atualize o Code.gs no Apps Script da planilha (Nova versão) para carregar artigos do Ligonier PT direto aqui no sistema."
+            : errMsg
+        };
+      }
+      if (state.inductiveTab === "comm") renderInductivePanel();
+      return state.ligonierCache[lKey];
+    }
+
+    function openLigonierArticleInApp(lKey, idx) {
+      const entry = state.ligonierCache[lKey];
+      const art = entry && entry.articles && entry.articles[idx];
+      if (!art) return;
+      openDocTextModal(art.title, `Ligonier PT • Leitura no Sistema${art.date ? " (" + art.date + ")" : ""}`, art.content || art.excerpt, null);
     }
 
     function openVerseCommentary(verseNum) {
@@ -1078,9 +1140,10 @@
           </div>
         `;
       } else if (state.inductiveTab === "comm") {
-        // COMMENTARIES TAB: In-App Verse-by-Verse Reformed Commentaries + Curated PT Exegesis + Embedded PDF Reader
-        const bookDocs = DRIVE_LIBRARY.filter(d => d.books.includes(state.bookId));
-        const generalDocs = DRIVE_LIBRARY.filter(d => d.books.length === 0 && (d.scope === "ALL" || d.scope === book.test));
+        // COMMENTARIES TAB: Auto-Translated PT-BR Verse-by-Verse Reformed Commentaries + Drive PDFs + In-App Ligonier PT
+        const isReadableDriveFile = d => d && d.url && !d.url.includes("/folders/");
+        const bookDocs = DRIVE_LIBRARY.filter(d => isReadableDriveFile(d) && d.books.includes(state.bookId));
+        const generalDocs = DRIVE_LIBRARY.filter(d => isReadableDriveFile(d) && d.books.length === 0 && (d.scope === "ALL" || d.scope === book.test));
         const curated = CURATED_COMMENTARIES[`${state.bookId}:${state.chapter}`];
         const vNum = state.selectedVerseForComm || 1;
         const vNote = curated && curated.verses && curated.verses[vNum];
@@ -1093,8 +1156,23 @@
         const activeCommMeta = state.availableLiveComms.find(c => c.id === state.selectedLiveComm) || state.availableLiveComms[0];
         const liveVerseText = liveData && liveData.versesMap ? liveData.versesMap[vNum] : "";
         const liveIntro = liveData && liveData.intro ? liveData.intro : "";
+        const sourceTextForTrans = liveVerseText || liveIntro;
         const tKey = `${state.selectedLiveComm}:${state.bookId}:${state.chapter}:${vNum}`;
         const transObj = state.liveCommTranslations[tKey];
+        const showOrig = !!state.showCommOriginal[tKey];
+
+        // Auto-translate live English commentary to Portuguese by default
+        if (state.autoTranslateComm && sourceTextForTrans && !transObj) {
+          setTimeout(() => translateCommentaryToPt(state.selectedLiveComm, state.bookId, state.chapter, vNum, sourceTextForTrans), 0);
+        }
+
+        // Load in-app Portuguese Reformed articles from Ligonier PT via Apps Script
+        const lKey = `${book.name}:${state.chapter}`;
+        const ligEntry = state.ligonierCache[lKey];
+        if (!ligEntry && authState.sheetsApiUrl) {
+          setTimeout(() => fetchLigonierArticlesInApp(book.name, state.chapter), 0);
+        }
+
         const verseMark = getVerseMark(vNum);
 
         body.innerHTML = `
@@ -1102,7 +1180,7 @@
             <!-- Header + Verse Selector -->
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
               <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Comentário Exegético no Site</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Comentário Exegético em Português (No Sistema)</div>
                 <div class="text-sm font-bold text-slate-900 dark:text-white">${book.name} ${state.chapter}:${vNum}</div>
               </div>
               <div class="flex items-center gap-1">
@@ -1124,9 +1202,9 @@
               </div>
             ` : ""}
 
-            <!-- Live Verse-by-Verse Reformed Commentaries Selector -->
+            <!-- Live Verse-by-Verse Reformed Commentaries (Auto-Translated to PT-BR) -->
             <div class="space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comentários Clássicos Versículo por Versículo</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comentários Clássicos Versículo por Versículo (Português)</div>
               <div class="flex flex-wrap gap-1">
                 ${state.availableLiveComms.map(c => `
                   <button onclick="selectLiveCommentary('${c.id}')" class="px-2 py-1 rounded-md text-[11px] font-medium transition ${state.selectedLiveComm === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${c.name}</button>
@@ -1139,27 +1217,38 @@
                     <div class="text-xs font-bold text-slate-900 dark:text-white">${activeCommMeta.name}</div>
                     <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${activeCommMeta.badge} • ${activeCommMeta.desc}</div>
                   </div>
-                  ${liveVerseText ? `<button onclick="translateCommentaryToPt('${state.selectedLiveComm}', ${state.bookId}, ${state.chapter}, ${vNum}, state.liveCommCache['${cacheKey}'].versesMap[${vNum}])" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shrink-0">Traduzir PT-BR</button>` : ""}
+                  ${sourceTextForTrans ? `
+                    <button onclick="toggleCommOriginalView('${tKey}')" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
+                      ${showOrig ? "Ver em Português" : "Ver Original (EN)"}
+                    </button>
+                  ` : ""}
                 </div>
 
                 ${state.liveCommLoading && !liveData ? `<div class="py-4 text-center text-xs text-slate-500">Carregando comentário de ${activeCommMeta.name} para ${book.name} ${state.chapter}:${vNum}...</div>` : ""}
 
-                ${transObj ? `
-                  <div class="p-2.5 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-xs leading-relaxed text-slate-800 dark:text-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-emerald-800 dark:text-emerald-300 mb-1">Tradução para Português (v.${vNum})</div>
-                    ${transObj.loading ? "Traduzindo comentário para o português..." : transObj.text.replace(/</g, "&lt;")}
-                  </div>
-                ` : ""}
-
-                ${liveVerseText ? `
-                  <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${liveVerseText.replace(/</g, "&lt;")}</div>
-                ` : (liveData ? (liveIntro ? `
-                  <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed max-h-56 overflow-y-auto pr-1"><strong>Introdução ao Capítulo (${activeCommMeta.name}):</strong><br/>${liveIntro.replace(/</g, "&lt;")}</div>
-                ` : `<p class="text-xs text-slate-500">${activeCommMeta.name} não possui nota específica cadastrada para ${book.name} ${state.chapter}:${vNum}. Experimente alternar para <strong>John Gill</strong> ou <strong>Matthew Henry</strong> acima.</p>`) : "")}
+                ${sourceTextForTrans ? (
+                  showOrig ? `
+                    <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${sourceTextForTrans.replace(/</g, "&lt;")}</div>
+                  ` : (
+                    transObj && transObj.text ? `
+                      <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">${liveVerseText ? `Português (v.${vNum})` : "Introdução ao Capítulo (Português)"}</div>
+                        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${transObj.text.replace(/</g, "&lt;")}</div>
+                      </div>
+                    ` : (
+                      transObj && transObj.error ? `
+                        <div class="space-y-2">
+                          <div class="text-[11px] text-amber-800 dark:text-amber-300">Tradução automática indisponível neste instante — exibindo o texto original:</div>
+                          <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${sourceTextForTrans.replace(/</g, "&lt;")}</div>
+                        </div>
+                      ` : `<div class="py-4 text-center text-xs text-emerald-700 dark:text-emerald-400">Traduzindo comentário de ${activeCommMeta.name} para o português...</div>`
+                    )
+                  )
+                ) : (liveData ? `<p class="text-xs text-slate-500">${activeCommMeta.name} não possui nota específica cadastrada para ${book.name} ${state.chapter}:${vNum}. Experimente alternar para <strong>John Gill</strong> ou <strong>Matthew Henry</strong> acima.</p>` : "")}
               </div>
             </div>
 
-            <!-- In-App Embedded Reader for Matheus's Drive Volumes -->
+            <!-- In-App Embedded Reader for Matheus's Drive Volumes (Files Only — No Folders) -->
             <div>
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ler Seus Volumes do Drive Aqui no App — ${book.name} (${bookDocs.length})</div>
               <div class="space-y-1.5">
@@ -1178,14 +1267,29 @@
             <!-- 5 Reformed Confessions Cross-Reference for this Verse -->
             ${renderVerseConfessionsHtml(state.bookId, state.chapter, vNum)}
 
-            <!-- Monergism, Ligonier PT & Spurgeon Reformed Base -->
+            <!-- In-App Reformed Articles (Ligonier PT fetched via Apps Script, read inside the system) -->
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Base Reformada — Ligonier PT, Monergism &amp; Spurgeon</div>
-              <div class="flex flex-wrap gap-1.5">
-                <a href="https://pt.ligonier.org/?s=${encodeURIComponent(book.name + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Ligonier PT (${book.name} ${state.chapter}) ↗</a>
-                <a href="https://www.monergism.com/search?keywords=${encodeURIComponent(getEnBookName(state.bookId) + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 hover:border-amber-500 font-medium">Monergism (${getEnBookName(state.bookId)} ${state.chapter}) ↗</a>
-                <a href="https://www.spurgeon.org/resource-library/sermons/?_sf_s=${encodeURIComponent(getEnBookName(state.bookId) + ' ' + state.chapter)}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 text-sky-800 dark:text-sky-300 hover:border-sky-500 font-medium">Spurgeon (${book.name} ${state.chapter}) ↗</a>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Artigos Reformados (Ligonier PT — Ler no Sistema)</div>
+                <button onclick="fetchLigonierArticlesInApp('${book.name.replace(/'/g, "\'")}', ${state.chapter}, true)" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
               </div>
+              ${!ligEntry || ligEntry.loading ? `
+                <div class="text-xs text-slate-500 py-1">Buscando artigos em português sobre ${book.name} ${state.chapter}...</div>
+              ` : (ligEntry.error ? `
+                <div class="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">${ligEntry.error.replace(/</g, "&lt;")}</div>
+              ` : (ligEntry.articles && ligEntry.articles.length ? `
+                <div class="space-y-1.5">
+                  ${ligEntry.articles.map((art, i) => `
+                    <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 space-y-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${art.title.replace(/</g, "&lt;")}</div>
+                        <button onclick="openLigonierArticleInApp('${lKey.replace(/'/g, "\'")}', ${i})" class="text-[10px] px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
+                      </div>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">${(art.excerpt || "").replace(/</g, "&lt;")}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `<div class="text-xs text-slate-500">Nenhum artigo específico encontrado para ${book.name} ${state.chapter}.</div>`))}
             </div>
 
             <!-- Personal Exegetical Commentary Note for this verse -->
@@ -1413,34 +1517,61 @@
       if (state.reformedSub === "cfbl" || state.reformedSub === "confessions") {
         const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
         const q = state.cfblFilter.toLowerCase();
-        const list = activeConf ? (activeConf.items || []).filter(item =>
+        const allItems = activeConf ? (activeConf.items || []).filter(item =>
           !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
         ) : [];
+        const pageSize = 8;
+        const totalPages = Math.max(1, Math.ceil(allItems.length / pageSize));
+        const curPage = Math.min(Math.max(1, state.confPage || 1), totalPages);
+        state.confPage = curPage;
+        const startIdx = (curPage - 1) * pageSize;
+        const pageItems = allItems.slice(startIdx, startIdx + pageSize);
+
+        const renderConfPager = () => {
+          if (totalPages <= 1) return "";
+          const btns = [];
+          for (let pg = 1; pg <= totalPages; pg++) {
+            btns.push(`<button onclick="state.confPage=${pg}; renderReformedTab(); document.getElementById('reformed-content-area')?.scrollIntoView({behavior:'smooth',block:'start'});" class="px-2.5 py-1 rounded-md text-xs font-semibold ${pg === curPage ? "bg-amber-700 text-white" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${pg}</button>`);
+          }
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-slate-800">
+              <span class="text-xs text-slate-500">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + pageSize, allItems.length)}</strong> de <strong>${allItems.length}</strong> capítulos/artigos</span>
+              <div class="flex flex-wrap items-center gap-1">
+                <button onclick="state.confPage=Math.max(1,${curPage - 1}); renderReformedTab();" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">&lsaquo; Anterior</button>
+                ${btns.join("")}
+                <button onclick="state.confPage=Math.min(${totalPages},${curPage + 1}); renderReformedTab();" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">Próxima &rsaquo;</button>
+              </div>
+            </div>
+          `;
+        };
+
         wrap.innerHTML = `
           <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap gap-1.5">
               ${(CONFESSIONS || []).map(c => `
-                <button onclick="selectConfessionStandard('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${c.short} (${c.year})</button>
+                <button onclick="selectConfessionStandard('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${c.short} (${c.year}) • ${(c.items || []).length}</button>
               `).join("")}
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-stone-200 dark:border-slate-800">
               <div>
                 <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? activeConf.name : "Confissões Reformadas"}</h3>
-                <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + list.length + " seções/artigos" : ""}</p>
+                <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + allItems.length + " capítulos/artigos completos" : ""}</p>
               </div>
-              <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; renderReformedTab()" placeholder="Filtrar tema ou artigo..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-60 outline-none" />
+              <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; state.confPage=1; renderReformedTab()" placeholder="Filtrar capítulo, artigo ou doutrina..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-64 outline-none" />
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              ${list.map(item => `
-                <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-1.5">
-                  <div class="text-xs font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1">${item.code}</span> ${item.title}</div>
-                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${item.summary}</p>
-                  <div class="flex flex-wrap gap-1 pt-0.5">
-                    ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
+            ${renderConfPager()}
+            <div class="space-y-3">
+              ${pageItems.map(item => `
+                <article class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1.5">${item.code}</span> ${item.title}</div>
+                  <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${item.summary}</div>
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[10.5px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
                   </div>
-                </div>
-              `).join("")}
+                </article>
+              `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">Nenhum artigo encontrado para este filtro.</p>`}
             </div>
+            ${renderConfPager()}
           </div>
         `;
       } else if (state.reformedSub === "solas") {
@@ -1768,6 +1899,7 @@
       reformed: "Teologia & Biblioteca",
       homiletics: "Estrutura & Homilética",
       liturgy: "Liturgia & Hinários",
+      lectionary: "Lecionário Devocional",
       concilio: "Concílio Batista",
       search: "Busca Global"
     };
@@ -1786,8 +1918,9 @@
       if (tab === "reformed") renderReformedTab();
       if (tab === "homiletics") renderHomileticsView();
       if (tab === "liturgy") renderLiturgyView();
+      if (tab === "lectionary") renderLectionaryView();
       if (tab === "concilio") renderConcilioView();
-      ["bible", "sermons", "reformed", "homiletics", "liturgy", "concilio", "search"].forEach(t => {
+      ["bible", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "search"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (btn) {

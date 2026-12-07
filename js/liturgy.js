@@ -33,7 +33,7 @@ function renderLiturgyView() {
 
   const hymns = (LITURGY_DB.hymns || []).filter(h => {
     const mH = hFilter === "ALL" || h.hymnal === hFilter;
-    const mQ = !q || h.title.toLowerCase().includes(q) || String(h.num).includes(q) || h.theme.toLowerCase().includes(q) || h.refs.toLowerCase().includes(q);
+    const mQ = !q || h.title.toLowerCase().includes(q) || String(h.num).includes(q) || h.theme.toLowerCase().includes(q) || h.refs.toLowerCase().includes(q) || (h.lyrics || "").toLowerCase().includes(q);
     return mH && mQ;
   });
 
@@ -100,7 +100,7 @@ function renderLiturgyView() {
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
         <div>
           <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">Hinário para o Culto Cristão (HCC) &amp; Cantor Cristão (CC)</h3>
-          <p class="text-[11px] text-slate-500">Pesquise por número, título, tema ou referência bíblica.</p>
+          <p class="text-[11px] text-slate-500">Pesquise por número, título, tema, referência bíblica ou trecho da letra (${hymns.length} hinos).</p>
         </div>
         <div class="flex gap-1.5">
           <input type="text" value="${(state.hymnFilter || "").replace(/"/g, "&quot;")}" oninput="state.hymnFilter=this.value; renderLiturgyView()" placeholder="Ex: Graça, 203, Castelo, Sl 90..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
@@ -110,7 +110,7 @@ function renderLiturgyView() {
             <option value="CC" ${hFilter==='CC'?'selected':''}>Só Cantor Cristão</option>
           </select>
         </div>
-        <div class="space-y-1.5 max-h-[62vh] overflow-y-auto pr-1">
+        <div class="space-y-1.5 max-h-[64vh] overflow-y-auto pr-1">
           ${hymns.map(h => `
             <details class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 group">
               <summary class="cursor-pointer list-none flex items-start justify-between gap-2">
@@ -118,11 +118,11 @@ function renderLiturgyView() {
                   <div class="text-xs font-bold text-slate-900 dark:text-white"><span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 mr-1">${h.hymnal} ${h.num}</span>${h.title}</div>
                   <div class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">${h.theme} • Ref.: ${h.refs}</div>
                 </div>
-                <span class="text-[10px] font-semibold text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">Ver Letra ▸</span>
+                <span class="text-[10px] font-semibold text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">Letra Completa ▸</span>
               </summary>
               <div class="mt-2 pt-2 border-t border-stone-200/80 dark:border-slate-700 space-y-2">
-                <pre class="font-sans text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-stone-200/70 dark:border-slate-700">${(h.lyrics || "").replace(/</g, "&lt;")}</pre>
-                <button onclick="copyHymnLyrics('${(h.hymnal + ' ' + h.num + ' — ' + h.title).replace(/'/g, "\'")}', this.previousElementSibling.textContent)" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500 font-semibold">Copiar Letra</button>
+                <pre class="font-sans text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/70 dark:border-slate-700 max-h-64 overflow-y-auto shadow-inner">${(h.lyrics || "").replace(/</g, "&lt;")}</pre>
+                <button onclick="copyHymnLyrics('${(h.hymnal + ' ' + h.num + ' — ' + h.title).replace(/'/g, "\\'")}', this.previousElementSibling.textContent)" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500 font-semibold">Copiar Letra Completa</button>
               </div>
             </details>
           `).join("") || `<p class="text-xs text-slate-500">Nenhum hino encontrado.</p>`}

@@ -27,7 +27,7 @@ function renderVerseConfessionsHtml(bookId, chapter, verseNum) {
             <span class="font-bold text-amber-900 dark:text-amber-300">${m.confShort} — ${m.code}: ${m.title}</span>
             <button onclick="openConfessionFromVerse('${m.confId}')" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-700 text-white font-semibold shrink-0">Abrir</button>
           </div>
-          <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${m.summary}</p>
+          <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-4">${m.summary}</p>
         </div>
       `).join("")}
     </div>
@@ -37,11 +37,13 @@ function renderVerseConfessionsHtml(bookId, chapter, verseNum) {
 function openConfessionFromVerse(confId) {
   state.selectedConfessionId = confId;
   state.reformedSub = "confessions";
+  state.confPage = 1;
   switchTab("reformed");
   renderReformedTab();
 }
 
 function selectConfessionStandard(confId) {
   state.selectedConfessionId = confId;
+  state.confPage = 1;
   renderReformedTab();
 }

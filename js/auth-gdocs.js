@@ -343,7 +343,16 @@ async function fetchCommunityPublicSermons() {
   } catch (e) {}
 }
 
-// ==================== SIMPLE 1-CLICK DRIVE FOLDER EMBED FOR SERMONS ====================
+// ==================== NATIVE GOOGLE DRIVE FOLDER LIST & IN-APP DOC READER ====================
+const driveFolderState = {
+  folderId: "",
+  folderName: "",
+  files: [],
+  loading: false,
+  error: "",
+  currentDoc: null
+};
+
 function extractDriveFolderId(url) {
   if (!url) return null;
   const m = url.match(/\/folders\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -374,7 +383,17 @@ async function saveUserDriveFolder() {
       await callSheetsApi({ action: "save_drive_folder", email: authState.user.email, driveFolderUrl: url });
     }
   }
+  driveFolderState.folderId = "";
+  driveFolderState.files = [];
+  driveFolderState.error = "";
   renderDriveFolderEmbed();
+  if (url) {
+    const wrap = document.getElementById("drive-folder-embed-wrap");
+    const btn = document.getElementById("btn-toggle-drive-folder");
+    if (wrap) wrap.classList.remove("hidden");
+    if (btn) btn.textContent = "Ocultar Pasta ▴";
+    await loadDriveFolderFiles(true);
+  }
   showToast(url ? "Pasta do Google Drive conectada!" : "Pasta desconectada.");
 }
 
@@ -384,21 +403,151 @@ function toggleDriveFolderBox() {
   if (!wrap) return;
   const isHidden = wrap.classList.toggle("hidden");
   if (btn) btn.textContent = isHidden ? "Abrir Pasta do Drive ▸" : "Ocultar Pasta ▴";
+  if (!isHidden) {
+    const fid = extractDriveFolderId(getActiveDriveFolderUrl());
+    if (fid && (driveFolderState.folderId !== fid || !driveFolderState.files.length)) {
+      loadDriveFolderFiles(false);
+    }
+  }
 }
 
 function renderDriveFolderEmbed() {
   const inp = document.getElementById("user-drive-folder-input");
-  const frame = document.getElementById("drive-folder-iframe");
   const status = document.getElementById("drive-folder-status");
   const url = getActiveDriveFolderUrl();
   if (inp) inp.value = url;
   const fid = extractDriveFolderId(url);
-  if (frame) {
-    frame.src = fid ? `https://drive.google.com/embeddedfolderview?id=${fid}#list` : "about:blank";
-  }
   if (status) {
-    status.textContent = fid ? "Pasta conectada — visualize e abra seus arquivos diretamente abaixo." : "Cole acima o link da sua pasta do Google Drive (compartilhada como 'Qualquer pessoa com o link') para listar suas pregações aqui.";
+    status.textContent = fid
+      ? (driveFolderState.folderName ? `Pasta conectada: ${driveFolderState.folderName} (${driveFolderState.files.length} arquivos)` : "Pasta conectada — clique em 'Abrir Pasta do Drive' para listar e ler suas pregações diretamente no app.")
+      : "Cole acima o link da sua pasta do Google Drive (compartilhada como 'Qualquer pessoa com o link' ou pertencente à conta do Apps Script) para listar seus Docs aqui.";
   }
+  renderDriveFolderList();
+}
+
+async function loadDriveFolderFiles(force = false) {
+  const url = getActiveDriveFolderUrl();
+  const fid = extractDriveFolderId(url);
+  if (!fid) {
+    driveFolderState.files = [];
+    driveFolderState.error = "Cole acima o link da sua pasta do Google Drive e clique em Conectar Pasta.";
+    renderDriveFolderList();
+    return;
+  }
+  if (!force && driveFolderState.folderId === fid && driveFolderState.files.length) {
+    renderDriveFolderList();
+    return;
+  }
+  driveFolderState.folderId = fid;
+  driveFolderState.loading = true;
+  driveFolderState.error = "";
+  renderDriveFolderList();
+
+  const resp = await callSheetsApi({ action: "list_drive_folder", folderId: fid });
+  driveFolderState.loading = false;
+  if (resp && resp.ok) {
+    driveFolderState.folderName = resp.folderName || "Pasta do Drive";
+    driveFolderState.files = Array.isArray(resp.files) ? resp.files : [];
+    driveFolderState.error = "";
+  } else {
+    const errMsg = (resp && resp.error) || "Não foi possível listar a pasta.";
+    if (errMsg.includes("Ação inválida")) {
+      driveFolderState.error = "Atualize o código Code.gs no Apps Script da planilha (Implantar > Gerenciar implantações > Nova versão) para ativar a leitura nativa de pastas do Drive.";
+    } else {
+      driveFolderState.error = `Não foi possível acessar esta pasta (${errMsg}). Verifique se ela pertence à sua conta Google ou se está compartilhada como 'Qualquer pessoa com o link (Leitor)'.`;
+    }
+    driveFolderState.files = [];
+  }
+  renderDriveFolderEmbed();
+}
+
+function renderDriveFolderList() {
+  const box = document.getElementById("drive-folder-files-list");
+  if (!box) return;
+  if (driveFolderState.loading) {
+    box.innerHTML = `<div class="py-5 text-center text-slate-500">Carregando documentos da pasta do Google Drive...</div>`;
+    return;
+  }
+  if (driveFolderState.error) {
+    box.innerHTML = `<div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 leading-relaxed">${driveFolderState.error.replace(/</g, "&lt;")}</div>`;
+    return;
+  }
+  const q = (document.getElementById("drive-folder-filter")?.value || "").trim().toLowerCase();
+  const filtered = (driveFolderState.files || []).filter(f => !q || (f.name || "").toLowerCase().includes(q));
+  if (!filtered.length) {
+    box.innerHTML = `<div class="py-4 text-center text-slate-500">${driveFolderState.files.length ? "Nenhum documento corresponde ao filtro." : "Nenhum arquivo encontrado nesta pasta do Drive."}</div>`;
+    return;
+  }
+  box.innerHTML = filtered.map(f => {
+    const isDoc = (f.mimeType || "").includes("document") || (f.mimeType || "").startsWith("text/");
+    const badge = isDoc ? "Google Docs" : ((f.mimeType || "").includes("pdf") ? "PDF" : "Arquivo");
+    const safeName = (f.name || "Documento").replace(/'/g, "\'").replace(/"/g, "&quot;");
+    const safeUrl = (f.url || "").replace(/'/g, "\'");
+    const dt = f.updatedAt ? new Date(f.updatedAt).toLocaleDateString("pt-BR") : "";
+    return `
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 transition">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-900 dark:text-white truncate">${(f.name || "").replace(/</g, "&lt;")}</div>
+          <div class="text-[10px] text-slate-500">${badge}${dt ? " • Atualizado em " + dt : ""}</div>
+        </div>
+        <button onclick="${isDoc ? `openDriveTextDocInApp('${f.id}', '${safeName}', '${safeUrl}')` : `openDriveDocInApp('${safeName}', 'Minha Pasta do Drive', '${safeUrl}')`}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0">Ler no App</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function openDocTextModal(title, subtitle, bodyText, docMeta = null) {
+  driveFolderState.currentDoc = docMeta;
+  const titleEl = document.getElementById("doc-text-modal-title");
+  const subEl = document.getElementById("doc-text-modal-subtitle");
+  const bodyEl = document.getElementById("doc-text-modal-body");
+  const impBtn = document.getElementById("doc-text-modal-import-btn");
+  if (titleEl) titleEl.textContent = title || "Documento";
+  if (subEl) subEl.textContent = subtitle || "Leitura no Sistema";
+  if (bodyEl) bodyEl.textContent = bodyText || "";
+  if (impBtn) impBtn.classList.toggle("hidden", !docMeta);
+  const modal = document.getElementById("doc-text-modal");
+  if (modal) modal.classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeDocTextModal() {
+  const modal = document.getElementById("doc-text-modal");
+  if (modal) modal.classList.add("hidden");
+  driveFolderState.currentDoc = null;
+}
+
+async function openDriveTextDocInApp(fileId, title, url) {
+  openDocTextModal(title, "Google Docs (Leitura no Sistema)", "Carregando texto completo do documento...", null);
+  const resp = await callSheetsApi({ action: "read_drive_doc", fileId });
+  if (resp && resp.ok) {
+    openDocTextModal(resp.title || title, "Google Docs (Leitura no Sistema)", resp.text || "(Documento vazio)", {
+      id: "drvdoc-" + fileId,
+      title: resp.title || title,
+      url: resp.url || url,
+      content: resp.text || ""
+    });
+  } else if (resp && resp.isBinary) {
+    closeDocTextModal();
+    openDriveDocInApp(title, "Minha Pasta do Drive", url);
+  } else {
+    openDocTextModal(title, "Google Docs", (resp && resp.error) || "Não foi possível ler este documento.", null);
+  }
+}
+
+function importCurrentDriveDocToSermons() {
+  const d = driveFolderState.currentDoc;
+  if (!d) return;
+  closeDocTextModal();
+  openSermonModal(null, {
+    title: d.title,
+    ref: "",
+    type: "Sermão",
+    date: new Date().toLocaleDateString("pt-BR"),
+    church: "IB do Paiva",
+    driveUrl: d.url || "",
+    content: d.content || ""
+  });
 }
 
 async function saveDriveFolderFromModal() {

@@ -1,7 +1,17 @@
 // ==================== CONCÍLIO BATISTA (BASED ON MATHEUS'S DRIVE SYSTEMATIC THEOLOGY) ====================
+const CONCILIO_PAGE_SIZE = 6;
+
 function selectConcilioCategory(catId) {
   state.concilioCat = catId;
+  state.concilioPage = 1;
   renderConcilioView();
+}
+
+function setConcilioPage(pageNum) {
+  state.concilioPage = Math.max(1, pageNum);
+  renderConcilioView();
+  const area = document.getElementById("concilio-content-area");
+  if (area) area.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function toggleConcilioQuizMode() {
@@ -18,9 +28,35 @@ function renderConcilioView() {
   const q = (state.concilioFilter || "").toLowerCase();
   const quizMode = !!state.concilioQuizMode;
 
-  const questions = (activeCat ? activeCat.questions : []).filter(item =>
-    !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)
+  const allQuestions = (activeCat ? activeCat.questions : []).filter(item =>
+    !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q) || (item.source || "").toLowerCase().includes(q)
   );
+
+  const totalItems = allQuestions.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / CONCILIO_PAGE_SIZE));
+  const curPage = Math.min(Math.max(1, state.concilioPage || 1), totalPages);
+  state.concilioPage = curPage;
+  const startIdx = (curPage - 1) * CONCILIO_PAGE_SIZE;
+  const pageQuestions = allQuestions.slice(startIdx, startIdx + CONCILIO_PAGE_SIZE);
+  const totalBankCount = cats.reduce((acc, c) => acc + (c.questions ? c.questions.length : 0), 0);
+
+  const renderPager = () => {
+    if (totalPages <= 1) return "";
+    const pages = [];
+    for (let p = 1; p <= totalPages; p++) {
+      pages.push(`<button onclick="setConcilioPage(${p})" class="px-2.5 py-1 rounded-md text-xs font-semibold transition ${p === curPage ? "bg-amber-700 text-white shadow-sm" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-100"}">${p}</button>`);
+    }
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl px-4 py-2.5 shadow-sm">
+        <span class="text-xs text-slate-500 dark:text-slate-400">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + CONCILIO_PAGE_SIZE, totalItems)}</strong> de <strong>${totalItems}</strong> perguntas nesta área (${totalBankCount} no banco)</span>
+        <div class="flex flex-wrap items-center gap-1">
+          <button onclick="setConcilioPage(${curPage - 1})" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">&lsaquo; Anterior</button>
+          ${pages.join("")}
+          <button onclick="setConcilioPage(${curPage + 1})" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">Próxima &rsaquo;</button>
+        </div>
+      </div>
+    `;
+  };
 
   area.innerHTML = `
     <div class="space-y-4">
@@ -32,22 +68,24 @@ function renderConcilioView() {
             `).join("")}
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" value="${(state.concilioFilter || "").replace(/"/g, "&quot;")}" oninput="state.concilioFilter=this.value; renderConcilioView()" placeholder="Filtrar pergunta..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs w-44 outline-none" />
+            <input type="text" value="${(state.concilioFilter || "").replace(/"/g, "&quot;")}" oninput="state.concilioFilter=this.value; state.concilioPage=1; renderConcilioView()" placeholder="Filtrar pergunta..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs w-44 outline-none" />
             <button onclick="toggleConcilioQuizMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${quizMode ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"}">${quizMode ? "Modo Simulado: ON" : "Modo Simulado: OFF"}</button>
           </div>
         </div>
         ${activeCat ? `<p class="text-xs text-slate-500 dark:text-slate-400">${activeCat.desc}</p>` : ""}
       </div>
 
+      ${renderPager()}
+
       <div class="space-y-2.5">
-        ${questions.map((item, idx) => `
+        ${pageQuestions.map((item, idx) => `
           <details class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm" ${quizMode ? "" : "open"}>
             <summary class="text-sm font-bold text-slate-900 dark:text-white cursor-pointer flex items-start justify-between gap-2">
-              <span>${idx + 1}. ${item.q}</span>
+              <span>${startIdx + idx + 1}. ${item.q}</span>
               <span class="text-[10px] font-medium text-amber-700 dark:text-amber-400 shrink-0">${quizMode ? "Ver resposta ▸" : ""}</span>
             </summary>
             <div class="mt-2.5 pt-2.5 border-t border-stone-200/70 dark:border-slate-800 space-y-2">
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${item.a}</p>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${item.a}</p>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex flex-wrap gap-1">
                   ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
@@ -56,8 +94,10 @@ function renderConcilioView() {
               </div>
             </div>
           </details>
-        `).join("")}
+        `).join("") || `<p class="text-xs text-slate-500 bg-white dark:bg-slate-900 p-4 rounded-xl border border-stone-200 dark:border-slate-800">Nenhuma pergunta encontrada para este filtro.</p>`}
       </div>
+
+      ${renderPager()}
 
       <!-- Matheus's Drive Systematic Theology & Concílio Sources -->
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2">
