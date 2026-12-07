@@ -109,6 +109,10 @@
             <i data-lucide="music" class="w-4 h-4 shrink-0"></i>
             <span>Liturgia &amp; Hinários</span>
           </button>
+          <button id="tab-btn-lectionary" onclick="switchTab('lectionary'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+            <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i>
+            <span>Lecionário Devocional</span>
+          </button>
           <button id="tab-btn-concilio" onclick="switchTab('concilio'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
             <span>Concílio Batista</span>
@@ -336,8 +340,12 @@
           <button onclick="saveUserDriveFolder()" class="px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Conectar Pasta</button>
         </div>
         <p id="drive-folder-status" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
-        <div id="drive-folder-embed-wrap" class="hidden rounded-xl overflow-hidden border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 h-[360px]">
-          <iframe id="drive-folder-iframe" src="about:blank" class="w-full h-full border-0"></iframe>
+        <div id="drive-folder-embed-wrap" class="hidden rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-950 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="drive-folder-filter" type="text" oninput="renderDriveFolderList()" placeholder="Filtrar documentos na pasta..." class="flex-1 min-w-[180px] rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+            <button onclick="loadDriveFolderFiles(true)" class="text-[11px] px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar Lista</button>
+          </div>
+          <div id="drive-folder-files-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 text-xs text-slate-600 dark:text-slate-300"></div>
         </div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -418,6 +426,15 @@
         <p class="text-xs text-slate-500 dark:text-slate-400">Sugestões litúrgicas por tema conectadas à passagem aberta, hinos do HCC e Cantor Cristão e modelo de boletim pronto para copiar ou gravar no Google Docs.</p>
       </div>
       <div id="liturgy-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: LECIONÁRIO DEVOCIONAL TRIENAL ==================== -->
+    <section id="view-lectionary" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Lecionário Devocional &amp; Calendário Litúrgico</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Plano de leitura bíblica trienal (Anos A, B e C) com Salmos da manhã e da noite, orações coletas e diário devocional organizado pelos tempos litúrgicos cristãos.</p>
+      </div>
+      <div id="lectionary-content-area"></div>
     </section>
 
     <!-- ==================== TAB: CONCÍLIO BATISTA ==================== -->
@@ -571,6 +588,23 @@
     </div>
   </div>
 
+  <!-- Modal: Leitor Nativo de Texto (Google Docs & Artigos Reformados no App) -->
+  <div id="doc-text-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/80">
+        <div class="min-w-0">
+          <div id="doc-text-modal-subtitle" class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Leitura no Sistema</div>
+          <h3 id="doc-text-modal-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Documento</h3>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="doc-text-modal-import-btn" onclick="importCurrentDriveDocToSermons()" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Importar p/ Pregações</button>
+          <button onclick="closeDocTextModal()" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="doc-text-modal-body" class="flex-1 overflow-y-auto p-4 sm:p-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
@@ -582,6 +616,7 @@
   <script src="./js/measures.js"></script>
   <script src="./js/confessions.js"></script>
   <script src="./js/liturgy.js"></script>
+  <script src="./js/lectionary.js"></script>
   <script src="./js/concilio.js"></script>
   <script src="./js/auth-gdocs.js"></script>
   <script src="./js/offline-bible.js"></script>
