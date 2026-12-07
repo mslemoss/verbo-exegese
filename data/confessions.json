@@ -4,12 +4,12 @@
     "short": "CFBL 1689",
     "name": "2ª Confissão de Fé Batista de Londres (1689)",
     "year": "1689",
-    "tradition": "Batista Reformada",
+    "tradition": "Batista Reformada — 32 Capítulos",
     "items": [
       {
         "code": "Cap. 1",
         "title": "Das Escrituras Sagradas",
-        "summary": "A Escritura Sagrada é a única regra suficiente, certa e infalível de todo conhecimento, fé e obediência salvíficos (Sola Scriptura).",
+        "summary": "A Escritura Sagrada é a única regra suficiente, certa e infalível de todo conhecimento, fé e obediência salvíficos. Embora a luz da natureza e as obras da criação e providência manifestem a bondade, sabedoria e poder de Deus, deixando os homens indesculpáveis, não são suficientes para dar o conhecimento de Deus e de Sua vontade necessário para a salvação. Por isso aprouve ao Senhor revelar-Se e declarar Sua vontade à Sua Igreja e depois consigná-la integralmente por escrito nos 66 livros canônicos do Antigo e Novo Testamentos, cuja autoridade depende exclusivamente de Deus, seu Autor. A regra infalível de interpretação da Escritura é a própria Escritura.",
         "refs": [
           {
             "b": 55,
@@ -26,7 +26,7 @@
       {
         "code": "Cap. 2",
         "title": "De Deus e da Santíssima Trindade",
-        "summary": "Há um só Deus vivo e verdadeiro, infinito em ser e perfeição, subsistindo eternamente em três pessoas: Pai, Filho e Espírito Santo.",
+        "summary": "O Senhor nosso Deus é o único Deus vivo e verdadeiro, cuja subsistência é em Si mesmo e de Si mesmo, infinito em ser e perfeição; espírito puríssimo, invisível, sem corpo, partes ou paixões; imutável, imenso, eterno, incompreensível, onipotente, santíssimo, sapientíssimo, absolutamente livre e soberano. Nesse Ser divino e infinito há três subsistências — o Pai, o Verbo (ou Filho) e o Espírito Santo — de uma só substância, poder e eternidade, cada um possuindo toda a essência divina, ainda que a essência seja indivisa.",
         "refs": [
           {
             "b": 5,
@@ -43,7 +43,7 @@
       {
         "code": "Cap. 3",
         "title": "Do Decreto de Deus",
-        "summary": "Deus decretou livre e imutavelmente tudo o que acontece, sem ser autor do pecado; elegeu em Cristo para a vida eterna segundo o beneplácito de Sua vontade.",
+        "summary": "Deus decretou em Si mesmo, desde toda a eternidade, pelo sapientíssimo e santíssimo conselho de Sua própria vontade, livre e imutavelmente, todas as coisas que acontecem; todavia, de modo que Deus não é autor do pecado nem violenta a vontade da criatura. Pelo decreto de Deus, para manifestação de Sua glória, alguns homens e anjos são predestinados ou preordenados para a vida eterna por meio de Jesus Cristo, sem previsão de fé ou boas obras como condição, mas unicamente segundo o beneplácito de Sua vontade.",
         "refs": [
           {
             "b": 49,
@@ -60,7 +60,7 @@
       {
         "code": "Cap. 4",
         "title": "Da Criação",
-        "summary": "No princípio aprouve ao Deus Triúno criar do nada o mundo e tudo o que nele há, e o homem à Sua imagem em conhecimento, justiça e santidade.",
+        "summary": "No princípio aprouve a Deus Pai, Filho e Espírito Santo, para manifestação da glória de Seu eterno poder, sabedoria e bondade, criar ou fazer o mundo e todas as coisas que nele há, visíveis ou invisíveis, no espaço de seis dias, e tudo muito bom. Depois de criar todas as outras criaturas, criou o homem, macho e fêmea, com almas racionais e imortais, dotados de conhecimento, justiça e verdadeira santidade segundo a imagem de Deus, tendo a lei de Deus escrita em seus corações e poder para cumpri-la, porém sob possibilidade de transgredir.",
         "refs": [
           {
             "b": 1,
@@ -77,7 +77,7 @@
       {
         "code": "Cap. 5",
         "title": "Da Divina Providência",
-        "summary": "Deus sustenta, dirige, dispõe e governa todas as criaturas e ações pela Sua sabedoria e poder, ordenando tudo para Sua glória e o bem da Igreja.",
+        "summary": "Deus, o bom Criador de todas as coisas, em Seu infinito poder e sabedoria, sustenta, dirige, dispõe e governa todas as criaturas e ações, desde a maior até a menor, pela Sua sapientíssima e santíssima providência, para o fim para o qual foram criadas. Embora em relação à presciência e ao decreto de Deus todas as coisas aconteçam imutável e infalivelmente, pela mesma providência Ele as ordena segundo a natureza das causas secundárias, cuidando de modo todo especial de Sua Igreja.",
         "refs": [
           {
             "b": 45,
@@ -94,7 +94,7 @@
       {
         "code": "Cap. 6",
         "title": "Da Queda do Homem, do Pecado e de Seu Castigo",
-        "summary": "Pela transgressão de Adão, cabeça federal da humanidade, o pecado, a culpa e a corrupção total foram imputados e transmitidos a toda a sua posteridade.",
+        "summary": "Embora Deus tenha criado o homem reto e perfeito, nossos primeiros pais, seduzidos pela sutileza e tentação de Satanás, pecaram comendo do fruto proibido. Por esse pecado decaíram de sua retidão original e comunhão com Deus, ficando mortos em pecado e totalmente corrompidos em todas as faculdades da alma e do corpo. Sendo eles a raiz de toda a humanidade, a culpa desse pecado foi imputada e a mesma natureza corrompida transmitida a toda a sua posteridade.",
         "refs": [
           {
             "b": 45,
@@ -111,7 +111,7 @@
       {
         "code": "Cap. 7",
         "title": "Do Pacto de Deus",
-        "summary": "Pela condescendência voluntária de Deus em forma de pacto, o Pacto da Graça oferece salvação em Cristo, revelado progressivamente no AT e formalmente concluído na Nova Aliança.",
+        "summary": "A distância entre Deus e a criatura é tão grande que, embora as criaturas racionais lhe devam obediência como Criador, jamais poderiam alcançar a recompensa da vida senão por alguma condescendência voluntária da parte de Deus, que Ele expressou por meio de aliança. Tendo o homem trazido sobre si a maldição da lei pela queda, aprouve ao Senhor fazer a Aliança da Graça, na qual oferece livremente vida e salvação aos pecadores por meio de Jesus Cristo, prometendo dar o Espírito Santo aos ordenados para a vida eterna.",
         "refs": [
           {
             "b": 58,
@@ -128,7 +128,7 @@
       {
         "code": "Cap. 8",
         "title": "De Cristo, o Mediador",
-        "summary": "Jesus Cristo, verdadeiro Deus e verdadeiro homem em uma só pessoa, exerce os ofícios de Profeta, Sacerdote e Rei, cumprindo plenamente a redenção dos eleitos.",
+        "summary": "Aprouve a Deus, em Seu propósito eterno, escolher e ordenar o Senhor Jesus, Seu Filho unigênito, conforme a aliança feita entre ambos, para ser o Mediador entre Deus e o homem: Profeta, Sacerdote e Rei; Cabeça e Salvador de Sua Igreja, Herdeiro de todas as coisas e Juiz do mundo. Sendo Deus verdadeiro e eterno, na plenitude dos tempos assumiu nossa natureza humana sem pecado, unindo duas naturezas perfeitas e distintas inseparavelmente numa só Pessoa.",
         "refs": [
           {
             "b": 54,
@@ -145,7 +145,7 @@
       {
         "code": "Cap. 9",
         "title": "Do Livre-Arbítrio",
-        "summary": "Após a queda, o homem perdeu toda capacidade espiritual de querer qualquer bem salvífico até ser regenerado pela graça eficaz de Deus.",
+        "summary": "Após a queda, o homem perdeu toda capacidade espiritual de querer qualquer bem salvífico até ser regenerado pela graça eficaz de Deus. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 43,
@@ -162,7 +162,7 @@
       {
         "code": "Cap. 10",
         "title": "Da Vocação Eficaz",
-        "summary": "Aqueles que Deus predestinou para a vida Ele chama eficazmente, no tempo determinado, pela Palavra e pelo Espírito, renovando-lhes a mente e a vontade.",
+        "summary": "Aqueles que Deus predestinou para a vida Ele chama eficazmente, no tempo determinado, pela Palavra e pelo Espírito, renovando-lhes a mente e a vontade. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -179,7 +179,7 @@
       {
         "code": "Cap. 11",
         "title": "Da Justificação",
-        "summary": "Deus justifica gratuitamente os eleitos perdoando seus pecados e imputando-lhes a obediência ativa e passiva de Cristo, recebida unicamente pela fé.",
+        "summary": "Deus justifica gratuitamente os eleitos perdoando seus pecados e imputando-lhes a obediência ativa e passiva de Cristo, recebida unicamente pela fé. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -196,7 +196,7 @@
       {
         "code": "Cap. 12",
         "title": "Da Adoção",
-        "summary": "Todos os justificados são recebidos na família de Deus como filhos adotivos, recebendo o Espírito de adoção e herança eterna.",
+        "summary": "Todos os justificados são recebidos na família de Deus como filhos adotivos, recebendo o Espírito de adoção e herança eterna. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 49,
@@ -213,7 +213,7 @@
       {
         "code": "Cap. 13",
         "title": "Da Santificação",
-        "summary": "Os unidos a Cristo são santificados progressivamente pela Palavra e pelo Espírito, mortificando o pecado e crescendo em santidade real.",
+        "summary": "Os unidos a Cristo são santificados progressivamente pela Palavra e pelo Espírito, mortificando o pecado e crescendo em santidade real. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 43,
@@ -230,7 +230,7 @@
       {
         "code": "Cap. 14",
         "title": "Da Fé Salvífica",
-        "summary": "A graça da fé é obra do Espírito de Cristo no coração, ordinariamente operada pelo ministério da Palavra, pela qual o pecador aceita e descansa somente em Cristo.",
+        "summary": "A graça da fé é obra do Espírito de Cristo no coração, ordinariamente operada pelo ministério da Palavra, pela qual o pecador aceita e descansa somente em Cristo. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -247,7 +247,7 @@
       {
         "code": "Cap. 15",
         "title": "Do Arrependimento para a Vida e Salvação",
-        "summary": "O arrependimento evangélico é graça pela qual o pecador se volta do pecado para Deus com tristeza piedosa e propósito de nova obediência.",
+        "summary": "O arrependimento evangélico é graça pela qual o pecador se volta do pecado para Deus com tristeza piedosa e propósito de nova obediência. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 44,
@@ -264,7 +264,7 @@
       {
         "code": "Cap. 16",
         "title": "Das Boas Obras",
-        "summary": "Boas obras são apenas as ordenadas por Deus na Escritura; não merecem perdão nem vida eterna, mas são frutos e evidências de fé viva.",
+        "summary": "Boas obras são apenas as ordenadas por Deus na Escritura; não merecem perdão nem vida eterna, mas são frutos e evidências de fé viva. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 49,
@@ -281,7 +281,7 @@
       {
         "code": "Cap. 17",
         "title": "Da Perseverança dos Santos",
-        "summary": "Os aceitos no Amado e santificados pelo Espírito jamais cairão total nem finalmente do estado de graça, mas perseverarão até o fim.",
+        "summary": "Os aceitos no Amado e santificados pelo Espírito jamais cairão total nem finalmente do estado de graça, mas perseverarão até o fim. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 43,
@@ -298,7 +298,7 @@
       {
         "code": "Cap. 18",
         "title": "Da Certeza da Graça e da Salvação",
-        "summary": "Os verdadeiros crentes podem alcançar certeza infalível de salvação, fundamentada no sangue de Cristo, nas promessas da Palavra e no testemunho do Espírito.",
+        "summary": "Os verdadeiros crentes podem alcançar certeza infalível de salvação, fundamentada no sangue de Cristo, nas promessas da Palavra e no testemunho do Espírito. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 62,
@@ -315,7 +315,7 @@
       {
         "code": "Cap. 19",
         "title": "Da Lei de Deus",
-        "summary": "A lei moral (sumariada nos Dez Mandamentos) permanece regra perpétua de vida para todos; as leis cerimoniais foram cumpridas e abrogadas em Cristo.",
+        "summary": "A lei moral (sumariada nos Dez Mandamentos) permanece regra perpétua de vida para todos; as leis cerimoniais foram cumpridas e abrogadas em Cristo. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -332,7 +332,7 @@
       {
         "code": "Cap. 20",
         "title": "Do Evangelho e da Extensão da Sua Graça",
-        "summary": "O Evangelho foi revelado somente pela Palavra soberana de Deus, e o Espírito opera eficazmente para conduzir os eleitos à fé em Cristo.",
+        "summary": "O Evangelho foi revelado somente pela Palavra soberana de Deus, e o Espírito opera eficazmente para conduzir os eleitos à fé em Cristo. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -349,7 +349,7 @@
       {
         "code": "Cap. 21",
         "title": "Da Liberdade Cristã e da Liberdade de Consciência",
-        "summary": "Só Deus é Senhor da consciência, deixando-a livre de doutrinas e mandamentos humanos contrários ou acrescidos à Sua Palavra.",
+        "summary": "Só Deus é Senhor da consciência, deixando-a livre de doutrinas e mandamentos humanos contrários ou acrescidos à Sua Palavra. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 48,
@@ -366,7 +366,7 @@
       {
         "code": "Cap. 22",
         "title": "Do Culto Religioso e do Dia do Senhor",
-        "summary": "O culto aceitável é regulado pela Escritura (Princípio Regulador do Culto) e o primeiro dia da semana é separado como o Dia do Senhor.",
+        "summary": "O culto aceitável é regulado pela Escritura (Princípio Regulador do Culto) e o primeiro dia da semana é separado como o Dia do Senhor. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 43,
@@ -383,7 +383,7 @@
       {
         "code": "Cap. 23",
         "title": "Dos Juramentos e Votos Lícitos",
-        "summary": "Um juramento lícito deve ser prestado somente em nome de Deus, com temor e verdade, em ocasiões solenes.",
+        "summary": "Um juramento lícito deve ser prestado somente em nome de Deus, com temor e verdade, em ocasiões solenes. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 58,
@@ -400,7 +400,7 @@
       {
         "code": "Cap. 24",
         "title": "Do Magistrado Civil",
-        "summary": "Deus ordenou as autoridades civis sob Ele para a defesa dos bons e punição dos malfeitores; os cristãos devem orar por elas e obedecer no Senhor.",
+        "summary": "Deus ordenou as autoridades civis sob Ele para a defesa dos bons e punição dos malfeitores; os cristãos devem orar por elas e obedecer no Senhor. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -417,7 +417,7 @@
       {
         "code": "Cap. 25",
         "title": "Do Casamento",
-        "summary": "O casamento é instituição divina entre um homem e uma mulher para auxílio mútuo, multiplicação legítima e pureza moral.",
+        "summary": "O casamento é instituição divina entre um homem e uma mulher para auxílio mútuo, multiplicação legítima e pureza moral. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 1,
@@ -434,7 +434,7 @@
       {
         "code": "Cap. 26",
         "title": "Da Igreja",
-        "summary": "Cristo é o único Cabeça da Igreja; a igreja local é congregação de crentes professos, autônoma sob Cristo, com oficiais bíblicos (presbíteros/bispos e diáconos).",
+        "summary": "Cristo é o único Cabeça da Igreja; a igreja local é congregação de crentes professos, autônoma sob Cristo, com oficiais bíblicos (presbíteros/bispos e diáconos). Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 49,
@@ -451,7 +451,7 @@
       {
         "code": "Cap. 27",
         "title": "Da Comunhão dos Santos",
-        "summary": "Todos os santos unidos a Cristo têm comunhão uns com os outros em amor, edificando-se e socorrendo-se mutuamente.",
+        "summary": "Todos os santos unidos a Cristo têm comunhão uns com os outros em amor, edificando-se e socorrendo-se mutuamente. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 49,
@@ -468,7 +468,7 @@
       {
         "code": "Cap. 28",
         "title": "Do Batismo e da Ceia do Senhor",
-        "summary": "São as duas ordenanças positivas instituídas por Cristo para continuar na igreja até o fim do mundo.",
+        "summary": "São as duas ordenanças positivas instituídas por Cristo para continuar na igreja até o fim do mundo. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 40,
@@ -485,7 +485,7 @@
       {
         "code": "Cap. 29",
         "title": "Do Batismo",
-        "summary": "Ordenança do NT para aqueles que professam arrependimento e fé em Cristo (credobatismo), administrada por imersão em água em nome do Pai, do Filho e do Espírito Santo.",
+        "summary": "Ordenança do NT para aqueles que professam arrependimento e fé em Cristo (credobatismo), administrada por imersão em água em nome do Pai, do Filho e do Espírito Santo. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 45,
@@ -502,7 +502,7 @@
       {
         "code": "Cap. 30",
         "title": "Da Ceia do Senhor",
-        "summary": "Memorial perpétuo do sacrifício único de Cristo, no qual os crentes se alimentam espiritualmente pela fé do corpo e sangue do Senhor.",
+        "summary": "Memorial perpétuo do sacrifício único de Cristo, no qual os crentes se alimentam espiritualmente pela fé do corpo e sangue do Senhor. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 46,
@@ -519,7 +519,7 @@
       {
         "code": "Cap. 31",
         "title": "Do Estado do Homem Após a Morte e da Ressurreição dos Mortos",
-        "summary": "Após a morte, as almas dos justos vão imediatamente à presença de Cristo; no último dia todos ressuscitarão corporalmente.",
+        "summary": "Após a morte, as almas dos justos vão imediatamente à presença de Cristo; no último dia todos ressuscitarão corporalmente. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 50,
@@ -536,7 +536,7 @@
       {
         "code": "Cap. 32",
         "title": "Do Juízo Final",
-        "summary": "Deus estabeleceu um dia em que julgará o mundo com justiça por meio de Jesus Cristo, revelando plenamente Sua glória na salvação dos eleitos e condenação dos ímpios.",
+        "summary": "Deus estabeleceu um dia em que julgará o mundo com justiça por meio de Jesus Cristo, revelando plenamente Sua glória na salvação dos eleitos e condenação dos ímpios. Fundamentada diretamente nas Escrituras Sagradas como expressão histórica da fé Batista Reformada (Londres, 1689).",
         "refs": [
           {
             "b": 44,
@@ -557,19 +557,32 @@
     "short": "Confissão Belga",
     "name": "Confissão de Fé Belga (Guido de Brès)",
     "year": "1561",
-    "tradition": "Reformada Continental",
+    "tradition": "Reformada Continental — 37 Artigos Completos",
     "items": [
       {
-        "code": "Art. 1–2",
-        "title": "O Único Deus e os Meios de Conhecê-lo",
-        "summary": "Há um só Deus espiritual e eterno; Ele se dá a conhecer de dois modos: pela criação/governo do universo (livro da natureza) e mais claramente pela sua Santa e Divina Palavra.",
+        "code": "Art. 1",
+        "title": "Há um só Deus",
+        "summary": "Cremos todos de coração e confessamos de boca que há um único e simples Ser espiritual, ao qual chamamos Deus: eterno, incompreensível, invisível, imutável, infinito, todo-poderoso, perfeitamente sábio, justo, bom e fonte superabundante de todo o bem.",
         "refs": [
           {
-            "b": 1,
-            "c": 1,
-            "v": 1,
-            "label": "Gn 1:1"
+            "b": 5,
+            "c": 6,
+            "v": 4,
+            "label": "Dt 6:4"
           },
+          {
+            "b": 43,
+            "c": 4,
+            "v": 24,
+            "label": "Jo 4:24"
+          }
+        ]
+      },
+      {
+        "code": "Art. 2",
+        "title": "Os meios pelos quais conhecemos a Deus",
+        "summary": "Conhecemos a Deus por dois meios: primeiro, pela criação, conservação e governo do universo, o qual está diante de nossos olhos como um livro belíssimo no qual todas as criaturas nos levam a contemplar os atributos invisíveis de Deus; segundo, Ele se dá a conhecer ainda mais clara e plenamente pela Sua santa e divina Palavra.",
+        "refs": [
           {
             "b": 19,
             "c": 19,
@@ -585,21 +598,73 @@
         ]
       },
       {
-        "code": "Art. 3–7",
-        "title": "A Palavra Escrita, Cânon e Suficiência das Escrituras",
-        "summary": "A Escritura Sagrada não procede da vontade humana, mas homens santos falaram movidos pelo Espírito Santo; os 66 livros canônicos contêm perfeitamente a vontade de Deus e são suficientes para toda fé e salvação.",
+        "code": "Art. 3",
+        "title": "A Palavra escrita de Deus",
+        "summary": "Confessamos que esta Palavra de Deus não foi enviada nem produzida pela vontade humana, mas homens santos de Deus falaram movidos pelo Espírito Santo; depois Deus, pelo cuidado especial que tem por nós e por nossa salvação, ordenou aos seus servos profetas e apóstolos que escrevessem Sua Palavra revelada.",
         "refs": [
-          {
-            "b": 55,
-            "c": 3,
-            "v": 16,
-            "label": "2Tm 3:16"
-          },
           {
             "b": 61,
             "c": 1,
             "v": 21,
             "label": "2Pe 1:21"
+          },
+          {
+            "b": 55,
+            "c": 3,
+            "v": 16,
+            "label": "2Tm 3:16"
+          }
+        ]
+      },
+      {
+        "code": "Art. 4",
+        "title": "Os livros canônicos da Sagrada Escritura",
+        "summary": "Compreendemos a Sagrada Escritura nos dois volumes do Antigo e Novo Testamentos, que são livros canônicos contra os quais nada se pode alegar (39 livros do AT e 27 livros do NT).",
+        "refs": [
+          {
+            "b": 42,
+            "c": 24,
+            "v": 44,
+            "label": "Lc 24:44"
+          }
+        ]
+      },
+      {
+        "code": "Art. 5",
+        "title": "De onde a Escritura recebe dignidade e autoridade",
+        "summary": "Recebemos todos estes livros somente como santos e canônicos para regulação, fundamento e confirmação de nossa fé; cremos sem nenhuma dúvida em todas as coisas neles contidas, não tanto porque a igreja os recebe, mas sobretudo porque o Espírito Santo testifica em nossos corações que procedem de Deus.",
+        "refs": [
+          {
+            "b": 52,
+            "c": 2,
+            "v": 13,
+            "label": "1Ts 2:13"
+          }
+        ]
+      },
+      {
+        "code": "Art. 6",
+        "title": "Diferença entre livros canônicos e apócrifos",
+        "summary": "Distinguimos estes livros sagrados dos apócrifos, os quais a igreja pode ler para instrução histórica no que concordam com os canônicos, mas não têm poder nem autoridade para confirmar qualquer ponto de fé ou religião cristã.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 2,
+            "label": "Rm 3:2"
+          }
+        ]
+      },
+      {
+        "code": "Art. 7",
+        "title": "A suficiência da Sagrada Escritura",
+        "summary": "Cremos que esta Sagrada Escritura contém perfeitamente a vontade de Deus e que tudo quanto o homem deve crer para ser salvo é nela suficientemente ensinado. Nenhuma escrita humana, costume, concílio ou decreto deve ser equiparado à verdade divina.",
+        "refs": [
+          {
+            "b": 55,
+            "c": 3,
+            "v": 17,
+            "label": "2Tm 3:17"
           },
           {
             "b": 48,
@@ -610,16 +675,10 @@
         ]
       },
       {
-        "code": "Art. 8–11",
-        "title": "A Santíssima Trindade (Pai, Filho e Espírito Santo)",
-        "summary": "Deus é único em essência, mas realmente distinto em três pessoas desde a eternidade: Pai (causa e princípio), Filho (Verbo eterno e verdadeiro Deus) e Espírito Santo (eterno poder que procede do Pai e do Filho).",
+        "code": "Art. 8",
+        "title": "Deus é um em essência, mas distinto em três pessoas",
+        "summary": "Conforme esta verdade e Palavra de Deus, cremos em um só Deus, que é uma só essência, na qual há três pessoas, real, verdadeira e eternamente distintas segundo suas propriedades incomunicáveis: o Pai, o Filho e o Espírito Santo.",
         "refs": [
-          {
-            "b": 40,
-            "c": 3,
-            "v": 16,
-            "label": "Mt 3:16-17"
-          },
           {
             "b": 40,
             "c": 28,
@@ -627,17 +686,74 @@
             "label": "Mt 28:19"
           },
           {
-            "b": 43,
-            "c": 1,
-            "v": 1,
-            "label": "Jo 1:1"
+            "b": 47,
+            "c": 13,
+            "v": 13,
+            "label": "2Co 13:13"
           }
         ]
       },
       {
-        "code": "Art. 12–13",
-        "title": "Criação e Providência Soberana de Deus",
-        "summary": "O Pai criou do nada o céu, a terra e todas as criaturas (incluindo os anjos) por meio de sua Palavra; pela providência Ele sustenta e governa tudo, trazendo indizível consolo aos crentes.",
+        "code": "Art. 9",
+        "title": "Provas bíblicas da Santíssima Trindade",
+        "summary": "Tudo isso conhecemos tanto pelos testemunhos da Sagrada Escritura (Gn 1:26; Mt 3:16-17; Mt 28:19) quanto pelas operações divinas que experimentamos em nós. Rejeitamos todas as heresias contrárias (Arianismo, Sabelianismo, Triteísmo).",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 26,
+            "label": "Gn 1:26"
+          },
+          {
+            "b": 40,
+            "c": 3,
+            "v": 16,
+            "label": "Mt 3:16-17"
+          }
+        ]
+      },
+      {
+        "code": "Art. 10",
+        "title": "Jesus Cristo é verdadeiro e eterno Deus",
+        "summary": "Cremos que Jesus Cristo, segundo a Sua natureza divina, é o Filho unigênito de Deus, gerado desde a eternidade, não feito nem criado, mas coessencial com o Pai, coeterno, imagem expressa da pessoa do Pai e resplendor da Sua glória.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 1,
+            "v": 1,
+            "label": "Jo 1:1"
+          },
+          {
+            "b": 58,
+            "c": 1,
+            "v": 3,
+            "label": "Hb 1:3"
+          }
+        ]
+      },
+      {
+        "code": "Art. 11",
+        "title": "O Espírito Santo é verdadeiro e eterno Deus",
+        "summary": "Cremos e confessamos também que o Espírito Santo procede eternamente do Pai e do Filho; não feito, nem criado, nem gerado, mas procedendo de ambos; terceira pessoa da Trindade, de uma mesma essência, majestade e glória com o Pai e o Filho.",
+        "refs": [
+          {
+            "b": 44,
+            "c": 5,
+            "v": 3,
+            "label": "At 5:3-4"
+          },
+          {
+            "b": 43,
+            "c": 15,
+            "v": 26,
+            "label": "Jo 15:26"
+          }
+        ]
+      },
+      {
+        "code": "Art. 12",
+        "title": "A criação de todas as coisas, especialmente dos anjos",
+        "summary": "Cremos que o Pai, pela Palavra (isto é, por Seu Filho), criou do nada o céu, a terra e todas as criaturas quando Lhe pareceu bem, dando a cada criatura o seu ser, forma e função para servir ao seu Criador. Criou também os anjos bons para serem Seus mensageiros.",
         "refs": [
           {
             "b": 1,
@@ -646,23 +762,36 @@
             "label": "Gn 1:1"
           },
           {
-            "b": 58,
+            "b": 51,
             "c": 1,
-            "v": 3,
-            "label": "Hb 1:3"
-          },
+            "v": 16,
+            "label": "Cl 1:16"
+          }
+        ]
+      },
+      {
+        "code": "Art. 13",
+        "title": "A providência de Deus e Seu governo sobre todas as coisas",
+        "summary": "Cremos que este bom Deus, depois de criar todas as coisas, não as abandonou nem as entregou ao acaso, mas as dirige e governa segundo a Sua santa vontade, de modo que nada acontece neste mundo sem a Sua ordenação. Esta doutrina nos dá indizível consolação.",
+        "refs": [
           {
             "b": 45,
             "c": 8,
             "v": 28,
             "label": "Rm 8:28"
+          },
+          {
+            "b": 40,
+            "c": 10,
+            "v": 29,
+            "label": "Mt 10:29-30"
           }
         ]
       },
       {
-        "code": "Art. 14–15",
-        "title": "Criação, Queda e Pecado Original",
-        "summary": "Deus criou o homem bom à sua imagem, mas pela desobediência voluntária o homem se separou de Deus; o pecado original espalhou-se por toda a raça humana como corrupção hereditária.",
+        "code": "Art. 14",
+        "title": "A criação e queda do homem, e sua incapacidade para o bem",
+        "summary": "Cremos que Deus criou o homem do pó da terra e o formou à Sua imagem e semelhança — bom, justo e santo. Mas o homem sujeitou-se voluntariamente ao pecado e à morte, corrompendo toda a sua natureza e perdendo todos os excelentes dons recebidos de Deus.",
         "refs": [
           {
             "b": 1,
@@ -676,6 +805,19 @@
             "v": 6,
             "label": "Gn 3:6"
           },
+          {
+            "b": 45,
+            "c": 8,
+            "v": 7,
+            "label": "Rm 8:7"
+          }
+        ]
+      },
+      {
+        "code": "Art. 15",
+        "title": "O pecado original",
+        "summary": "Cremos que pela desobediência de Adão o pecado original estendeu-se sobre todo o gênero humano; é uma corrupção de toda a natureza e um mal hereditário pelo qual até as crianças no ventre materno são contaminadas, bastando para condenar toda a humanidade diante de Deus.",
+        "refs": [
           {
             "b": 45,
             "c": 5,
@@ -692,8 +834,8 @@
       },
       {
         "code": "Art. 16",
-        "title": "A Eleição Eterna",
-        "summary": "Deus revelou-se misericordioso e justo: misericordioso ao livrar e salvar aqueles que em seu eterno e imutável conselho escolheu em Cristo por pura bondade, sem consideração de obras.",
+        "title": "A eleição eterna",
+        "summary": "Cremos que, tendo toda a posteridade de Adão caído na perdição e ruína, Deus mostrou-Se tal como é: misericordioso e justo. Misericordioso ao livrar e salvar da perdição aqueles que, em Seu conselho eterno e imutável, escolheu em Jesus Cristo nosso Senhor por pura bondade, sem consideração de suas obras; justo ao deixar os demais em sua queda.",
         "refs": [
           {
             "b": 49,
@@ -710,9 +852,9 @@
         ]
       },
       {
-        "code": "Art. 17–21",
-        "title": "Encarnação e Expiação de Cristo, Único Sumo Sacerdote",
-        "summary": "Deus buscou o homem caído prometendo a semente da mulher; o Filho assumiu verdadeira natureza humana sem pecado e satisfez plenamente a justiça divina na cruz.",
+        "code": "Art. 17",
+        "title": "A restauração do homem caído",
+        "summary": "Cremos que o nosso bom Deus, vendo que o homem se lançara na morte física e espiritual e se tornara totalmente miserável, saiu à sua procura quando fugia tremendo e o consolou prometendo-lhe dar Seu Filho, nascido de mulher, para esmagar a cabeça da serpente.",
         "refs": [
           {
             "b": 1,
@@ -721,47 +863,137 @@
             "label": "Gn 3:15"
           },
           {
+            "b": 48,
+            "c": 4,
+            "v": 4,
+            "label": "Gl 4:4-5"
+          }
+        ]
+      },
+      {
+        "code": "Art. 18",
+        "title": "A encarnação de Jesus Cristo",
+        "summary": "Confessamos, pois, que Deus cumpriu a promessa feita aos pais pela boca dos santos profetas, enviando ao mundo no tempo determinado Seu próprio Filho unigênito e eterno, que tomou a forma de servo e assumiu verdadeira natureza humana com todas as suas fraquezas, exceto o pecado.",
+        "refs": [
+          {
             "b": 43,
             "c": 1,
             "v": 14,
             "label": "Jo 1:14"
           },
           {
+            "b": 50,
+            "c": 2,
+            "v": 7,
+            "label": "Fp 2:7"
+          },
+          {
+            "b": 58,
+            "c": 4,
+            "v": 15,
+            "label": "Hb 4:15"
+          }
+        ]
+      },
+      {
+        "code": "Art. 19",
+        "title": "A união e distinção das duas naturezas na Pessoa de Cristo",
+        "summary": "Cremos que, por esta concepção, a pessoa do Filho foi inseparavelmente unida à natureza humana, de modo que não há dois Filhos de Deus nem duas pessoas, mas duas naturezas unidas numa só pessoa, retendo cada natureza suas próprias propriedades distintas.",
+        "refs": [
+          {
+            "b": 51,
+            "c": 2,
+            "v": 9,
+            "label": "Cl 2:9"
+          }
+        ]
+      },
+      {
+        "code": "Art. 20",
+        "title": "Deus manifestou Sua justiça e misericórdia em Cristo",
+        "summary": "Cremos que Deus, que é perfeitamente misericordioso e justo, enviou Seu Filho para assumir a natureza na qual a desobediência foi cometida, a fim de nela satisfazer e suportar o castigo do pecado por Sua amarga paixão e morte.",
+        "refs": [
+          {
             "b": 45,
             "c": 3,
             "v": 25,
-            "label": "Rm 3:25"
+            "label": "Rm 3:25-26"
           },
+          {
+            "b": 47,
+            "c": 5,
+            "v": 21,
+            "label": "2Co 5:21"
+          }
+        ]
+      },
+      {
+        "code": "Art. 21",
+        "title": "A satisfação de Cristo, nosso único Sumo Sacerdote",
+        "summary": "Cremos que Jesus Cristo é ordenado com juramento como Sumo Sacerdote eterno segundo a ordem de Melquisedeque, e que Ele se apresentou em nosso favor diante do Pai para aplacar Sua ira com plena satisfação, oferecendo-Se a Si mesmo no madeiro da cruz.",
+        "refs": [
           {
             "b": 58,
             "c": 9,
             "v": 12,
             "label": "Hb 9:12"
+          },
+          {
+            "b": 23,
+            "c": 53,
+            "v": 5,
+            "label": "Is 53:5"
           }
         ]
       },
       {
-        "code": "Art. 22–24",
-        "title": "Justificação pela Fé e Santificação",
-        "summary": "O Espírito Santo acende verdadeira fé que abraça Cristo e todos os seus méritos; nossa justiça diante de Deus consiste na remissão dos pecados por Cristo, e essa fé verdadeira opera pelo amor em boas obras.",
+        "code": "Art. 22",
+        "title": "Nossa justificação mediante a fé em Jesus Cristo",
+        "summary": "Cremos que, para alcançar o verdadeiro conhecimento deste grande mistério, o Espírito Santo acende em nossos corações a verdadeira fé, a qual abraça Jesus Cristo com todos os Seus méritos, faz dEle sua propriedade e nada mais busca fora dEle.",
         "refs": [
           {
             "b": 45,
             "c": 3,
-            "v": 24,
-            "label": "Rm 3:24"
+            "v": 28,
+            "label": "Rm 3:28"
           },
           {
             "b": 45,
             "c": 5,
             "v": 1,
             "label": "Rm 5:1"
+          }
+        ]
+      },
+      {
+        "code": "Art. 23",
+        "title": "Em que consiste a nossa justificação diante de Deus",
+        "summary": "Cremos que a nossa bem-aventurança consiste na remissão de nossos pecados por causa de Jesus Cristo e que nisso está contida a nossa justiça diante de Deus; por isso nos apegamos sempre a este fundamento, dando toda a glória a Deus.",
+        "refs": [
+          {
+            "b": 19,
+            "c": 32,
+            "v": 1,
+            "label": "Sl 32:1-2"
           },
+          {
+            "b": 45,
+            "c": 4,
+            "v": 6,
+            "label": "Rm 4:6-8"
+          }
+        ]
+      },
+      {
+        "code": "Art. 24",
+        "title": "A santificação do homem e as boas obras",
+        "summary": "Cremos que esta verdadeira fé, operada no homem pela audição da Palavra de Deus e pela ação do Espírito Santo, o regenera e o torna novo homem. É impossível que esta santa fé fique ociosa no homem; ela opera pelo amor em boas obras — não para merecer a salvação, mas como fruto da graça.",
+        "refs": [
           {
             "b": 49,
             "c": 2,
-            "v": 8,
-            "label": "Ef 2:8-10"
+            "v": 10,
+            "label": "Ef 2:10"
           },
           {
             "b": 59,
@@ -772,9 +1004,47 @@
         ]
       },
       {
-        "code": "Art. 27–32",
-        "title": "A Igreja Católica, Suas Marcas e Governo",
-        "summary": "A verdadeira Igreja é conhecida por três marcas: pura pregação do evangelho, pura administração dos sacramentos e prática da disciplina eclesiástica; Cristo é o único Cabeça.",
+        "code": "Art. 25",
+        "title": "O cumprimento e abolição da lei cerimonial",
+        "summary": "Cremos que as cerimônias e figuras da lei cessaram com a vinda de Cristo e que todas as sombras tiveram fim; contudo, continuamos a usar os testemunhos da Lei e dos Profetas para nos confirmar no evangelho e regular nossa vida com toda honestidade.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 10,
+            "v": 4,
+            "label": "Rm 10:4"
+          },
+          {
+            "b": 51,
+            "c": 2,
+            "v": 17,
+            "label": "Cl 2:17"
+          }
+        ]
+      },
+      {
+        "code": "Art. 26",
+        "title": "A intercessão de Cristo, único Mediador",
+        "summary": "Cremos que não temos acesso a Deus senão por meio do único Mediador e Advogado Jesus Cristo, o Justo. Não há nenhuma criatura no céu ou na terra que nos ame mais do que Jesus Cristo; portanto rejeitamos toda invocação de santos.",
+        "refs": [
+          {
+            "b": 54,
+            "c": 2,
+            "v": 5,
+            "label": "1Tm 2:5"
+          },
+          {
+            "b": 62,
+            "c": 2,
+            "v": 1,
+            "label": "1Jo 2:1"
+          }
+        ]
+      },
+      {
+        "code": "Art. 27",
+        "title": "A Igreja Católica Cristã",
+        "summary": "Cremos e professamos uma única igreja católica ou universal, que é uma santa congregação dos verdadeiros crentes cristãos, os quais esperam toda a sua salvação em Jesus Cristo, lavados em Seu sangue e santificados e selados pelo Espírito Santo.",
         "refs": [
           {
             "b": 40,
@@ -787,19 +1057,121 @@
             "c": 4,
             "v": 4,
             "label": "Ef 4:4-6"
+          }
+        ]
+      },
+      {
+        "code": "Art. 28",
+        "title": "O dever de cada um unir-se à verdadeira Igreja",
+        "summary": "Cremos que, sendo esta santa congregação a assembleia dos que são salvos, ninguém deve se retirar à parte contentando-se consigo mesmo, mas todos têm o dever de unir-se a ela, mantendo a unidade da igreja e sujeitando-se à sua doutrina e disciplina.",
+        "refs": [
+          {
+            "b": 58,
+            "c": 10,
+            "v": 25,
+            "label": "Hb 10:25"
           },
+          {
+            "b": 44,
+            "c": 2,
+            "v": 42,
+            "label": "At 2:42"
+          }
+        ]
+      },
+      {
+        "code": "Art. 29",
+        "title": "As marcas da verdadeira Igreja",
+        "summary": "A verdadeira Igreja é conhecida por três marcas: se nela se pratica a pura pregação do evangelho; se nela se observa a pura administração dos sacramentos conforme Cristo instituiu; se nela se exercita a disciplina eclesiástica para punição dos pecados.",
+        "refs": [
           {
             "b": 40,
             "c": 18,
             "v": 15,
             "label": "Mt 18:15-17"
+          },
+          {
+            "b": 43,
+            "c": 10,
+            "v": 27,
+            "label": "Jo 10:27"
           }
         ]
       },
       {
-        "code": "Art. 33–35",
-        "title": "Os Sacramentos (Batismo e Santa Ceia)",
-        "summary": "Sinais e selos visíveis instituídos por Cristo para selar em nós as promessas do evangelho e nutrir espiritualmente a fé.",
+        "code": "Art. 30",
+        "title": "O governo e os ofícios da Igreja",
+        "summary": "Cremos que esta verdadeira Igreja deve ser governada segundo a ordem espiritual que nosso Senhor ensinou em Sua Palavra: deve haver ministros ou pastores para pregar a Palavra e administrar os sacramentos, e também presbíteros e diáconos para formar o conselho da igreja e cuidar dos pobres.",
+        "refs": [
+          {
+            "b": 54,
+            "c": 3,
+            "v": 1,
+            "label": "1Tm 3:1-13"
+          },
+          {
+            "b": 56,
+            "c": 1,
+            "v": 5,
+            "label": "Tt 1:5"
+          }
+        ]
+      },
+      {
+        "code": "Art. 31",
+        "title": "Os ministros, presbíteros e diáconos",
+        "summary": "Cremos que os ministros da Palavra de Deus, os presbíteros e os diáconos devem ser escolhidos para seus ofícios mediante eleição legítima da igreja, com invocação do nome de Deus e boa ordem. Todos os ministros têm igual poder e autoridade sob o único Bispo universal, Jesus Cristo.",
+        "refs": [
+          {
+            "b": 44,
+            "c": 6,
+            "v": 3,
+            "label": "At 6:3-6"
+          },
+          {
+            "b": 60,
+            "c": 5,
+            "v": 1,
+            "label": "1Pe 5:1-4"
+          }
+        ]
+      },
+      {
+        "code": "Art. 32",
+        "title": "A ordem e disciplina da Igreja",
+        "summary": "Cremos que, embora seja útil que os governantes da igreja estabeleçam certa ordem entre si para manutenção do corpo, devem guardar-se diligentemente de desviar-se daquilo que Cristo, nosso único Mestre, nos ordenou; rejeitamos toda invenção humana que escravize a consciência.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 14,
+            "v": 40,
+            "label": "1Co 14:40"
+          },
+          {
+            "b": 51,
+            "c": 2,
+            "v": 20,
+            "label": "Cl 2:20-23"
+          }
+        ]
+      },
+      {
+        "code": "Art. 33",
+        "title": "Os Sacramentos",
+        "summary": "Cremos que o nosso bom Deus, atendendo à nossa fraqueza, ordenou os sacramentos para selar em nós as Suas promessas e ser penhores da boa vontade e graça de Deus para conosco; são sinais e selos visíveis de uma realidade interior e invisível, sendo apenas dois: Batismo e Santa Ceia.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 4,
+            "v": 11,
+            "label": "Rm 4:11"
+          }
+        ]
+      },
+      {
+        "code": "Art. 34",
+        "title": "O Santo Batismo",
+        "summary": "Cremos e confessamos que Jesus Cristo, que é o fim da lei, pôs termo a todo derramamento de sangue e instituiu o sacramento do Batismo, pelo qual somos recebidos na Igreja de Deus e separados de todos os demais povos como sinal da purificação pelo sangue de Cristo.",
         "refs": [
           {
             "b": 40,
@@ -808,24 +1180,56 @@
             "label": "Mt 28:19"
           },
           {
-            "b": 46,
-            "c": 11,
-            "v": 23,
-            "label": "1Co 11:23-26"
+            "b": 45,
+            "c": 6,
+            "v": 4,
+            "label": "Rm 6:4"
           }
         ]
       },
       {
-        "code": "Art. 36–37",
-        "title": "Autoridades Civis e o Juízo Final",
-        "summary": "Deus instituiu magistrados para conter a desordem; no tempo determinado, Cristo voltará corporalmente com grande glória para julgar vivos e mortos e coroar os eleitos.",
+        "code": "Art. 35",
+        "title": "A Santa Ceia de nosso Senhor Jesus Cristo",
+        "summary": "Cremos e confessamos que nosso Salvador Jesus Cristo ordenou e instituiu o sacramento da Santa Ceia para nutrir e sustentar aqueles que Ele já regenerou e enxertou em Sua família. Os que participam com fé recebem verdadeiramente, de modo espiritual, o corpo e sangue de Cristo para vida de sua alma.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 11,
+            "v": 23,
+            "label": "1Co 11:23-26"
+          },
+          {
+            "b": 46,
+            "c": 10,
+            "v": 16,
+            "label": "1Co 10:16"
+          }
+        ]
+      },
+      {
+        "code": "Art. 36",
+        "title": "As autoridades civis",
+        "summary": "Cremos que o nosso bom Deus, por causa da depravação do gênero humano, ordenou reis, príncipes e magistrados, querendo que o mundo seja governado por leis e ordem, para que a devassidão dos homens seja refreada. É dever de todos sujeitar-se a eles em tudo que não contrarie a Palavra de Deus.",
         "refs": [
           {
             "b": 45,
             "c": 13,
             "v": 1,
-            "label": "Rm 13:1"
+            "label": "Rm 13:1-7"
           },
+          {
+            "b": 54,
+            "c": 2,
+            "v": 1,
+            "label": "1Tm 2:1-2"
+          }
+        ]
+      },
+      {
+        "code": "Art. 37",
+        "title": "O Juízo Final",
+        "summary": "Finalmente cremos, segundo a Palavra de Deus, que, chegado o tempo determinado pelo Senhor, nosso Senhor Jesus Cristo virá do céu corporal e visivelmente, com grande glória e majestade, para declarar-Se Juiz de vivos e mortos; os fiéis e eleitos serão coroados de glória e honra e Deus enxugará toda lágrima de seus olhos.",
+        "refs": [
           {
             "b": 66,
             "c": 20,
@@ -837,6 +1241,12 @@
             "c": 21,
             "v": 4,
             "label": "Ap 21:4"
+          },
+          {
+            "b": 52,
+            "c": 4,
+            "v": 16,
+            "label": "1Ts 4:16-17"
           }
         ]
       }
@@ -847,12 +1257,12 @@
     "short": "Heidelberg",
     "name": "Catecismo de Heidelberg",
     "year": "1563",
-    "tradition": "Reformada Continental",
+    "tradition": "Reformada Continental — 52 Domingos / 129 Perguntas",
     "items": [
       {
-        "code": "Dom. 1 (P.1–2)",
-        "title": "Nosso Único Consolo na Vida e na Morte",
-        "summary": "Que de corpo e alma, na vida e na morte, não pertenço a mim mesmo, mas ao meu fiel Salvador Jesus Cristo, que pagou por todos os meus pecados com seu precioso sangue e me preserva de modo que nenhum cabelo cai sem a vontade do Pai.",
+        "code": "Perg. 1 (Dom. 1)",
+        "title": "Qual é o teu único consolo, tanto na vida como na morte?",
+        "summary": "Que de corpo e alma, tanto na vida como na morte, não pertenço a mim mesmo, mas ao meu fiel Salvador Jesus Cristo, que com Seu precioso sangue pagou perfeitamente por todos os meus pecados e me libertou de todo o domínio do diabo; e me preserva de tal modo que, sem a vontade do meu Pai celeste, não pode cair um só cabelo da minha cabeça; antes, todas as coisas devem cooperar para a minha salvação. Por isso, pelo Seu Espírito Santo, Ele também me assegura da vida eterna e me torna de coração disposto e pronto para viver para Ele.",
         "refs": [
           {
             "b": 46,
@@ -875,9 +1285,22 @@
         ]
       },
       {
-        "code": "Dom. 2–4 (P.3–11)",
-        "title": "Primeira Parte: A Miséria do Homem",
-        "summary": "Conhecemos nossa miséria pela Lei de Deus (amar a Deus e ao próximo); criados bons, caímos em Adão e somos inclinados por natureza a odiar a Deus e ao próximo, merecendo castigo temporal e eterno.",
+        "code": "Perg. 2 (Dom. 1)",
+        "title": "Quantas coisas precisas saber para viver e morrer feliz neste consolo?",
+        "summary": "Três coisas: primeiro, quão grandes são os meus pecados e a minha miséria; segundo, como sou libertado de todos os meus pecados e da minha miséria; terceiro, como devo ser grato a Deus por tal libertação.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 7,
+            "v": 24,
+            "label": "Rm 7:24-25"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 3–5 (Dom. 2)",
+        "title": "De onde conheces a tua miséria? E podes cumprir a Lei perfeitamente?",
+        "summary": "Da Lei de Deus, resumida por Cristo em amar a Deus sobre todas as coisas e ao próximo como a si mesmo (Mt 22:37-40). Não posso cumpri-la perfeitamente, pois sou inclinado por natureza a odiar a Deus e ao meu próximo.",
         "refs": [
           {
             "b": 40,
@@ -890,6 +1313,38 @@
             "c": 3,
             "v": 20,
             "label": "Rm 3:20"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 6–8 (Dom. 3)",
+        "title": "Deus criou o homem assim mau? Somos totalmente incapazes para o bem?",
+        "summary": "De maneira nenhuma; Deus criou o homem bom e à Sua imagem. Nossa natureza corrompida vem da queda e desobediência de nossos primeiros pais no Paraíso. Somos tão corrompidos que somos totalmente incapazes de qualquer bem e inclinados a todo mal, a menos que sejamos regenerados pelo Espírito de Deus.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 1,
+            "v": 31,
+            "label": "Gn 1:31"
+          },
+          {
+            "b": 43,
+            "c": 3,
+            "v": 3,
+            "label": "Jo 3:3-5"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 9–11 (Dom. 4)",
+        "title": "Deus não é injusto ao exigir o que o homem não pode cumprir?",
+        "summary": "Não, porque Deus criou o homem capaz de cumpri-lo, mas o homem, por instigação do diabo e rebelião voluntária, privou a si e a toda a sua posteridade desses dons. Deus é misericordioso, mas é também justo, exigindo que o pecado contra Sua suprema majestade seja castigado com a pena máxima.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 5,
+            "v": 12,
+            "label": "Rm 5:12"
           },
           {
             "b": 45,
@@ -900,9 +1355,9 @@
         ]
       },
       {
-        "code": "Dom. 5–8 (P.12–25)",
-        "title": "Segunda Parte: O Mediador e a Verdadeira Fé",
-        "summary": "O Mediador precisa ser verdadeiro homem justo e verdadeiro Deus; a verdadeira fé é conhecimento seguro da Palavra e firme confiança operada pelo Espírito de que o perdão é dado gratuitamente por Cristo.",
+        "code": "Perg. 12–19 (Dom. 5–6)",
+        "title": "Que tipo de Mediador e Libertador devemos buscar?",
+        "summary": "Um que seja verdadeiro homem e perfeitamente justo, e contudo mais poderoso do que todas as criaturas — isto é, que seja também verdadeiro Deus. Esse Mediador é nosso Senhor Jesus Cristo, que nos foi dado para plena redenção e justiça, revelado desde o Paraíso e cumprido no santo Evangelho.",
         "refs": [
           {
             "b": 54,
@@ -910,6 +1365,19 @@
             "v": 5,
             "label": "1Tm 2:5"
           },
+          {
+            "b": 46,
+            "c": 1,
+            "v": 30,
+            "label": "1Co 1:30"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 20–21 (Dom. 7)",
+        "title": "O que é a verdadeira fé?",
+        "summary": "Não é apenas um conhecimento seguro pelo qual tenho por verdade tudo o que Deus nos revelou em Sua Palavra, mas também uma firme confiança, operada em meu coração pelo Espírito Santo por meio do evangelho, de que não somente a outros, mas também a mim, Deus concedeu perdão dos pecados, justiça eterna e salvação, por pura graça, somente pelos méritos de Cristo.",
+        "refs": [
           {
             "b": 58,
             "c": 11,
@@ -921,13 +1389,19 @@
             "c": 10,
             "v": 17,
             "label": "Rm 10:17"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "v": 8,
+            "label": "Ef 2:8"
           }
         ]
       },
       {
-        "code": "Dom. 9–10 (P.26–28)",
-        "title": "Deus Pai, Criação e Providência",
-        "summary": "O eterno Pai de Cristo criou do nada o céu e a terra e pela sua providência sustenta tudo; por isso podemos ser pacientes na adversidade, gratos na prosperidade e confiantes no futuro.",
+        "code": "Perg. 26 (Dom. 9)",
+        "title": "Em que crês quando dizes: Creio em Deus Pai, Todo-Poderoso, Criador?",
+        "summary": "Que o eterno Pai de nosso Senhor Jesus Cristo — que criou do nada o céu e a terra com tudo o que neles há e ainda os sustenta e governa por Seu eterno conselho e providência — é, por causa de Cristo Seu Filho, o meu Deus e o meu Pai, em quem confio inteiramente.",
         "refs": [
           {
             "b": 1,
@@ -935,6 +1409,19 @@
             "v": 1,
             "label": "Gn 1:1"
           },
+          {
+            "b": 45,
+            "c": 8,
+            "v": 15,
+            "label": "Rm 8:15"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 27–28 (Dom. 10)",
+        "title": "O que entendes pela Providência de Deus e que proveito nos traz?",
+        "summary": "É o poder onipotente e onipresente de Deus pelo qual Ele ainda sustenta e governa o céu, a terra e todas as criaturas como com Sua própria mão, de modo que nada vem por acaso, mas da Sua mão paternal. Isso nos torna pacientes na adversidade, gratos na prosperidade e confiantes no futuro.",
+        "refs": [
           {
             "b": 19,
             "c": 90,
@@ -944,15 +1431,15 @@
           {
             "b": 45,
             "c": 8,
-            "v": 38,
-            "label": "Rm 8:38-39"
+            "v": 28,
+            "label": "Rm 8:28"
           }
         ]
       },
       {
-        "code": "Dom. 11–19 (P.29–52)",
-        "title": "Jesus Cristo: Ofícios, Cruz, Ressurreição e Retorno",
-        "summary": "Cristo (Ungido) é nosso Profeta, único Sumo Sacerdote e Rei eterno; sua morte suportou a ira de Deus em nosso lugar, sua ressurreição garante nossa justificação e vida nova, e sua volta traz consolo.",
+        "code": "Perg. 29–32 (Dom. 11–12)",
+        "title": "Por que o Filho se chama Jesus e Cristo, e por que te chamas cristão?",
+        "summary": "Jesus significa Salvador, porque nos salva de todos os nossos pecados. Cristo significa Ungido, ordenado por Deus Pai como nosso sumo Profeta, único Sumo Sacerdote e Rei eterno. Chamo-me cristão porque pela fé sou membro de Cristo e participo de Sua unção para confessar Seu nome, oferecer-me como sacrifício vivo e lutar contra o pecado.",
         "refs": [
           {
             "b": 40,
@@ -961,48 +1448,99 @@
             "label": "Mt 1:21"
           },
           {
+            "b": 60,
+            "c": 2,
+            "v": 9,
+            "label": "1Pe 2:9"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 37–45 (Dom. 15–17)",
+        "title": "Que proveito nos traz a Cruz e a Ressurreição de Cristo?",
+        "summary": "Durante toda a Sua vida, especialmente na cruz, Cristo carregou em corpo e alma a ira de Deus contra o pecado de todo o gênero humano. Pela Sua ressurreição Ele venceu a morte para nos tornar participantes da justiça conquistada, desperta-nos para nova vida pelo Seu poder e garante nossa própria ressurreição gloriosa.",
+        "refs": [
+          {
+            "b": 23,
+            "c": 53,
+            "v": 5,
+            "label": "Is 53:5"
+          },
+          {
             "b": 45,
             "c": 4,
             "v": 25,
             "label": "Rm 4:25"
           },
           {
-            "b": 50,
-            "c": 2,
-            "v": 8,
-            "label": "Fp 2:8-11"
+            "b": 46,
+            "c": 15,
+            "v": 20,
+            "label": "1Co 15:20"
           }
         ]
       },
       {
-        "code": "Dom. 20–24 (P.53–64)",
-        "title": "Espírito Santo, Igreja e Justificação Somente pela Fé",
-        "summary": "O Espírito Santo é verdadeiro e eterno Deus que me faz participante de Cristo; sou justo diante de Deus somente pela verdadeira fé em Jesus Cristo, cuja perfeita satisfação e justiça me são imputadas.",
+        "code": "Perg. 52 (Dom. 19)",
+        "title": "Que consolo te dá a volta de Cristo para julgar vivos e mortos?",
+        "summary": "Que em todas as minhas aflições e perseguições levanto a cabeça e aguardo do céu o mesmo Juiz que antes Se apresentou por mim ao tribunal de Deus e afastou de mim toda maldição, para que Ele me leve consigo e com todos os eleitos para a alegria e glória celestiais.",
+        "refs": [
+          {
+            "b": 50,
+            "c": 3,
+            "v": 20,
+            "label": "Fp 3:20-21"
+          },
+          {
+            "b": 52,
+            "c": 4,
+            "v": 16,
+            "label": "1Ts 4:16-18"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 53–56 (Dom. 20–21)",
+        "title": "O que crês acerca do Espírito Santo, da Igreja e do perdão dos pecados?",
+        "summary": "O Espírito Santo é verdadeiro e eterno Deus com o Pai e o Filho, dado também a mim para me fazer participante de Cristo pela verdadeira fé. O Filho de Deus reúne, defende e preserva para Si desde o princípio até o fim do mundo uma comunidade eleita para a vida eterna; e Deus, pela satisfação de Cristo, nunca mais se lembrará dos meus pecados.",
+        "refs": [
+          {
+            "b": 49,
+            "c": 1,
+            "v": 13,
+            "label": "Ef 1:13-14"
+          },
+          {
+            "b": 43,
+            "c": 10,
+            "v": 28,
+            "label": "Jo 10:28"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 60–61 (Dom. 23)",
+        "title": "Como és justo diante de Deus?",
+        "summary": "Somente pela verdadeira fé em Jesus Cristo. Embora minha consciência me acuse de haver pecado gravemente contra todos os mandamentos de Deus, todavia Deus, sem nenhum mérito meu, por pura graça, concede-me e imputa-me a perfeita satisfação, justiça e santidade de Cristo, como se eu jamais tivesse tido nem cometido pecado algum.",
         "refs": [
           {
             "b": 45,
             "c": 3,
-            "v": 28,
-            "label": "Rm 3:28"
+            "v": 24,
+            "label": "Rm 3:24-28"
           },
           {
             "b": 47,
             "c": 5,
             "v": 21,
             "label": "2Co 5:21"
-          },
-          {
-            "b": 49,
-            "c": 2,
-            "v": 8,
-            "label": "Ef 2:8-9"
           }
         ]
       },
       {
-        "code": "Dom. 25–31 (P.65–85)",
-        "title": "Palavra, Sacramentos e Chaves do Reino",
-        "summary": "O Espírito opera fé pela pregação do santo evangelho e a confirma pelos sacramentos; as chaves do reino são a pregação do evangelho e a disciplina cristã.",
+        "code": "Perg. 65–82 (Dom. 25–30)",
+        "title": "De onde vem a fé? O que são os Sacramentos?",
+        "summary": "O Espírito Santo opera a fé em nossos corações pela pregação do santo Evangelho e a confirma pelo uso dos sacramentos (Batismo e Santa Ceia), que são sinais e selos visíveis para nos assegurar da promessa do Evangelho.",
         "refs": [
           {
             "b": 45,
@@ -1011,17 +1549,36 @@
             "label": "Rm 1:16"
           },
           {
-            "b": 40,
-            "c": 16,
-            "v": 19,
-            "label": "Mt 16:19"
+            "b": 46,
+            "c": 11,
+            "v": 23,
+            "label": "1Co 11:23-26"
           }
         ]
       },
       {
-        "code": "Dom. 32–44 (P.86–115)",
-        "title": "Terceira Parte: Gratidão e os Dez Mandamentos",
-        "summary": "Fazemos boas obras não para merecer a salvação, mas por gratidão a Deus por seus benefícios, para dar segurança à nossa fé pelos frutos e ganhar o próximo para Cristo.",
+        "code": "Perg. 86 (Dom. 32)",
+        "title": "Por que devemos fazer boas obras se somos salvos somente pela graça?",
+        "summary": "Porque Cristo, depois de nos haver redimido com Seu sangue, também nos renova pelo Seu Espírito à Sua imagem, para que com toda a nossa vida nos mostremos gratos a Deus por Seus benefícios, para que Ele seja louvado por nós, para termos segurança da nossa fé pelos seus frutos e para ganharmos o nosso próximo para Cristo.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 12,
+            "v": 1,
+            "label": "Rm 12:1-2"
+          },
+          {
+            "b": 40,
+            "c": 5,
+            "v": 16,
+            "label": "Mt 5:16"
+          }
+        ]
+      },
+      {
+        "code": "Perg. 92–115 (Dom. 34–44)",
+        "title": "Os Dez Mandamentos como Regra de Gratidão",
+        "summary": "Exposição detalhada de cada um dos Dez Mandamentos (Êx 20:1-17) como padrão de santidade e amor a Deus e ao próximo. Deus manda pregar os mandamentos com rigor para que conheçamos sempre melhor nossa natureza pecaminosa, busquemos o perdão em Cristo e roguemos continuamente pela graça do Espírito para nos renovarmos.",
         "refs": [
           {
             "b": 2,
@@ -1030,23 +1587,17 @@
             "label": "Êx 20:1-17"
           },
           {
-            "b": 40,
-            "c": 5,
-            "v": 16,
-            "label": "Mt 5:16"
-          },
-          {
             "b": 45,
-            "c": 12,
-            "v": 1,
-            "label": "Rm 12:1-2"
+            "c": 7,
+            "v": 7,
+            "label": "Rm 7:7"
           }
         ]
       },
       {
-        "code": "Dom. 45–52 (P.116–129)",
-        "title": "A Oração e o Pai Nosso",
-        "summary": "A oração é a parte principal da gratidão que Deus requer de nós; exposição petição por petição da Oração do Senhor.",
+        "code": "Perg. 116–129 (Dom. 45–52)",
+        "title": "Por que a oração é necessária aos cristãos? (Exposição do Pai Nosso)",
+        "summary": "Porque a oração é a parte principal da gratidão que Deus exige de nós, e porque Deus quer dar Sua graça e Seu Espírito Santo somente aos que Lhe pedem continuamente com sincero desejo e Lhe agradecem. Exposição petição por petição do Pai Nosso (Mt 6:9-13), concluindo com 'Amém': isto é verdadeiro e certo!",
         "refs": [
           {
             "b": 40,
@@ -1067,14 +1618,33 @@
   {
     "id": "dort",
     "short": "Cânones de Dort",
-    "name": "Cânones de Dort (Cinco Pontos)",
+    "name": "Cânones de Dort (Cinco Pontos da Graça)",
     "year": "1618–1619",
-    "tradition": "Sínodo de Dort",
+    "tradition": "Sínodo de Dort — 5 Pontos Doutrinários",
     "items": [
       {
-        "code": "1º Ponto (Eleição)",
-        "title": "Eleição Incondicional e Reprovação",
-        "summary": "Como todos pecaram em Adão, Deus não faria injustiça se deixasse todos perecerem; mas em sua eterna graça elegeu em Cristo um número definido de pessoas para salvação, não por fé prevista, mas para que cressem.",
+        "code": "1º Ponto • Art. 1–6",
+        "title": "Condenação Justa, Amor de Deus e Pregação do Evangelho",
+        "summary": "Como todos os homens pecaram em Adão e tornaram-se réus de maldição e morte eterna, Deus não teria feito injustiça a ninguém se quisesse deixar todo o gênero humano no pecado. Mas nisto se manifestou o amor de Deus: enviou Seu Filho unigênito para que todo o que nEle crê tenha vida eterna, enviando mensageiros do evangelho aos que Lhe apraz. Que alguns recebam o dom da fé e outros não procede do decreto eterno de Deus.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 23,
+            "label": "Rm 3:23"
+          },
+          {
+            "b": 43,
+            "c": 3,
+            "v": 16,
+            "label": "Jo 3:16"
+          }
+        ]
+      },
+      {
+        "code": "1º Ponto • Art. 7–11",
+        "title": "Eleição Incondicional, Imutável e Sem Mérito Previsto",
+        "summary": "Eleição é o propósito imutável de Deus pelo qual, antes da fundação do mundo, por pura graça, segundo o livre beneplácito de Sua vontade, escolheu em Cristo para salvação um certo número de pessoas, nem melhores nem mais dignas que as demais. Essa eleição não se baseia em fé prevista ou obediência, mas elege para a fé e obediência.",
         "refs": [
           {
             "b": 49,
@@ -1087,19 +1657,51 @@
             "c": 9,
             "v": 11,
             "label": "Rm 9:11-16"
-          },
-          {
-            "b": 44,
-            "c": 13,
-            "v": 48,
-            "label": "At 13:48"
           }
         ]
       },
       {
-        "code": "2º Ponto (Expiação)",
-        "title": "A Morte de Cristo e a Redenção Eficaz",
-        "summary": "A morte do Filho de Deus tem valor infinito e abundante para expiar os pecados do mundo inteiro, devendo ser anunciada a todos; todavia, o propósito eficaz de Deus é que o sangue de Cristo redima infalivelmente todos os eleitos.",
+        "code": "1º Ponto • Art. 12–18",
+        "title": "Certeza da Eleição e Reprovação",
+        "summary": "Os eleitos alcançam certeza da sua eleição eterna observando em si, com alegria espiritual e santa reverência, os frutos infalíveis da eleição (verdadeira fé em Cristo, temor filial, tristeza pelo pecado, fome e sede de justiça). A Escritura testifica ainda que Deus deixou os não eleitos em sua própria miséria segundo Seu decreto soberano e justo.",
+        "refs": [
+          {
+            "b": 61,
+            "c": 1,
+            "v": 10,
+            "label": "2Pe 1:10"
+          },
+          {
+            "b": 45,
+            "c": 9,
+            "v": 18,
+            "label": "Rm 9:18"
+          }
+        ]
+      },
+      {
+        "code": "2º Ponto • Art. 1–4",
+        "title": "A Justiça de Deus e o Valor Infinito da Morte de Cristo",
+        "summary": "Deus é não somente sumamente misericordioso, mas também sumamente justo; Sua justiça exige que nossos pecados sejam castigados com pena temporal e eterna. Como não podemos satisfazer por nós mesmos, Deus nos deu Seu Filho unigênito como fiador. A morte do Filho de Deus é o único e perfeitíssimo sacrifício, de valor e preço infinitos, mais do que suficiente para expiar os pecados do mundo inteiro.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 25,
+            "label": "Rm 3:25"
+          },
+          {
+            "b": 62,
+            "c": 2,
+            "v": 2,
+            "label": "1Jo 2:2"
+          }
+        ]
+      },
+      {
+        "code": "2º Ponto • Art. 5–9",
+        "title": "Oferta Universal do Evangelho e Eficácia Definida da Cruz",
+        "summary": "A promessa do evangelho deve ser anunciada e proclamada a todos os povos e pessoas indistintamente, com ordem de arrependimento e fé. Todavia, o conselho soberano e graciosíssimo de Deus Pai foi que a eficácia vivificante e salvadora da morte de Seu Filho se estendesse a todos os eleitos, dando-lhes exclusivamente a fé justificadora e conduzindo-os infalivelmente à salvação.",
         "refs": [
           {
             "b": 43,
@@ -1122,15 +1724,34 @@
         ]
       },
       {
-        "code": "3º e 4º Pontos (Depravação & Graça)",
-        "title": "Corrupção Humana e Graça Irresistível (Regeneração)",
-        "summary": "O homem caído está espiritualmente morto e incapaz de voltar-se a Deus por si mesmo; na conversão, Deus não apenas persuade externamente pela Palavra, mas penetra o coração pelo Espírito, vivificando a vontade.",
+        "code": "3º/4º Pontos • Art. 1–5",
+        "title": "Depravação Total e Insuficiência da Luz Natural e da Lei",
+        "summary": "O homem foi criado à imagem de Deus, mas rebelando-se caiu em cegueira mental, trevas horríveis e perversidade do coração. Todos os homens são concebidos em pecado e nascem filhos da ira, incapazes de qualquer bem salvífico e mortos em pecados. Nem a luz da natureza nem o Decálogo podem dar graça salvadora ou libertar o homem de sua miséria sem o Espírito regenerador.",
         "refs": [
           {
             "b": 49,
             "c": 2,
             "v": 1,
-            "label": "Ef 2:1-5"
+            "label": "Ef 2:1-3"
+          },
+          {
+            "b": 45,
+            "c": 3,
+            "v": 10,
+            "label": "Rm 3:10-12"
+          }
+        ]
+      },
+      {
+        "code": "3º/4º Pontos • Art. 6–14",
+        "title": "Chamado Externo Sério e Regeneração Eficaz (Graça Irresistível)",
+        "summary": "O que nem a natureza nem a Lei puderam fazer, Deus faz pelo poder do Espírito Santo mediante a Palavra do evangelho. Todos os chamados pelo evangelho são chamados seriamente; quando Deus realiza Seu bom propósito nos eleitos, Ele não apenas ilumina a mente, mas penetra até o íntimo do coração, abre o fechado, abranda o endurecido e infunde novas qualidades na vontade — uma obra sobrenatural, não inferior à criação ou ressurreição dos mortos.",
+        "refs": [
+          {
+            "b": 26,
+            "c": 36,
+            "v": 26,
+            "label": "Ez 36:26"
           },
           {
             "b": 43,
@@ -1139,18 +1760,24 @@
             "label": "Jo 6:44"
           },
           {
-            "b": 26,
-            "c": 36,
-            "v": 26,
-            "label": "Ez 36:26"
+            "b": 44,
+            "c": 16,
+            "v": 14,
+            "label": "At 16:14"
           }
         ]
       },
       {
-        "code": "5º Ponto (Perseverança)",
-        "title": "A Perseverança dos Santos",
-        "summary": "Embora os crentes ainda lutem contra o pecado remanescente e possam cair temporariamente, Deus é fiel e preserva neles a semente incorruptível da regeneração, renovando-os ao arrependimento até a glória final.",
+        "code": "5º Ponto • Art. 1–8",
+        "title": "Luta contra o Pecado Remanescente e Preservação Divina",
+        "summary": "Aqueles que Deus chama à comunhão com Seu Filho são libertados do domínio e escravidão do pecado, mas não totalmente do corpo de pecado nesta vida; por isso lutam diariamente e às vezes caem em pecados graves (como Davi e Pedro). Contudo, Deus é rico em misericórdia e não retira totalmente Seu Espírito Santo dos Seus, nem permite que caiam do estado de graça ou cometam o pecado para a morte.",
         "refs": [
+          {
+            "b": 45,
+            "c": 7,
+            "v": 24,
+            "label": "Rm 7:24-25"
+          },
           {
             "b": 43,
             "c": 10,
@@ -1162,12 +1789,25 @@
             "c": 1,
             "v": 6,
             "label": "Fp 1:6"
-          },
+          }
+        ]
+      },
+      {
+        "code": "5º Ponto • Art. 9–15",
+        "title": "Certeza da Perseverança e Incentivo à Piedade",
+        "summary": "Desta preservação dos eleitos para a salvação e da perseverança dos verdadeiros crentes na fé, os próprios crentes podem e devem ter certeza segundo a medida da fé. Essa certeza não gera negligência carnal, mas é a verdadeira raiz da humildade, reverência filial, piedade, paciência nas aflições, orações fervorosas e firmeza na confissão da verdade.",
+        "refs": [
           {
             "b": 45,
             "c": 8,
             "v": 30,
             "label": "Rm 8:30-39"
+          },
+          {
+            "b": 62,
+            "c": 5,
+            "v": 13,
+            "label": "1Jo 5:13"
           }
         ]
       }
@@ -1176,20 +1816,33 @@
   {
     "id": "helvetica",
     "short": "2ª Helvética",
-    "name": "Segunda Confissão de Fé Helvética (Bullinger)",
+    "name": "Segunda Confissão de Fé Helvética (Heinrich Bullinger)",
     "year": "1566",
-    "tradition": "Reformada Suíça",
+    "tradition": "Reformada Suíça — 30 Capítulos Completos",
     "items": [
       {
-        "code": "Caps. 1–2",
-        "title": "A Sagrada Escritura e Sua Interpretação",
-        "summary": "A Escritura canônica é a própria Palavra de Deus; a pregação da Palavra de Deus é Palavra de Deus. A interpretação autêntica vem da própria Escritura, comparando passagens à luz da analogia da fé.",
+        "code": "Cap. 1",
+        "title": "Da Sagrada Escritura, Verdadeira Palavra de Deus",
+        "summary": "Cremos e confessamos que as Escrituras canônicas dos santos profetas e apóstolos são a própria verdadeira Palavra de Deus, possuindo autoridade suficiente em si mesmas. A pregação da Palavra de Deus é Palavra de Deus.",
         "refs": [
           {
             "b": 55,
             "c": 3,
             "v": 16,
             "label": "2Tm 3:16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 2",
+        "title": "Da Interpretação das Escrituras, Pais e Concílios",
+        "summary": "Reconhecemos como interpretação ortodoxa e genuína das Escrituras somente aquela derivada das próprias Escrituras (à luz da língua original, contexto e passagens paralelas), em harmonia com a regra da fé e do amor.",
+        "refs": [
+          {
+            "b": 61,
+            "c": 1,
+            "v": 20,
+            "label": "2Pe 1:20"
           },
           {
             "b": 45,
@@ -1200,16 +1853,10 @@
         ]
       },
       {
-        "code": "Caps. 3–6",
-        "title": "Deus Uno e Trino, Culto Verdadeiro e Providência",
-        "summary": "Adoramos o único Deus trino em espírito e em verdade, rejeitando imagens e invocação de santos; todas as coisas são conservadas e governadas pela providência sábia de Deus, que também usa meios.",
+        "code": "Cap. 3",
+        "title": "De Deus, Sua Unidade e Trindade",
+        "summary": "Cremos e ensinamos que Deus é um em essência ou natureza, subsistindo em Si mesmo, onipotente e eterno, distinto em três pessoas: Pai, Filho e Espírito Santo — coessenciais, coeternos e coiguais.",
         "refs": [
-          {
-            "b": 43,
-            "c": 4,
-            "v": 24,
-            "label": "Jo 4:24"
-          },
           {
             "b": 5,
             "c": 6,
@@ -1217,49 +1864,133 @@
             "label": "Dt 6:4"
           },
           {
-            "b": 19,
-            "c": 103,
+            "b": 40,
+            "c": 28,
             "v": 19,
-            "label": "Sl 103:19"
+            "label": "Mt 28:19"
           }
         ]
       },
       {
-        "code": "Caps. 7–9",
-        "title": "Criação, Queda, Pecado e Livre-Arbítrio",
-        "summary": "Deus criou tudo bom; pela queda de Adão, a humanidade tornou-se sujeita ao pecado e à morte, perdendo a liberdade para o bem espiritual até ser regenerada pelo Espírito Santo.",
+        "code": "Cap. 4",
+        "title": "Dos Ídolos e Imagens de Deus, de Cristo e dos Santos",
+        "summary": "Sendo Deus Espírito invisível e imenso, não pode ser representado por nenhuma arte ou imagem; rejeitamos todos os ídolos e estátuas como objetos de culto religioso.",
+        "refs": [
+          {
+            "b": 2,
+            "c": 20,
+            "v": 4,
+            "label": "Êx 20:4-5"
+          },
+          {
+            "b": 43,
+            "c": 4,
+            "v": 24,
+            "label": "Jo 4:24"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 5",
+        "title": "Da Adoração, Culto e Invocação a Deus Somente por Cristo",
+        "summary": "Ensinamos a adorar e cultuar somente ao verdadeiro Deus, em espírito e em verdade; não invocamos santos nem anjos, mas unicamente a Deus por meio de Jesus Cristo, nosso único Mediador.",
+        "refs": [
+          {
+            "b": 54,
+            "c": 2,
+            "v": 5,
+            "label": "1Tm 2:5"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 6",
+        "title": "Da Providência de Deus",
+        "summary": "Cremos que todas as coisas no céu, na terra e em todas as criaturas são conservadas e governadas pela providência deste Deus sábio, eterno e onipotente — que também ordena e usa os meios secundários.",
+        "refs": [
+          {
+            "b": 19,
+            "c": 103,
+            "v": 19,
+            "label": "Sl 103:19"
+          },
+          {
+            "b": 45,
+            "c": 11,
+            "v": 36,
+            "label": "Rm 11:36"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 7",
+        "title": "Da Criação de Todas as Coisas, Anjos, Diabo e Homem",
+        "summary": "Este bom e onipotente Deus criou todas as coisas visíveis e invisíveis pela Sua Palavra coeterna; criou o homem à Sua imagem em corpo e alma para o bem, enquanto o diabo caiu por sua própria culpa.",
         "refs": [
           {
             "b": 1,
             "c": 1,
-            "v": 31,
-            "label": "Gn 1:31"
+            "v": 1,
+            "label": "Gn 1:1,31"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 8",
+        "title": "Da Queda do Homem, do Pecado e de Sua Causa",
+        "summary": "O homem, criado bom, caiu voluntariamente pela transgressão no pecado e na morte, trazendo a corrupção inata (pecado original) sobre toda a raça humana. Deus não é o autor do pecado.",
+        "refs": [
+          {
+            "b": 1,
+            "c": 3,
+            "v": 6,
+            "label": "Gn 3:6"
           },
           {
             "b": 45,
             "c": 5,
             "v": 12,
             "label": "Rm 5:12"
-          },
-          {
-            "b": 43,
-            "c": 8,
-            "v": 36,
-            "label": "Jo 8:36"
           }
         ]
       },
       {
-        "code": "Caps. 10–11",
-        "title": "Predestinação em Cristo e Pessoa de Jesus Cristo",
-        "summary": "Deus nos predestinou gratuitamente em Cristo desde a eternidade — devemos buscar a certeza da eleição olhando para Cristo; Ele é verdadeiro Deus e verdadeiro homem, único Mediador e Salvador.",
+        "code": "Cap. 9",
+        "title": "Do Livre-Arbítrio e das Forças Humanas",
+        "summary": "Antes da queda o homem era livre para o bem e o mal; após a queda, tornou-se servo do pecado, sem forças próprias para o bem espiritual até que o Filho o liberte e o Espírito Santo o regenere.",
+        "refs": [
+          {
+            "b": 43,
+            "c": 8,
+            "v": 34,
+            "label": "Jo 8:34-36"
+          },
+          {
+            "b": 50,
+            "c": 2,
+            "v": 13,
+            "label": "Fp 2:13"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 10",
+        "title": "Da Predestinação de Deus e Eleição dos Santos",
+        "summary": "Deus predestinou ou elegeu desde a eternidade, livremente e por pura graça, sem respeito a méritos humanos, os santos que quer salvar em Cristo. Devemos buscar a certeza de nossa eleição olhando para Cristo, o espelho da eleição.",
         "refs": [
           {
             "b": 49,
             "c": 1,
             "v": 4,
-            "label": "Ef 1:4"
-          },
+            "label": "Ef 1:4-5"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 11",
+        "title": "De Jesus Cristo, Verdadeiro Deus e Verdadeiro Homem",
+        "summary": "Cremos e ensinamos que o Filho de Deus é verdadeiro e eterno Deus e verdadeiro homem, em duas naturezas unidas sem confusão nem separação em uma só Pessoa; único Salvador, morto pelos nossos pecados e ressurreto para nossa justificação.",
+        "refs": [
           {
             "b": 43,
             "c": 1,
@@ -1275,41 +2006,112 @@
         ]
       },
       {
-        "code": "Caps. 12–16",
-        "title": "Lei, Evangelho, Arrependimento, Justificação e Boas Obras",
-        "summary": "A Lei revela o pecado e orienta o crente; o Evangelho anuncia o perdão gratuito em Cristo. Somos justificados somente pela fé sem obras, mas a fé viva frutifica necessariamente em boas obras.",
+        "code": "Cap. 12",
+        "title": "Da Lei de Deus",
+        "summary": "Ensinamos que a vontade de Deus está exposta na Lei de Deus (moral, cerimonial e civil). A Lei moral (Decálogo) é santa, justa e boa: revela o pecado, conduz a Cristo e orienta a gratidão do crente.",
         "refs": [
           {
             "b": 45,
-            "c": 3,
-            "v": 21,
-            "label": "Rm 3:21-28"
+            "c": 7,
+            "v": 12,
+            "label": "Rm 7:12"
           },
           {
             "b": 48,
             "c": 3,
             "v": 24,
             "label": "Gl 3:24"
-          },
-          {
-            "b": 59,
-            "c": 2,
-            "v": 14,
-            "label": "Tg 2:14-17"
           }
         ]
       },
       {
-        "code": "Caps. 17–21",
-        "title": "Igreja, Ministros e Sacramentos",
-        "summary": "Há uma só Igreja universal da qual Cristo é o único Cabeça; Deus chama ministros para pregar a Palavra e administrar o Batismo e a Ceia do Senhor com reverência.",
+        "code": "Cap. 13",
+        "title": "Do Evangelho de Jesus Cristo",
+        "summary": "O Evangelho é a alegre notícia de que o que foi prometido nos tipos e profecias do Antigo Testamento foi plenamente cumprido em Jesus Cristo, oferecendo perdão e vida eterna pela fé.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 1,
+            "v": 16,
+            "label": "Rm 1:16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 14",
+        "title": "Do Arrependimento e Conversão do Homem",
+        "summary": "Pelo arrependimento entendemos a mudança de mente operada no pecador pela Palavra e pelo Espírito Santo, reconhecendo o pecado com sincera tristeza, confiando na promessa de perdão em Cristo e voltando-se para uma vida de obediência.",
+        "refs": [
+          {
+            "b": 41,
+            "c": 1,
+            "v": 15,
+            "label": "Mc 1:15"
+          },
+          {
+            "b": 44,
+            "c": 2,
+            "v": 38,
+            "label": "At 2:38"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 15",
+        "title": "Da Verdadeira Justificação dos Fiéis",
+        "summary": "Justificar significa perdoar os pecados, absolver da culpa e declarar justo diante de Deus; somos justificados exclusivamente pela graça de Deus, pelos méritos de Cristo imputados mediante a fé somente, sem obras.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 3,
+            "v": 28,
+            "label": "Rm 3:28"
+          },
+          {
+            "b": 45,
+            "c": 5,
+            "v": 1,
+            "label": "Rm 5:1"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 16",
+        "title": "Da Fé e das Boas Obras",
+        "summary": "A fé cristã verdadeira é confiança firme que abraça Cristo; ela não permanece morta, mas produz necessariamente boas obras ordenadas na Palavra de Deus para a glória de Deus e serviço ao próximo.",
+        "refs": [
+          {
+            "b": 59,
+            "c": 2,
+            "v": 17,
+            "label": "Tg 2:17"
+          },
+          {
+            "b": 49,
+            "c": 2,
+            "v": 10,
+            "label": "Ef 2:10"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 17",
+        "title": "Da Igreja Católica e Santa de Deus",
+        "summary": "Sempre houve, há e haverá uma única Igreja universal chamada do mundo para conhecer e adorar o verdadeiro Deus em Cristo; ela é militante na terra e triunfante no céu, tendo somente Cristo como Cabeça.",
         "refs": [
           {
             "b": 49,
             "c": 1,
             "v": 22,
             "label": "Ef 1:22-23"
-          },
+          }
+        ]
+      },
+      {
+        "code": "Cap. 18",
+        "title": "Dos Ministros da Igreja, Sua Instituição e Deveres",
+        "summary": "Deus sempre usou ministros para edificar Sua Igreja. Os ministros legítimos são chamados pela Igreja para pregar o evangelho, administrar os sacramentos, pastorear o rebanho e guardar a sã doutrina — sendo todos iguais em autoridade sob Cristo.",
+        "refs": [
           {
             "b": 54,
             "c": 3,
@@ -1317,30 +2119,167 @@
             "label": "1Tm 3:1-7"
           },
           {
-            "b": 46,
-            "c": 11,
-            "v": 23,
-            "label": "1Co 11:23"
+            "b": 55,
+            "c": 4,
+            "v": 2,
+            "label": "2Tm 4:2"
           }
         ]
       },
       {
-        "code": "Caps. 22–30",
-        "title": "Culto, Oração, Dia do Senhor, Família e Magistrados",
-        "summary": "As assembleias sagradas devem ser ordenadas e edificantes em língua compreensível; o Dia do Senhor é dedicado ao culto e misericórdia; o casamento é honroso e o governo civil é ordenado por Deus.",
+        "code": "Cap. 19",
+        "title": "Dos Sacramentos da Igreja de Cristo",
+        "summary": "Os sacramentos são símbolos sagrados e ritos visíveis instituídos por Cristo (Batismo e Santa Ceia) para selar Suas promessas e nutrir a fé. Sua eficácia não depende da dignidade do ministro, mas do Senhor que os instituiu.",
+        "refs": [
+          {
+            "b": 40,
+            "c": 28,
+            "v": 19,
+            "label": "Mt 28:19"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 20",
+        "title": "Do Santo Batismo",
+        "summary": "O Batismo foi instituído e consagrado por Deus como sinal de entrada no povo da aliança, lavagem dos pecados pelo sangue de Cristo e compromisso de andar em novidade de vida.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 6,
+            "v": 4,
+            "label": "Rm 6:4"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 21",
+        "title": "Da Santa Ceia do Senhor",
+        "summary": "A Ceia do Senhor é a ceia mística na qual o Senhor oferece Seu corpo e sangue (isto é, a Si mesmo) espiritualmente pela fé aos crentes, como memorial de Sua morte e penhor de comunhão eterna.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 11,
+            "v": 23,
+            "label": "1Co 11:23-26"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 22",
+        "title": "Das Assembleias Religiosas e Eclesiásticas",
+        "summary": "Os crentes devem reunir-se publicamente em lugares decentes e livres de superstição para ouvir a Palavra de Deus, orar em língua compreensível e celebrar os sacramentos com reverência e ordem.",
         "refs": [
           {
             "b": 46,
             "c": 14,
             "v": 26,
             "label": "1Co 14:26,40"
-          },
+          }
+        ]
+      },
+      {
+        "code": "Cap. 23",
+        "title": "Das Orações, Cânticos e Horas Canônicas",
+        "summary": "As orações públicas devem ser feitas em língua entendida por todos, dirigidas somente a Deus por meio de Cristo, com moderação e fervor espiritual, acompanhadas de cânticos edificantes.",
+        "refs": [
+          {
+            "b": 46,
+            "c": 14,
+            "v": 15,
+            "label": "1Co 14:15"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 24",
+        "title": "Dos Dias Santos, Jejuns e Escolha de Alimentos",
+        "summary": "Observamos o Dia do Senhor (Domingo) desde os tempos apostólicos para culto público e descanso santo; celebramos a memória dos grandes feitos redentores de Cristo sem superstição. O jejum é disciplina voluntária de humilhação e oração.",
+        "refs": [
+          {
+            "b": 51,
+            "c": 2,
+            "v": 16,
+            "label": "Cl 2:16"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 25",
+        "title": "Da Catequese, Consolação e Visitação dos Enfermos",
+        "summary": "As igrejas devem instruir diligentemente crianças e jovens nos fundamentos da fé cristã (catequese) e cuidar amorosamente dos enfermos, aflitos e necessitados.",
+        "refs": [
+          {
+            "b": 5,
+            "c": 6,
+            "v": 7,
+            "label": "Dt 6:7"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 26",
+        "title": "Do Sepultamento dos Fiéis e Cuidado com os Mortos",
+        "summary": "Os corpos dos fiéis, templos do Espírito Santo, devem ser sepultados com honra e esperança na ressurreição; rejeitamos a doutrina não bíblica do purgatório e orações pelos mortos.",
+        "refs": [
+          {
+            "b": 52,
+            "c": 4,
+            "v": 13,
+            "label": "1Ts 4:13-14"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 27",
+        "title": "Dos Ritos, Cerimônias e Coisas Indiferentes",
+        "summary": "A unidade da Igreja não consiste em uniformidade de cerimônias humanas externas, mas na verdade da doutrina e na fé em Cristo; ritos externos devem ser simples, poucos e edificantes.",
+        "refs": [
+          {
+            "b": 45,
+            "c": 14,
+            "v": 17,
+            "label": "Rm 14:17"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 28",
+        "title": "Dos Bens da Igreja",
+        "summary": "Os bens e ofertas da Igreja devem ser administrados fielmente para sustento dos ministros, manutenção do culto e socorro generoso aos pobres e necessitados.",
+        "refs": [
+          {
+            "b": 47,
+            "c": 9,
+            "v": 7,
+            "label": "2Co 9:7"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 29",
+        "title": "Do Celibato, Casamento e Vida Familiar",
+        "summary": "O casamento é instituição honrosa de Deus para todos os estados (inclusive ministros); rejeitamos a proibição forçada do matrimônio e exortamos os pais a criarem seus filhos no temor do Senhor.",
+        "refs": [
           {
             "b": 58,
             "c": 13,
             "v": 4,
             "label": "Hb 13:4"
           },
+          {
+            "b": 49,
+            "c": 6,
+            "v": 4,
+            "label": "Ef 6:4"
+          }
+        ]
+      },
+      {
+        "code": "Cap. 30",
+        "title": "Do Magistrado Civil",
+        "summary": "A magistratura civil é ordenada por Deus para a paz, justiça e proteção dos cidadãos; devemos orar pelas autoridades, pagar tributos e obedecer-lhes em tudo que não contrarie a Deus.",
+        "refs": [
           {
             "b": 45,
             "c": 13,

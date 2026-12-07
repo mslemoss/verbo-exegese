@@ -1,0 +1,257 @@
+{
+  "years": [
+    {
+      "id": "A",
+      "name": "Ano A — Evangelho de Mateus",
+      "gospel": "Mateus",
+      "theme": "O Rei Messiânico e o Cumprimento das Escrituras",
+      "otBooks": [1, 2, 3, 4, 5, 19, 20, 23, 24, 25, 29, 30, 31, 32],
+      "ntBooks": [40, 45, 46, 47, 50, 52, 53, 59, 60, 61]
+    },
+    {
+      "id": "B",
+      "name": "Ano B — Evangelho de Marcos",
+      "gospel": "Marcos",
+      "theme": "O Servo Sofredor e o Caminho da Cruz",
+      "otBooks": [6, 7, 8, 9, 10, 11, 12, 18, 21, 22, 26, 27, 28, 33, 34],
+      "ntBooks": [41, 43, 49, 51, 54, 55, 56, 57, 58, 62, 63, 64]
+    },
+    {
+      "id": "C",
+      "name": "Ano C — Evangelho de Lucas",
+      "gospel": "Lucas",
+      "theme": "O Salvador das Nações e o Reino do Espírito",
+      "otBooks": [13, 14, 15, 16, 17, 35, 36, 37, 38, 39],
+      "ntBooks": [42, 44, 48, 65, 66]
+    }
+  ],
+  "seasons": [
+    {
+      "id": "advento",
+      "name": "Advento",
+      "colorName": "Roxo",
+      "badgeClass": "bg-purple-100 text-purple-900 dark:bg-purple-950/60 dark:text-purple-200 border-purple-300 dark:border-purple-800",
+      "accentHex": "#6B21A8",
+      "summary": "Tempo de vigilância, arrependimento e esperança escatológica: recordamos a primeira vinda do Messias prometido e aguardamos com anelo o retorno glorioso de Cristo.",
+      "focus": "Esperança, Promessa Pactual, Vigilância e Encarnação",
+      "psalms": [25, 80, 85, 96, 122, 126, 130],
+      "prayers": [
+        "Senhor Deus Todo-Poderoso, desperta o nosso coração neste tempo de Advento para vigiarmos em santidade e esperança. Dá-nos graça para abandonar as obras das trevas e revestir-nos da armadura da luz, aguardando a gloriosa manifestação de Jesus Cristo, nosso Senhor. Amém.",
+        "Pai de misericórdia, que prometeste o Redentor desde o princípio e cumpriste Tua Palavra na plenitude dos tempos, prepara o caminho do Senhor em nossa mente e em nossa casa. Que a Tua Palavra produza arrependimento sincero e alegria inabalável. Por Cristo Jesus, nosso Mediador. Amém.",
+        "Deus fiel das alianças, consolo de Israel e esperança das nações, sustenta-nos enquanto peregrinamos neste mundo. Fortalece nossa fé nas promessas do Evangelho e apressa o dia em que veremos face a face o Cordeiro que foi morto e vive para sempre. Amém."
+      ],
+      "meditation": "Onde preciso renovar hoje minha vigilância espiritual e descansar na fidelidade das promessas de Deus em Cristo?"
+    },
+    {
+      "id": "natal",
+      "name": "Natal",
+      "colorName": "Branco / Dourado",
+      "badgeClass": "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border-amber-300 dark:border-amber-800",
+      "accentHex": "#B45309",
+      "summary": "Celebração da Encarnação do Verbo Eterno: o Filho de Deus assumiu verdadeira natureza humana sem pecado, habitou entre nós e inaugurou a redenção prometida.",
+      "focus": "Encarnação, Emanuel (Deus Conosco) e Adoração",
+      "psalms": [2, 8, 96, 97, 98, 148],
+      "prayers": [
+        "Ó Deus eterno, que fizeste resplandecer a verdadeira Luz nas trevas ao enviar Teu Filho unigênito, nascido de mulher e nascido sob a lei, enche nosso coração de admiração e gratidão pelo mistério da Encarnação. Que Cristo habite em nós pela fé, hoje e para sempre. Amém.",
+        "Senhor Jesus Cristo, Verbo que se fez carne e habitou entre nós cheio de graça e de verdade, adoramos a Tua humilhação voluntária por amor de pecadores. Ensina-nos a viver com humildade, mansidão e gratidão diante de tão grande salvação. Amém."
+      ],
+      "meditation": "Como a humilhação do Filho eterno na manjedoura transforma meu orgulho e fortalece minha confiança na graça de Deus?"
+    },
+    {
+      "id": "epifania",
+      "name": "Epifania",
+      "colorName": "Verde / Branco",
+      "badgeClass": "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800",
+      "accentHex": "#047857",
+      "summary": "A manifestação da glória de Cristo às nações: do batismo no Jordão e dos sinais do Reino até a Transfiguração, o Evangelho brilha para judeus e gentios.",
+      "focus": "Manifestação de Cristo, Missão às Nações e Discipulado",
+      "psalms": [29, 40, 67, 72, 99, 112],
+      "prayers": [
+        "Pai celestial, que pela estrela guiaste os gentios ao conhecimento do Teu Filho e no Jordão declaraste Teu agrado por Ele, faze brilhar a luz do Evangelho sobre nós e sobre todas as nações. Usa nossa vida e nossa igreja como testemunhas fiéis do Teu Reino. Amém.",
+        "Deus de toda luz, abre os olhos do nosso entendimento para contemplarmos a glória de Cristo revelada nas Escrituras. Que, transformados pela Tua graça, proclamemos as virtudes dAquele que nos chamou das trevas para a Sua maravilhosa luz. Amém."
+      ],
+      "meditation": "De que maneira a glória de Cristo revelada neste texto me chama ao discipulado fiel e ao testemunho no mundo?"
+    },
+    {
+      "id": "quaresma",
+      "name": "Quaresma",
+      "colorName": "Roxo",
+      "badgeClass": "bg-violet-100 text-violet-900 dark:bg-violet-950/60 dark:text-violet-200 border-violet-300 dark:border-violet-800",
+      "accentHex": "#5B21B6",
+      "summary": "Quarenta dias de autoexame, mortificação do pecado, oração e meditação na obediência ativa e passiva de Cristo rumo à cruz do Calvário.",
+      "focus": "Arrependimento, Mortificação do Pecado, Cruz e Expiação",
+      "psalms": [22, 32, 51, 91, 103, 130, 143],
+      "prayers": [
+        "Deus santo e misericordioso, que não desprezas um coração quebrantado e contrito, cria em nós um coração puro e renova dentro de nós um espírito inabalável. Dá-nos verdadeiro arrependimento e firme confiança no sangue de Cristo, que nos purifica de todo pecado. Amém.",
+        "Senhor Jesus, que resististe à tentação no deserto pela Palavra de Deus e caminhaste resolutamente para Jerusalém a fim de entregar Tua vida em resgate por muitos, ensina-nos a negar a nós mesmos, tomar a nossa cruz diariamente e seguir-Te em obediência. Amém.",
+        "Pai justo e clemente, sonda o nosso coração e mostra-nos os ídolos ocultos que competem com o Teu senhorio. Fortalece-nos pelo Teu Espírito para mortificarmos as obras da carne e vivermos em novidade de vida. Por Jesus Cristo, nosso Redentor. Amém."
+      ],
+      "meditation": "Que pecado preciso confessar e mortificar hoje à luz da santidade de Deus e da suficiência da cruz de Cristo?"
+    },
+    {
+      "id": "pascoa",
+      "name": "Páscoa",
+      "colorName": "Branco / Dourado",
+      "badgeClass": "bg-yellow-100 text-yellow-900 dark:bg-yellow-950/60 dark:text-yellow-200 border-yellow-300 dark:border-yellow-800",
+      "accentHex": "#CA8A04",
+      "summary": "Cinquenta dias celebrando a Ressurreição corporal de Jesus Cristo, Sua vitória definitiva sobre o pecado e a morte, Sua Ascensão e o reinado à destra do Pai.",
+      "focus": "Ressurreição, Nova Criação, Justificação e Ascensão",
+      "psalms": [16, 23, 30, 47, 66, 98, 118],
+      "prayers": [
+        "Deus Todo-Poderoso, que pela ressurreição de Jesus Cristo dentre os mortos venceste a morte e nos abriste a porta da vida eterna, renova em nós o poder da Sua ressurreição para andarmos em novidade de vida e firme esperança. Amém.",
+        "Senhor ressurreto, Bom Pastor das ovelhas e Cabeça da Igreja, que sobes ao Pai e intercedes continuamente por nós, sustenta-nos com a certeza de que nem a morte nem a vida poderão separar-nos do amor de Deus que está em Ti. Amém."
+      ],
+      "meditation": "Como a realidade histórica da ressurreição de Cristo traz coragem, consolo e santidade para o meu dia hoje?"
+    },
+    {
+      "id": "pentecostes",
+      "name": "Pentecostes & Tempo Comum",
+      "colorName": "Verde (Vermelho em Pentecostes)",
+      "badgeClass": "bg-teal-100 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200 border-teal-300 dark:border-teal-800",
+      "accentHex": "#0F766E",
+      "summary": "O tempo da Igreja edificada pelo Espírito Santo: crescimento na santificação, fidelidade na vocação diária, comunhão dos santos e avanço do Reino até Cristo Rei.",
+      "focus": "Espírito Santo, Santificação, Igreja Local e Perseverança",
+      "psalms": [1, 19, 34, 46, 63, 84, 104, 119, 139, 145],
+      "prayers": [
+        "Deus Pai, Filho e Espírito Santo, que derramaste o Consolador sobre a Tua Igreja para nos guiar em toda a verdade, santifica-nos hoje pela Tua Palavra. Produz em nós o fruto do Espírito — amor, alegria, paz, longanimidade, benignidade, bondade, fidelidade, mansidão e domínio próprio. Amém.",
+        "Senhor soberano da história e Cabeça da Igreja, dirige nossos passos no trabalho, na família e na comunhão dos santos. Dá-nos sabedoria para discernir a Tua vontade, coragem para obedecer e gratidão em todas as circunstâncias. Por Cristo, nosso Rei eterno. Amém.",
+        "Pai das luzes, sustenta Tua Igreja em todo o mundo na sã doutrina e na piedade verdadeira. Guarda-nos do erro e da tibieza, e faze-nos perseverar até o dia glorioso em que Cristo entregará o Reino ao Pai e Deus será tudo em todos. Amém."
+      ],
+      "meditation": "Como posso viver hoje a vocação cristã com fidelidade, guiado pela Palavra e pelo Espírito, para a glória de Deus?"
+    }
+  ],
+  "festivals": [
+    {
+      "key": "advent-1",
+      "season": "advento",
+      "title": "1º Domingo do Advento — Vigilância e Esperança",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 2, "label": "Isaías 2:1-5" }, "ps": { "b": 19, "c": 122, "label": "Salmo 122" }, "ep": { "b": 45, "c": 13, "label": "Romanos 13:11-14" }, "go": { "b": 40, "c": 24, "label": "Mateus 24:36-44" } },
+        "B": { "ot": { "b": 23, "c": 64, "label": "Isaías 64:1-9" }, "ps": { "b": 19, "c": 80, "label": "Salmo 80:1-7" }, "ep": { "b": 46, "c": 1, "label": "1 Coríntios 1:3-9" }, "go": { "b": 41, "c": 13, "label": "Marcos 13:24-37" } },
+        "C": { "ot": { "b": 24, "c": 33, "label": "Jeremias 33:14-16" }, "ps": { "b": 19, "c": 25, "label": "Salmo 25:1-10" }, "ep": { "b": 52, "c": 3, "label": "1 Tessalonicenses 3:9-13" }, "go": { "b": 42, "c": 21, "label": "Lucas 21:25-36" } }
+      },
+      "prayer": "Deus Todo-Poderoso, dá-nos graça para rejeitarmos as obras das trevas e revestir-nos da armadura da luz nesta vida mortal, para que no último dia, quando Cristo voltar em gloriosa majestade, ressuscitemos para a vida imortal. Amém."
+    },
+    {
+      "key": "advent-2",
+      "season": "advento",
+      "title": "2º Domingo do Advento — O Caminho do Senhor e a Paz",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 11, "label": "Isaías 11:1-10" }, "ps": { "b": 19, "c": 72, "label": "Salmo 72:1-7" }, "ep": { "b": 45, "c": 15, "label": "Romanos 15:4-13" }, "go": { "b": 40, "c": 3, "label": "Mateus 3:1-12" } },
+        "B": { "ot": { "b": 23, "c": 40, "label": "Isaías 40:1-11" }, "ps": { "b": 19, "c": 85, "label": "Salmo 85:1-2, 8-13" }, "ep": { "b": 61, "c": 3, "label": "2 Pedro 3:8-15" }, "go": { "b": 41, "c": 1, "label": "Marcos 1:1-8" } },
+        "C": { "ot": { "b": 39, "c": 3, "label": "Malaquias 3:1-4" }, "ps": { "b": 19, "c": 126, "label": "Salmo 126" }, "ep": { "b": 50, "c": 1, "label": "Filipenses 1:3-11" }, "go": { "b": 42, "c": 3, "label": "Lucas 3:1-6" } }
+      },
+      "prayer": "Bendito Senhor, que fizeste escrever todas as Sagradas Escrituras para nosso ensino, concede que as ouçamos, leiamos, meditemos e guardemos, para que pela paciência e consolação da Tua Palavra mantenhamos firme a esperança da vida eterna em Cristo. Amém."
+    },
+    {
+      "key": "advent-3",
+      "season": "advento",
+      "title": "3º Domingo do Advento — Alegria na Promessa",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 35, "label": "Isaías 35:1-10" }, "ps": { "b": 19, "c": 146, "label": "Salmo 146:5-10" }, "ep": { "b": 59, "c": 5, "label": "Tiago 5:7-10" }, "go": { "b": 40, "c": 11, "label": "Mateus 11:2-11" } },
+        "B": { "ot": { "b": 23, "c": 61, "label": "Isaías 61:1-4, 8-11" }, "ps": { "b": 19, "c": 126, "label": "Salmo 126" }, "ep": { "b": 52, "c": 5, "label": "1 Tessalonicenses 5:16-24" }, "go": { "b": 43, "c": 1, "label": "João 1:6-8, 19-28" } },
+        "C": { "ot": { "b": 36, "c": 3, "label": "Sofonias 3:14-20" }, "ps": { "b": 19, "c": 85, "label": "Salmo 85" }, "ep": { "b": 50, "c": 4, "label": "Filipenses 4:4-7" }, "go": { "b": 42, "c": 3, "label": "Lucas 3:7-18" } }
+      },
+      "prayer": "Desperta o Teu poder, ó Senhor, e vem socorrer-nos com grande força; que a alegria do Teu Evangelho vença toda ansiedade e nos faça perseverar em fé e amor até a vinda de Cristo. Amém."
+    },
+    {
+      "key": "advent-4",
+      "season": "advento",
+      "title": "4º Domingo do Advento — Emanuel, Deus Conosco",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 7, "label": "Isaías 7:10-16" }, "ps": { "b": 19, "c": 80, "label": "Salmo 80:1-7" }, "ep": { "b": 45, "c": 1, "label": "Romanos 1:1-7" }, "go": { "b": 40, "c": 1, "label": "Mateus 1:18-25" } },
+        "B": { "ot": { "b": 10, "c": 7, "label": "2 Samuel 7:1-16" }, "ps": { "b": 19, "c": 89, "label": "Salmo 89:1-4" }, "ep": { "b": 45, "c": 16, "label": "Romanos 16:25-27" }, "go": { "b": 42, "c": 1, "label": "Lucas 1:26-38" } },
+        "C": { "ot": { "b": 33, "c": 5, "label": "Miqueias 5:2-5" }, "ps": { "b": 19, "c": 80, "label": "Salmo 80:1-7" }, "ep": { "b": 58, "c": 10, "label": "Hebreus 10:5-10" }, "go": { "b": 42, "c": 1, "label": "Lucas 1:39-55" } }
+      },
+      "prayer": "Purifica nossa consciência, Deus Todo-Poderoso, pela Tua visitação diária, para que Teu Filho Jesus Cristo encontre em nós morada preparada pela fé. Por Ele mesmo, Emanuel, Deus conosco. Amém."
+    },
+    {
+      "key": "christmas",
+      "season": "natal",
+      "title": "Natal do Senhor — A Encarnação do Verbo",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 9, "label": "Isaías 9:2-7" }, "ps": { "b": 19, "c": 96, "label": "Salmo 96" }, "ep": { "b": 56, "c": 2, "label": "Tito 2:11-14" }, "go": { "b": 42, "c": 2, "label": "Lucas 2:1-20" } },
+        "B": { "ot": { "b": 23, "c": 52, "label": "Isaías 52:7-10" }, "ps": { "b": 19, "c": 98, "label": "Salmo 98" }, "ep": { "b": 58, "c": 1, "label": "Hebreus 1:1-4" }, "go": { "b": 43, "c": 1, "label": "João 1:1-14" } },
+        "C": { "ot": { "b": 23, "c": 62, "label": "Isaías 62:6-12" }, "ps": { "b": 19, "c": 97, "label": "Salmo 97" }, "ep": { "b": 56, "c": 3, "label": "Tito 3:4-7" }, "go": { "b": 42, "c": 2, "label": "Lucas 2:1-20" } }
+      },
+      "prayer": "Deus Todo-Poderoso, que nos deste Teu Filho unigênito para assumir nossa natureza e nascer para nossa redenção, concede que, regenerados e feitos Teus filhos por adoção e graça, sejamos diariamente renovados pelo Teu Espírito Santo. Amém."
+    },
+    {
+      "key": "epiphany",
+      "season": "epifania",
+      "title": "Epifania — Luz para as Nações",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 60, "label": "Isaías 60:1-6" }, "ps": { "b": 19, "c": 72, "label": "Salmo 72:1-14" }, "ep": { "b": 49, "c": 3, "label": "Efésios 3:1-12" }, "go": { "b": 40, "c": 2, "label": "Mateus 2:1-12" } },
+        "B": { "ot": { "b": 23, "c": 60, "label": "Isaías 60:1-6" }, "ps": { "b": 19, "c": 72, "label": "Salmo 72:1-14" }, "ep": { "b": 49, "c": 3, "label": "Efésios 3:1-12" }, "go": { "b": 40, "c": 2, "label": "Mateus 2:1-12" } },
+        "C": { "ot": { "b": 23, "c": 60, "label": "Isaías 60:1-6" }, "ps": { "b": 19, "c": 72, "label": "Salmo 72:1-14" }, "ep": { "b": 49, "c": 3, "label": "Efésios 3:1-12" }, "go": { "b": 40, "c": 2, "label": "Mateus 2:1-12" } }
+      },
+      "prayer": "Ó Deus, que manifestaste Teu Filho unigênito aos gentios, guia-nos pela luz da Tua Palavra até contemplarmos em plenitude a glória da Tua majestade em Cristo Jesus. Amém."
+    },
+    {
+      "key": "lent-1",
+      "season": "quaresma",
+      "title": "1º Domingo da Quaresma — Cristo Vence a Tentação",
+      "readings": {
+        "A": { "ot": { "b": 1, "c": 2, "label": "Gênesis 2:15-17; 3:1-7" }, "ps": { "b": 19, "c": 32, "label": "Salmo 32" }, "ep": { "b": 45, "c": 5, "label": "Romanos 5:12-19" }, "go": { "b": 40, "c": 4, "label": "Mateus 4:1-11" } },
+        "B": { "ot": { "b": 1, "c": 9, "label": "Gênesis 9:8-17" }, "ps": { "b": 19, "c": 25, "label": "Salmo 25:1-10" }, "ep": { "b": 60, "c": 3, "label": "1 Pedro 3:18-22" }, "go": { "b": 41, "c": 1, "label": "Marcos 1:9-15" } },
+        "C": { "ot": { "b": 5, "c": 26, "label": "Deuteronômio 26:1-11" }, "ps": { "b": 19, "c": 91, "label": "Salmo 91:1-16" }, "ep": { "b": 45, "c": 10, "label": "Romanos 10:8-13" }, "go": { "b": 42, "c": 4, "label": "Lucas 4:1-13" } }
+      },
+      "prayer": "Deus Todo-Poderoso, cujo Filho foi tentado no deserto sem pecado e triunfou pela Palavra, dá-nos força para resistir ao inimigo e obedecer prontamente aos Teus mandamentos. Amém."
+    },
+    {
+      "key": "good-friday",
+      "season": "quaresma",
+      "title": "Sexta-Feira Santa — A Expiação na Cruz",
+      "readings": {
+        "A": { "ot": { "b": 23, "c": 53, "label": "Isaías 52:13–53:12" }, "ps": { "b": 19, "c": 22, "label": "Salmo 22" }, "ep": { "b": 58, "c": 10, "label": "Hebreus 10:16-25" }, "go": { "b": 43, "c": 19, "label": "João 18–19" } },
+        "B": { "ot": { "b": 23, "c": 53, "label": "Isaías 52:13–53:12" }, "ps": { "b": 19, "c": 22, "label": "Salmo 22" }, "ep": { "b": 58, "c": 4, "label": "Hebreus 4:14-16" }, "go": { "b": 43, "c": 19, "label": "João 18–19" } },
+        "C": { "ot": { "b": 23, "c": 53, "label": "Isaías 52:13–53:12" }, "ps": { "b": 19, "c": 22, "label": "Salmo 22" }, "ep": { "b": 58, "c": 10, "label": "Hebreus 10:16-25" }, "go": { "b": 43, "c": 19, "label": "João 18–19" } }
+      },
+      "prayer": "Deus Todo-Poderoso, olha com misericórdia para a Tua Igreja, pela qual nosso Senhor Jesus Cristo não hesitou em ser entregue às mãos dos ímpios e sofrer a morte de cruz. Por Ele, que vive e reina contigo e com o Espírito Santo. Amém."
+    },
+    {
+      "key": "easter",
+      "season": "pascoa",
+      "title": "Domingo de Páscoa — Cristo Ressuscitou!",
+      "readings": {
+        "A": { "ot": { "b": 44, "c": 10, "label": "Atos 10:34-43" }, "ps": { "b": 19, "c": 118, "label": "Salmo 118:14-24" }, "ep": { "b": 51, "c": 3, "label": "Colossenses 3:1-4" }, "go": { "b": 40, "c": 28, "label": "Mateus 28:1-10" } },
+        "B": { "ot": { "b": 23, "c": 25, "label": "Isaías 25:6-9" }, "ps": { "b": 19, "c": 118, "label": "Salmo 118:14-24" }, "ep": { "b": 46, "c": 15, "label": "1 Coríntios 15:1-11" }, "go": { "b": 41, "c": 16, "label": "Marcos 16:1-8" } },
+        "C": { "ot": { "b": 23, "c": 65, "label": "Isaías 65:17-25" }, "ps": { "b": 19, "c": 118, "label": "Salmo 118:14-24" }, "ep": { "b": 46, "c": 15, "label": "1 Coríntios 15:19-26" }, "go": { "b": 42, "c": 24, "label": "Lucas 24:1-12" } }
+      },
+      "prayer": "Ó Deus, que para nossa redenção entregaste Teu Filho unigênito à morte de cruz e pela Sua gloriosa ressurreição nos libertaste do poder do inimigo, concede que morramos diariamente para o pecado e vivamos para sempre com Ele na alegria da Sua ressurreição. Amém."
+    },
+    {
+      "key": "pentecost",
+      "season": "pentecostes",
+      "title": "Domingo de Pentecostes — O Derramamento do Espírito",
+      "readings": {
+        "A": { "ot": { "b": 44, "c": 2, "label": "Atos 2:1-21" }, "ps": { "b": 19, "c": 104, "label": "Salmo 104:24-34" }, "ep": { "b": 46, "c": 12, "label": "1 Coríntios 12:3-13" }, "go": { "b": 43, "c": 20, "label": "João 20:19-23" } },
+        "B": { "ot": { "b": 26, "c": 37, "label": "Ezequiel 37:1-14" }, "ps": { "b": 19, "c": 104, "label": "Salmo 104:24-34" }, "ep": { "b": 45, "c": 8, "label": "Romanos 8:22-27" }, "go": { "b": 43, "c": 15, "label": "João 15:26-27; 16:4-15" } },
+        "C": { "ot": { "b": 1, "c": 11, "label": "Gênesis 11:1-9" }, "ps": { "b": 19, "c": 104, "label": "Salmo 104:24-34" }, "ep": { "b": 45, "c": 8, "label": "Romanos 8:14-17" }, "go": { "b": 43, "c": 14, "label": "João 14:8-17, 25-27" } }
+      },
+      "prayer": "Deus Todo-Poderoso, que no dia de Pentecostes derramaste o Espírito Santo sobre a Tua Igreja e abriste a porta da fé a todas as nações, enche-nos do Teu Espírito para proclamarmos com ousadia e santidade as grandezas de Cristo. Amém."
+    },
+    {
+      "key": "reformation",
+      "season": "pentecostes",
+      "title": "Domingo da Reforma Protestante — Sola Scriptura & Sola Gratia",
+      "readings": {
+        "A": { "ot": { "b": 24, "c": 31, "label": "Jeremias 31:31-34" }, "ps": { "b": 19, "c": 46, "label": "Salmo 46" }, "ep": { "b": 45, "c": 3, "label": "Romanos 3:19-28" }, "go": { "b": 43, "c": 8, "label": "João 8:31-36" } },
+        "B": { "ot": { "b": 24, "c": 31, "label": "Jeremias 31:31-34" }, "ps": { "b": 19, "c": 46, "label": "Salmo 46" }, "ep": { "b": 49, "c": 2, "label": "Efésios 2:1-10" }, "go": { "b": 43, "c": 8, "label": "João 8:31-36" } },
+        "C": { "ot": { "b": 24, "c": 31, "label": "Jeremias 31:31-34" }, "ps": { "b": 19, "c": 46, "label": "Salmo 46" }, "ep": { "b": 48, "c": 2, "label": "Gálatas 2:15-21" }, "go": { "b": 43, "c": 8, "label": "João 8:31-36" } }
+      },
+      "prayer": "Castelo Forte e Refúgio nosso, agradecemos-Te pela redescoberta do Evangelho da graça e pela suficiência das Sagradas Escrituras. Conserva a Tua Igreja sempre reformando-se segundo a Tua Palavra, somente pela graça, somente pela fé, somente em Cristo, para a Tua glória. Amém."
+    },
+    {
+      "key": "christ-the-king",
+      "season": "pentecostes",
+      "title": "Domingo de Cristo Rei — Encerramento do Ano Litúrgico",
+      "readings": {
+        "A": { "ot": { "b": 26, "c": 34, "label": "Ezequiel 34:11-16" }, "ps": { "b": 19, "c": 95, "label": "Salmo 95:1-7" }, "ep": { "b": 49, "c": 1, "label": "Efésios 1:15-23" }, "go": { "b": 40, "c": 25, "label": "Mateus 25:31-46" } },
+        "B": { "ot": { "b": 27, "c": 7, "label": "Daniel 7:9-14" }, "ps": { "b": 19, "c": 93, "label": "Salmo 93" }, "ep": { "b": 66, "c": 1, "label": "Apocalipse 1:4-8" }, "go": { "b": 43, "c": 18, "label": "João 18:33-37" } },
+        "C": { "ot": { "b": 24, "c": 23, "label": "Jeremias 23:1-6" }, "ps": { "b": 19, "c": 46, "label": "Salmo 46" }, "ep": { "b": 51, "c": 1, "label": "Colossenses 1:11-20" }, "go": { "b": 42, "c": 23, "label": "Lucas 23:33-43" } }
+      },
+      "prayer": "Deus eterno e soberano, cuja vontade é restaurar todas as coisas em Teu Filho amado, Rei dos reis e Senhor dos senhores, concede que os povos da terra se submetam ao Seu cetro de justiça e graça, e que nós Lhe sirvamos com fidelidade até o fim. Amém."
+    }
+  ]
+}

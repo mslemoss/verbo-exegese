@@ -181,6 +181,140 @@
             }
           ],
           "source": "Zacarias Severa — Salvação"
+        },
+        {
+          "q": "O que é Arrependimento genuíno segundo as Escrituras?",
+          "a": "É uma mudança radical de mente (gr. metanoia), coração e conduta diante do pecado — não apenas remorso pelas consequências, mas tristeza segundo Deus que leva a abandonar o pecado e voltar-se para Cristo (Mt 3:1-2; At 2:38; 2Co 7:10).",
+          "refs": [
+            {
+              "b": 40,
+              "c": 3,
+              "v": 2,
+              "label": "Mt 3:2"
+            },
+            {
+              "b": 47,
+              "c": 7,
+              "v": 10,
+              "label": "2Co 7:10"
+            }
+          ],
+          "source": "Pr. Célio & Zacarias Severa"
+        },
+        {
+          "q": "O que aconteceu no batismo de Jesus e por que Ele se batizou?",
+          "a": "Em Mateus 3:13-17, Jesus foi batizado por João no rio Jordão não por ter pecado, mas para 'cumprir toda a justiça', identificando-Se com os pecadores que veio salvar. Houve clara manifestação da Trindade: o Filho nas águas, o Espírito descendo como pomba e a voz do Pai dos céus.",
+          "refs": [
+            {
+              "b": 40,
+              "c": 3,
+              "v": 13,
+              "label": "Mt 3:13-17"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "Quais são os modos (tipos) de batismo praticados no cristianismo e qual o bíblico?",
+          "a": "Existem três formas: Imersão (mergulho completo), Efusão (derramar água) e Aspersão (borrifar gotas). Os batistas praticam exclusivamente a IMERSÃO, pois traduz literalmente o verbo grego baptizo e simboliza com clareza o sepultamento e a ressurreição com Cristo (Rm 6:4).",
+          "refs": [
+            {
+              "b": 45,
+              "c": 6,
+              "v": 4,
+              "label": "Rm 6:4"
+            },
+            {
+              "b": 44,
+              "c": 8,
+              "v": 38,
+              "label": "At 8:38-39"
+            }
+          ],
+          "source": "Eclesiologia STBG"
+        },
+        {
+          "q": "Como orientar uma pessoa vinda de outra denominação que não foi batizada por imersão?",
+          "a": "Com amor, paciência e clareza bíblica, apresentar os textos do Novo Testamento que ensinam o batismo de crentes por imersão após profissão pessoal de fé, convidando-a a obedecer à ordenança de Cristo conforme as Escrituras.",
+          "refs": [
+            {
+              "b": 44,
+              "c": 8,
+              "v": 36,
+              "label": "At 8:36-38"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "O batismo tem poder regenerador ou salvífico?",
+          "a": "Não. A salvação é somente pela graça mediante a fé em Cristo (Ef 2:8-9; Lc 23:43 — o ladrão na cruz). O batismo é ato simbólico de obediência e testemunho público de uma regeneração já operada pelo Espírito Santo.",
+          "refs": [
+            {
+              "b": 49,
+              "c": 2,
+              "v": 8,
+              "label": "Ef 2:8-9"
+            },
+            {
+              "b": 42,
+              "c": 23,
+              "v": 43,
+              "label": "Lc 23:43"
+            }
+          ],
+          "source": "Pr. Célio & CFBL 1689 Cap. 29"
+        },
+        {
+          "q": "O Espírito Santo atua na vida de um não crente? Como?",
+          "a": "Sim. Embora não habite no descrente, o Espírito atua externamente convencendo o mundo do pecado, da justiça e do juízo (Jo 16:8), preparando o coração e tornando eficaz a pregação do evangelho na regeneração dos eleitos.",
+          "refs": [
+            {
+              "b": 43,
+              "c": 16,
+              "v": 8,
+              "label": "Jo 16:8"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "Quando exatamente o crente recebe o Espírito Santo?",
+          "a": "No exato instante da sua conversão e regeneração (At 2:38; Rm 8:9; Ef 1:13). Não existe crente verdadeiro sem a habitação do Espírito Santo.",
+          "refs": [
+            {
+              "b": 45,
+              "c": 8,
+              "v": 9,
+              "label": "Rm 8:9"
+            },
+            {
+              "b": 49,
+              "c": 1,
+              "v": 13,
+              "label": "Ef 1:13"
+            }
+          ],
+          "source": "Pr. Célio & Zacarias Severa"
+        },
+        {
+          "q": "Qual o papel do testemunho pessoal e das obras após a conversão?",
+          "a": "As boas obras não salvam, mas são a evidência necessária e inevitável de uma conversão autêntica (Tg 2:14-17; Ef 2:10). Todo crente regenerado é chamado a ser sal e luz e a proclamar o evangelho (Mt 5:13-16; At 1:8).",
+          "refs": [
+            {
+              "b": 59,
+              "c": 2,
+              "v": 17,
+              "label": "Tg 2:17"
+            },
+            {
+              "b": 40,
+              "c": 5,
+              "v": 13,
+              "label": "Mt 5:13-16"
+            }
+          ],
+          "source": "Pr. Célio"
         }
       ]
     },
@@ -376,6 +510,305 @@
             }
           ],
           "source": "Zacarias Severa — Escatologia"
+        },
+        {
+          "q": "O que diferencia Teologia de Religião, Apologética, Filosofia da Religião e Ética Cristã?",
+          "a": "Segundo Zacarias Severa: Teologia é o estudo ordenado sobre Deus e Sua revelação; Religião é a prática da fé; Apologética é a defesa racional da fé; Filosofia da Religião analisa o fenômeno religioso em geral; Ética Cristã foca na conduta moral à luz da fé.",
+          "refs": [
+            {
+              "b": 60,
+              "c": 3,
+              "v": 15,
+              "label": "1Pe 3:15"
+            }
+          ],
+          "source": "Zacarias Severa — Prolegômenos"
+        },
+        {
+          "q": "Quais foram as 3 fases da formação da Bíblia?",
+          "a": "1) Transmissão oral fiel; 2) Registro escrito ordenado por Deus (de Moisés aos apóstolos, em hebraico, aramaico e grego por ~40 autores em ~1.600 anos); 3) Canonização — reconhecimento histórico pela igreja dos 66 livros inspirados.",
+          "refs": [
+            {
+              "b": 55,
+              "c": 3,
+              "v": 16,
+              "label": "2Tm 3:16"
+            }
+          ],
+          "source": "Zacarias Severa — Bibliologia"
+        },
+        {
+          "q": "O que é Iluminação e qual a diferença entre Revelação, Inspiração e Iluminação?",
+          "a": "Revelação é Deus dando-Se a conhecer (desvendando a verdade); Inspiração é a supervisão do Espírito sobre os autores bíblicos no registro infalível; Iluminação é a obra contínua do Espírito abrindo a mente do leitor para compreender e aplicar a Palavra já escrita (1Co 2:12-14).",
+          "refs": [
+            {
+              "b": 46,
+              "c": 2,
+              "v": 12,
+              "label": "1Co 2:12-14"
+            }
+          ],
+          "source": "Pr. Célio & Zacarias Severa"
+        },
+        {
+          "q": "Quais os argumentos racionais clássicos para a existência de Deus?",
+          "a": "Cosmológico (todo efeito tem uma causa primeira), Teleológico (ordem e propósito apontam para um Designer), Moral (consciência universal pressupõe um Legislador), Ontológico (concepção do Ser perfeitíssimo), Histórico e Experiência Religiosa. Não substituem a fé, mas mostram que crer é racional.",
+          "refs": [
+            {
+              "b": 45,
+              "c": 1,
+              "v": 20,
+              "label": "Rm 1:20"
+            },
+            {
+              "b": 19,
+              "c": 19,
+              "v": 1,
+              "label": "Sl 19:1"
+            }
+          ],
+          "source": "Zacarias Severa — Teontologia"
+        },
+        {
+          "q": "Explique as falsas visões sobre Deus (Ateísmo, Agnosticismo, Panteísmo, Deísmo, Politeísmo).",
+          "a": "Ateísmo nega Deus; Agnosticismo diz não ser possível saber; Panteísmo identifica Deus com o universo; Deísmo crê num criador distante que não intervém; Politeísmo crê em vários deuses; Henoteísmo admite vários mas adora um. O Cristianismo é estritamente Monoteísta Trinitário.",
+          "refs": [
+            {
+              "b": 23,
+              "c": 45,
+              "v": 5,
+              "label": "Is 45:5"
+            }
+          ],
+          "source": "Zacarias Severa — Teontologia"
+        },
+        {
+          "q": "O que são os Decretos Eternos de Deus e como se relacionam com a responsabilidade humana?",
+          "a": "São os planos eternos, sábios, imutáveis e soberanos pelos quais Deus ordena tudo o que acontece (Ef 1:11; Is 46:10). A soberania divina não anula a responsabilidade moral humana; ambos são ensinados lado a lado nas Escrituras (At 2:23).",
+          "refs": [
+            {
+              "b": 49,
+              "c": 1,
+              "v": 11,
+              "label": "Ef 1:11"
+            },
+            {
+              "b": 44,
+              "c": 2,
+              "v": 23,
+              "label": "At 2:23"
+            }
+          ],
+          "source": "Zacarias Severa — Obras de Deus"
+        },
+        {
+          "q": "Quais são os 3 aspectos da Providência Divina?",
+          "a": "1) Preservação: Deus sustenta continuamente tudo o que criou (Hb 1:3; Cl 1:17); 2) Concurso: Deus coopera com as ações das criaturas sem violar sua responsabilidade; 3) Governo: Deus conduz toda a história para cumprir Seus propósitos (Pv 16:9).",
+          "refs": [
+            {
+              "b": 58,
+              "c": 1,
+              "v": 3,
+              "label": "Hb 1:3"
+            },
+            {
+              "b": 20,
+              "c": 16,
+              "v": 9,
+              "label": "Pv 16:9"
+            }
+          ],
+          "source": "Zacarias Severa — Providência"
+        },
+        {
+          "q": "Qual a constituição do ser humano (Monismo, Dicotomia e Tricotomia)?",
+          "a": "Monismo vê o homem como uma só substância (rejeitado). Tricotomia divide em corpo, alma e espírito. Dicotomia (posição preferida por Zacarias Severa e pela teologia reformada) vê o homem como unidade composta de parte material (corpo) e imaterial (alma/espírito, usados como sinônimos na Bíblia).",
+          "refs": [
+            {
+              "b": 1,
+              "c": 2,
+              "v": 7,
+              "label": "Gn 2:7"
+            },
+            {
+              "b": 46,
+              "c": 5,
+              "v": 5,
+              "label": "1Co 5:5"
+            }
+          ],
+          "source": "Zacarias Severa & Pr. Célio"
+        },
+        {
+          "q": "O que significa a Imagem de Deus (Imago Dei) no homem e o que aconteceu após a Queda?",
+          "a": "Significa refletir de forma derivada a racionalidade, moralidade, relacionalidade e domínio do Criador (Gn 1:26-27). Após a queda, a imagem não foi destruída, mas gravemente corrompida pelo pecado — sendo restaurada em Cristo pelo Espírito (Cl 3:10).",
+          "refs": [
+            {
+              "b": 1,
+              "c": 1,
+              "v": 26,
+              "label": "Gn 1:26-27"
+            },
+            {
+              "b": 51,
+              "c": 3,
+              "v": 10,
+              "label": "Cl 3:10"
+            }
+          ],
+          "source": "Zacarias Severa — Antropologia"
+        },
+        {
+          "q": "O que é o Pecado Original e como ele foi transmitido à humanidade?",
+          "a": "É a culpa e a corrupção moral herdadas de Adão (Rm 5:12; Sl 51:5; Ef 2:3). Explica-se principalmente pela representação federal (Adão como cabeça pactual da humanidade) ou realismo. Não somos pecadores porque pecamos — pecamos porque nascemos pecadores.",
+          "refs": [
+            {
+              "b": 45,
+              "c": 5,
+              "v": 12,
+              "label": "Rm 5:12"
+            },
+            {
+              "b": 19,
+              "c": 51,
+              "v": 5,
+              "label": "Sl 51:5"
+            }
+          ],
+          "source": "Zacarias Severa — Hamartiologia"
+        },
+        {
+          "q": "Quais foram as principais heresias cristológicas combatidas pela Igreja Antiga?",
+          "a": "Docetismo (negava a humanidade real de Cristo), Arianismo (negava a divindade plena, dizendo que o Filho foi criado), Nestorianismo (dividia Cristo em duas pessoas) e Monofisismo/Eutiquianismo (fundia as duas naturezas numa só).",
+          "refs": [
+            {
+              "b": 62,
+              "c": 4,
+              "v": 2,
+              "label": "1Jo 4:2-3"
+            },
+            {
+              "b": 51,
+              "c": 2,
+              "v": 9,
+              "label": "Cl 2:9"
+            }
+          ],
+          "source": "Zacarias Severa — Cristologia"
+        },
+        {
+          "q": "Explique os Estados de Cristo (Humilhação e Exaltação).",
+          "a": "Humilhação: encarnação, vida de servo sob a lei, sofrimento, morte de cruz e sepultura (Fp 2:6-8). Exaltação: ressurreição ao terceiro dia, ascensão aos céus, sessão à destra do Pai e segunda vinda gloriosa (Fp 2:9-11).",
+          "refs": [
+            {
+              "b": 50,
+              "c": 2,
+              "v": 6,
+              "label": "Fp 2:6-11"
+            }
+          ],
+          "source": "Zacarias Severa & Pr. Célio"
+        },
+        {
+          "q": "O que são os Anjos, qual sua natureza e seu ministério?",
+          "a": "Anjos (heb. mal'ak, gr. angelos = mensageiro) são seres espirituais criados por Deus, racionais, poderosos, imortais mas finitos (Cl 1:16). Os anjos bons adoram a Deus, transmitem mensagens, protegem os crentes (Hb 1:14) e executam juízos divinos. Não devem ser adorados.",
+          "refs": [
+            {
+              "b": 58,
+              "c": 1,
+              "v": 14,
+              "label": "Hb 1:14"
+            },
+            {
+              "b": 19,
+              "c": 103,
+              "v": 20,
+              "label": "Sl 103:20"
+            }
+          ],
+          "source": "Zacarias Severa & Pr. Célio"
+        },
+        {
+          "q": "Quem é Satanás, qual a origem dos demônios e quais suas limitações?",
+          "a": "Satanás é um anjo criado que se rebelou por soberba (Ez 28; 1Tm 3:6) e arrastou outros anjos consigo (demônios, Ap 12:7-9). Como criatura, NÃO é onipotente, onipresente nem onisciente — está limitado por Deus (Jó 1:12), já foi derrotado na cruz (Cl 2:15) e seu destino é o lago de fogo (Ap 20:10).",
+          "refs": [
+            {
+              "b": 51,
+              "c": 2,
+              "v": 15,
+              "label": "Cl 2:15"
+            },
+            {
+              "b": 66,
+              "c": 20,
+              "v": 10,
+              "label": "Ap 20:10"
+            }
+          ],
+          "source": "Zacarias Severa & Pr. Célio"
+        },
+        {
+          "q": "Explique os Dons do Espírito Santo e sua finalidade na Igreja.",
+          "a": "São capacitações graciosas soberanamente distribuídas pelo Espírito a cada crente (1Co 12:7-11) não para autopromoção, mas para a edificação do Corpo de Cristo e glória de Deus. Zacarias Severa agrupa-os em dons de ensino/liderança, dons de serviço e dons de sinais (vistos como temporários/apostólicos).",
+          "refs": [
+            {
+              "b": 46,
+              "c": 12,
+              "v": 7,
+              "label": "1Co 12:7-11"
+            },
+            {
+              "b": 49,
+              "c": 4,
+              "v": 11,
+              "label": "Ef 4:11-12"
+            }
+          ],
+          "source": "Zacarias Severa — Pneumatologia"
+        },
+        {
+          "q": "Qual a diferença entre a visão Calvinista e a Arminiana sobre a Predestinação?",
+          "a": "O Calvinismo (Reformado) ensina a eleição incondicional baseada exclusivamente no propósito soberano da graça de Deus (Ef 1:4-5; Rm 9:15-16), diante da depravação total humana. O Arminianismo ensina uma eleição condicional baseada na presciência divina de quem escolheria crer por livre-arbítrio assistido pela graça preveniente.",
+          "refs": [
+            {
+              "b": 49,
+              "c": 1,
+              "v": 4,
+              "label": "Ef 1:4-5"
+            },
+            {
+              "b": 45,
+              "c": 9,
+              "v": 15,
+              "label": "Rm 9:15-16"
+            }
+          ],
+          "source": "Pr. Célio & Zacarias Severa"
+        },
+        {
+          "q": "Como será a Segunda Vinda de Cristo, a Ressurreição e o Juízo Final?",
+          "a": "A volta de Cristo será pessoal, visível, corporal, gloriosa e inesperada (At 1:11; Mt 24:36; Ap 1:7). Todos ressuscitarão — os justos em corpos glorificados para a vida eterna na Nova Jerusalém (1Co 15:42-53; Ap 21–22) e os ímpios para o justo juízo e condenação eterna consciente (Jo 5:28-29; Mt 25:46).",
+          "refs": [
+            {
+              "b": 44,
+              "c": 1,
+              "v": 11,
+              "label": "At 1:11"
+            },
+            {
+              "b": 43,
+              "c": 5,
+              "v": 28,
+              "label": "Jo 5:28-29"
+            },
+            {
+              "b": 46,
+              "c": 15,
+              "v": 42,
+              "label": "1Co 15:42-53"
+            }
+          ],
+          "source": "Zacarias Severa — Escatologia"
         }
       ]
     },
@@ -541,6 +974,230 @@
             }
           ],
           "source": "Eclesiologia STBG & Pr. Célio"
+        },
+        {
+          "q": "Quais são os 4 atributos clássicos da Igreja e as 3 marcas da Igreja verdadeira?",
+          "a": "Atributos: Una, Santa, Católica (universal) e Apostólica. Marcas da verdadeira Igreja: 1) Pregação fiel da Palavra de Deus; 2) Correta administração das ordenanças (Batismo e Ceia); 3) Prática bíblica da disciplina eclesiástica.",
+          "refs": [
+            {
+              "b": 49,
+              "c": 4,
+              "v": 4,
+              "label": "Ef 4:4-6"
+            },
+            {
+              "b": 44,
+              "c": 2,
+              "v": 42,
+              "label": "At 2:42"
+            }
+          ],
+          "source": "Zacarias Severa — Eclesiologia"
+        },
+        {
+          "q": "Quais foram as duas igrejas mais importantes dos tempos apostólicos?",
+          "a": "Jerusalém (a igreja mãe, onde 3.000 se converteram no Pentecostes — At 2) e Antioquia da Síria (fruto da dispersão após Estêvão, onde os discípulos foram pela primeira vez chamados cristãos e base missionária aos gentios — At 11:19-26).",
+          "refs": [
+            {
+              "b": 44,
+              "c": 11,
+              "v": 19,
+              "label": "At 11:19-26"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "Como nasce (se organiza) uma nova Igreja Batista?",
+          "a": "Uma igreja já organizada abre uma congregação/missão; quando esta atinge maturidade espiritual, número de membros e autossustento, a igreja mãe convoca um Concílio de Organização formado por pastores e mensageiros de igrejas coirmãs para examiná-la e organizá-la como igreja autônoma.",
+          "refs": [
+            {
+              "b": 44,
+              "c": 14,
+              "v": 23,
+              "label": "At 14:23"
+            }
+          ],
+          "source": "Eclesiologia STBG"
+        },
+        {
+          "q": "O que é autonomia de uma Igreja Batista e qual o seu limite?",
+          "a": "É a liberdade da igreja local para decidir seus assuntos internos, escolher seus líderes e gerir seu ministério sem subordinação hierárquica a bispos ou convenções. Sua soberania, porém, vai somente até Cristo e Sua Palavra (a igreja é autônoma, mas não independente de Cristo).",
+          "refs": [
+            {
+              "b": 51,
+              "c": 1,
+              "v": 18,
+              "label": "Cl 1:18"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Qual a diferença entre Estatuto e Regimento Interno de uma igreja?",
+          "a": "O Estatuto é o instrumento legal/jurídico registrado em cartório que corporifica os princípios fundamentais, finalidade e forma de governo da igreja. O Regimento Interno reúne normas práticas secundárias para regulamentar o dia a dia em harmonia com o Estatuto.",
+          "refs": [
+            {
+              "b": 46,
+              "c": 14,
+              "v": 40,
+              "label": "1Co 14:40"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "Quais os tipos de Assembleias em uma Igreja Batista?",
+          "a": "Assembleias Regulares/Ordinárias (previstas em calendário anual para relatórios, orçamento e eleição de diretoria) e Extraordinárias (convocadas especificamente para assuntos urgentes ou especiais definidos em edital).",
+          "refs": [
+            {
+              "b": 44,
+              "c": 15,
+              "v": 22,
+              "label": "At 15:22"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "O que é o Dízimo e qual sua base bíblica do AT ao NT?",
+          "a": "É a consagração de 10% da renda como reconhecimento da soberania e mordomia de Deus. Precede a Lei (Gn 14:18-20; 28:20-22), foi regulamentado na Lei (Lv 27:32), defendido pelos profetas (Ml 3:8-11), reconhecido por Jesus (Mt 23:23) e acompanhado no NT pelo princípio da generosidade alegre e proporcional (2Co 9:7).",
+          "refs": [
+            {
+              "b": 1,
+              "c": 14,
+              "v": 20,
+              "label": "Gn 14:20"
+            },
+            {
+              "b": 39,
+              "c": 3,
+              "v": 10,
+              "label": "Ml 3:10"
+            },
+            {
+              "b": 47,
+              "c": 9,
+              "v": 7,
+              "label": "2Co 9:7"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "O que é o Plano Cooperativo na Denominação Batista?",
+          "a": "É a contribuição voluntária e regular (geralmente um percentual dos dízimos e ofertas) que a igreja local envia à Convenção Estadual e à CBB para sustentar juntas missionárias (JMN e JMM), seminários e ministérios denominacionais em conjunto.",
+          "refs": [
+            {
+              "b": 50,
+              "c": 1,
+              "v": 5,
+              "label": "Fp 1:5"
+            }
+          ],
+          "source": "Eclesiologia STBG"
+        },
+        {
+          "q": "Por que os cristãos cultuam aos domingos (Dia do Senhor)?",
+          "a": "Porque Jesus ressuscitou no primeiro dia da semana (Mt 28:1), apareceu aos discípulos nesse dia (Jo 20:19), o Espírito desceu no Pentecostes (domingo) e a igreja apostólica se reunia no primeiro dia da semana para partir o pão, ouvir a Palavra e recolher ofertas (At 20:7; 1Co 16:2; Ap 1:10).",
+          "refs": [
+            {
+              "b": 44,
+              "c": 20,
+              "v": 7,
+              "label": "At 20:7"
+            },
+            {
+              "b": 66,
+              "c": 1,
+              "v": 10,
+              "label": "Ap 1:10"
+            }
+          ],
+          "source": "Pr. Célio & Eclesiologia STBG"
+        },
+        {
+          "q": "O que é Ecumenismo e qual a postura histórica dos Batistas?",
+          "a": "Ecumenismo é o movimento que busca a unificação organizacional entre todas as denominações e religiões relativizando diferenças doutrinárias. Os batistas rejeitam o ecumenismo doutrinário por comprometer a verdade do evangelho, mantendo cooperação fraternal apenas com igrejas fiéis às Escrituras (em ações evangelísticas ou sociais).",
+          "refs": [
+            {
+              "b": 65,
+              "c": 1,
+              "v": 3,
+              "label": "Jd 1:3"
+            },
+            {
+              "b": 47,
+              "c": 6,
+              "v": 14,
+              "label": "2Co 6:14"
+            }
+          ],
+          "source": "Eclesiologia STBG & Pr. Célio"
+        },
+        {
+          "q": "Quais são as 3 teorias sobre a origem histórica dos Batistas e quando surgiu a 1ª Igreja Batista no Brasil?",
+          "a": "Teorias: 1) Sucessão contínua JJJ (Jerusalém–João–Jordão); 2) Descendência dos Anabatistas do séc. XVI; 3) Origem nos Separatistas Ingleses puritanos do séc. XVII (1609 — visão historiográfica mais aceita). A primeira Igreja Batista organizada em solo brasileiro para brasileiros foi em 15 de outubro de 1882, em Salvador (BA).",
+          "refs": [
+            {
+              "b": 44,
+              "c": 1,
+              "v": 8,
+              "label": "At 1:8"
+            }
+          ],
+          "source": "Eclesiologia STBG"
+        },
+        {
+          "q": "Qual a diferença entre Igreja Local e Igreja Universal (Invisível)?",
+          "a": "Igreja Local é a congregação visível, organizada em um lugar específico com membros batizados, oficiais, culto e disciplina (ex: igreja em Corinto, Éfeso). Igreja Universal/Invisível é o conjunto completo de todos os eleitos e regenerados de todos os tempos e lugares unidos a Cristo.",
+          "refs": [
+            {
+              "b": 46,
+              "c": 1,
+              "v": 2,
+              "label": "1Co 1:2"
+            },
+            {
+              "b": 58,
+              "c": 12,
+              "v": 23,
+              "label": "Hb 12:23"
+            }
+          ],
+          "source": "Eclesiologia STBG & CFBL 1689 Cap. 26"
+        },
+        {
+          "q": "O que é Culto, o que é Liturgia e o que é Oração?",
+          "a": "Culto é a adoração reverente e submissa do povo redimido ao Deus trino segundo Sua Palavra; Liturgia é a forma ordenada e bíblica pela qual o culto é conduzido; Oração é a comunhão pessoal e dependente da alma com Deus em nome de Cristo.",
+          "refs": [
+            {
+              "b": 43,
+              "c": 4,
+              "v": 24,
+              "label": "Jo 4:24"
+            },
+            {
+              "b": 46,
+              "c": 14,
+              "v": 40,
+              "label": "1Co 14:40"
+            }
+          ],
+          "source": "Perguntas Concílio — Pr. Célio"
+        },
+        {
+          "q": "Quais são os documentos oficiais da Convenção Batista Brasileira (CBB)?",
+          "a": "Declaração Doutrinária da CBB, Princípios Batistas, Pacto das Igrejas Batistas, Filosofia da Denominação e Manuais de Concílios e Culto.",
+          "refs": [
+            {
+              "b": 55,
+              "c": 1,
+              "v": 13,
+              "label": "2Tm 1:13"
+            }
+          ],
+          "source": "Eclesiologia STBG"
         }
       ]
     }
