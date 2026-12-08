@@ -54,10 +54,7 @@ function addCustomKeyword() {
   const inp = document.getElementById("custom-kw-input");
   const val = inp.value.trim();
   if (!val) return;
-  if (!state.customKeywords.includes(val.toLowerCase())) {
-    state.customKeywords.push(val.toLowerCase());
-    persistCustomKw();
-  }
+  if (!state.customKeywords.includes(val.toLowerCase())) kwSet(val.toLowerCase(), true);
   inp.value = "";
   renderCustomKwChips();
   renderScripture();
@@ -65,8 +62,7 @@ function addCustomKeyword() {
 }
 
 function removeCustomKeyword(kw) {
-  state.customKeywords = state.customKeywords.filter(k => k !== kw);
-  persistCustomKw();
+  kwSet(kw, false);
   renderCustomKwChips();
   renderScripture();
   renderInductivePanel();
@@ -79,7 +75,7 @@ function renderCustomKwChips() {
   wrap.innerHTML = state.customKeywords.map(kw => `
     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs kw-custom">
       ${esc(kw)}
-      <button onclick="removeCustomKeyword(${jsArg(kw)})" class="hover:text-rose-700 font-bold">&times;</button>
+      <button data-click="${act([["removeCustomKeyword", String(kw)]])}" class="hover:text-rose-700 font-bold">&times;</button>
     </span>
   `).join("");
 }

@@ -32,6 +32,7 @@ const HEADERS = {
 const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
 const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
 const MAX_SERMON = 400000;         // teto de uma pregação
+const BACKEND_VERSION = 3;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
 const BACKUP_KEEP = 8;             // quantas cópias da planilha guardar (as mais antigas vão para a lixeira)
 const BACKUP_FOLDER_NAME = "Verbo & Exegese — Backups da planilha";
 const BACKUP_PREFIX = "Backup Verbo & Exegese — ";
@@ -285,7 +286,7 @@ function stripHtmlTags_(html) {
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || "ping";
-    if (action === "ping") return jsonOut({ ok: true, app: "Verbo & Exegese backend v21-seguro" });
+    if (action === "ping") return jsonOut({ ok: true, app: "Verbo & Exegese backend", version: BACKEND_VERSION, serverTime: Date.now() });
     if (action === "public_sermons") {
       const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
       return jsonOut({ ok: true, sermons: listSermons_(ss, "") });
@@ -319,7 +320,7 @@ function handleAction_(body) {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
     // ---- Sem login ----
-    if (action === "ping") return jsonOut({ ok: true });
+    if (action === "ping") return jsonOut({ ok: true, version: BACKEND_VERSION, serverTime: Date.now() });
     if (action === "register") return withLock_(function () { return register_(body, ss); });
     if (action === "login") return withLock_(function () { return login_(body, ss); });
     if (action === "fetch_ligonier") return fetchLigonier_(body);
@@ -329,6 +330,7 @@ function handleAction_(body) {
 
     if (action === "list_drive_folder") return listDriveFolder_(body, user);
     if (action === "read_drive_doc") return readDriveDoc_(body, user);
+    if (action === "list_my_sermons") return jsonOut({ ok: true, sermons: listSermons_(ss, user.email), serverTime: Date.now() });
     if (action === "save_doc") return saveDoc_(body, user);
     if (action === "save_drive_folder") return withLock_(function () { return saveDriveFolder_(body, user, ss); });
     if (action === "save_user_data") return withLock_(function () { return saveUserData_(body, user, ss); });
@@ -409,6 +411,7 @@ function login_(body, ss) {
     ok: true,
     user: { email: email, name: u.name, driveFolderUrl: u.driveFolderUrl },
     token: t.token, expiresAt: t.expiresAt,
+    serverTime: Date.now(),
     userData: loadUserData_(ss, email),
     sermons: listSermons_(ss, email)
   });
@@ -537,7 +540,8 @@ function mergeUserData_(server, client) {
     studyNotes: mergeMaps_(sv.studyNotes, cl.studyNotes),
     verseMarks: mergeMaps_(sv.verseMarks, cl.verseMarks),
     illustrations: ill.list,
-    illusDeleted: ill.del
+    illusDeleted: ill.del,
+    kwMap: mergeMaps_(sv.kwMap, cl.kwMap)       // palavra -> { _ts, del }: apagar também é uma edição com data
   };
 }
 
@@ -546,21 +550,23 @@ function mergeUserData_(server, client) {
 function saveUserData_(body, user, ss) {
   const merged = mergeUserData_(loadUserData_(ss, user.email), {
     studyNotes: body.studyNotes, verseMarks: body.verseMarks,
-    illustrations: body.illustrations, illusDeleted: body.illusDeleted
+    illustrations: body.illustrations, illusDeleted: body.illusDeleted, kwMap: body.kwMap
   });
   const parts = {
     notes: JSON.stringify(merged.studyNotes),
     marks: JSON.stringify(merged.verseMarks),
     illus: JSON.stringify(merged.illustrations),
-    illusdel: JSON.stringify(merged.illusDeleted)
+    illusdel: JSON.stringify(merged.illusDeleted),
+    kw: JSON.stringify(merged.kwMap)
   };
-  if (parts.notes.length + parts.marks.length + parts.illus.length > MAX_USER_DATA) {
+  if (parts.notes.length + parts.marks.length + parts.illus.length + parts.kw.length > MAX_USER_DATA) {
     throw userError_("Seus dados passaram do limite de " + Math.round(MAX_USER_DATA / 1000000) + " milhões de caracteres. Exporte um backup e limpe estudos antigos antes de sincronizar.");
   }
   blobSet_(ss, user.email, "notes", parts.notes);
   blobSet_(ss, user.email, "marks", parts.marks);
   blobSet_(ss, user.email, "illus", parts.illus);
   blobSet_(ss, user.email, "illusdel", parts.illusdel);
+  blobSet_(ss, user.email, "kw", parts.kw);
 
   // A linha da aba UserData guarda só a data da última sincronização (os dados ficam na aba Blobs).
   const sh = getSheet_(ss, "UserData");
@@ -571,7 +577,7 @@ function saveUserData_(body, user, ss) {
   }
   const vals = [user.email, "", "", "", new Date().toISOString()];
   if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
-  return jsonOut({ ok: true, userData: merged });
+  return jsonOut({ ok: true, userData: merged, serverTime: Date.now() });
 }
 
 function loadUserData_(ss, email) {
@@ -587,7 +593,21 @@ function loadUserData_(ss, email) {
     const raw = (k in blobs) ? blobs[k] : (legacy && col >= 0 ? legacy[col] : "");   // contas antigas: dados na própria linha
     try { return JSON.parse(raw || fallback); } catch (e) { return JSON.parse(fallback); }
   }
-  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}") };
+  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}"), kwMap: pick("kw", -1, "{}") };
+}
+
+function isoOf_(v) { return v instanceof Date ? v.toISOString() : String(v || ""); }
+
+function sermonFromRow_(row, mine, blobs) {
+  const owner = String(row[1]).trim().toLowerCase();
+  let content = String(row[10] || "");
+  if (content.length >= CHUNK && blobs) content += blobs[owner + "|sermon:" + String(row[0])] || "";   // pregação longa: o resto está na aba Blobs
+  return {
+    id: String(row[0]), userEmail: mine ? owner : "", authorName: String(row[2] || ""),
+    title: String(row[3] || ""), ref: String(row[4] || ""), type: String(row[5] || ""),
+    date: String(row[6] || ""), church: String(row[7] || ""), driveUrl: String(row[8] || ""),
+    visibility: String(row[9] || "private"), content: content, updatedAt: isoOf_(row[11])
+  };
 }
 
 /** Pregações do próprio usuário (com e-mail) + públicas de todos (SEM e-mail do autor). */
@@ -600,17 +620,8 @@ function listSermons_(ss, viewerEmail) {
     const vis = String(rows[i][9] || "private");
     const mine = !!viewerEmail && owner === viewerEmail;
     if (!(mine || vis === "public")) continue;
-    let content = String(rows[i][10] || "");
-    if (content.length >= CHUNK) {                       // pregação longa: o resto está na aba Blobs
-      if (!blobs) blobs = blobIndex_(ss, null, "sermon:");
-      content += blobs[owner + "|sermon:" + String(rows[i][0])] || "";
-    }
-    out.push({
-      id: String(rows[i][0]), userEmail: mine ? owner : "", authorName: String(rows[i][2] || ""),
-      title: String(rows[i][3] || ""), ref: String(rows[i][4] || ""), type: String(rows[i][5] || ""),
-      date: String(rows[i][6] || ""), church: String(rows[i][7] || ""), driveUrl: String(rows[i][8] || ""),
-      visibility: vis, content: content
-    });
+    if (String(rows[i][10] || "").length >= CHUNK && !blobs) blobs = blobIndex_(ss, null, "sermon:");
+    out.push(sermonFromRow_(rows[i], mine, blobs));
   }
   return out;
 }
@@ -631,14 +642,25 @@ function saveSermon_(body, user, ss) {
   const rows = sh.getDataRange().getValues();
   let found = -1;
   let prevLong = false;
+  let currentRow = null;
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === id) {
       if (String(rows[i][1]).trim().toLowerCase() !== user.email) throw userError_("Esta pregação pertence a outro usuário.");
       found = i + 1;
+      currentRow = rows[i];
       prevLong = String(rows[i][10] || "").length >= CHUNK;
       break;
     }
   }
+
+  // Conflito: o aparelho editou a partir de uma versão (baseUpdatedAt) que já não é a da planilha, ou seja,
+  // outro aparelho salvou depois. Nada é sobrescrito: a versão enviada vira uma cópia e a da planilha é devolvida.
+  const base = String(body.baseUpdatedAt || "");
+  const conflict = found > 0 && !!base && isoOf_(currentRow[11]) !== "" && isoOf_(currentRow[11]) !== base;
+  const origId = id;
+  const saveId = conflict ? (id.slice(0, 48) + "-c" + Date.now().toString(36)) : id;
+  const saveTitle = conflict ? clip_(title + " (cópia de conflito)", 300) : title;
+  if (conflict) { found = -1; prevLong = false; }
 
   let docUrl = safeDocUrl_(s.driveUrl);
   const content = clip_(s.content, MAX_SERMON);
@@ -652,16 +674,25 @@ function saveSermon_(body, user, ss) {
     docUrl = doc.getUrl();
   }
 
+  const nowIso = new Date().toISOString();
   const vals = [
-    id, user.email, user.name,                       // autor = nome da conta, não o que o cliente enviar
-    title, cleanText_(s.ref, 100), cleanText_(s.type || "Sermão", 40), cleanText_(s.date, 40),
-    cleanText_(s.church, 120), docUrl, s.visibility === "public" ? "public" : "private",
-    head, new Date().toISOString()
+    saveId, user.email, user.name,                   // autor = nome da conta, não o que o cliente enviar
+    saveTitle, cleanText_(s.ref, 100), cleanText_(s.type || "Sermão", 40), cleanText_(s.date, 40),
+    cleanText_(s.church, 120), docUrl, conflict ? "private" : (s.visibility === "public" ? "public" : "private"),
+    head, nowIso
   ];
   if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
-  if (tail) blobSet_(ss, user.email, "sermon:" + id, tail);
-  else if (prevLong) blobDelete_(ss, user.email, "sermon:" + id);
-  return jsonOut({ ok: true, docUrl: docUrl });
+  if (tail) blobSet_(ss, user.email, "sermon:" + saveId, tail);
+  else if (prevLong) blobDelete_(ss, user.email, "sermon:" + saveId);
+  if (conflict) {
+    const blobs = String(currentRow[10] || "").length >= CHUNK ? blobIndex_(ss, user.email, "sermon:") : null;
+    return jsonOut({
+      ok: true, conflict: true, docUrl: docUrl, updatedAt: nowIso,
+      copy: { id: saveId, title: saveTitle, updatedAt: nowIso },
+      current: sermonFromRow_(currentRow, true, blobs), originalId: origId
+    });
+  }
+  return jsonOut({ ok: true, docUrl: docUrl, updatedAt: nowIso });
 }
 
 function saveDoc_(body, user) {

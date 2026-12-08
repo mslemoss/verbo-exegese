@@ -1,12 +1,20 @@
-// Sincronização com a planilha do Google: mescla por item (a edição mais recente vence, nada se perde)
-// e envio automático alguns segundos depois de cada edição.
-// Cada nota/marcação guarda "_ts" (milissegundos da última edição); ilustrações apagadas ficam em state.illusDeleted.
-// (Parte do antigo app.js. Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
+// Sincronização com a planilha do Google: mescla por item (a edição mais recente vence, nada se perde),
+// envio automático alguns segundos depois de cada edição, selo de status no topo e conflito de pregações.
+// Cada nota/marcação/palavra-chave guarda "_ts" (milissegundos da última edição); ilustrações apagadas ficam em state.illusDeleted.
+// (Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
 
 const SYNC_DEBOUNCE_MS = 8000;    // espera depois da última edição antes de enviar
 const SYNC_MIN_PULL_MS = 60000;   // ao voltar para a aba, só busca de novo se faz mais de 1 minuto
-let syncTimer = null, syncRunning = false, syncAgain = false, lastSyncAt = 0;
+const EXPECTED_BACKEND_VERSION = 3;   // versão do Code.gs que este site espera (ping da planilha)
+let syncTimer = null, syncRunning = false, syncAgain = false, lastSyncAt = 0, lastSyncError = "";
+let syncFailures = 0, backendVersion = 0, clockSkew = 0, backendWarned = false;
 
+// ---------- Relógio ----------
+// Datas de edição usam o relógio do servidor (corrigido pela diferença medida), para um celular com hora errada não "ganhar" sempre.
+function nowTs() { return Date.now() + clockSkew; }
+function noteServerTime(t) { if (Number(t) > 0) clockSkew = Math.abs(Number(t) - Date.now()) < 2000 ? 0 : Number(t) - Date.now(); }
+
+// ---------- Mesclagem (mesma regra do servidor: Code.gs, mergeMaps_/mergeIllus_) ----------
 function isPlainObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function entryTs(v) { return (isPlainObj(v) && Number(v._ts)) || 0; }
 function illusTs(i) {
@@ -16,7 +24,7 @@ function illusTs(i) {
 }
 const UNSAFE_KEYS = { "__proto__": 1, "constructor": 1, "prototype": 1 };
 
-// Junta dois mapas (notas ou marcações) por chave. Mesma regra do servidor (Code.gs, mergeMaps_).
+// Junta dois mapas (notas, marcações ou palavras-chave) por chave.
 function mergeMapLocal(local, remote) {
   const l = isPlainObj(local) ? local : {}, r = isPlainObj(remote) ? remote : {};
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -47,7 +55,30 @@ function mergeIllusLocal(localList, localDel, remoteList, remoteDel) {
   return { list, del };
 }
 
-// Junta o que veio da nuvem com o que está neste aparelho e guarda o resultado.
+// ---------- Palavras-chave personalizadas ----------
+// state.kwMap = { palavra: { _ts, del } }; state.customKeywords é a lista das que estão ativas (usada pela tela).
+function rebuildKeywords() {
+  state.customKeywords = Object.keys(state.kwMap || {}).filter(k => !state.kwMap[k].del);
+}
+function kwSet(word, alive) {
+  const w = String(word || "").trim().toLowerCase();
+  if (!w || UNSAFE_KEYS[w]) return;
+  state.kwMap = state.kwMap || {};
+  state.kwMap[w] = { _ts: nowTs(), del: !alive };
+  rebuildKeywords();
+  persistCustomKw();
+  scheduleCloudSync();
+}
+function kwReplaceAll(list) {                     // restaurar backup: o que não está na lista é marcado como apagado
+  const keep = new Set((Array.isArray(list) ? list : []).map(x => String(x).trim().toLowerCase()).filter(Boolean));
+  const ts = nowTs();
+  Object.keys(state.kwMap || {}).forEach(k => { if (!keep.has(k)) state.kwMap[k] = { _ts: ts, del: true }; });
+  keep.forEach(k => { if (!UNSAFE_KEYS[k]) state.kwMap[k] = { _ts: ts, del: false }; });
+  rebuildKeywords();
+  persistCustomKw();
+}
+
+// ---------- Aplicar o que veio da nuvem ----------
 function applyCloudUserData(ud) {
   if (!isPlainObj(ud)) return;
   state.studyNotes = mergeMapLocal(state.studyNotes, ud.studyNotes);
@@ -55,27 +86,64 @@ function applyCloudUserData(ud) {
   const ill = mergeIllusLocal(state.illustrations, state.illusDeleted, ud.illustrations, ud.illusDeleted);
   state.illustrations = ill.list;
   state.illusDeleted = ill.del;
-  persistNotes(); persistMarks(); persistIllustrations();
+  state.kwMap = mergeMapLocal(state.kwMap, ud.kwMap);
+  rebuildKeywords();
+  persistNotes(); persistMarks(); persistIllustrations(); persistCustomKw();
 }
 
-function userDataSnapshot() { return JSON.stringify([state.studyNotes, state.verseMarks, state.illustrations]); }
+function userDataSnapshot() { return JSON.stringify([state.studyNotes, state.verseMarks, state.illustrations, state.kwMap]); }
 
 function refreshAfterSync() {
   const ae = document.activeElement;
   const typing = ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName);     // não mexe na tela enquanto você digita
+  if (typeof renderCustomKwChips === "function") renderCustomKwChips();
   if (!typing) { renderScripture(); renderInductivePanel(); }
   const h = document.getElementById("view-homiletics");
   if (h && !h.classList.contains("hidden")) renderHomileticsView();
 }
 
+// ---------- Selo de status ----------
+const BADGE_STYLES = {
+  ok: "border-emerald-300 text-emerald-700 bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:bg-emerald-950/40",
+  wait: "border-amber-300 text-amber-800 bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:bg-amber-950/40",
+  bad: "border-red-300 text-red-700 bg-red-50 dark:border-red-800 dark:text-red-300 dark:bg-red-950/40"
+};
+
+function currentSyncState() {
+  if (!authState.token) return null;
+  if (backendVersion && backendVersion < EXPECTED_BACKEND_VERSION) return { kind: "bad", text: "Atualizar script", title: "O script da planilha (Code.gs) está desatualizado. Cole a versão nova do repositório e publique uma Nova versão da implantação. Toque para tentar sincronizar mesmo assim." };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { kind: "bad", text: "Sem conexão", title: "Suas edições ficam guardadas neste aparelho e são enviadas quando a conexão voltar." };
+  if (syncRunning) return { kind: "wait", text: "Sincronizando…", title: "Enviando e buscando alterações." };
+  if (lastSyncError) return { kind: "bad", text: "Falha ao sincronizar", title: lastSyncError + " Toque para tentar de novo." };
+  if (syncTimer !== null || syncAgain) return { kind: "wait", text: "Pendente", title: "Há edições ainda não enviadas; elas serão enviadas em instantes." };
+  if (lastSyncAt) return { kind: "ok", text: "Sincronizado " + new Date(lastSyncAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), title: "Tudo enviado para a planilha. Toque para sincronizar agora." };
+  return { kind: "wait", text: "Aguardando", title: "Ainda não sincronizou nesta sessão." };
+}
+
+function renderSyncBadge() {
+  const el = document.getElementById("sync-badge");
+  if (!el) return;
+  const s = currentSyncState();
+  if (!s) { el.classList.add("hidden"); el.classList.remove("inline-flex"); return; }
+  el.className = "inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-semibold " + BADGE_STYLES[s.kind];
+  el.title = s.title;
+  el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span><span class="hidden sm:inline">' + esc(s.text) + "</span>";
+  el.setAttribute("aria-label", "Sincronização: " + s.text);
+}
+
+function syncNow() { syncAllUserDataToSheets({ withSermons: true }); }
+
+// ---------- Envio e busca ----------
 async function syncAllUserDataToSheets(opts) {
   const silent = !!(opts && opts.silent);
   if (!authState.user || !authState.token || !authState.sheetsApiUrl) {
     if (!silent) showToast("Faça login na sua conta para sincronizar na nuvem.");
     return false;
   }
-  if (syncRunning) { syncAgain = true; return false; }
-  syncRunning = true;
+  if (syncRunning) { syncAgain = true; renderSyncBadge(); return false; }
+  clearTimeout(syncTimer); syncTimer = null;
+  syncRunning = true; renderSyncBadge();
+  let ok = false;
   try {
     const before = userDataSnapshot();
     const resp = await callSheetsApi({
@@ -83,36 +151,114 @@ async function syncAllUserDataToSheets(opts) {
       studyNotes: state.studyNotes,
       verseMarks: state.verseMarks,
       illustrations: state.illustrations,
-      illusDeleted: state.illusDeleted
+      illusDeleted: state.illusDeleted,
+      kwMap: state.kwMap
     });
     if (resp.ok) {
-      lastSyncAt = Date.now();
+      ok = true; lastSyncAt = Date.now(); lastSyncError = ""; syncFailures = 0;
+      noteServerTime(resp.serverTime);
       applyCloudUserData(resp.userData);
       if (userDataSnapshot() !== before) refreshAfterSync();   // outro aparelho trouxe novidades
-      if (!silent) showToast("Anotações, marcações e ilustrações sincronizadas com o Google Sheets!");
-      return true;
+      if (!silent) showToast("Anotações, marcações, ilustrações e palavras-chave sincronizadas!");
+    } else {
+      lastSyncError = resp.error || "Erro ao sincronizar.";
+      syncFailures++;
+      if (!silent) showToast(lastSyncError); else logWarn("sincronizar com a planilha", resp.error);
     }
-    if (!silent) showToast(resp.error || "Erro ao sincronizar.");
-    else logWarn("sincronizar com a planilha", resp.error);
-    return false;
   } finally {
     syncRunning = false;
-    if (syncAgain) { syncAgain = false; scheduleCloudSync(1500); }
+    if (!ok && authState.token) scheduleCloudSync(Math.min(300000, 30000 * Math.pow(2, Math.max(0, syncFailures - 1))));   // tenta de novo: 30 s, 1 min, 2 min... até 5 min
+    else if (syncAgain) { syncAgain = false; scheduleCloudSync(1500); }
+    renderSyncBadge();
   }
+  if (ok) {
+    await pushDirtySermons();
+    if (opts && opts.withSermons) await pullCloudSermons(!silent);
+  }
+  return ok;
 }
 
-// Chame depois de qualquer edição de nota, marcação ou ilustração: envia em segundo plano, sem travar a digitação.
+// Chame depois de qualquer edição de nota, marcação, palavra-chave ou ilustração: envia em segundo plano, sem travar a digitação.
 function scheduleCloudSync(delay) {
   if (typeof authState === "undefined" || !authState.token) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => { syncTimer = null; syncAllUserDataToSheets({ silent: true }); }, delay == null ? SYNC_DEBOUNCE_MS : delay);
+  renderSyncBadge();
 }
 
+// Confere se o Code.gs publicado é novo o bastante e mede a diferença de relógio.
+async function checkBackendVersion() {
+  if (!authState.sheetsApiUrl || !authState.token) return;
+  try {
+    const res = await fetch(authState.sheetsApiUrl + "?action=ping");
+    const d = await res.json();
+    noteServerTime(d && d.serverTime);
+    backendVersion = Number(d && d.version) || 1;     // versões antigas do script não informam a versão
+    if (backendVersion < EXPECTED_BACKEND_VERSION && !backendWarned) {
+      backendWarned = true;
+      showToast("O script da planilha está desatualizado. Publique o Code.gs novo (veja o README).");
+    }
+  } catch (e) { logWarn("conferir a versão do script da planilha", e); }
+  renderSyncBadge();
+}
+
+// ---------- Pregações: conflito entre aparelhos ----------
+// Cada pregação sua guarda _srvAt (versão da planilha que este aparelho viu) e _dirty (editada aqui e ainda não enviada).
+function sermonIsMine(s) { return !!s && !s._community && !s._drive; }
+
+function applySermonSaveResult(sermon, resp) {
+  if (!resp || !resp.ok) return false;
+  noteServerTime(resp.serverTime);
+  if (resp.conflict && resp.current && resp.copy) {
+    // Outro aparelho salvou depois: a versão da planilha volta para o lugar e a sua fica como cópia.
+    const cur = normalizeSermon({ ...resp.current });
+    cur._srvAt = cur.updatedAt || ""; delete cur.updatedAt;
+    const copy = { ...sermon, id: resp.copy.id, title: resp.copy.title, visibility: "private", _srvAt: resp.copy.updatedAt || "", _dirty: false };
+    const idx = state.sermons.findIndex(x => x.id === sermon.id);
+    if (idx >= 0) state.sermons[idx] = cur; else state.sermons.unshift(cur);
+    state.sermons.unshift(copy);
+    persistSermons(); populateChurchFilter(); renderSermons();
+    showToast("Esta pregação foi alterada em outro aparelho. Sua versão foi guardada como “" + copy.title + "”.");
+    return true;
+  }
+  sermon._srvAt = resp.updatedAt || sermon._srvAt || "";
+  sermon._dirty = false;
+  persistSermons();
+  return true;
+}
+
+let pushingSermons = false;
+async function pushDirtySermons() {
+  if (pushingSermons || !authState.token || !authState.sheetsApiUrl) return;
+  pushingSermons = true;
+  try {
+    const pending = state.sermons.filter(s => s._dirty && sermonIsMine(s));
+    for (const s of pending) {
+      const resp = await callSheetsApi({ action: "save_sermon", sermon: s, baseUpdatedAt: s._srvAt || "" });
+      if (!applySermonSaveResult(s, resp)) { if (resp && resp.error) logWarn("enviar pregação " + s.id, resp.error); break; }
+    }
+  } finally { pushingSermons = false; }
+}
+
+// Busca as pregações da conta (e as públicas dos outros) sem precisar entrar de novo.
+async function pullCloudSermons(announce) {
+  if (!authState.token || !authState.sheetsApiUrl) return;
+  const resp = await callSheetsApi({ action: "list_my_sermons" });
+  if (resp && resp.ok && Array.isArray(resp.sermons)) {
+    noteServerTime(resp.serverTime);
+    mergeServerSermons(resp.sermons);
+    if (announce) showToast("Pregações atualizadas.");
+  }
+}
+
+// ---------- Gatilhos ----------
 document.addEventListener("visibilitychange", () => {
   if (typeof authState === "undefined" || !authState.token) return;
   if (document.visibilityState === "hidden") {
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; syncAllUserDataToSheets({ silent: true }); }   // não deixa edição pendente ao sair
   } else if (Date.now() - lastSyncAt > SYNC_MIN_PULL_MS) {
-    syncAllUserDataToSheets({ silent: true });                                                                  // traz o que foi feito em outro aparelho
+    syncAllUserDataToSheets({ silent: true, withSermons: true });                                               // traz o que foi feito em outro aparelho
   }
 });
+window.addEventListener("online", () => { renderSyncBadge(); if (authState.token) syncAllUserDataToSheets({ silent: true, withSermons: true }); });
+window.addEventListener("offline", renderSyncBadge);

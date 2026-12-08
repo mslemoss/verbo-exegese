@@ -65,7 +65,7 @@ function renderStructureTabHtml(bookId, chapter) {
 
       <div>
         <label class="block text-xs font-bold mb-1">Sua Anotação de Estrutura / Quiasmo (${book.name} ${chapter})</label>
-        <textarea oninput="saveNoteField('structure', this.value)" rows="3" placeholder="A (v.1-2)...&#10;  B (v.3-5)...&#10;A' (v.6-8)..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(notes.structure || "").replace(/</g, "&lt;")}</textarea>
+        <textarea data-input="[[&quot;saveNoteField&quot;,&quot;structure&quot;,&quot;$:value&quot;]]" rows="3" placeholder="A (v.1-2)...&#10;  B (v.3-5)...&#10;A' (v.6-8)..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(notes.structure || "").replace(/</g, "&lt;")}</textarea>
       </div>
     </div>
   `;
@@ -93,7 +93,7 @@ function renderHomileticsTabHtml(bookId, chapter) {
         </div>
         <div class="flex gap-1.5">
           <input id="sib-panel-search" type="text" value="${defaultQuery}" placeholder="Buscar sermão ou série na SIB Goiânia..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
-          <button onclick="searchSibGoiania(document.getElementById('sib-panel-search').value)" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
+          <button data-click="[[&quot;searchSibGoiania&quot;,&quot;$:val:sib-panel-search&quot;]]" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
         </div>
         ${leandroMatches.length ? `
           <div class="space-y-1.5">
@@ -122,7 +122,7 @@ function renderHomileticsTabHtml(bookId, chapter) {
         <div class="text-xs font-bold text-slate-900 dark:text-white">Site do Pastor — Ilustrações &amp; Esboços</div>
         <div class="flex gap-1.5">
           <input id="sdp-panel-search" type="text" value="${book.name}" placeholder="Buscar tema ou livro..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
-          <button onclick="searchSiteDoPastor(document.getElementById('sdp-panel-search').value)" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
+          <button data-click="[[&quot;searchSiteDoPastor&quot;,&quot;$:val:sdp-panel-search&quot;]]" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold shrink-0">Buscar ↗</button>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <a href="https://sitedopastor.com.br/ilustracoes/" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500">Ilustrações Temáticas (588+) ↗</a>
@@ -134,7 +134,7 @@ function renderHomileticsTabHtml(bookId, chapter) {
       <div class="space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-slate-900 dark:text-white">Suas Ilustrações (${matchingIlus.length ? matchingIlus.length + ' em ' + book.name : (state.illustrations || []).length + ' no banco'})</span>
-          <button onclick="switchTab('homiletics')" class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline">Gerenciar Banco &rarr;</button>
+          <button data-click="[[&quot;switchTab&quot;,&quot;homiletics&quot;]]" class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline">Gerenciar Banco &rarr;</button>
         </div>
         ${(matchingIlus.length ? matchingIlus : (state.illustrations || []).slice(0, 2)).map(i => `
           <div class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-xs space-y-0.5">
@@ -149,7 +149,7 @@ function renderHomileticsTabHtml(bookId, chapter) {
 
 function loadIllustrationsState() {
   try {
-    const saved = localStorage.getItem("ve_illustrations");
+    const saved = bigGet("ve_illustrations");
     state.illustrations = saved ? JSON.parse(saved) : [...(HOMILETICS.defaultIllustrations || [])];
   } catch (e) {
     state.illustrations = [...(HOMILETICS.defaultIllustrations || [])];
@@ -159,7 +159,7 @@ function loadIllustrationsState() {
 
 function persistIllustrations() {
   try {
-    localStorage.setItem("ve_illustrations", JSON.stringify(state.illustrations));
+    bigSet("ve_illustrations", JSON.stringify(state.illustrations));
     localStorage.setItem("ve_illus_deleted", JSON.stringify(state.illusDeleted || {}));
   } catch (e) { warnStorage("as ilustrações", e); }
 }
@@ -171,8 +171,7 @@ function saveNewIllustration() {
   const source = document.getElementById("ilus-source").value.trim() || "Acervo Pessoal";
   const body = document.getElementById("ilus-body").value.trim();
   if (!title || !body) { showToast("Informe o título e o texto da ilustração."); return; }
-  const now = Date.now();
-  state.illustrations.unshift({ id: "ilus-" + now, title, theme: theme || "Geral", ref: ref || "-", source, body, _ts: now });
+  state.illustrations.unshift({ id: "ilus-" + Date.now(), title, theme: theme || "Geral", ref: ref || "-", source, body, _ts: nowTs() });
   persistIllustrations();
   scheduleCloudSync();
   ["ilus-title", "ilus-theme", "ilus-ref", "ilus-source", "ilus-body"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
@@ -184,7 +183,7 @@ function saveNewIllustration() {
 function deleteIllustration(id) {
   state.illustrations = state.illustrations.filter(x => x.id !== id);
   state.illusDeleted = state.illusDeleted || {};
-  state.illusDeleted[id] = Date.now();   // lembra a exclusão para outro aparelho não trazer a ilustração de volta
+  state.illusDeleted[id] = nowTs();   // lembra a exclusão para outro aparelho não trazer a ilustração de volta
   persistIllustrations();
   scheduleCloudSync();
   renderHomileticsView();
@@ -207,7 +206,7 @@ function renderHomileticsView() {
           <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">Fontes Homiléticas &amp; Estrutura Bíblica</h3>
           <div class="flex gap-1.5">
             <input id="sib-hub-search" type="text" placeholder="Buscar no site do Pr. Leandro B. Peixoto (SIB Goiânia)..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none" />
-            <button onclick="searchSibGoiania(document.getElementById('sib-hub-search').value)" class="px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar SIB ↗</button>
+            <button data-click="[[&quot;searchSibGoiania&quot;,&quot;$:val:sib-hub-search&quot;]]" class="px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Buscar SIB ↗</button>
           </div>
           <div class="space-y-2">
             ${(HOMILETICS.sources || []).map(s => `
@@ -249,13 +248,13 @@ function renderHomileticsView() {
             <input id="ilus-source" type="text" placeholder="Fonte (ex: Site do Pastor, SIB Goiânia)" class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none" />
             <textarea id="ilus-body" rows="3" placeholder="Cole ou escreva a ilustração aqui..." class="sm:col-span-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none"></textarea>
           </div>
-          <button onclick="saveNewIllustration()" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Ilustração</button>
+          <button data-click="[[&quot;saveNewIllustration&quot;]]" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Ilustração</button>
         </div>
 
         <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Meu Banco de Ilustrações (${filteredIlus.length})</h3>
-            <input type="text" value="${(state.homFilter || "").replace(/"/g, "&quot;")}" oninput="state.homFilter=this.value; renderHomileticsView()" placeholder="Filtrar..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1 text-xs w-40 outline-none" />
+            <input type="text" value="${(state.homFilter || "").replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.homFilter&quot;,&quot;$:value&quot;],[&quot;renderHomileticsView&quot;]]" placeholder="Filtrar..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1 text-xs w-40 outline-none" />
           </div>
           <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
             ${filteredIlus.length ? filteredIlus.map(i => `
@@ -265,7 +264,7 @@ function renderHomileticsView() {
                     <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(i.title)}</div>
                     <div class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">${esc(i.theme)} • ${esc(i.ref)} • ${esc(i.source)}</div>
                   </div>
-                  <button onclick="deleteIllustration(${jsArg(i.id)})" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
+                  <button data-click="${act([["deleteIllustration", String(i.id)]])}" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
                 </div>
                 <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(i.body)}</p>
               </div>

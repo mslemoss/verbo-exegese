@@ -11,8 +11,8 @@ const lectionaryState = {
 
 function loadLectionaryProgress() {
   try {
-    lectionaryState.doneMap = JSON.parse(localStorage.getItem("ve_lectionary_done") || "{}");
-    lectionaryState.notesMap = JSON.parse(localStorage.getItem("ve_lectionary_notes") || "{}");
+    lectionaryState.doneMap = JSON.parse(bigGet("ve_lectionary_done") || "{}");
+    lectionaryState.notesMap = JSON.parse(bigGet("ve_lectionary_notes") || "{}");
   } catch (e) {
     lectionaryState.doneMap = {};
     lectionaryState.notesMap = {};
@@ -24,8 +24,8 @@ function loadLectionaryProgress() {
 
 function persistLectionaryProgress() {
   try {
-    localStorage.setItem("ve_lectionary_done", JSON.stringify(lectionaryState.doneMap));
-    localStorage.setItem("ve_lectionary_notes", JSON.stringify(lectionaryState.notesMap));
+    bigSet("ve_lectionary_done", JSON.stringify(lectionaryState.doneMap));
+    bigSet("ve_lectionary_notes", JSON.stringify(lectionaryState.notesMap));
   } catch (e) { warnStorage("o progresso do lecionário", e); }
 }
 
@@ -296,10 +296,10 @@ function renderLectionaryView() {
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200">Ano ${info.yearLetter} (${(LECTIONARY_DB.years.find(y => y.id === info.yearLetter) || {}).gospel || ""})</span>
               </div>
               <div class="flex items-center gap-1">
-                <button onclick="stepLectionaryDay(-1)" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
-                <input type="date" value="${iso}" onchange="setLectionaryDate(this.value)" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs outline-none" />
-                <button onclick="stepLectionaryDay(1)" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
-                <button onclick="setLectionaryToday()" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Hoje</button>
+                <button data-click="[[&quot;stepLectionaryDay&quot;,-1]]" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
+                <input type="date" value="${iso}" data-change="[[&quot;setLectionaryDate&quot;,&quot;$:value&quot;]]" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs outline-none" />
+                <button data-click="[[&quot;stepLectionaryDay&quot;,1]]" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
+                <button data-click="[[&quot;setLectionaryToday&quot;]]" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Hoje</button>
               </div>
             </div>
 
@@ -318,7 +318,7 @@ function renderLectionaryView() {
                     { lbl: "Epístola", r: daily.festReadings.ep },
                     { lbl: "Evangelho", r: daily.festReadings.go }
                   ].filter(x => x.r).map(x => `
-                    <button onclick="openBibleAt(${x.r.b}, ${x.r.c})" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100">
+                    <button data-click="${act([["openBibleAt", x.r.b, x.r.c]])}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100">
                       ${x.lbl}: ${x.r.label} →
                     </button>
                   `).join("")}
@@ -331,7 +331,7 @@ function renderLectionaryView() {
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leituras Devocionais de Hoje (Dia ${info.dayOfLitYear + 1}/365)</span>
                 <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${isDone ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">
-                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleLectionaryDayDone('${iso}')" class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-600" />
+                  <input type="checkbox" ${isDone ? 'checked' : ''} data-change="${act([["toggleLectionaryDayDone", String(iso)]])}" class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-600" />
                   <span>${isDone ? "Leitura concluída ✓" : "Marcar como lido"}</span>
                 </label>
               </div>
@@ -342,7 +342,7 @@ function renderLectionaryView() {
                     <div class="text-[10px] font-bold uppercase text-sky-700 dark:text-sky-400">Salmo da Manhã</div>
                     <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.psMorning.label}</div>
                   </div>
-                  <button onclick="openBibleAt(${daily.psMorning.b}, ${daily.psMorning.c})" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                  <button data-click="${act([["openBibleAt", daily.psMorning.b, daily.psMorning.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
                 </div>
 
                 <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
@@ -350,7 +350,7 @@ function renderLectionaryView() {
                     <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Antigo Testamento</div>
                     <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.otList.map(x => x.label).join(" • ")}</div>
                   </div>
-                  <button onclick="openBibleAt(${daily.otList[0].b}, ${daily.otList[0].c})" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                  <button data-click="${act([["openBibleAt", daily.otList[0].b, daily.otList[0].c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
                 </div>
 
                 <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
@@ -358,7 +358,7 @@ function renderLectionaryView() {
                     <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Novo Testamento (Ano ${info.yearLetter})</div>
                     <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.ntItem.label}</div>
                   </div>
-                  <button onclick="openBibleAt(${daily.ntItem.b}, ${daily.ntItem.c})" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                  <button data-click="${act([["openBibleAt", daily.ntItem.b, daily.ntItem.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
                 </div>
 
                 <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
@@ -366,7 +366,7 @@ function renderLectionaryView() {
                     <div class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-400">Salmo da Noite</div>
                     <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.psEvening.label}</div>
                   </div>
-                  <button onclick="openBibleAt(${daily.psEvening.b}, ${daily.psEvening.c})" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                  <button data-click="${act([["openBibleAt", daily.psEvening.b, daily.psEvening.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
                 </div>
               </div>
             </div>
@@ -389,7 +389,7 @@ function renderLectionaryView() {
           <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">Oração Coleta &amp; Devocional</h3>
-              <button onclick="saveLectionaryDevotionalToGDocs('${iso}')" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Salvar no Google Docs</button>
+              <button data-click="${act([["saveLectionaryDevotionalToGDocs", String(iso)]])}" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Salvar no Google Docs</button>
             </div>
             <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900 text-xs sm:text-sm italic text-slate-800 dark:text-slate-200 leading-relaxed">
               "${daily.prayer}"
@@ -400,7 +400,7 @@ function renderLectionaryView() {
             </div>
             <div class="space-y-1.5">
               <label class="block text-xs font-bold text-slate-900 dark:text-white">Seu Diário de Oração &amp; Aplicação (${curDate.toLocaleDateString("pt-BR")})</label>
-              <textarea oninput="saveLectionaryDayNote('${iso}', this.value)" rows="5" placeholder="Adoração, confissão, ação de graças, intercessão e aplicação das leituras de hoje..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs leading-relaxed outline-none focus:ring-2 focus:ring-amber-600">${dayNote.replace(/</g, "&lt;")}</textarea>
+              <textarea data-input="${act([["saveLectionaryDayNote", String(iso), "$:value"]])}" rows="5" placeholder="Adoração, confissão, ação de graças, intercessão e aplicação das leituras de hoje..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs leading-relaxed outline-none focus:ring-2 focus:ring-amber-600">${dayNote.replace(/</g, "&lt;")}</textarea>
             </div>
           </div>
         </div>
@@ -420,7 +420,7 @@ function renderLectionaryView() {
               <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${s.summary}</p>
               <div class="text-[11px] text-amber-800 dark:text-amber-300 font-semibold">Ênfase: ${s.focus}</div>
               <div class="flex flex-wrap gap-1 pt-1">
-                ${(s.psalms || []).map(ps => `<button onclick="openBibleAt(19, ${ps})" class="text-[10px] px-2 py-0.5 rounded bg-stone-100 dark:bg-slate-800 hover:bg-amber-100 text-slate-700 dark:text-slate-200 font-semibold">Sl ${ps}</button>`).join("")}
+                ${(s.psalms || []).map(ps => `<button data-click="${act([["openBibleAt", 19, ps]])}" class="text-[10px] px-2 py-0.5 rounded bg-stone-100 dark:bg-slate-800 hover:bg-amber-100 text-slate-700 dark:text-slate-200 font-semibold">Sl ${ps}</button>`).join("")}
               </div>
             </div>
           `).join("")}
@@ -433,7 +433,7 @@ function renderLectionaryView() {
               <p class="text-[11px] text-slate-500">Leituras clássicas do Lecionário Comum Revisado (AT, Salmo, Epístola e Evangelho) + Oração Coleta.</p>
             </div>
             <div class="flex gap-1">
-              ${["A", "B", "C"].map(yId => `<button onclick="setLectionaryYearOverride('${yId}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${yr === yId ? 'bg-amber-700 text-white' : 'border border-stone-300 dark:border-slate-700'}">Ano ${yId}</button>`).join("")}
+              ${["A", "B", "C"].map(yId => `<button data-click="${act([["setLectionaryYearOverride", String(yId)]])}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${yr === yId ? 'bg-amber-700 text-white' : 'border border-stone-300 dark:border-slate-700'}">Ano ${yId}</button>`).join("")}
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -447,7 +447,7 @@ function renderLectionaryView() {
                     ${sObj ? `<span class="text-[10px] px-2 py-0.5 rounded-full border ${sObj.badgeClass} shrink-0">${sObj.name}</span>` : ""}
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    ${[r.ot, r.ps, r.ep, r.go].filter(Boolean).map(x => `<button onclick="openBibleAt(${x.b}, ${x.c})" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${x.label}</button>`).join("")}
+                    ${[r.ot, r.ps, r.ep, r.go].filter(Boolean).map(x => `<button data-click="${act([["openBibleAt", x.b, x.c]])}" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${x.label}</button>`).join("")}
                   </div>
                   <p class="text-[11px] italic text-slate-600 dark:text-slate-300 leading-relaxed">"${f.prayer}"</p>
                 </div>
@@ -481,27 +481,27 @@ function renderLectionaryView() {
             <p class="text-[11px] text-slate-500">${yDef.theme} — Clique em qualquer passagem para abrir no leitor bíblico.</p>
           </div>
           <div class="flex gap-1">
-            ${(LECTIONARY_DB.years || []).map(y => `<button onclick="lectionaryState.planYear='${y.id}'; renderLectionaryView()" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${planYr === y.id ? 'bg-amber-700 text-white' : 'border border-stone-300 dark:border-slate-700'}">Ano ${y.id} (${y.gospel})</button>`).join("")}
+            ${(LECTIONARY_DB.years || []).map(y => `<button data-click="${act([["$set", "lectionaryState.planYear", String(y.id)], ["renderLectionaryView"]])}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${planYr === y.id ? 'bg-amber-700 text-white' : 'border border-stone-300 dark:border-slate-700'}">Ano ${y.id} (${y.gospel})</button>`).join("")}
           </div>
         </div>
 
         <div class="flex flex-wrap gap-1 pt-1 border-t border-stone-200 dark:border-slate-800">
-          ${monthNames.map((mn, idx) => `<button onclick="lectionaryState.planMonth=${idx + 1}; renderLectionaryView()" class="px-2.5 py-1 rounded-md text-xs font-semibold ${planMonth === idx + 1 ? 'bg-amber-700 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${mn}</button>`).join("")}
+          ${monthNames.map((mn, idx) => `<button data-click="${act([["$set", "lectionaryState.planMonth", idx + 1], ["renderLectionaryView"]])}" class="px-2.5 py-1 rounded-md text-xs font-semibold ${planMonth === idx + 1 ? 'bg-amber-700 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${mn}</button>`).join("")}
         </div>
 
         <div class="space-y-1.5 max-h-[62vh] overflow-y-auto pr-1">
           ${rows.map(row => `
             <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border ${row.done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/50'} text-xs">
               <div class="flex items-center gap-2 min-w-0">
-                <input type="checkbox" ${row.done ? 'checked' : ''} onchange="toggleLectionaryDayDone('${row.dIso}')" class="rounded border-stone-300 text-emerald-600" />
+                <input type="checkbox" ${row.done ? 'checked' : ''} data-change="${act([["toggleLectionaryDayDone", String(row.dIso)]])}" class="rounded border-stone-300 text-emerald-600" />
                 <span class="font-bold text-slate-900 dark:text-white w-12 shrink-0">${String(row.d).padStart(2, "0")}/${String(planMonth).padStart(2, "0")}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded border ${row.dr.info.season.badgeClass} shrink-0">${row.dr.info.season.name}</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="openBibleAt(${row.dr.psMorning.b}, ${row.dr.psMorning.c})" class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/40 text-sky-900 dark:text-sky-200 font-semibold hover:bg-sky-200">${row.dr.psMorning.label}</button>
-                <button onclick="openBibleAt(${row.dr.otList[0].b}, ${row.dr.otList[0].c})" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${row.dr.otList.map(x => x.label).join(", ")}</button>
-                <button onclick="openBibleAt(${row.dr.ntItem.b}, ${row.dr.ntItem.c})" class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 font-semibold hover:bg-emerald-200">${row.dr.ntItem.label}</button>
-                <button onclick="lectionaryState.selectedDate='${row.dIso}'; lectionaryState.subTab='daily'; renderLectionaryView()" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[10px] font-semibold hover:border-amber-600">Oração ▸</button>
+                <button data-click="${act([["openBibleAt", row.dr.psMorning.b, row.dr.psMorning.c]])}" class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/40 text-sky-900 dark:text-sky-200 font-semibold hover:bg-sky-200">${row.dr.psMorning.label}</button>
+                <button data-click="${act([["openBibleAt", row.dr.otList[0].b, row.dr.otList[0].c]])}" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${row.dr.otList.map(x => x.label).join(", ")}</button>
+                <button data-click="${act([["openBibleAt", row.dr.ntItem.b, row.dr.ntItem.c]])}" class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 font-semibold hover:bg-emerald-200">${row.dr.ntItem.label}</button>
+                <button data-click="${act([["$set", "lectionaryState.selectedDate", String(row.dIso)], ["$set", "lectionaryState.subTab", "daily"], ["renderLectionaryView"]])}" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[10px] font-semibold hover:border-amber-600">Oração ▸</button>
               </div>
             </div>
           `).join("")}
@@ -514,13 +514,13 @@ function renderLectionaryView() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-3 shadow-sm">
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="switchLectionarySub('daily')" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'daily' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Devocional do Dia</button>
-          <button onclick="switchLectionarySub('calendar')" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'calendar' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Calendário Litúrgico &amp; Domingos</button>
-          <button onclick="switchLectionarySub('triennial')" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'triennial' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Plano Trienal (Anos A, B e C)</button>
+          <button data-click="[[&quot;switchLectionarySub&quot;,&quot;daily&quot;]]" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'daily' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Devocional do Dia</button>
+          <button data-click="[[&quot;switchLectionarySub&quot;,&quot;calendar&quot;]]" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'calendar' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Calendário Litúrgico &amp; Domingos</button>
+          <button data-click="[[&quot;switchLectionarySub&quot;,&quot;triennial&quot;]]" class="px-3 py-1.5 rounded-lg font-semibold ${lectionaryState.subTab === 'triennial' ? 'bg-amber-700 text-white shadow-sm' : 'border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">Plano Trienal (Anos A, B e C)</button>
         </div>
         <div class="flex items-center gap-1.5 text-xs">
           <span class="text-slate-500">Ciclo:</span>
-          <select onchange="setLectionaryYearOverride(this.value)" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs font-semibold">
+          <select data-change="[[&quot;setLectionaryYearOverride&quot;,&quot;$:value&quot;]]" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs font-semibold">
             <option value="" ${!lectionaryState.selectedYearOverride ? 'selected' : ''}>Automático (Ano ${info.autoYearLetter})</option>
             <option value="A" ${lectionaryState.selectedYearOverride === 'A' ? 'selected' : ''}>Ano A — Mateus</option>
             <option value="B" ${lectionaryState.selectedYearOverride === 'B' ? 'selected' : ''}>Ano B — Marcos</option>

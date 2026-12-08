@@ -386,6 +386,78 @@ t("acima do teto de segurança dá erro claro", () => {
 });
 
 
+
+console.log("\n== Versão, relógio, palavras-chave e conflito de pregação ==");
+t("ping informa a versão do backend e a hora do servidor", () => {
+  const r = JSON.parse(E.ctx.doGet({ parameter: { action: "ping" } }).text);
+  assert.strictEqual(r.ok, true); assert.ok(r.version >= 3); assert.ok(Math.abs(r.serverTime - Date.now()) < 60000);
+});
+t("login e salvamento devolvem serverTime", () => {
+  assert.ok(loginMa().serverTime > 0);
+  assert.ok(saveMa({ studyNotes: {} }).serverTime > 0);
+});
+t("palavras-chave: união por palavra, a edição mais recente vence (inclusive apagar)", () => {
+  saveMa({ kwMap: { graça: { _ts: 10, del: false }, fé: { _ts: 10, del: false } } });
+  let r = saveMa({ kwMap: { esperança: { _ts: 20, del: false }, fé: { _ts: 30, del: true } } });
+  assert.strictEqual(r.userData.kwMap["graça"].del, false);
+  assert.strictEqual(r.userData.kwMap["esperança"].del, false);
+  assert.strictEqual(r.userData.kwMap["fé"].del, true);
+  r = saveMa({ kwMap: { fé: { _ts: 15, del: false } } });                      // aparelho desatualizado tenta "ressuscitar" a palavra
+  assert.strictEqual(r.userData.kwMap["fé"].del, true);
+  assert.strictEqual(loginMa().userData.kwMap["esperança"]._ts, 20);
+});
+const sermonMa = (o, extra) => E.call(Object.assign({ action: "save_sermon", token: tokMa, sermon: Object.assign({ id: "usr-conf", title: "Romanos 8", ref: "Romanos 8", visibility: "private", content: "versão A" }, o) }, extra || {}));
+const mySermon = (id) => loginMa().sermons.find(s => s.id === id);
+t("salvar pregação devolve updatedAt e a lista traz o mesmo valor", () => {
+  const r = sermonMa({});
+  assert.strictEqual(r.ok, true); assert.ok(r.updatedAt);
+  assert.strictEqual(mySermon("usr-conf").updatedAt, r.updatedAt);
+});
+let baseAt;
+t("salvar a partir da versão atual (base igual) não gera conflito", () => {
+  baseAt = mySermon("usr-conf").updatedAt;
+  const r = sermonMa({ content: "versão B" }, { baseUpdatedAt: baseAt });
+  assert.strictEqual(r.ok, true); assert.ok(!r.conflict); baseAt = r.updatedAt;
+  assert.strictEqual(mySermon("usr-conf").content, "versão B");
+});
+t("salvar a partir de versão antiga vira cópia de conflito e preserva a da planilha", () => {
+  const stale = "1999-01-01T00:00:00.000Z";
+  const r = sermonMa({ content: "versão C (aparelho desatualizado)" }, { baseUpdatedAt: stale });
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.conflict, true);
+  assert.strictEqual(r.current.content, "versão B");                         // a da planilha foi mantida e devolvida
+  assert.strictEqual(r.originalId, "usr-conf");
+  assert.notStrictEqual(r.copy.id, "usr-conf"); assert.match(r.copy.id, /^[A-Za-z0-9_.-]{1,64}$/);
+  const copia = mySermon(r.copy.id);
+  assert.strictEqual(copia.content, "versão C (aparelho desatualizado)"); assert.match(copia.title, /cópia de conflito/);
+  assert.strictEqual(copia.visibility, "private");
+  assert.strictEqual(mySermon("usr-conf").content, "versão B");
+});
+t("sem baseUpdatedAt (cliente antigo) mantém o comportamento de sobrescrever", () => {
+  const r = sermonMa({ content: "versão D" });
+  assert.strictEqual(r.ok, true); assert.ok(!r.conflict);
+  assert.strictEqual(mySermon("usr-conf").content, "versão D");
+});
+t("conflito em pregação longa devolve o texto inteiro da planilha", () => {
+  const longo = "Linha longa ção.\n".repeat(4000);
+  const a = sermonMa({ id: "usr-conf-long", content: longo });
+  const r = sermonMa({ id: "usr-conf-long", content: "curta do outro aparelho" }, { baseUpdatedAt: "2000-01-01T00:00:00.000Z" });
+  assert.strictEqual(r.conflict, true); assert.strictEqual(r.current.content, longo);
+  assert.ok(a.ok);
+});
+t("cópia de conflito não vaza para outros usuários", () => {
+  const r = E.call({ action: "login", email: "bia@x.com", pwKey: pwKeyFor("bia@x.com", "senhaBia123"), legacyHash: "" });
+  assert.ok(!r.sermons.some(s => /cópia de conflito/.test(s.title)));
+});
+
+t("list_my_sermons traz as minhas (com e-mail) e as públicas dos outros, exige login", () => {
+  assert.strictEqual(E.call({ action: "list_my_sermons" }).ok, false);
+  const r = E.call({ action: "list_my_sermons", token: tokMa });
+  assert.strictEqual(r.ok, true);
+  assert.ok(r.sermons.some(s => s.id === "usr-conf" && s.userEmail === "ma@x.com" && s.updatedAt));
+  assert.ok(r.sermons.every(s => s.visibility === "public" || s.userEmail === "ma@x.com"));
+  assert.ok(r.serverTime > 0);
+});
+
 console.log("\n== Backup da planilha ==");
 function fakeDrive(E) {
   const folders = {}, files = {}; let n = 0, now = Date.UTC(2026, 0, 5);

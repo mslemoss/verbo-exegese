@@ -32,7 +32,7 @@ function getNoteData() {
   if (!state.studyNotes[key]) state.studyNotes[key] = { obs: "", int: "", app: "", free: "", title: "", centralIdea: "", keyVerse: "" };
   return state.studyNotes[key];
 }
-function saveNoteField(field, val) { const n = getNoteData(); n[field] = val; n._ts = Date.now(); persistNotes(); scheduleCloudSync(); }
+function saveNoteField(field, val) { const n = getNoteData(); n[field] = val; n._ts = nowTs(); persistNotes(); scheduleCloudSync(); }
 
 function getGenreSpecificQuestions(genre) {
   if (genre.includes("Epístola")) return GENRE_QUESTIONS["Epístola"];
@@ -57,7 +57,7 @@ function renderInductivePanel() {
         <div class="p-3 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5">Palavras-Chave Repetidas em ${book.name} ${state.chapter}</div>
           <div class="flex flex-wrap gap-1.5">
-            ${topWords.length ? topWords.map(([w, c]) => `<button onclick="studyPortugueseWord('${w}')" class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs hover:border-amber-600">${w} <span class="text-amber-700 font-bold">(${c})</span></button>`).join("") : '<span class="text-xs text-slate-400">Carregue um capítulo para analisar.</span>'}
+            ${topWords.length ? topWords.map(([w, c]) => `<button data-click="${act([["studyPortugueseWord", String(w)]])}" class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs hover:border-amber-600">${w} <span class="text-amber-700 font-bold">(${c})</span></button>`).join("") : '<span class="text-xs text-slate-400">Carregue um capítulo para analisar.</span>'}
           </div>
           <p class="text-[11px] text-slate-500 mt-1.5">Clique em qualquer palavra no texto ou acima para abrir o Estudo de Palavra completo.</p>
         </div>
@@ -74,7 +74,7 @@ function renderInductivePanel() {
             <li><strong>Repetições &amp; Contrastes:</strong> Por que <em>${topWords.slice(0, 3).map(x => x[0]).join(", ") || "os termos-chave"}</em> se repetem e o que os conectivos (<em>${uniqueConn.slice(0, 3).join(", ") || "mas, porque, portanto"}</em>) ligam?</li>
             ${genreQs.map(q => `<li>${q}</li>`).join("")}
           </ul>
-          <textarea oninput="saveNoteField('obs', this.value)" rows="4" placeholder="Registre suas observações sobre ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.obs)}</textarea>
+          <textarea data-input="[[&quot;saveNoteField&quot;,&quot;obs&quot;,&quot;$:value&quot;]]" rows="4" placeholder="Registre suas observações sobre ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.obs)}</textarea>
         </div>
       </div>
     `;
@@ -83,9 +83,9 @@ function renderInductivePanel() {
       <div class="space-y-3">
         <div class="grid grid-cols-1 gap-2 p-3 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Ficha Estrutural do Capítulo</div>
-          <input oninput="saveNoteField('title', this.value)" value="${esc(notes.title)}" placeholder="Título do capítulo (em 1 frase)..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
-          <input oninput="saveNoteField('centralIdea', this.value)" value="${esc(notes.centralIdea)}" placeholder="Ideia Central: O autor ensina que..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
-          <input oninput="saveNoteField('keyVerse', this.value)" value="${esc(notes.keyVerse)}" placeholder="Versículo-Chave do capítulo (ex: v.12)" class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+          <input data-input="[[&quot;saveNoteField&quot;,&quot;title&quot;,&quot;$:value&quot;]]" value="${esc(notes.title)}" placeholder="Título do capítulo (em 1 frase)..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+          <input data-input="[[&quot;saveNoteField&quot;,&quot;centralIdea&quot;,&quot;$:value&quot;]]" value="${esc(notes.centralIdea)}" placeholder="Ideia Central: O autor ensina que..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+          <input data-input="[[&quot;saveNoteField&quot;,&quot;keyVerse&quot;,&quot;$:value&quot;]]" value="${esc(notes.keyVerse)}" placeholder="Versículo-Chave do capítulo (ex: v.12)" class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
         </div>
 
         <h4 class="font-bold text-slate-900 dark:text-white">Perguntas de Interpretação (Lente Reformada)</h4>
@@ -95,12 +95,12 @@ function renderInductivePanel() {
           <li>Onde <strong>Cristo, a Aliança e a História da Redenção</strong> se conectam a esta passagem?</li>
           <li>Que doutrina da <strong>CFBL 1689</strong> é fundamentada ou ilustrada neste capítulo?</li>
         </ul>
-        <textarea oninput="saveNoteField('int', this.value)" rows="4" placeholder="Escreva sua síntese exegética e interpretação teológica..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.int)}</textarea>
+        <textarea data-input="[[&quot;saveNoteField&quot;,&quot;int&quot;,&quot;$:value&quot;]]" rows="4" placeholder="Escreva sua síntese exegética e interpretação teológica..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.int)}</textarea>
         ${relatedSermons.length ? `
           <div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
             <div class="text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">Pregações neste livro — acervo, Drive e comunidade (${relatedSermons.length}):</div>
             <div class="space-y-1">
-              ${relatedSermons.map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-200 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
+              ${relatedSermons.map(s => `<button data-click="${act([["openSermonFromBible", String(s.id)]])}" class="block w-full text-left text-xs text-amber-800 dark:text-amber-200 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
             </div>
           </div>
         ` : ""}
@@ -116,7 +116,7 @@ function renderInductivePanel() {
           <li><strong>O que devo obedecer</strong> hoje na família, no trabalho e na igreja local?</li>
           <li>Qual <strong>promessa pactual</strong> fortalece minha perseverança diante das lutas?</li>
         </ul>
-        <textarea oninput="saveNoteField('app', this.value)" rows="6" placeholder="Aplicação pessoal e pastoral para ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.app)}</textarea>
+        <textarea data-input="[[&quot;saveNoteField&quot;,&quot;app&quot;,&quot;$:value&quot;]]" rows="6" placeholder="Aplicação pessoal e pastoral para ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.app)}</textarea>
       </div>
     `;
   } else if (state.inductiveTab === "comm") {
@@ -164,9 +164,9 @@ function renderInductivePanel() {
             <div class="text-sm font-bold text-slate-900 dark:text-white">${book.name} ${state.chapter}:${vNum}</div>
           </div>
           <div class="flex items-center gap-1">
-            <button onclick="openVerseCommentary(Math.max(1, ${vNum}-1))" class="px-2 py-1 rounded border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-amber-100">&lsaquo;</button>
+            <button data-click="${act([["openVerseCommentary", Math.max(1, (vNum)-1)]])}" class="px-2 py-1 rounded border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-amber-100">&lsaquo;</button>
             <span class="text-xs font-semibold px-1.5">v.${vNum}</span>
-            <button onclick="openVerseCommentary(${vNum}+1)" class="px-2 py-1 rounded border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-amber-100">&rsaquo;</button>
+            <button data-click="${act([["openVerseCommentary", (vNum)+1]])}" class="px-2 py-1 rounded border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-amber-100">&rsaquo;</button>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ function renderInductivePanel() {
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comentários Clássicos Versículo por Versículo (Português)</div>
           <div class="flex flex-wrap gap-1">
             ${state.availableLiveComms.map(c => `
-              <button onclick="selectLiveCommentary(${jsArg(c.id)})" class="px-2 py-1 rounded-md text-[11px] font-medium transition ${state.selectedLiveComm === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${c.name}</button>
+              <button data-click="${act([["selectLiveCommentary", String(c.id)]])}" class="px-2 py-1 rounded-md text-[11px] font-medium transition ${state.selectedLiveComm === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${c.name}</button>
             `).join("")}
           </div>
 
@@ -198,7 +198,7 @@ function renderInductivePanel() {
                 <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${activeCommMeta.badge} • ${activeCommMeta.desc}</div>
               </div>
               ${sourceTextForTrans ? `
-                <button onclick="toggleCommOriginalView(${jsArg(tKey)})" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
+                <button data-click="${act([["toggleCommOriginalView", String(tKey)]])}" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
                   ${showOrig ? "Ver em Português" : "Ver Original (EN)"}
                 </button>
               ` : ""}
@@ -238,7 +238,7 @@ function renderInductivePanel() {
                   <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${d.title}</div>
                   <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${d.series}</div>
                 </div>
-                <button onclick="openDriveDocInApp(${jsArg(d.title)}, ${jsArg(d.series)}, ${jsArg(d.url)})" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
+                <button data-click="${act([["openDriveDocInApp", String(d.title), String(d.series), String(d.url)]])}" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
               </div>
             `).join("")}
           </div>
@@ -251,7 +251,7 @@ function renderInductivePanel() {
         <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Artigos Reformados (Ligonier PT — Ler no Sistema)</div>
-            <button onclick="fetchLigonierArticlesInApp('${book.name.replace(/'/g, "\'")}', ${state.chapter}, true)" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
+            <button data-click="${act([["fetchLigonierArticlesInApp", String(book.name), state.chapter, true]])}" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
           </div>
           ${!ligEntry || ligEntry.loading ? `
             <div class="text-xs text-slate-500 py-1">Buscando artigos em português sobre ${book.name} ${state.chapter}...</div>
@@ -263,7 +263,7 @@ function renderInductivePanel() {
                 <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 space-y-1">
                   <div class="flex items-start justify-between gap-2">
                     <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${art.title.replace(/</g, "&lt;")}</div>
-                    <button onclick="openLigonierArticleInApp('${lKey.replace(/'/g, "\'")}', ${i})" class="text-[10px] px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
+                    <button data-click="${act([["openLigonierArticleInApp", String(lKey), i]])}" class="text-[10px] px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
                   </div>
                   <p class="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">${(art.excerpt || "").replace(/</g, "&lt;")}</p>
                 </div>
@@ -275,7 +275,7 @@ function renderInductivePanel() {
         <!-- Personal Exegetical Commentary Note for this verse -->
         <div>
           <label class="block text-xs font-bold mb-1">Sua Nota Exegética para ${book.name} ${state.chapter}:${vNum}</label>
-          <textarea oninput="saveVerseNote(${vNum}, this.value)" rows="2" placeholder="Registre seus apontamentos de Hendriksen, Calvino ou da sua exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(verseMark.note)}</textarea>
+          <textarea data-input="${act([["saveVerseNote", vNum, "$:value"]])}" rows="2" placeholder="Registre seus apontamentos de Hendriksen, Calvino ou da sua exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(verseMark.note)}</textarea>
         </div>
       </div>
     `;
@@ -305,9 +305,9 @@ function renderInductivePanel() {
             <div class="text-sm font-bold text-slate-900 dark:text-white">${book.name} ${state.chapter}:${vNum} <span class="text-xs font-normal text-slate-500">(${allRefs.length} conexões)</span></div>
           </div>
           <div class="flex items-center gap-1">
-            <button onclick="openVerseCrossRefs(Math.max(1, ${vNum}-1))" class="px-2 py-1 rounded border border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-sky-100">&lsaquo;</button>
+            <button data-click="${act([["openVerseCrossRefs", Math.max(1, (vNum)-1)]])}" class="px-2 py-1 rounded border border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-sky-100">&lsaquo;</button>
             <span class="text-xs font-semibold px-1.5">v.${vNum}</span>
-            <button onclick="openVerseCrossRefs(${vNum}+1)" class="px-2 py-1 rounded border border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-sky-100">&rsaquo;</button>
+            <button data-click="${act([["openVerseCrossRefs", (vNum)+1]])}" class="px-2 py-1 rounded border border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-sky-100">&rsaquo;</button>
           </div>
         </div>
 
@@ -321,9 +321,9 @@ function renderInductivePanel() {
                 { id: "CROSS", lbl: "AT ↔ NT" },
                 { id: "AT", lbl: "Só AT" },
                 { id: "NT", lbl: "Só NT" }
-              ].map(f => `<button onclick="setCrossRefFilter('${f.id}')" class="px-2 py-0.5 rounded-md font-medium ${state.crossRefFilter === f.id ? "bg-sky-700 text-white" : "bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}">${f.lbl}</button>`).join("")}
+              ].map(f => `<button data-click="${act([["setCrossRefFilter", String(f.id)]])}" class="px-2 py-0.5 rounded-md font-medium ${state.crossRefFilter === f.id ? "bg-sky-700 text-white" : "bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}">${f.lbl}</button>`).join("")}
             </div>
-            <button onclick="downloadCrossRefCard(${vNum})" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar Cartão (PNG)</button>
+            <button data-click="${act([["downloadCrossRefCard", vNum]])}" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar Cartão (PNG)</button>
           </div>
         </div>
 
@@ -345,8 +345,8 @@ function renderInductivePanel() {
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">${tb.test}</span>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="loadCrossRefPreview(${r.bookId}, ${r.chapter}, ${r.verse})" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700 font-medium">Ler (${state.ptVersion})</button>
-                    <button onclick="openBibleAt(${r.bookId}, ${r.chapter})" class="text-[10px] px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold">Abrir &rarr;</button>
+                    <button data-click="${act([["loadCrossRefPreview", r.bookId, r.chapter, r.verse]])}" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700 font-medium">Ler (${state.ptVersion})</button>
+                    <button data-click="${act([["openBibleAt", r.bookId, r.chapter]])}" class="text-[10px] px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold">Abrir &rarr;</button>
                   </div>
                 </div>
                 ${prev ? `<div class="text-xs text-slate-700 dark:text-slate-300 bg-stone-50 dark:bg-slate-900/70 p-2 rounded border border-stone-200/70 dark:border-slate-700 leading-relaxed">${prev.loading ? "Carregando versículo..." : prev.text.replace(/</g, "&lt;")}</div>` : ""}
@@ -368,7 +368,7 @@ function renderInductivePanel() {
       <div class="space-y-3">
         <div class="flex gap-1.5">
           <input id="lex-search-inp" type="text" placeholder="Estudar palavra (PT, Grego ou Hebraico)..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
-          <button onclick="const v=document.getElementById('lex-search-inp').value.trim(); if(v){ /[\u0590-\u05FF\u0370-\u03FF\u1F00-\u1FFF]/.test(v) ? studyOriginalWord(v) : studyPortugueseWord(v); }" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-medium">Analisar</button>
+          <button data-click="[[&quot;lexSearchGo&quot;]]" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-medium">Analisar</button>
         </div>
 
         ${ws ? `
@@ -378,7 +378,7 @@ function renderInductivePanel() {
                 <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Estudo de Palavra</div>
                 <div class="text-base font-bold text-slate-900 dark:text-white">${esc(ws.word)}</div>
               </div>
-              ${!ws.isOrig ? `<button onclick="quickMarkWord(${jsArg(ws.word.toLowerCase())})" class="text-[11px] px-2 py-1 rounded-md bg-pink-100 dark:bg-pink-900/40 text-pink-800 dark:text-pink-200 font-semibold">+ Destacar no Texto</button>` : ""}
+              ${!ws.isOrig ? `<button data-click="${act([["quickMarkWord", String(ws.word.toLowerCase())]])}" class="text-[11px] px-2 py-1 rounded-md bg-pink-100 dark:bg-pink-900/40 text-pink-800 dark:text-pink-200 font-semibold">+ Destacar no Texto</button>` : ""}
             </div>
 
             ${ws.ptInfo ? `
@@ -394,7 +394,7 @@ function renderInductivePanel() {
                 <div>
                   <span class="font-semibold">Passagens-Chave:</span>
                   <div class="flex flex-wrap gap-1 mt-1">
-                    ${ws.ptInfo.keyRefs.map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
+                    ${ws.ptInfo.keyRefs.map(r => `<button data-click="${act([["openBibleAt", r.b, r.c]])}" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
                   </div>
                 </div>
               </div>
@@ -413,7 +413,7 @@ function renderInductivePanel() {
                     <div class="text-[11px] font-semibold text-slate-500">Momentos-chave encontrados (clique para abrir):</div>
                     ${ws.stats.results.slice(0, 8).map(r => {
                       const bk = BOOKS.find(b => b.id === r.book) || { name: `Livro ${r.book}` };
-                      return `<button onclick="openBibleAt(${r.book}, ${r.chapter})" class="block w-full text-left p-1.5 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-[11px]"><span class="font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse}</span> — ${esc(stripHtml(r.text).slice(0, 95))}...</button>`;
+                      return `<button data-click="${act([["openBibleAt", r.book, r.chapter]])}" class="block w-full text-left p-1.5 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-[11px]"><span class="font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse}</span> — ${esc(stripHtml(r.text).slice(0, 95))}...</button>`;
                     }).join("")}
                   </div>
                 ` : ""}
@@ -435,7 +435,7 @@ function renderInductivePanel() {
             ${ws.sermonMatches && ws.sermonMatches.length ? `
               <div class="pt-2 border-t border-stone-200 dark:border-slate-700 space-y-1">
                 <div class="text-xs font-bold text-slate-900 dark:text-white">Nas Pregações (${ws.sermonMatches.length})</div>
-                ${ws.sermonMatches.slice(0, 4).map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-300 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
+                ${ws.sermonMatches.slice(0, 4).map(s => `<button data-click="${act([["openSermonFromBible", String(s.id)]])}" class="block w-full text-left text-xs text-amber-800 dark:text-amber-300 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
               </div>
             ` : ""}
 
@@ -448,17 +448,24 @@ function renderInductivePanel() {
 
         <div>
           <label class="block text-xs font-bold mb-1">Anotações Gerais do Capítulo</label>
-          <textarea oninput="saveNoteField('free', this.value)" rows="3" placeholder="Notas livres de exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.free)}</textarea>
+          <textarea data-input="[[&quot;saveNoteField&quot;,&quot;free&quot;,&quot;$:value&quot;]]" rows="3" placeholder="Notas livres de exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.free)}</textarea>
         </div>
       </div>
     `;
   }
 }
 
+// Botão "Analisar" do léxico: hebraico/grego vai para o estudo do original, o resto para o estudo em português.
+function lexSearchGo() {
+  const inp = document.getElementById("lex-search-inp");
+  const v = inp ? inp.value.trim() : "";
+  if (!v) return;
+  if (/[\u0590-\u05FF\u0370-\u03FF\u1F00-\u1FFF]/.test(v)) studyOriginalWord(v); else studyPortugueseWord(v);
+}
+
 function quickMarkWord(w) {
   if (!state.customKeywords.includes(w)) {
-    state.customKeywords.push(w);
-    persistCustomKw();
+    kwSet(w, true);
     renderCustomKwChips();
     renderScripture();
     showToast(`Palavra-chave "${w}" marcada no texto.`);

@@ -121,6 +121,7 @@ function renderAuthHeaderBadge() {
       btn.innerHTML = `<i data-lucide="user-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Entrar</span>`;
     }
   }
+  renderSyncBadge();
   if (sideLbl) {
     sideLbl.textContent = authState.user
       ? `${authState.user.name} (${authState.user.mode === "sheets" ? "Google Sheets" : "Local"})`
@@ -162,25 +163,25 @@ function renderAccountModal() {
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(u.email || "Perfil Local")} • ${u.mode === "sheets" ? "🟢 Conta conectada" : "Modo Local"}</div>
               </div>
             </div>
-            <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
+            <button data-click="[[&quot;logoutUser&quot;]]" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
           </div>
           <div class="pt-2 border-t border-amber-200/70 dark:border-amber-900/60 space-y-1.5">
             <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-300">Pasta de Pregações no Google Drive</label>
             <div class="flex gap-1.5">
               <input id="modal-drive-folder-input" type="url" value="${esc(u.driveFolderUrl || "")}" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
-              <button onclick="saveDriveFolderFromModal()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Salvar</button>
+              <button data-click="[[&quot;saveDriveFolderFromModal&quot;]]" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Salvar</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="syncAllUserDataToSheets()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Agora</button>
-            <button onclick="saveStudyNotesToGoogleDocs()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
+            <button data-click="[[&quot;syncAllUserDataToSheets&quot;]]" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Sincronizar Agora</button>
+            <button data-click="[[&quot;saveStudyNotesToGoogleDocs&quot;]]" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
           </div>
         </div>
       ` : `
         <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-3">
           <div class="flex gap-1 bg-stone-200/70 dark:bg-slate-900 p-1 rounded-lg text-xs font-semibold">
-            <button onclick="switchAuthModalTab('login')" class="flex-1 py-1.5 rounded-md ${authState.authTab==='login'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Entrar</button>
-            <button onclick="switchAuthModalTab('register')" class="flex-1 py-1.5 rounded-md ${authState.authTab==='register'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Criar Conta</button>
+            <button data-click="[[&quot;switchAuthModalTab&quot;,&quot;login&quot;]]" class="flex-1 py-1.5 rounded-md ${authState.authTab==='login'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Entrar</button>
+            <button data-click="[[&quot;switchAuthModalTab&quot;,&quot;register&quot;]]" class="flex-1 py-1.5 rounded-md ${authState.authTab==='register'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Criar Conta</button>
           </div>
 
           <div class="space-y-2 text-xs">
@@ -188,7 +189,7 @@ function renderAccountModal() {
             <input id="auth-email" type="email" placeholder="Seu e-mail" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />
             <input id="auth-password" type="password" placeholder="Sua senha" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />
             ${authState.authTab === "register" ? `<input id="auth-drive-folder" type="url" placeholder="Link da sua pasta de pregações no Drive (opcional)" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 outline-none" />` : ""}
-            <button onclick="${authState.authTab==='login'?'submitLogin()':'submitRegister()'}" class="w-full py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold shadow-sm">
+            <button data-click="[[&quot;submitAuthForm&quot;]]" class="w-full py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold shadow-sm">
               ${authState.authTab === "login" ? "Entrar com E-mail e Senha" : "Criar Conta"}
             </button>
             <p class="text-[10px] text-slate-500 text-center">${hasSheets ? "Suas anotações, marcações e pregações ficam salvas na sua conta." : "Sem planilha configurada ainda? O cadastro funciona localmente neste aparelho e sincroniza assim que você colar a URL do Apps Script abaixo."}</p>
@@ -241,6 +242,7 @@ async function submitLogin() {
     const resp = await callSheetsApi({ action: "login", email, pwKey, legacyHash });
     if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
     startSession(resp);
+    noteServerTime(resp.serverTime);
     if (resp.userData) applyCloudUserData(resp.userData);   // junta nuvem + este aparelho, sem apagar nada
     if (resp.sermons && resp.sermons.length) mergeServerSermons(resp.sermons, { render: false });
   } else {
@@ -263,7 +265,7 @@ async function submitLogin() {
   renderSermons();
   renderScripture();
   renderInductivePanel();
-  if (authState.token) { loadDriveFolderFiles(true); syncAllUserDataToSheets({ silent: true }); }   // envia o que só existia aqui
+  if (authState.token) { loadDriveFolderFiles(true); checkBackendVersion(); syncAllUserDataToSheets({ silent: true }); }   // envia o que só existia aqui (e pregações editadas sem conexão)
   showToast(`Bem-vindo de volta, ${authState.user.name}!`);
 }
 
@@ -273,6 +275,15 @@ function logoutUser() {
   renderAccountModal();
   renderDriveFolderEmbed();
   showToast("Você saiu da conta.");
+}
+
+// Botão principal do modal de conta: entra ou cria a conta, conforme a aba aberta.
+function submitAuthForm() { if (authState.authTab === "login") submitLogin(); else submitRegister(); }
+
+// Abre um item da pasta do Drive: documento de texto no leitor, ou o arquivo (PDF etc.) no visualizador.
+function openDriveEntry(id, name, url, isDoc) {
+  if (isDoc) openDriveTextDocInApp(id, name, url);
+  else openDriveDocInApp(name, "Minha Pasta do Drive", url);
 }
 
 async function saveTextToGoogleDocs(title, bodyText) {
@@ -321,8 +332,9 @@ async function saveStudyNotesToGoogleDocs() {
 async function syncPublicSermonToCloud(sermon, createGoogleDoc = false) {
   if (!authState.sheetsApiUrl) return null;
   if (!authState.token) { showToast("Entre na sua conta para publicar pregações na nuvem."); return null; }
-  const resp = await callSheetsApi({ action: "save_sermon", sermon, createGoogleDoc });
+  const resp = await callSheetsApi({ action: "save_sermon", sermon, createGoogleDoc, baseUpdatedAt: sermon._srvAt || "" });
   if (resp && !resp.ok && resp.error) showToast(resp.error);
+  applySermonSaveResult(sermon, resp);   // marca como enviada ou, se outro aparelho salvou antes, guarda a sua como cópia de conflito
   return resp;
 }
 
@@ -487,7 +499,7 @@ function renderDriveFolderList() {
           <div class="font-semibold text-slate-900 dark:text-white truncate">${esc(f.name || "")}</div>
           <div class="text-[10px] text-slate-500">${badge}${dt ? " • Atualizado em " + dt : ""}</div>
         </div>
-        <button onclick="${isDoc ? `openDriveTextDocInApp(${jsArg(f.id)}, ${jsArg(f.name || "Documento")}, ${jsArg(f.url)})` : `openDriveDocInApp(${jsArg(f.name || "Documento")}, 'Minha Pasta do Drive', ${jsArg(f.url)})`}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0">Ler no App</button>
+        <button data-click="${act([["openDriveEntry", String(f.id), String(f.name || "Documento"), String(f.url), !!isDoc]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0">Ler no App</button>
       </div>
     `;
   }).join("");

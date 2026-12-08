@@ -44,15 +44,15 @@ function renderConcilioView() {
     if (totalPages <= 1) return "";
     const pages = [];
     for (let p = 1; p <= totalPages; p++) {
-      pages.push(`<button onclick="setConcilioPage(${p})" class="px-2.5 py-1 rounded-md text-xs font-semibold transition ${p === curPage ? "bg-amber-700 text-white shadow-sm" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-100"}">${p}</button>`);
+      pages.push(`<button data-click="${act([["setConcilioPage", p]])}" class="px-2.5 py-1 rounded-md text-xs font-semibold transition ${p === curPage ? "bg-amber-700 text-white shadow-sm" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-100"}">${p}</button>`);
     }
     return `
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl px-4 py-2.5 shadow-sm">
         <span class="text-xs text-slate-500 dark:text-slate-400">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + CONCILIO_PAGE_SIZE, totalItems)}</strong> de <strong>${totalItems}</strong> perguntas nesta área (${totalBankCount} no banco)</span>
         <div class="flex flex-wrap items-center gap-1">
-          <button onclick="setConcilioPage(${curPage - 1})" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">&lsaquo; Anterior</button>
+          <button data-click="${act([["setConcilioPage", curPage - 1]])}" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">&lsaquo; Anterior</button>
           ${pages.join("")}
-          <button onclick="setConcilioPage(${curPage + 1})" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">Próxima &rsaquo;</button>
+          <button data-click="${act([["setConcilioPage", curPage + 1]])}" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40">Próxima &rsaquo;</button>
         </div>
       </div>
     `;
@@ -64,12 +64,12 @@ function renderConcilioView() {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5">
             ${cats.map(c => `
-              <button onclick="selectConcilioCategory('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${c.id === activeCatId ? "bg-amber-700 text-white shadow-sm" : "border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800"}">${c.name} (${c.questions.length})</button>
+              <button data-click="${act([["selectConcilioCategory", String(c.id)]])}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${c.id === activeCatId ? "bg-amber-700 text-white shadow-sm" : "border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800"}">${c.name} (${c.questions.length})</button>
             `).join("")}
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" value="${(state.concilioFilter || "").replace(/"/g, "&quot;")}" oninput="state.concilioFilter=this.value; state.concilioPage=1; renderConcilioView()" placeholder="Filtrar pergunta..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs w-44 outline-none" />
-            <button onclick="toggleConcilioQuizMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${quizMode ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"}">${quizMode ? "Modo Simulado: ON" : "Modo Simulado: OFF"}</button>
+            <input type="text" value="${(state.concilioFilter || "").replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.concilioFilter&quot;,&quot;$:value&quot;],[&quot;$set&quot;,&quot;state.concilioPage&quot;,1],[&quot;renderConcilioView&quot;]]" placeholder="Filtrar pergunta..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs w-44 outline-none" />
+            <button data-click="[[&quot;toggleConcilioQuizMode&quot;]]" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${quizMode ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"}">${quizMode ? "Modo Simulado: ON" : "Modo Simulado: OFF"}</button>
           </div>
         </div>
         ${activeCat ? `<p class="text-xs text-slate-500 dark:text-slate-400">${activeCat.desc}</p>` : ""}
@@ -88,7 +88,7 @@ function renderConcilioView() {
               <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${item.a}</p>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex flex-wrap gap-1">
-                  ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
+                  ${(item.refs || []).map(r => `<button data-click="${act([["openBibleAt", r.b, r.c]])}" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
                 </div>
                 <span class="text-[10px] text-slate-400">Fonte: ${item.source}</span>
               </div>
@@ -106,7 +106,7 @@ function renderConcilioView() {
           ${(CONCILIO_DB.driveSources || []).map(s => `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/50">
               <span class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${s.title}</span>
-              <button onclick="openDriveDocInApp('${s.title.replace(/'/g, "\\'")}', 'Concílio & Teologia Sistemática', '${s.url}')" class="text-[11px] px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler</button>
+              <button data-click="${act([["openDriveDocInApp", String(s.title), "Concílio & Teologia Sistemática", String(s.url)]])}" class="text-[11px] px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler</button>
             </div>
           `).join("")}
         </div>

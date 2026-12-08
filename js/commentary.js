@@ -101,11 +101,11 @@ function selectLiveCommentary(commId) {
 
 function persistCommPtCache(tKey, text) {
   try {
-    const cur = JSON.parse(localStorage.getItem("ve_comm_pt_cache") || "{}");
+    const cur = JSON.parse(bigGet("ve_comm_pt_cache") || "{}");
     const keys = Object.keys(cur);
     if (keys.length > 60) delete cur[keys[0]];
     cur[tKey] = text;
-    localStorage.setItem("ve_comm_pt_cache", JSON.stringify(cur));
+    bigSet("ve_comm_pt_cache", JSON.stringify(cur));
   } catch (e) { logWarn("guardar a tradução em cache", e); }
 }
 

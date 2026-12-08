@@ -5,7 +5,7 @@ const root = path.join(__dirname, "..");
 
 const server = vm.createContext({ console });
 vm.runInContext(fs.readFileSync(path.join(root, "google-apps-script", "Code.gs"), "utf8"), server);
-const client = vm.createContext({ console, document: { addEventListener() {} }, authState: {} });
+const client = vm.createContext({ console, document: { addEventListener() {} }, window: { addEventListener() {} }, navigator: {}, authState: {} });
 vm.runInContext(fs.readFileSync(path.join(root, "js", "sync.js"), "utf8"), client);
 
 let seed = 12345;

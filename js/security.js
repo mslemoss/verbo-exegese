@@ -1,6 +1,10 @@
 // ==================== SEGURANÇA: escape de HTML, URLs seguras e sanitização ====================
 // Carregue este arquivo ANTES dos demais. Regra de ouro: todo dado que não é texto fixo do código
 // (notas, pregações, nomes de arquivos, respostas de APIs externas) passa por esc() antes de ir para innerHTML.
+// Guarda os nomes nativos do navegador ANTES de qualquer script do app carregar: js/events.js só chama funções
+// que não estejam nesta lista (ou seja, só as do app).
+window.__nativeGlobals = new Set(Object.getOwnPropertyNames(window));
+
 (function () {
   const MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" };
 
@@ -22,6 +26,9 @@
     return String(v == null ? "" : v).replace(/[&<>"'`]/g, function (c) { return MAP[c]; });
   };
 
+  // Lista de ações para data-click/data-change/data-input (veja js/events.js): vira texto seguro para atributo HTML.
+  window.act = function (list) { return window.esc(JSON.stringify(list)); };
+
   // URL só com http(s) (ou outros protocolos permitidos). Devolve "" se for perigosa (javascript:, data:...).
   window.safeUrl = function (u, allowed) {
     allowed = allowed || ["http:", "https:"];
@@ -31,7 +38,7 @@
     } catch (e) { return ""; }
   };
 
-  // Argumento de função dentro de onclick="fn(${jsArg(valor)})": vira string JS entre aspas, já escapada.
+  // Argumento de função dentro de data-click="${act([["fn", String(valor)]])}": vira string JS entre aspas, já escapada.
   window.jsArg = function (v) { return window.esc(JSON.stringify(String(v == null ? "" : v))); };
 
   // HTML de terceiros (APIs de bíblia/dicionário/comentários): mantém só formatação simples.

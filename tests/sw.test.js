@@ -1,0 +1,71 @@
+// Testa o service worker (sw.js) com um navegador simulado. Rode: node tests/sw.test.js
+const vm = require("vm"), fs = require("fs"), path = require("path"), assert = require("assert");
+let passed = 0;
+function t(name, fn) {
+  return Promise.resolve().then(fn).then(() => { console.log("  ok  " + name); passed++; }, (e) => { console.log("FALHOU " + name + "\n      " + e.message); process.exitCode = 1; });
+}
+
+function makeSw({ online = true, failUrls = [] } = {}) {
+  const handlers = {}, store = {}, fetched = [];
+  class Request { constructor(u, o) { this.url = String(u); this.method = "GET"; this.cache = o && o.cache; } }
+  const cacheObj = {
+    add: async (req) => { const u = req.url || req; if (failUrls.includes(u)) throw new Error("falhou " + u); fetched.push(["add", u, req.cache]); store[u] = { status: 200, body: "novo" }; },
+    put: async (req, res) => { store[req.url] = res; }
+  };
+  const ctx = {
+    console: { warn() {}, log() {} }, URL, Request, Promise,
+    self: { location: { origin: "https://site.test" }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: () => {}, clients: { claim: () => {} } },
+    caches: {
+      open: async () => cacheObj, keys: async () => ["verbo-exegese-v1", "outro"], delete: async () => true,
+      match: async (req, opts) => { const u = String(req.url || req); const key = Object.keys(store).find(k => (opts && opts.ignoreSearch ? k.split("?")[0] === u.split("?")[0] : k === u)); return key ? store[key] : undefined; }
+    },
+    fetch: async (u, o) => { fetched.push(["fetch", String(u.url || u), o && o.cache]); if (!online) throw new Error("offline"); return { status: 200, clone() { return this; }, body: "da rede" }; }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), ctx);
+  const respond = (url, method = "GET") => new Promise((resolve, reject) => {
+    let p; handlers.fetch({ request: { url, method }, respondWith: (x) => { p = x; } });
+    if (!p) return resolve(null);
+    p.then(resolve, reject);
+  });
+  return { handlers, store, fetched, respond, ctx };
+}
+
+(async () => {
+  await t("instalação guarda os arquivos e continua mesmo se um deles falhar", async () => {
+    const sw = makeSw({ failUrls: ["./js/state.js"] });
+    let done; sw.handlers.install({ waitUntil: (p) => { done = p; } });
+    await done;
+    assert.ok(sw.store["./index.html"], "index.html deveria estar no cache");
+    assert.ok(!sw.store["./js/state.js"]);
+    assert.ok(sw.fetched.filter(f => f[0] === "add").every(f => f[2] === "reload"), "deveria ignorar o cache HTTP ao instalar");
+  });
+  await t("com rede: busca sempre revalidando (no-cache) e guarda no cache", async () => {
+    const sw = makeSw();
+    const r = await sw.respond("https://site.test/js/state.js?v=27");
+    assert.strictEqual(r.body, "da rede");
+    assert.strictEqual(sw.fetched[0][2], "no-cache");
+  });
+  await t("sem rede: devolve do cache mesmo com ?v= diferente", async () => {
+    const sw = makeSw({ online: false });
+    sw.store["https://site.test/js/state.js"] = { status: 200, body: "do cache" };
+    const r = await sw.respond("https://site.test/js/state.js?v=27");
+    assert.strictEqual(r.body, "do cache");
+  });
+  await t("sem rede e sem cache: cai para o index.html", async () => {
+    const sw = makeSw({ online: false });
+    sw.store["./index.html"] = { status: 200, body: "casca" };
+    const r = await sw.respond("https://site.test/qualquer");
+    assert.strictEqual(r.body, "casca");
+  });
+  await t("requisições que não são GET passam direto", async () => {
+    const sw = makeSw();
+    assert.strictEqual(await sw.respond("https://site.test/x", "POST"), null);
+  });
+  await t("APIs de outros domínios não recebem o modo no-cache", async () => {
+    const sw = makeSw();
+    await sw.respond("https://bolls.life/get-text/ARA/1/1/");
+    assert.strictEqual(sw.fetched[0][2], undefined);
+  });
+  console.log(`\n${passed} verificações passaram.`);
+})();

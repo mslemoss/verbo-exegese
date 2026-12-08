@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v25";
+const CACHE_NAME = "verbo-exegese-v27";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -23,6 +23,8 @@ const APP_SHELL = [
   "./data/word-theology.json",
   "./data/homiletics.json",
   "./js/security.js",
+  "./js/storage.js",
+  "./js/events.js",
   "./js/data-loader.js",
   "./js/orig-lang.js",
   "./js/xrefs.js",
@@ -47,6 +49,15 @@ const APP_SHELL = [
   "./js/search.js",
   "./js/navigation.js"
 ];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(APP_SHELL.map((u) => c.add(u).catch((err) => console.warn("[sw] não foi possível guardar", u, err))))).then(() => self.skipWaiting())); });
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(APP_SHELL.map((u) => c.add(new Request(u, { cache: "reload" })).catch((err) => console.warn("[sw] não foi possível guardar", u, err))))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", (e) => { if (e.request.method !== "GET") return; e.respondWith(fetch(e.request).then((r) => { if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cl)).catch(() => {}); } return r; }).catch(() => caches.match(e.request).then((c) => c || caches.match("./index.html")))); });
+// Rede primeiro (sempre revalida com o servidor, para não misturar arquivos novos e antigos); sem rede, usa o cache.
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
+  const sameOrigin = new URL(e.request.url).origin === self.location.origin;
+  const network = sameOrigin ? fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(e.request);
+  e.respondWith(network.then((r) => {
+    if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cl)).catch((err) => console.warn("[sw] cache", err)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((c) => c || caches.match("./index.html"))));
+});

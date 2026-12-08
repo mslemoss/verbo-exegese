@@ -14,7 +14,7 @@ async function runGlobalSearch() {
     s.ref.toLowerCase().includes(q.toLowerCase())
   );
   sWrap.innerHTML = matchedSermons.length ? matchedSermons.map(s => `
-    <button onclick="openSermonFromBible(${jsArg(s.id)})" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
+    <button data-click="${act([["openSermonFromBible", String(s.id)]])}" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
       <div class="font-bold text-slate-900 dark:text-white">${esc(s.title)}</div>
       <div class="text-xs text-amber-700 dark:text-amber-300">${esc(s.ref)} • ${esc(s.date)}</div>
     </button>
@@ -30,7 +30,7 @@ async function runGlobalSearch() {
     bWrap.innerHTML = items.length ? items.map(r => {
       const bk = BOOKS.find(b => b.id === r.book) || { name: `Livro ${r.book}` };
       return `
-        <button onclick="openBibleAt(${r.book}, ${r.chapter})" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
+        <button data-click="${act([["openBibleAt", r.book, r.chapter]])}" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
           <div class="text-xs font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse} (${esc(ver)})</div>
           <div class="text-xs mt-0.5">${esc(stripHtml(r.text))}</div>
         </button>

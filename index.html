@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#B45309" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,12 +12,12 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css" />
-  <script src="./js/vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=27" />
+  <script src="./js/vendor/lucide.min.js?v=27"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=27" />
 </head>
 <body class="bg-[#FAF8F5] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -25,7 +25,7 @@
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-200 dark:border-slate-800">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="toggleSidebar(true)" aria-label="Abrir menu" title="Menu de páginas" class="p-2 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition">
+        <button data-click="[[&quot;toggleSidebar&quot;,true]]" aria-label="Abrir menu" title="Menu de páginas" class="p-2 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
         <div class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -38,17 +38,18 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-pwa-install" onclick="triggerPwaInstall()" title="Instalar aplicativo no dispositivo" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
+        <button id="btn-pwa-install" data-click="[[&quot;triggerPwaInstall&quot;]]" title="Instalar aplicativo no dispositivo" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
           <span>Instalar</span>
         </button>
-        <button id="btn-auth-account" onclick="openAccountModal()" title="Conta e Google Docs" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-600 bg-stone-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+        <button id="sync-badge" data-click="[[&quot;syncNow&quot;]]" class="hidden" title="Sincronização"></button>
+        <button id="btn-auth-account" data-click="[[&quot;openAccountModal&quot;]]" title="Conta e Google Docs" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-600 bg-stone-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
           <i data-lucide="user-circle" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Entrar</span>
         </button>
-        <button onclick="adjustFontSize(-1)" title="Diminuir fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A-</button>
-        <button onclick="adjustFontSize(1)" title="Aumentar fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A+</button>
-        <button id="theme-toggle" onclick="toggleDarkMode()" title="Alternar tema" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
+        <button data-click="[[&quot;adjustFontSize&quot;,-1]]" title="Diminuir fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A-</button>
+        <button data-click="[[&quot;adjustFontSize&quot;,1]]" title="Aumentar fonte" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-semibold">A+</button>
+        <button id="theme-toggle" data-click="[[&quot;toggleDarkMode&quot;]]" title="Alternar tema" class="p-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
       </div>
@@ -57,7 +58,7 @@
 
   <!-- Slide-out Navigation Sidebar Drawer -->
   <div id="app-sidebar" class="fixed inset-0 z-50 hidden">
-    <div onclick="toggleSidebar(false)" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
+    <div data-click="[[&quot;toggleSidebar&quot;,false]]" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
     <aside id="app-sidebar-panel" class="relative w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 border-r border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between">
       <div>
         <div class="px-4 h-14 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
@@ -67,45 +68,45 @@
             </div>
             <span class="text-sm font-bold text-slate-900 dark:text-white">Verbo &amp; Exegese</span>
           </div>
-          <button onclick="toggleSidebar(false)" aria-label="Fechar menu" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
+          <button data-click="[[&quot;toggleSidebar&quot;,false]]" aria-label="Fechar menu" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
         <nav class="p-3 space-y-1">
           <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navegação</div>
-          <button id="tab-btn-bible" onclick="switchTab('bible'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-bible" data-click="[[&quot;switchTab&quot;,&quot;bible&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center gap-2.5 text-left">
             <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i>
             <span>Estudo Bíblico</span>
           </button>
-          <button id="tab-btn-sermons" onclick="switchTab('sermons'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center justify-between text-left">
+          <button id="tab-btn-sermons" data-click="[[&quot;switchTab&quot;,&quot;sermons&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center justify-between text-left">
             <span class="flex items-center gap-2.5">
               <i data-lucide="library" class="w-4 h-4 shrink-0"></i>
               <span>Pregações</span>
             </span>
             <span id="sermon-count-badge" class="text-[11px] bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-semibold">28</span>
           </button>
-          <button id="tab-btn-reformed" onclick="switchTab('reformed'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-reformed" data-click="[[&quot;switchTab&quot;,&quot;reformed&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="scroll-text" class="w-4 h-4 shrink-0"></i>
             <span>Teologia &amp; Biblioteca</span>
           </button>
-          <button id="tab-btn-homiletics" onclick="switchTab('homiletics'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-homiletics" data-click="[[&quot;switchTab&quot;,&quot;homiletics&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
             <span>Estrutura &amp; Homilética</span>
           </button>
-          <button id="tab-btn-liturgy" onclick="switchTab('liturgy'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-liturgy" data-click="[[&quot;switchTab&quot;,&quot;liturgy&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="music" class="w-4 h-4 shrink-0"></i>
             <span>Liturgia &amp; Hinários</span>
           </button>
-          <button id="tab-btn-lectionary" onclick="switchTab('lectionary'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-lectionary" data-click="[[&quot;switchTab&quot;,&quot;lectionary&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i>
             <span>Lecionário Devocional</span>
           </button>
-          <button id="tab-btn-concilio" onclick="switchTab('concilio'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-concilio" data-click="[[&quot;switchTab&quot;,&quot;concilio&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
             <span>Concílio Batista</span>
           </button>
-          <button id="tab-btn-search" onclick="switchTab('search'); toggleSidebar(false);" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
+          <button id="tab-btn-search" data-click="[[&quot;switchTab&quot;,&quot;search&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-left">
             <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
             <span>Busca Global</span>
           </button>
@@ -114,18 +115,18 @@
 
       <div class="p-3 border-t border-stone-200 dark:border-slate-800 space-y-1.5">
         <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ferramentas &amp; Dados</div>
-        <button onclick="openAccountModal(); toggleSidebar(false);" class="w-full px-3 py-2 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 flex items-center gap-2">
+        <button data-click="[[&quot;openAccountModal&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 flex items-center gap-2">
           <i data-lucide="user-circle" class="w-3.5 h-3.5 shrink-0"></i>
           <span id="sidebar-user-status" class="truncate">Entrar / Conectar Google Docs</span>
         </button>
-        <button onclick="exportBackupJson(); toggleSidebar(false);" class="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2">
+        <button data-click="[[&quot;exportBackupJson&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2">
           <i data-lucide="download" class="w-3.5 h-3.5 text-amber-700"></i> Exportar Backup (JSON)
         </button>
         <label class="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
           <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-700"></i> Importar Backup (JSON)
-          <input type="file" accept=".json" onchange="importBackupJson(event); toggleSidebar(false);" class="hidden" />
+          <input type="file" accept=".json" data-change="[[&quot;importBackupJson&quot;,&quot;$:event&quot;],[&quot;toggleSidebar&quot;,false]]" class="hidden" />
         </label>
-        <button onclick="triggerPwaInstall(); toggleSidebar(false);" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white flex items-center gap-2 justify-center mt-1">
+        <button data-click="[[&quot;triggerPwaInstall&quot;],[&quot;toggleSidebar&quot;,false]]" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white flex items-center gap-2 justify-center mt-1">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Instalar no Dispositivo
         </button>
       </div>
@@ -141,28 +142,28 @@
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-stone-50/60 dark:bg-slate-800/40">
           <div class="flex items-center gap-2 min-w-0">
-            <button onclick="toggleControlsBar()" id="btn-toggle-controls" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-xs font-semibold text-slate-800 dark:text-slate-100 transition">
+            <button data-click="[[&quot;toggleControlsBar&quot;]]" id="btn-toggle-controls" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-xs font-semibold text-slate-800 dark:text-slate-100 transition">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-700"></i>
               <span id="controls-summary-label">Gênesis 1 • ARA • WLC</span>
               <span id="controls-chevron" class="text-amber-700 dark:text-amber-400">▸</span>
             </button>
             <div class="flex items-center gap-1">
-              <button onclick="stepChapter(-1)" title="Capítulo anterior" class="p-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700">
+              <button data-click="[[&quot;stepChapter&quot;,-1]]" title="Capítulo anterior" class="p-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700">
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="stepChapter(1)" title="Próximo capítulo" class="p-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700">
+              <button data-click="[[&quot;stepChapter&quot;,1]]" title="Próximo capítulo" class="p-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700">
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="toggleWordSymbols()" id="btn-word-symbols" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-medium transition" title="Mostrar ou ocultar símbolos indutivos ao lado das palavras">
+            <button data-click="[[&quot;toggleWordSymbols&quot;]]" id="btn-word-symbols" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-medium transition" title="Mostrar ou ocultar símbolos indutivos ao lado das palavras">
               👑 Símbolos: ON
             </button>
-            <button onclick="openOfflineBiblesModal()" title="Baixar versões completas da Bíblia para uso offline" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
+            <button data-click="[[&quot;openOfflineBiblesModal&quot;]]" title="Baixar versões completas da Bíblia para uso offline" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
               📥 Baixar Bíblias
             </button>
-            <button onclick="onTopVersionsClick()" id="btn-toggle-side-ver" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition">
+            <button data-click="[[&quot;onTopVersionsClick&quot;]]" id="btn-toggle-side-ver" class="text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition">
               Versões: ON
             </button>
           </div>
@@ -172,23 +173,23 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
             <div class="lg:col-span-3">
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Livro</label>
-              <select id="select-book" onchange="onBookChange()" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
+              <select id="select-book" data-change="[[&quot;onBookChange&quot;]]" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
             </div>
             <div class="lg:col-span-2 flex items-end gap-1.5">
               <div class="flex-1">
                 <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Capítulo</label>
-                <select id="select-chapter" onchange="loadChapter()" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
+                <select id="select-chapter" data-change="[[&quot;loadChapter&quot;]]" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
               </div>
             </div>
             <div class="lg:col-span-3">
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                 Versão em Português <span id="versions-status" class="text-amber-700 dark:text-amber-400 font-normal"></span>
               </label>
-              <select id="select-pt-version" onchange="loadChapter()" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
+              <select id="select-pt-version" data-change="[[&quot;loadChapter&quot;]]" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
             </div>
             <div class="lg:col-span-4">
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Idioma Original / Versão Paralela</label>
-              <select id="select-parallel-version" onchange="loadChapter()" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
+              <select id="select-parallel-version" data-change="[[&quot;loadChapter&quot;]]" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-600 outline-none"></select>
             </div>
           </div>
 
@@ -200,18 +201,18 @@
             <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-0.5 flex items-center gap-1">
               <i data-lucide="highlighter" class="w-3.5 h-3.5 text-amber-600"></i> Legenda:
             </span>
-            <button onclick="toggleKwCat('deity')" id="btn-kw-deity" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-deity transition">👑 Divindade</button>
-            <button onclick="toggleKwCat('connective')" id="btn-kw-connective" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-connective transition">⚡ Conectivos</button>
-            <button onclick="toggleKwCat('action')" id="btn-kw-action" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-action transition">📌 Mandamentos</button>
-            <button onclick="toggleKwCat('promise')" id="btn-kw-promise" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-promise transition">✨ Promessa</button>
-            <button onclick="toggleKwCat('time')" id="btn-kw-time" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-time transition">⏱️ Tempo</button>
-            <button onclick="toggleKwCat('place')" id="btn-kw-place" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-place transition">📍 Lugar</button>
-            <button onclick="toggleKwCat('warning')" id="btn-kw-warning" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-warning transition">⚠️ Alertas</button>
-            <button onclick="toggleKwCat('verb')" id="btn-kw-verb" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-verb bg-teal-50/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 transition">Verbos</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;deity&quot;]]" id="btn-kw-deity" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-deity transition">👑 Divindade</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;connective&quot;]]" id="btn-kw-connective" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-connective transition">⚡ Conectivos</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;action&quot;]]" id="btn-kw-action" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-action transition">📌 Mandamentos</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;promise&quot;]]" id="btn-kw-promise" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-promise transition">✨ Promessa</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;time&quot;]]" id="btn-kw-time" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-time transition">⏱️ Tempo</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;place&quot;]]" id="btn-kw-place" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-place transition">📍 Lugar</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;warning&quot;]]" id="btn-kw-warning" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-warning transition">⚠️ Alertas</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;verb&quot;]]" id="btn-kw-verb" class="px-2 py-0.5 rounded-md text-[11px] font-medium kw-verb bg-teal-50/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 transition">Verbos</button>
           </div>
           <div class="flex items-center gap-1.5">
             <input id="custom-kw-input" type="text" placeholder="Marcar palavra-chave..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1 text-[11px] w-36 focus:ring-2 focus:ring-amber-600 outline-none" />
-            <button onclick="addCustomKeyword()" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-medium">Marcar</button>
+            <button data-click="[[&quot;addCustomKeyword&quot;]]" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-medium">Marcar</button>
           </div>
         </div>
         <div id="custom-kw-chips" class="px-3.5 pb-2 flex flex-wrap gap-1.5 hidden"></div>
@@ -229,10 +230,10 @@
               <p id="reader-subheading" class="text-xs text-slate-500 dark:text-slate-400">Gênero: Lei / Pentateuco • Antigo Testamento</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="toggleAllOriginals()" id="btn-toggle-all-orig" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition">
+              <button data-click="[[&quot;toggleAllOriginals&quot;]]" id="btn-toggle-all-orig" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition">
                 Mostrar Original ▸
               </button>
-              <button onclick="toggleScriptureCollapse()" id="btn-collapse-scripture" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
+              <button data-click="[[&quot;toggleScriptureCollapse&quot;]]" id="btn-collapse-scripture" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold transition">
                 Recolher ▴
               </button>
               <span id="api-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">Pronto</span>
@@ -243,7 +244,7 @@
           <div id="book-context-banner" class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-[#FDF9F1]/95 dark:bg-slate-900/95 backdrop-blur text-xs">
             <div class="flex items-start justify-between gap-2">
               <div id="book-context-content" class="space-y-1 min-w-0"></div>
-              <button onclick="toggleBookContextBanner()" id="btn-toggle-book-ctx" class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0 mt-0.5">Ocultar ▴</button>
+              <button data-click="[[&quot;toggleBookContextBanner&quot;]]" id="btn-toggle-book-ctx" class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0 mt-0.5">Ocultar ▴</button>
             </div>
           </div>
 
@@ -262,9 +263,9 @@
               <h3 id="side-versions-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Gênesis 1:1</h3>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="toggleVersionDiffs()" id="btn-version-diffs" title="Destacar palavras diferentes em relação à versão ativa" class="px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition">Diferenças: ON</button>
-              <button onclick="selectVerseForSideVersions(Math.max(1, (state.selectedVerseForComm||1)-1))" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
-              <button onclick="selectVerseForSideVersions((state.selectedVerseForComm||1)+1)" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
+              <button data-click="[[&quot;toggleVersionDiffs&quot;]]" id="btn-version-diffs" title="Destacar palavras diferentes em relação à versão ativa" class="px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition">Diferenças: ON</button>
+              <button data-click="[[&quot;stepSideVerse&quot;,-1]]" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&lsaquo;</button>
+              <button data-click="[[&quot;stepSideVerse&quot;,1]]" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold hover:border-amber-600">&rsaquo;</button>
             </div>
           </div>
           <div id="side-versions-body" class="p-3 max-h-[56vh] sm:max-h-[60vh] overflow-y-auto space-y-2 text-sm">
@@ -278,32 +279,32 @@
       <div id="panel-col" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden transition-all">
         <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-amber-50/50 dark:bg-slate-800/60">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button onclick="toggleExegeticalPanel()" class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 hover:underline">
+            <button data-click="[[&quot;toggleExegeticalPanel&quot;]]" class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 hover:underline">
               <i data-lucide="compass" class="w-4 h-4"></i>
               <span>Painel Exegético &amp; Indutivo</span>
               <span id="panel-chevron" class="text-xs ml-0.5">▸</span>
             </button>
             <div class="flex items-center gap-1.5">
-              <button onclick="createSermonFromStudy()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium flex items-center gap-1">
+              <button data-click="[[&quot;createSermonFromStudy&quot;]]" class="text-xs px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium flex items-center gap-1">
                 <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> Gerar Esboço
               </button>
-                <button onclick="saveStudyNotesToGoogleDocs()" title="Gravar anotações e pensamentos deste capítulo no seu Google Docs" class="text-xs px-2.5 py-1 rounded-lg border border-sky-600/60 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 font-semibold flex items-center gap-1 hover:bg-sky-100">
+                <button data-click="[[&quot;saveStudyNotesToGoogleDocs&quot;]]" title="Gravar anotações e pensamentos deste capítulo no seu Google Docs" class="text-xs px-2.5 py-1 rounded-lg border border-sky-600/60 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 font-semibold flex items-center gap-1 hover:bg-sky-100">
                   <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Google Docs
                 </button>
-              <button onclick="toggleExegeticalPanel()" id="btn-panel-collapse" class="text-xs px-2 py-1 rounded-lg border border-amber-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">
+              <button data-click="[[&quot;toggleExegeticalPanel&quot;]]" id="btn-panel-collapse" class="text-xs px-2 py-1 rounded-lg border border-amber-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">
                 Expandir ▸
               </button>
             </div>
           </div>
           <div id="inductive-panel-tabs" class="hidden flex flex-wrap gap-1 text-[11px] mt-2">
-            <button onclick="switchInductiveTab('obs')" id="ind-tab-obs" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm whitespace-nowrap">1. Observação</button>
-            <button onclick="switchInductiveTab('int')" id="ind-tab-int" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">2. Interpretação</button>
-            <button onclick="switchInductiveTab('app')" id="ind-tab-app" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">3. Aplicação</button>
-            <button onclick="switchInductiveTab('comm')" id="ind-tab-comm" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Comentários</button>
-            <button onclick="switchInductiveTab('xref')" id="ind-tab-xref" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Referências</button>
-            <button onclick="switchInductiveTab('struct')" id="ind-tab-struct" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Estrutura</button>
-            <button onclick="switchInductiveTab('hom')" id="ind-tab-hom" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Homilética</button>
-            <button onclick="switchInductiveTab('lex')" id="ind-tab-lex" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Léxico / Notas</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;obs&quot;]]" id="ind-tab-obs" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm whitespace-nowrap">1. Observação</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;int&quot;]]" id="ind-tab-int" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">2. Interpretação</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;app&quot;]]" id="ind-tab-app" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">3. Aplicação</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;comm&quot;]]" id="ind-tab-comm" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Comentários</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;xref&quot;]]" id="ind-tab-xref" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Referências</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;struct&quot;]]" id="ind-tab-struct" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Estrutura</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;hom&quot;]]" id="ind-tab-hom" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Homilética</button>
+            <button data-click="[[&quot;switchInductiveTab&quot;,&quot;lex&quot;]]" id="ind-tab-lex" class="flex-1 min-w-fit py-1.5 px-2 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 whitespace-nowrap">Léxico / Notas</button>
           </div>
         </div>
 
@@ -321,17 +322,17 @@
           <div class="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
             <i data-lucide="folder-open" class="w-4 h-4"></i> Minha Pasta de Pregações no Google Drive (Acesso Direto)
           </div>
-          <button onclick="toggleDriveFolderBox()" id="btn-toggle-drive-folder" class="text-xs px-2.5 py-1 rounded-lg border border-amber-300 dark:border-slate-700 bg-amber-50 dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">Abrir Pasta do Drive ▸</button>
+          <button data-click="[[&quot;toggleDriveFolderBox&quot;]]" id="btn-toggle-drive-folder" class="text-xs px-2.5 py-1 rounded-lg border border-amber-300 dark:border-slate-700 bg-amber-50 dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-semibold">Abrir Pasta do Drive ▸</button>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="user-drive-folder-input" type="url" placeholder="Cole aqui o link da sua pasta do Google Drive (https://drive.google.com/drive/folders/...)" class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-600" />
-          <button onclick="saveUserDriveFolder()" class="px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Conectar Pasta</button>
+          <button data-click="[[&quot;saveUserDriveFolder&quot;]]" class="px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Conectar Pasta</button>
         </div>
         <p id="drive-folder-status" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
         <div id="drive-folder-embed-wrap" class="hidden rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-950 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <input id="drive-folder-filter" type="text" oninput="renderDriveFolderList()" placeholder="Filtrar documentos na pasta..." class="flex-1 min-w-[180px] rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
-            <button onclick="loadDriveFolderFiles(true)" class="text-[11px] px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar Lista</button>
+            <input id="drive-folder-filter" type="text" data-input="[[&quot;renderDriveFolderList&quot;]]" placeholder="Filtrar documentos na pasta..." class="flex-1 min-w-[180px] rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+            <button data-click="[[&quot;loadDriveFolderFiles&quot;,true]]" class="text-[11px] px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar Lista</button>
           </div>
           <div id="drive-folder-files-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 text-xs text-slate-600 dark:text-slate-300"></div>
         </div>
@@ -344,9 +345,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <label class="cursor-pointer px-3 py-2 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar .md/.txt
-            <input type="file" accept=".md,.txt" onchange="importSermonFile(event)" class="hidden" />
+            <input type="file" accept=".md,.txt" data-change="[[&quot;importSermonFile&quot;,&quot;$:event&quot;]]" class="hidden" />
           </label>
-          <button onclick="openSermonModal(null)" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5">
+          <button data-click="[[&quot;openSermonModal&quot;,null]]" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nova Pregação
           </button>
         </div>
@@ -354,8 +355,8 @@
 
       <!-- Filters -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-        <input id="sermon-search-input" type="text" oninput="renderSermons()" placeholder="Filtrar por título, texto bíblico, tema ou conteúdo..." class="sm:col-span-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none" />
-        <select id="sermon-filter-type" onchange="renderSermons()" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
+        <input id="sermon-search-input" type="text" data-input="[[&quot;renderSermons&quot;]]" placeholder="Filtrar por título, texto bíblico, tema ou conteúdo..." class="sm:col-span-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none" />
+        <select id="sermon-filter-type" data-change="[[&quot;renderSermons&quot;]]" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
           <option value="ALL">Todos os formatos</option>
           <option value="Sermão">Sermões Completos</option>
           <option value="Esboço">Esboços</option>
@@ -363,12 +364,12 @@
           <option value="Casamento">Cerimônias / Especiais</option>
           <option value="Documento do Drive">Documentos do Drive</option>
         </select>
-        <select id="sermon-filter-visibility" onchange="renderSermons()" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
+        <select id="sermon-filter-visibility" data-change="[[&quot;renderSermons&quot;]]" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
           <option value="ALL">Todas (Públicas e Privadas)</option>
           <option value="private">Privadas 🔒</option>
           <option value="public">Públicas 🌐</option>
         </select>
-        <select id="sermon-filter-church" onchange="renderSermons()" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
+        <select id="sermon-filter-church" data-change="[[&quot;renderSermons&quot;]]" class="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none">
           <option value="ALL">Todos os locais</option>
         </select>
       </div>
@@ -390,9 +391,9 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP e Biblioteca do Drive.</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="switchReformedSub('cfbl')" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">5 Confissões Reformadas</button>
-          <button onclick="switchReformedSub('solas')" id="ref-sub-solas" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">5 Solas, TULIP &amp; Pactos</button>
-          <button onclick="switchReformedSub('library')" id="ref-sub-library" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Biblioteca do Drive</button>
+          <button data-click="[[&quot;switchReformedSub&quot;,&quot;cfbl&quot;]]" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">5 Confissões Reformadas</button>
+          <button data-click="[[&quot;switchReformedSub&quot;,&quot;solas&quot;]]" id="ref-sub-solas" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">5 Solas, TULIP &amp; Pactos</button>
+          <button data-click="[[&quot;switchReformedSub&quot;,&quot;library&quot;]]" id="ref-sub-library" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Biblioteca do Drive</button>
         </div>
       </div>
 
@@ -442,7 +443,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="global-search-input" type="text" placeholder="Ex: refúgio, fé, aliança, prudente, misericórdia..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none" />
           <select id="global-search-version" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
-          <button onclick="runGlobalSearch()" class="px-4 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5">
+          <button data-click="[[&quot;runGlobalSearch&quot;]]" class="px-4 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5">
             <i data-lucide="search" class="w-4 h-4"></i> Pesquisar
           </button>
         </div>
@@ -466,7 +467,7 @@
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full p-5 shadow-xl max-h-[88vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
         <h3 id="compare-modal-title" class="text-base font-bold">Comparação de Versões</h3>
-        <button onclick="closeCompareModal()" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeCompareModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="compare-modal-body" class="space-y-2.5 text-sm"></div>
     </div>
@@ -477,7 +478,7 @@
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
         <h3 id="modal-title" class="text-base font-bold">Nova Pregação / Esboço</h3>
-        <button onclick="closeSermonModal()" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeSermonModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div class="sm:col-span-2">
@@ -528,8 +529,8 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-slate-800">
-        <button onclick="closeSermonModal()" class="px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 text-xs font-medium">Cancelar</button>
-        <button onclick="saveSermonForm()" class="px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Pregação</button>
+        <button data-click="[[&quot;closeSermonModal&quot;]]" class="px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 text-xs font-medium">Cancelar</button>
+        <button data-click="[[&quot;saveSermonForm&quot;]]" class="px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Salvar Pregação</button>
       </div>
     </div>
   </div>
@@ -544,7 +545,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <a id="pdf-reader-ext" href="#" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">Nova aba ↗</a>
-          <button onclick="closePdfReaderModal()" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button data-click="[[&quot;closePdfReaderModal&quot;]]" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <div class="flex-1 bg-stone-100 dark:bg-slate-950 relative">
@@ -560,7 +561,7 @@
         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <i data-lucide="user-circle" class="w-4 h-4 text-amber-700"></i> Conta &amp; Google Docs
         </h3>
-        <button onclick="closeAccountModal()" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeAccountModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="account-modal-body"></div>
     </div>
@@ -571,7 +572,7 @@
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
         <h3 class="text-base font-bold text-slate-900 dark:text-white">📥 Baixar Versões da Bíblia (Offline)</h3>
-        <button onclick="closeOfflineBiblesModal()" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeOfflineBiblesModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="offline-bibles-body" class="space-y-3"></div>
     </div>
@@ -586,8 +587,8 @@
           <h3 id="doc-text-modal-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Documento</h3>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="doc-text-modal-import-btn" onclick="importCurrentDriveDocToSermons()" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Importar p/ Pregações</button>
-          <button onclick="closeDocTextModal()" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button id="doc-text-modal-import-btn" data-click="[[&quot;importCurrentDriveDocToSermons&quot;]]" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Importar p/ Pregações</button>
+          <button data-click="[[&quot;closeDocTextModal&quot;]]" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <div id="doc-text-modal-body" class="flex-1 overflow-y-auto p-4 sm:p-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line"></div>
@@ -597,29 +598,31 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js"></script>
-  <script src="./js/data-loader.js"></script>
-  <script src="./js/orig-lang.js"></script>
-  <script src="./js/xrefs.js"></script>
-  <script src="./js/versions.js"></script>
-  <script src="./js/homiletics.js"></script>
-  <script src="./js/measures.js"></script>
-  <script src="./js/confessions.js"></script>
-  <script src="./js/liturgy.js"></script>
-  <script src="./js/lectionary.js"></script>
-  <script src="./js/concilio.js"></script>
-  <script src="./js/auth-gdocs.js"></script>
-  <script src="./js/offline-bible.js"></script>
-  <script src="./js/state.js"></script>
-  <script src="./js/sync.js"></script>
-  <script src="./js/init.js"></script>
-  <script src="./js/reader.js"></script>
-  <script src="./js/commentary.js"></script>
-  <script src="./js/wordstudy.js"></script>
-  <script src="./js/inductive-panel.js"></script>
-  <script src="./js/reformed.js"></script>
-  <script src="./js/sermons.js"></script>
-  <script src="./js/search.js"></script>
-  <script src="./js/navigation.js"></script>
+    <script src="./js/security.js?v=27"></script>
+  <script src="./js/storage.js?v=27"></script>
+  <script src="./js/events.js?v=27"></script>
+  <script src="./js/data-loader.js?v=27"></script>
+  <script src="./js/orig-lang.js?v=27"></script>
+  <script src="./js/xrefs.js?v=27"></script>
+  <script src="./js/versions.js?v=27"></script>
+  <script src="./js/homiletics.js?v=27"></script>
+  <script src="./js/measures.js?v=27"></script>
+  <script src="./js/confessions.js?v=27"></script>
+  <script src="./js/liturgy.js?v=27"></script>
+  <script src="./js/lectionary.js?v=27"></script>
+  <script src="./js/concilio.js?v=27"></script>
+  <script src="./js/auth-gdocs.js?v=27"></script>
+  <script src="./js/offline-bible.js?v=27"></script>
+  <script src="./js/state.js?v=27"></script>
+  <script src="./js/sync.js?v=27"></script>
+  <script src="./js/init.js?v=27"></script>
+  <script src="./js/reader.js?v=27"></script>
+  <script src="./js/commentary.js?v=27"></script>
+  <script src="./js/wordstudy.js?v=27"></script>
+  <script src="./js/inductive-panel.js?v=27"></script>
+  <script src="./js/reformed.js?v=27"></script>
+  <script src="./js/sermons.js?v=27"></script>
+  <script src="./js/search.js?v=27"></script>
+  <script src="./js/navigation.js?v=27"></script>
 </body>
 </html>

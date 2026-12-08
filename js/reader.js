@@ -149,9 +149,8 @@ function renderClickablePtText(text) {
   const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return safe.replace(/([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)/g, (match) => {
     const cls = classifyPtWord(match);
-    const escapedArg = match.replace(/'/g, "\\'");
     const sym = (state.showWordSymbols && KW_SYMBOL_MAP[cls]) ? `<span class="text-[0.72em] mr-0.5 select-none align-baseline">${KW_SYMBOL_MAP[cls]}</span>` : "";
-    return `<span class="pt-word ${cls}" onclick="event.stopPropagation(); studyPortugueseWord('${escapedArg}')">${sym}${match}</span>`;
+    return `<span class="pt-word ${cls}" data-click="${act([["$stop"], ["studyPortugueseWord", String(match)]])}">${sym}${match}</span>`;
   });
 }
 
@@ -283,11 +282,16 @@ function toggleVerseSymbol(verseNum, symId) {
     else m.symbols.push(symId);
   });
 }
+// Setas do painel de versões: versículo anterior (-1) ou seguinte (1) ao selecionado.
+function stepSideVerse(delta) {
+  const cur = state.selectedVerseForComm || 1;
+  selectVerseForSideVersions(delta < 0 ? Math.max(1, cur - 1) : cur + 1);
+}
 function saveVerseNote(verseNum, text) {
   const key = `${state.bookId}:${state.chapter}:${verseNum}`;
   const cur = state.verseMarks[key] || { color: "", symbols: [], note: "" };
   cur.note = text;
-  cur._ts = Date.now();
+  cur._ts = nowTs();
   state.verseMarks[key] = cur;
   persistMarks();
   scheduleCloudSync();
@@ -323,31 +327,31 @@ function renderScripture() {
           ? renderOrigWords(parRaw, parIsHeb, v.verse)
           : `<div class="scripture-text text-slate-600 dark:text-slate-400 text-[0.92em]"><span class="text-[10px] font-sans font-bold uppercase text-slate-400 mr-1.5">${esc(state.parallelVersion)}</span>${renderClickablePtText(stripHtml(parRaw))}</div>`;
         origBelowHtml = `
-          <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t border-stone-200/70 dark:border-slate-800/90">
+          <div data-click="[[&quot;$stop&quot;]]" class="mt-2.5 pt-2.5 border-t border-stone-200/70 dark:border-slate-800/90">
             ${innerOrig}
           </div>`;
         footerLinksHtml = `
           <div class="mt-1 flex items-center gap-2">
-            <button onclick="event.stopPropagation(); toggleVerseOriginal(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-800 dark:text-amber-300 hover:underline transition">
+            <button data-click="${act([["$stop"], ["toggleVerseOriginal", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-800 dark:text-amber-300 hover:underline transition">
               <span>▾ Ocultar ${origBtnLabel}</span>
             </button>
-            <button onclick="event.stopPropagation(); openVerseCommentary(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
+            <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
               <span>• Comentário</span>
             </button>
-            <button onclick="event.stopPropagation(); openVerseCrossRefs(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
+            <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
               <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
             </button>
           </div>`;
       } else {
         footerLinksHtml = `
           <div class="mt-1 flex items-center gap-2">
-            <button onclick="event.stopPropagation(); toggleVerseOriginal(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400 hover:text-amber-800 dark:hover:text-amber-300 transition">
+            <button data-click="${act([["$stop"], ["toggleVerseOriginal", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400 hover:text-amber-800 dark:hover:text-amber-300 transition">
               <span>▸ ${origBtnLabel}</span>
             </button>
-            <button onclick="event.stopPropagation(); openVerseCommentary(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
+            <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
               <span>• Comentário</span>
             </button>
-            <button onclick="event.stopPropagation(); openVerseCrossRefs(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
+            <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
               <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
             </button>
           </div>`;
@@ -355,10 +359,10 @@ function renderScripture() {
     } else {
       footerLinksHtml = `
         <div class="mt-1 flex items-center gap-2">
-          <button onclick="event.stopPropagation(); openVerseCommentary(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
+          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
             <span>• Comentário</span>
           </button>
-          <button onclick="event.stopPropagation(); openVerseCrossRefs(${v.verse})" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
+          <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
             <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
           </button>
         </div>`;
@@ -372,32 +376,32 @@ function renderScripture() {
     const notePreview = mark.note && !isOpen ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${esc(mark.note)}</div>` : "";
 
     const actionBar = isOpen ? `
-      <div onclick="event.stopPropagation()" class="mt-2.5 p-2.5 rounded-lg bg-stone-100/90 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs font-sans space-y-2">
+      <div data-click="[[&quot;$stop&quot;]]" class="mt-2.5 p-2.5 rounded-lg bg-stone-100/90 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs font-sans space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1">
             <span class="text-[11px] font-semibold text-slate-500 mr-1">Cor:</span>
-            ${["yellow","green","blue","purple","rose"].map(c => `<button onclick="setVerseColor(${v.verse},'${c}')" class="w-5 h-5 rounded-full border ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
-            ${mark.color ? `<button onclick="setVerseColor(${v.verse},'')" class="text-[10px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
+            ${["yellow","green","blue","purple","rose"].map(c => `<button data-click="${act([["setVerseColor", v.verse, String(c)]])}" class="w-5 h-5 rounded-full border ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
+            ${mark.color ? `<button data-click="${act([["setVerseColor", v.verse, ""]])}" class="text-[10px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="openVerseCommentary(${v.verse})" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
-            <button onclick="openCompareVerse(${v.verse})" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Comparar Versões</button>
+            <button data-click="${act([["openVerseCommentary", v.verse]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
+            <button data-click="${act([["openCompareVerse", v.verse]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Comparar Versões</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1">
           <span class="text-[11px] font-semibold text-slate-500 mr-1">Símbolos:</span>
-          ${INDUCTIVE_SYMBOLS.map(s => `<button onclick="toggleVerseSymbol(${v.verse},'${s.id}')" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${s.icon} ${s.label.split(' ')[0]}</button>`).join("")}
+          ${INDUCTIVE_SYMBOLS.map(s => `<button data-click="${act([["toggleVerseSymbol", v.verse, String(s.id)]])}" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${s.icon} ${s.label.split(' ')[0]}</button>`).join("")}
         </div>
         <div>
-          <textarea oninput="saveVerseNote(${v.verse}, this.value)" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
+          <textarea data-input="${act([["saveVerseNote", v.verse, "$:value"]])}" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
         </div>
       </div>
     ` : "";
 
     return `
-      <div onclick="toggleVerseMenu(${v.verse})" class="cursor-pointer px-2.5 py-2 rounded-xl hover:bg-stone-50 dark:hover:bg-slate-800/50 transition border ${hlClass}">
+      <div data-click="${act([["toggleVerseMenu", v.verse]])}" class="cursor-pointer px-2.5 py-2 rounded-xl hover:bg-stone-50 dark:hover:bg-slate-800/50 transition border ${hlClass}">
         <div class="flex items-start gap-2.5">
-          <button onclick="event.stopPropagation(); openVerseCommentary(${v.verse})" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[11px] font-sans font-bold text-amber-800 dark:text-amber-300 hover:border-amber-600 mt-1 select-none shrink-0">${v.verse}</button>
+          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[11px] font-sans font-bold text-amber-800 dark:text-amber-300 hover:border-amber-600 mt-1 select-none shrink-0">${v.verse}</button>
           <div class="flex-1 min-w-0">
             <p class="scripture-text">${highlightedPt} ${symBadges ? `<span class="inline-flex gap-1 ml-1 align-middle">${symBadges}</span>` : ""}</p>
             ${footerLinksHtml}

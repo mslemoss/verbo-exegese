@@ -79,18 +79,23 @@ let state = {
   editingSermonId: null,
   studyNotes: {},
   verseMarks: {},
-  illusDeleted: {}
+  illusDeleted: {},
+  kwMap: {}
 };
 
 function loadSavedState() {
   try {
-    const savedNotes = localStorage.getItem("ve_study_notes");
+    const savedNotes = bigGet("ve_study_notes");
     if (savedNotes) state.studyNotes = JSON.parse(savedNotes);
-    const savedMarks = localStorage.getItem("ve_verse_marks");
+    const savedMarks = bigGet("ve_verse_marks");
     if (savedMarks) state.verseMarks = JSON.parse(savedMarks);
     const savedKw = localStorage.getItem("ve_custom_kw");
     if (savedKw) state.customKeywords = JSON.parse(savedKw);
-    const savedSermons = localStorage.getItem("ve_custom_sermons");
+    const savedKwMap = localStorage.getItem("ve_kw_map");
+    state.kwMap = savedKwMap ? JSON.parse(savedKwMap) : {};
+    state.customKeywords.forEach(w => { if (!state.kwMap[w]) state.kwMap[w] = { _ts: 1, del: false }; });   // palavras de versões antigas
+    rebuildKeywords();
+    const savedSermons = bigGet("ve_custom_sermons");
     const customSermons = savedSermons ? JSON.parse(savedSermons) : [];
     const map = new Map();
     DRIVE_SERMONS.forEach(s => map.set(s.id, s));
@@ -100,7 +105,7 @@ function loadSavedState() {
       const cachedFiles = JSON.parse(localStorage.getItem("ve_drive_files") || "[]");
       if (Array.isArray(cachedFiles) && cachedFiles.length) mergeDriveFilesIntoSermons(cachedFiles);
     }
-    const savedCommPt = localStorage.getItem("ve_comm_pt_cache");
+    const savedCommPt = bigGet("ve_comm_pt_cache");
     if (savedCommPt) {
       const parsedPt = JSON.parse(savedCommPt);
       Object.keys(parsedPt).forEach(k => { state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
@@ -113,13 +118,18 @@ function loadSavedState() {
   }
 }
 
-function persistNotes() { try { localStorage.setItem("ve_study_notes", JSON.stringify(state.studyNotes)); } catch (e) { warnStorage("suas notas", e); } }
-function persistMarks() { try { localStorage.setItem("ve_verse_marks", JSON.stringify(state.verseMarks)); } catch (e) { warnStorage("suas marcações", e); } }
-function persistCustomKw() { try { localStorage.setItem("ve_custom_kw", JSON.stringify(state.customKeywords)); } catch (e) { warnStorage("suas palavras-chave", e); } }
+function persistNotes() { try { bigSet("ve_study_notes", JSON.stringify(state.studyNotes)); } catch (e) { warnStorage("suas notas", e); } }
+function persistMarks() { try { bigSet("ve_verse_marks", JSON.stringify(state.verseMarks)); } catch (e) { warnStorage("suas marcações", e); } }
+function persistCustomKw() {
+  try {
+    localStorage.setItem("ve_custom_kw", JSON.stringify(state.customKeywords));
+    localStorage.setItem("ve_kw_map", JSON.stringify(state.kwMap));
+  } catch (e) { warnStorage("suas palavras-chave", e); }
+}
 function persistSermons() {
   try {
     const customOnly = state.sermons.filter(s => !s._community && !s._drive && !DRIVE_SERMONS.some(d => d.id === s.id && JSON.stringify(d) === JSON.stringify(s)));
-    localStorage.setItem("ve_custom_sermons", JSON.stringify(customOnly));
+    bigSet("ve_custom_sermons", JSON.stringify(customOnly));
   } catch (e) { warnStorage("suas pregações", e); }
 }
 

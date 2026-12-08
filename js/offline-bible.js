@@ -117,8 +117,8 @@ function renderOfflineBiblesModal() {
             </div>
             <div class="shrink-0">
               ${isDown
-                ? `<button onclick="deleteOfflineBibleVersion(${jsArg(v.short_name)})" class="text-[11px] px-2.5 py-1 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">Remover</button>`
-                : `<button onclick="downloadBibleVersionOffline(${jsArg(v.short_name)}, ${jsArg(v.full_name || '')})" class="text-[11px] px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar</button>`
+                ? `<button data-click="${act([["deleteOfflineBibleVersion", String(v.short_name)]])}" class="text-[11px] px-2.5 py-1 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">Remover</button>`
+                : `<button data-click="${act([["downloadBibleVersionOffline", String(v.short_name), String(v.full_name || '')]])}" class="text-[11px] px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar</button>`
               }
             </div>
           </div>

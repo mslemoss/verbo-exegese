@@ -11,7 +11,8 @@ function t(name, fn) {
 
 const jsFiles = fs.readdirSync(path.join(root, "js")).filter(f => f.endsWith(".js"));
 const html = read("index.html");
-const scripts = [...html.matchAll(/<script[^>]+src="\.\/([^"]+)"/g)].map(m => m[1]);
+const scriptsRaw = [...html.matchAll(/<script[^>]+src="\.\/([^"]+)"/g)].map(m => m[1]);
+const scripts = scriptsRaw.map(s => s.split("?")[0]);
 
 t("todo arquivo de js/ tem sintaxe válida", () => {
   jsFiles.forEach(f => { try { new vm.Script(read("js/" + f), { filename: f }); } catch (e) { throw new Error(f + ": " + e.message); } });
@@ -29,13 +30,20 @@ t("módulos do app mantêm a ordem esperada de carga", () => {
   const order = ["state", "sync", "init", "reader", "commentary", "wordstudy", "inductive-panel", "reformed", "sermons", "search", "navigation"].map(n => scripts.indexOf("js/" + n + ".js"));
   assert.ok(order.every(i => i >= 0) && order.every((v, i) => i === 0 || v > order[i - 1]), "ordem: " + order.join(","));
 });
+t("scripts e css locais levam ?v=N igual ao número do cache do service worker (evita misturar arquivo novo e velho)", () => {
+  const refs = [...html.matchAll(/(?:src|href)="\.\/((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
+  const sw = read("sw.js");
+  const n = (sw.match(/CACHE_NAME = "verbo-exegese-v(\d+)"/) || [])[1];
+  assert.ok(n, "CACHE_NAME sem número");
+  refs.forEach(r => assert.ok(r.endsWith("?v=" + n), r + " deveria terminar com ?v=" + n));
+});
 t("todo arquivo do APP_SHELL do service worker existe", () => {
   const sw = read("sw.js");
   [...sw.matchAll(/"\.\/([^"]+)"/g)].map(m => m[1]).filter(Boolean).forEach(f => assert.ok(fs.existsSync(path.join(root, f)), "falta " + f));
 });
 t("todo script e css do index.html está no APP_SHELL (funciona offline)", () => {
   const sw = read("sw.js");
-  scripts.concat([...html.matchAll(/<link[^>]+href="\.\/([^"]+\.css)"/g)].map(m => m[1])).forEach(f => assert.ok(sw.includes('"./' + f + '"'), f + " fora do APP_SHELL"));
+  scripts.concat([...html.matchAll(/<link[^>]+href="\.\/([^"?]+\.css)(?:\?[^"]*)?"/g)].map(m => m[1])).forEach(f => assert.ok(sw.includes('"./' + f + '"'), f + " fora do APP_SHELL"));
 });
 t("não sobrou catch vazio engolindo erro", () => {
   jsFiles.forEach(f => assert.ok(!/catch\s*(\(\w*\))?\s*\{\s*\}/.test(read("js/" + f)), f + " tem catch vazio"));
@@ -46,19 +54,45 @@ t("CSP não permite unsafe-eval nem hosts externos de script", () => {
   const sc = (csp.match(/script-src([^;]*)/) || [])[1] || "";
   assert.ok(sc && !/unsafe-eval|https?:/.test(sc), "script-src: " + sc);
 });
-t("toda função chamada em onclick/onchange existe", () => {
-  const noComments = (s) => s.replace(/^\s*\/\/.*$/gm, "");
-  const all = html + jsFiles.map(f => noComments(read("js/" + f))).join("\n");
-  const declared = new Set([...all.matchAll(/(?:function\s+|window\.|const\s+|let\s+|var\s+)([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
-  const called = new Set();
-  for (const m of all.matchAll(/\bon(?:click|change|input|keydown|keyup|submit|blur|focus)=\\?["']([^"']*)/g)) {
-    m[1].split(/;|&&|\|\|/).forEach(part => {
-      const x = /^\s*(?:await\s+)?([A-Za-z_$][\w$]*)\s*\(/.exec(part);
-      if (x) called.add(x[1]);
-    });
+t("não há código inline: nenhum onclick/onchange/oninput, <script> sem src nem javascript:", () => {
+  const stripComments = (s) => s.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const all = html + "\n" + jsFiles.map(f => stripComments(read("js/" + f))).join("\n");
+  const inlineHandler = /\bon(click|change|input|keydown|keyup|keypress|submit|blur|focus|mouseover|mouseout|dblclick|dragover|drop|dragstart|load|error)\s*=\s*["'\\]/i;
+  assert.ok(!inlineHandler.test(html), "index.html tem handler inline");
+  jsFiles.forEach(f => assert.ok(!inlineHandler.test(stripComments(read("js/" + f))), f + " gera HTML com handler inline"));
+  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), "index.html tem <script> inline");
+  assert.ok(!/javascript:/i.test(all), "há javascript: em algum link");
+});
+t("CSP não permite script inline (script-src só 'self')", () => {
+  const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || "";
+  assert.ok(/script-src 'self';/.test(csp), csp);
+});
+t("toda ação de data-click/data-change/data-input é uma função do app", () => {
+  const all = html + "\n" + jsFiles.map(f => read("js/" + f).replace(/^\s*\/\/.*$/gm, "")).join("\n");
+  const declared = new Set([...all.matchAll(/(?:^|\n)\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
+  const names = new Set();
+  const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  for (const m of all.matchAll(/data-(?:click|change|input)="(\[[^"]*\])"/g)) {
+    JSON.parse(decode(m[1])).forEach(a => names.add(a[0]));
   }
-  const builtin = new Set(["if", "event", "confirm", "alert", "prompt", "setTimeout"]);
-  const missing = [...called].filter(n => !builtin.has(n) && !declared.has(n));
+  let i = -1;
+  while ((i = all.indexOf("act([", i + 1)) >= 0) {            // ações montadas em tempo de execução: act([["nome", ...], ...])
+    let depth = 0, j = i + 4, inStr = null;
+    for (; j < all.length; j++) {
+      const c = all[j];
+      if (inStr) { if (c === "\\") j++; else if (c === inStr) inStr = null; continue; }
+      if (c === '"' || c === "'" || c === "`") { inStr = c; continue; }
+      if (c === "[") { depth++; if (depth === 2) { const m = /^\s*"([^"]+)"/.exec(all.slice(j + 1)); if (m) names.add(m[1]); } }
+      else if (c === "]") { depth--; if (depth === 0) break; }
+    }
+  }
+  const builtin = new Set(["$stop", "$set", "$scroll"]);
+  const missing = [...names].filter(n => !builtin.has(n) && !declared.has(n));
+  assert.ok(names.size > 100, "poucas ações encontradas: " + names.size);
   assert.deepStrictEqual(missing, []);
+});
+t("events.js e storage.js carregam logo depois do security.js", () => {
+  const own = scripts.filter(s => s.startsWith("js/") && !s.startsWith("js/vendor/"));
+  assert.deepStrictEqual(own.slice(0, 3), ["js/security.js", "js/storage.js", "js/events.js"]);
 });
 console.log(`\n${passed} verificações passaram.`);

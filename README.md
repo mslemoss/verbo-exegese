@@ -21,6 +21,7 @@ Projeto estático organizado em pastas limpas (o site funciona sem build; o Node
 - O login usa token assinado; a senha nunca sai do aparelho (PBKDF2 no navegador + salt/pepper no servidor). Contas antigas migram sozinhas no primeiro login.
 - Cadastro de novas pessoas fica **fechado** por padrão (propriedades `ALLOWED_EMAILS` / `REGISTRATION_OPEN` do script).
 - Todo texto vindo de usuários ou de APIs externas passa por `esc()` / `sanitizeHtml()` (`js/security.js`) antes de ir para o HTML.
+- **Sem código inline**: a política de segurança (CSP) só aceita scripts do próprio site (`script-src 'self'`). Os botões usam `data-click` / `data-change` / `data-input` com uma lista de ações em JSON, lida por um único ouvinte (`js/events.js`) que só chama funções do app, nunca funções nativas do navegador. Ao criar HTML em JS, use `data-click="${act([["funcao", arg]])}"` (veja o comentário no topo de `events.js`); `onclick=` não funciona mais.
 - A planilha deve ficar **privada** (só o dono). Nunca compartilhe por link.
 
 ## Como regenerar o CSS (Tailwind)
@@ -34,13 +35,18 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
-`security.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
+`security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
+**Cache:** todo `js/` e `css/` do `index.html` leva `?v=N`, e `N` precisa ser igual ao número de `CACHE_NAME` em `sw.js`. Ao mudar qualquer arquivo, aumente os dois juntos (o teste confere). O service worker busca sempre revalidando e só usa o cache sem internet.
+**Armazenamento:** notas, marcações, ilustrações e comentários grandes ficam no IndexedDB (`js/storage.js`, leitura síncrona por `bigGet` e gravação por `bigSet`), com migração automática do `localStorage` e retorno a ele se o navegador bloquear o IndexedDB.
 Falhas silenciosas usam `logWarn()` (console) e `warnStorage()` (aviso na tela quando o navegador não consegue guardar os dados).
 
 ## Sincronização entre aparelhos
 - Cada nota e marcação guarda a data da última edição (`_ts`). Ao sincronizar, o servidor junta o que já estava na planilha com o que o aparelho enviou, **item por item**: vence a edição mais recente e nada é apagado por sobrescrita.
 - O envio é automático (cerca de 8 segundos depois de editar, ao sair da aba e ao abrir o app) e o botão "Sincronizar" continua funcionando.
 - Ilustrações apagadas ficam registradas (`illusDeleted`) para não voltarem por outro aparelho.
+- As palavras-chave personalizadas também sincronizam item por item (`kwMap`, com marca de remoção).
+- Pregações: se a mesma pregação for editada em dois aparelhos, a versão que chegou depois vira uma **"(cópia de conflito)"** em vez de sobrescrever a outra. Nada se perde; você apaga a cópia que não quiser.
+- O botão no topo mostra o estado: **Sincronizado**, **Pendente**, **Sincronizando…**, **Sem conexão** ou um aviso de erro (clique para tentar de novo). Se mostrar **Atualizar script**, o `Code.gs` publicado é mais antigo que o do site: cole a versão nova e crie *nova versão* da implantação. Versão do backend: `ping` (`?action=ping`) responde `version`.
 - A regra de mesclagem existe em dois lugares (`js/sync.js` e `google-apps-script/Code.gs`); `tests/merge-parity.test.js` garante que são iguais.
 
 ## Backup da planilha
@@ -50,4 +56,4 @@ No Apps Script, rode `ativarBackupSemanal()` uma vez. Toda segunda-feira, por vo
 ```
 npm test
 ```
-Roda, sem instalar nada: verificações do site (sintaxe, scripts e arquivos referenciados, `onclick` com função existente, nenhum `catch` vazio, sem CDN), a paridade da mesclagem navegador/servidor e os testes do backend (`Code.gs`) em um Apps Script simulado. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).
+Roda, sem instalar nada: verificações do site (sintaxe, scripts e arquivos referenciados, ações `data-click` apontando para funções existentes, nenhum código inline, nenhum `catch` vazio, sem CDN, `?v=` igual ao cache), a paridade da mesclagem navegador/servidor, os testes do backend (`Code.gs`) em um Apps Script simulado e o service worker. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).

@@ -3,6 +3,7 @@
 
 // ==================== 10. INITIALIZATION ====================
 async function initApp() {
+  await storageReady();            // carrega notas, marcações e pregações do IndexedDB (e migra do localStorage)
   await loadAllAppData();
   state.ptVersions = [...DEFAULT_PT_VERSIONS];
   state.origVersions = [...DEFAULT_ORIG_VERSIONS];
@@ -12,7 +13,7 @@ async function initApp() {
   if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
   loadSavedState();
   fetchCommunityPublicSermons();
-  if (authState.token) { loadDriveFolderFiles(false); syncAllUserDataToSheets({ silent: true }); }
+  if (authState.token) { loadDriveFolderFiles(false); checkBackendVersion(); syncAllUserDataToSheets({ silent: true, withSermons: true }); }
   populateBookSelect();
   populateChapterSelect();
   populateVersionSelects();

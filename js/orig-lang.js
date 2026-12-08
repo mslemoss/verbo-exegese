@@ -139,7 +139,7 @@ function toHebrewNumeral(n) {
           : transliterateGreekWord(tok);
         const queryTerm = t.strong || tok;
         const tip = [t.strong, t.morph].filter(Boolean).join(" · ");
-        return `<button type="button" title="${esc(tip || 'Clique para abrir o léxico')}" onclick="event.stopPropagation(); studyOriginalWord(${jsArg(queryTerm)})" class="orig-word inline-flex flex-col items-center px-1.5 py-0.5 rounded-md hover:bg-amber-200/40 dark:hover:bg-amber-900/40 transition text-center">
+        return `<button type="button" title="${esc(tip || 'Clique para abrir o léxico')}" data-click="${act([["$stop"], ["studyOriginalWord", String(queryTerm)]])}" class="orig-word inline-flex flex-col items-center px-1.5 py-0.5 rounded-md hover:bg-amber-200/40 dark:hover:bg-amber-900/40 transition text-center">
           <span class="${isHeb ? "hebrew-text text-[1.22em]" : "greek-text text-[1.08em]"} leading-snug text-slate-900 dark:text-slate-100">${esc(tok)}</span>
           <span dir="ltr" class="font-sans text-[11px] leading-tight text-slate-500 dark:text-slate-400 mt-0.5 tracking-tight">${esc(translit)}</span>
         </button>`;
@@ -156,7 +156,7 @@ function toHebrewNumeral(n) {
       const key = `${state.bookId}:${state.chapter}:${verseNum}`;
       const cur = state.verseMarks[key] ? { ...state.verseMarks[key], symbols: [...(state.verseMarks[key].symbols || [])] } : { color: "", symbols: [], note: "" };
       updater(cur);
-      cur._ts = Date.now();
+      cur._ts = nowTs();
       state.verseMarks[key] = cur;
       persistMarks();
       scheduleCloudSync();

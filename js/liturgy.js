@@ -71,7 +71,7 @@ function renderLiturgyView() {
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${(LITURGY_DB.themes || []).map(t => `
-              <button onclick="selectLiturgyTheme('${t.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${activeTheme && activeTheme.id === t.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${t.name}</button>
+              <button data-click="${act([["selectLiturgyTheme", String(t.id)]])}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${activeTheme && activeTheme.id === t.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${t.name}</button>
             `).join("")}
           </div>
 
@@ -86,8 +86,8 @@ function renderLiturgyView() {
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-900 dark:text-white">Exemplo de Boletim Pronto (Editável)</span>
                 <div class="flex gap-1.5">
-                  <button onclick="copyBulletinText()" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
-                  <button onclick="saveBulletinToGDocs()" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Salvar no Google Docs</button>
+                  <button data-click="[[&quot;copyBulletinText&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
+                  <button data-click="[[&quot;saveBulletinToGDocs&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Salvar no Google Docs</button>
                 </div>
               </div>
               <textarea id="liturgy-bulletin-preview" rows="13" class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-amber-600">${bulletinText}</textarea>
@@ -103,8 +103,8 @@ function renderLiturgyView() {
           <p class="text-[11px] text-slate-500">Pesquise por número, título, tema, referência bíblica ou trecho da letra (${hymns.length} hinos).</p>
         </div>
         <div class="flex gap-1.5">
-          <input type="text" value="${(state.hymnFilter || "").replace(/"/g, "&quot;")}" oninput="state.hymnFilter=this.value; renderLiturgyView()" placeholder="Ex: Graça, 203, Castelo, Sl 90..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
-          <select onchange="state.hymnalFilter=this.value; renderLiturgyView()" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1.5 text-xs">
+          <input type="text" value="${(state.hymnFilter || "").replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.hymnFilter&quot;,&quot;$:value&quot;],[&quot;renderLiturgyView&quot;]]" placeholder="Ex: Graça, 203, Castelo, Sl 90..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
+          <select data-change="[[&quot;$set&quot;,&quot;state.hymnalFilter&quot;,&quot;$:value&quot;],[&quot;renderLiturgyView&quot;]]" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1.5 text-xs">
             <option value="ALL" ${hFilter==='ALL'?'selected':''}>HCC + CC</option>
             <option value="HCC" ${hFilter==='HCC'?'selected':''}>Só HCC</option>
             <option value="CC" ${hFilter==='CC'?'selected':''}>Só Cantor Cristão</option>
@@ -122,7 +122,7 @@ function renderLiturgyView() {
               </summary>
               <div class="mt-2 pt-2 border-t border-stone-200/80 dark:border-slate-700 space-y-2">
                 <pre class="font-sans text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/70 dark:border-slate-700 max-h-64 overflow-y-auto shadow-inner">${(h.lyrics || "").replace(/</g, "&lt;")}</pre>
-                <button onclick="copyHymnLyrics('${(h.hymnal + ' ' + h.num + ' — ' + h.title).replace(/'/g, "\\'")}', this.previousElementSibling.textContent)" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500 font-semibold">Copiar Letra Completa</button>
+                <button data-click="${act([["copyHymnLyrics", String((h.hymnal + ' ' + h.num + ' — ' + h.title)), "$:prevText"]])}" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-500 font-semibold">Copiar Letra Completa</button>
               </div>
             </details>
           `).join("") || `<p class="text-xs text-slate-500">Nenhum hino encontrado.</p>`}

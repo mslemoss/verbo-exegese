@@ -39,16 +39,32 @@ function normalizeSermon(s) {
 function mergeServerSermons(list, opts) {
   const render = !opts || opts.render !== false;
   const myEmail = authState.user && authState.user.email;
-  let changed = false;
+  let changed = false, conflicts = 0;
   (list || []).forEach(raw => {
     if (!raw || raw.id == null || raw.id === "") return;
     const s = normalizeSermon({ ...raw });
     const mine = !!myEmail && s.userEmail === myEmail;
     const idx = state.sermons.findIndex(x => String(x.id) === s.id);
+    const srvAt = s.updatedAt || "";
+    delete s.updatedAt;
     if (mine) {
-      if (idx < 0) { state.sermons.unshift(s); changed = true; }   // minha, criada em outro aparelho
-      return;                                                      // a cópia local pode estar mais nova
+      if (idx < 0) { s._srvAt = srvAt; state.sermons.unshift(s); changed = true; return; }     // minha, criada em outro aparelho
+      const loc = state.sermons[idx];
+      if (!srvAt || loc._srvAt === srvAt) return;                                              // nada novo na planilha
+      if (loc.title === s.title && loc.content === s.content && loc.ref === s.ref) { loc._srvAt = srvAt; loc._dirty = false; changed = true; return; }   // igual: só atualiza a marca
+      if (loc._dirty || !loc._srvAt) {
+        // Os dois lados mudaram: a planilha vence na posição original e a versão deste aparelho vira cópia.
+        const copy = { ...loc, id: "usr-c" + Date.now().toString(36) + conflicts, title: loc.title + " (cópia de conflito)", visibility: "private", _srvAt: "", _dirty: true };
+        state.sermons[idx] = { ...s, _srvAt: srvAt };
+        state.sermons.unshift(copy);
+        conflicts++;
+      } else {
+        state.sermons[idx] = { ...s, _srvAt: srvAt };                                          // só a planilha mudou
+      }
+      changed = true;
+      return;
     }
+    if (idx >= 0 && !state.sermons[idx]._community && !state.sermons[idx]._drive) return;     // é minha (pública): não vira "da comunidade"
     s._community = true;               // de outra pessoa: só leitura, nunca vira "minha" no navegador
     s.visibility = "public";
     if (idx < 0) state.sermons.push(s); else state.sermons[idx] = s;
@@ -58,6 +74,8 @@ function mergeServerSermons(list, opts) {
     persistSermons();
     if (render) { populateChurchFilter(); renderSermons(); if (state.inductiveTab === "int") renderInductivePanel(); }
   }
+  if (conflicts) showToast(conflicts === 1 ? "Uma pregação foi alterada em dois aparelhos: a sua versão foi guardada como cópia de conflito." : conflicts + " pregações foram alteradas em dois aparelhos: suas versões foram guardadas como cópias de conflito.");
+  if (conflicts && typeof pushDirtySermons === "function") pushDirtySermons();
 }
 
 // Transforma os arquivos da pasta do Drive em itens da lista de pregações.
@@ -130,7 +148,7 @@ function renderSermons() {
       : s._drive ? "📁 Drive"
       : (sermonVisibility(s) === "public" ? "🌐 Pública" : "🔒 Privada");
     return `
-    <button onclick="selectSermon(${jsArg(s.id)})" class="w-full text-left p-3.5 rounded-xl border transition ${s.id === state.selectedSermonId ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-500 shadow-sm" : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 hover:border-amber-300"}">
+    <button data-click="${act([["selectSermon", String(s.id)]])}" class="w-full text-left p-3.5 rounded-xl border transition ${s.id === state.selectedSermonId ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-500 shadow-sm" : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 hover:border-amber-300"}">
       <div class="flex items-start justify-between gap-2">
         <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${esc(s.title)}</h4>
         <span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 font-semibold">${esc(s.type)}</span>
@@ -165,16 +183,16 @@ function selectSermon(id) {
 
   const btn = "px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium";
   const buttons = [];
-  if (s.bookId) buttons.push(`<button onclick="openBibleAt(${Number(s.bookId) || 1}, ${Number(s.chapter) || 1})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>`);
+  if (s.bookId) buttons.push(`<button data-click="${act([["openBibleAt", Number(s.bookId) || 1, Number(s.chapter) || 1]])}" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>`);
   if (safeUrl(s.driveUrl)) buttons.push(`<a href="${esc(safeUrl(s.driveUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>`);
   if (s._drive) {
-    buttons.push(`<button onclick="openDriveDocInApp(${jsArg(s.title)}, 'Pasta do Drive', ${jsArg(s.driveUrl)})" class="${btn}">Ler no App</button>`);
-    buttons.push(`<button onclick="importDriveSermon(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-amber-600 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-950/30">Importar para o meu acervo</button>`);
+    buttons.push(`<button data-click="${act([["openDriveDocInApp", String(s.title), "Pasta do Drive", String(s.driveUrl)]])}" class="${btn}">Ler no App</button>`);
+    buttons.push(`<button data-click="${act([["importDriveSermon", String(s.id)]])}" class="px-2.5 py-1.5 rounded-lg border border-amber-600 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-950/30">Importar para o meu acervo</button>`);
   } else if (!s._community) {
-    buttons.push(`<button onclick="openSermonModal(${jsArg(s.id)})" class="${btn}">Editar</button>`);
-    buttons.push(`<button onclick="saveExistingSermonToGDocs(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>`);
+    buttons.push(`<button data-click="${act([["openSermonModal", String(s.id)]])}" class="${btn}">Editar</button>`);
+    buttons.push(`<button data-click="${act([["saveExistingSermonToGDocs", String(s.id)]])}" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>`);
   }
-  if (s.content) buttons.push(`<button onclick="exportSermonMd(${jsArg(s.id)})" class="${btn}">Exportar .md</button>`);
+  if (s.content) buttons.push(`<button data-click="${act([["exportSermonMd", String(s.id)]])}" class="${btn}">Exportar .md</button>`);
 
   detail.innerHTML = `
     <div class="space-y-4">
@@ -238,8 +256,11 @@ async function saveSermonForm() {
   const ref = document.getElementById("form-sermon-ref").value.trim();
   if (!title) { showToast("Informe o título da pregação."); return; }
   const { bookId, chapter } = inferBookFromRef(ref);
+  const prev = state.editingSermonId ? state.sermons.find(x => x.id === state.editingSermonId) : null;
   const item = {
     id: state.editingSermonId || ("usr-" + Date.now()),
+    _dirty: true,                               // ainda não enviada à planilha
+    _srvAt: prev && prev._srvAt || "",
     title,
     ref: ref || "Geral",
     bookId,
@@ -323,11 +344,11 @@ function importBackupJson(evt) {
     try {
       const data = JSON.parse(String(reader.result || "{}"));
       // Restaurar um backup: as entradas importadas ganham a data de agora, para valerem sobre o que já está na nuvem.
-      const stampAll = (m) => { const now = Date.now(); Object.keys(m).forEach(k => { if (m[k] && typeof m[k] === "object") m[k]._ts = now; }); return m; };
+      const stampAll = (m) => { const now = nowTs(); Object.keys(m).forEach(k => { if (m[k] && typeof m[k] === "object") m[k]._ts = now; }); return m; };
       if (data.studyNotes) { state.studyNotes = stampAll(data.studyNotes); persistNotes(); }
       if (data.verseMarks) { state.verseMarks = stampAll(data.verseMarks); persistMarks(); }
       scheduleCloudSync();
-      if (data.customKeywords) { state.customKeywords = data.customKeywords; persistCustomKw(); }
+      if (data.customKeywords) kwReplaceAll(data.customKeywords);
       if (Array.isArray(data.sermons)) { state.sermons = data.sermons; persistSermons(); }
       populateChurchFilter();
       renderCustomKwChips();
