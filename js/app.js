@@ -93,6 +93,10 @@
         DRIVE_SERMONS.forEach(s => map.set(s.id, s));
         customSermons.forEach(s => map.set(s.id, s));
         state.sermons = Array.from(map.values());
+        if (authState.token) {
+          const cachedFiles = JSON.parse(localStorage.getItem("ve_drive_files") || "[]");
+          if (Array.isArray(cachedFiles) && cachedFiles.length) mergeDriveFilesIntoSermons(cachedFiles);
+        }
         const savedCommPt = localStorage.getItem("ve_comm_pt_cache");
         if (savedCommPt) {
           const parsedPt = JSON.parse(savedCommPt);
@@ -110,7 +114,7 @@
     function persistCustomKw() { try { localStorage.setItem("ve_custom_kw", JSON.stringify(state.customKeywords)); } catch (e) {} }
     function persistSermons() {
       try {
-        const customOnly = state.sermons.filter(s => !DRIVE_SERMONS.some(d => d.id === s.id && JSON.stringify(d) === JSON.stringify(s)));
+        const customOnly = state.sermons.filter(s => !s._community && !s._drive && !DRIVE_SERMONS.some(d => d.id === s.id && JSON.stringify(d) === JSON.stringify(s)));
         localStorage.setItem("ve_custom_sermons", JSON.stringify(customOnly));
       } catch (e) {}
     }
@@ -132,8 +136,9 @@
       loadAuthSettings();
       if (typeof loadLectionaryProgress === "function") loadLectionaryProgress();
       if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
-      fetchCommunityPublicSermons();
       loadSavedState();
+      fetchCommunityPublicSermons();
+      if (authState.token) loadDriveFolderFiles(false);
       populateBookSelect();
       populateChapterSelect();
       populateVersionSelects();
@@ -1118,7 +1123,7 @@
             <textarea oninput="saveNoteField('int', this.value)" rows="4" placeholder="Escreva sua síntese exegética e interpretação teológica..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.int)}</textarea>
             ${relatedSermons.length ? `
               <div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
-                <div class="text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">Pregações suas neste livro (${relatedSermons.length}):</div>
+                <div class="text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">Pregações neste livro — acervo, Drive e comunidade (${relatedSermons.length}):</div>
                 <div class="space-y-1">
                   ${relatedSermons.map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-200 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
                 </div>
@@ -1454,7 +1459,7 @@
 
                 ${ws.sermonMatches && ws.sermonMatches.length ? `
                   <div class="pt-2 border-t border-stone-200 dark:border-slate-700 space-y-1">
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">No Seu Acervo de Pregações (${ws.sermonMatches.length})</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white">Nas Pregações (${ws.sermonMatches.length})</div>
                     ${ws.sermonMatches.slice(0, 4).map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-300 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
                   </div>
                 ` : ""}
@@ -1631,24 +1636,134 @@
     }
 
     // ==================== 16. SERMON ARCHIVE ====================
+    // O acervo junta TRÊS origens numa lista só:
+    //  1) pregações do próprio usuário (acervo embutido + criadas aqui + as da conta na nuvem);
+    //  2) pregações públicas da comunidade (somente leitura, marcadas com _community);
+    //  3) documentos da pasta do Google Drive (somente leitura até importar, marcados com _drive).
+    // _community e _drive nunca são gravados no navegador como se fossem do usuário (veja persistSermons).
+    const DRIVE_STUB_TYPE = "Documento do Drive";
+
+    // Procura "Livro [capítulo]" num texto (referência da pregação ou nome de arquivo).
+    function findBookInText(text) {
+      const t = String(text || "");
+      if (!t) return null;
+      const list = [...BOOKS].sort((a, b) => b.name.length - a.name.length);
+      for (const b of list) {
+        const name = b.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        let m = null;
+        try { m = t.match(new RegExp("(?<![\\p{L}\\d])" + name + "(?![\\p{L}])\\s*(\\d+)?", "iu")); } catch (e) { m = null; }
+        if (m) return { bookId: b.id, chapter: m[1] ? parseInt(m[1], 10) : 1 };
+      }
+      return null;
+    }
+
+    function normalizeSermon(s) {
+      s.id = String(s.id);
+      s.title = String(s.title || "");
+      s.ref = String(s.ref || "");
+      if (!s.visibility) s.visibility = "private";
+      if (!s.bookId) {
+        const hit = findBookInText(s.ref);
+        if (hit) { s.bookId = hit.bookId; s.chapter = s.chapter || hit.chapter; }
+      }
+      return s;
+    }
+
+    // Recebe pregações vindas da planilha (login ou lista pública) e junta com as locais.
+    function mergeServerSermons(list, opts) {
+      const render = !opts || opts.render !== false;
+      const myEmail = authState.user && authState.user.email;
+      let changed = false;
+      (list || []).forEach(raw => {
+        if (!raw || raw.id == null || raw.id === "") return;
+        const s = normalizeSermon({ ...raw });
+        const mine = !!myEmail && s.userEmail === myEmail;
+        const idx = state.sermons.findIndex(x => String(x.id) === s.id);
+        if (mine) {
+          if (idx < 0) { state.sermons.unshift(s); changed = true; }   // minha, criada em outro aparelho
+          return;                                                      // a cópia local pode estar mais nova
+        }
+        s._community = true;               // de outra pessoa: só leitura, nunca vira "minha" no navegador
+        s.visibility = "public";
+        if (idx < 0) state.sermons.push(s); else state.sermons[idx] = s;
+        changed = true;
+      });
+      if (changed) {
+        persistSermons();
+        if (render) { populateChurchFilter(); renderSermons(); if (state.inductiveTab === "int") renderInductivePanel(); }
+      }
+    }
+
+    // Transforma os arquivos da pasta do Drive em itens da lista de pregações.
+    function mergeDriveFilesIntoSermons(files) {
+      const known = new Set();
+      state.sermons.filter(s => !s._drive).forEach(s => { const id = extractDriveFileId(s.driveUrl); if (id) known.add(id); });
+      state.sermons = state.sermons.filter(s => !s._drive);
+      (files || []).forEach(f => {
+        if (!f || !f.id || known.has(f.id) || known.has(extractDriveFileId(f.url))) return;   // já está no acervo
+        const name = String(f.name || "Documento").replace(/\.(docx?|pdf|txt|md|odt)$/i, "");
+        const hit = findBookInText(name);
+        const book = hit ? BOOKS.find(b => b.id === hit.bookId) : null;
+        state.sermons.push({
+          id: "drvf-" + f.id, _drive: true, driveFileId: f.id, mimeType: f.mimeType || "",
+          title: name, ref: book ? `${book.name} ${hit.chapter}` : "",
+          bookId: hit ? hit.bookId : undefined, chapter: hit ? hit.chapter : undefined,
+          type: DRIVE_STUB_TYPE, date: f.updatedAt ? new Date(f.updatedAt).toLocaleDateString("pt-BR") : "",
+          church: "Pasta do Drive", driveUrl: f.url || "", content: "", visibility: "private"
+        });
+      });
+      try { localStorage.setItem("ve_drive_files", JSON.stringify((files || []).slice(0, 80))); } catch (e) {}
+    }
+
+    async function ensureDriveSermonContent(s) {
+      if (!s._drive || s._loaded || s._loading) return;
+      s._loading = true;
+      if (!/document|text\//.test(s.mimeType || "")) {
+        s._loading = false; s._loaded = true; s._binary = true;      // PDF etc.: abre no leitor
+      } else {
+        const resp = await callSheetsApi({ action: "read_drive_doc", fileId: s.driveFileId });
+        s._loading = false; s._loaded = true;
+        if (resp && resp.ok) s.content = resp.text || "";
+        else if (resp && resp.isBinary) s._binary = true;
+        else s._error = (resp && resp.error) || "Não foi possível ler este documento.";
+      }
+      if (state.selectedSermonId === s.id) selectSermon(s.id);
+    }
+
+    function importDriveSermon(id) {
+      const s = state.sermons.find(x => x.id === id);
+      if (!s) return;
+      openSermonModal(null, { title: s.title, ref: s.ref, type: "Sermão", date: s.date, church: "Acervo Pessoal", driveUrl: s.driveUrl, content: s.content || "" });
+    }
+
+    function sermonVisibility(s) { return s._community ? "public" : (s.visibility || "private"); }
+
     function renderSermons() {
       const q = (document.getElementById("sermon-search-input").value || "").toLowerCase();
       const typeFilter = document.getElementById("sermon-filter-type").value;
       const churchFilter = document.getElementById("sermon-filter-church").value;
+      const visFilter = (document.getElementById("sermon-filter-visibility") || {}).value || "ALL";
       const filtered = state.sermons.filter(s => {
         const matchType = typeFilter === "ALL" || s.type === typeFilter;
         const matchChurch = churchFilter === "ALL" || s.church === churchFilter;
-        const matchQ = !q || s.title.toLowerCase().includes(q) || s.ref.toLowerCase().includes(q) || (s.church || "").toLowerCase().includes(q) || (s.content || "").toLowerCase().includes(q);
-        return matchType && matchChurch && matchQ;
+        const matchVis = visFilter === "ALL" || sermonVisibility(s) === visFilter;
+        const matchQ = !q || (s.title || "").toLowerCase().includes(q) || (s.ref || "").toLowerCase().includes(q) || (s.church || "").toLowerCase().includes(q) || (s.content || "").toLowerCase().includes(q);
+        return matchType && matchChurch && matchVis && matchQ;
       });
+      const nDrive = state.sermons.filter(s => s._drive).length;
+      const nComm = state.sermons.filter(s => s._community).length;
       document.getElementById("sermon-count-badge").textContent = state.sermons.length;
-      document.getElementById("sermons-stats-line").textContent = `${state.sermons.length} pregações e lições no acervo • Exibindo ${filtered.length} com os filtros atuais.`;
+      document.getElementById("sermons-stats-line").textContent = `${state.sermons.length} pregações e lições no acervo${nDrive ? ` • ${nDrive} da pasta do Drive` : ""}${nComm ? ` • ${nComm} da comunidade` : ""} • Exibindo ${filtered.length} com os filtros atuais.`;
       const list = document.getElementById("sermons-list");
       if (filtered.length === 0) {
         list.innerHTML = `<div class="p-4 text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-xl border border-stone-200 dark:border-slate-800">Nenhuma pregação encontrada com este filtro.</div>`;
         return;
       }
-      list.innerHTML = filtered.map(s => `
+      list.innerHTML = filtered.map(s => {
+        const tag = s._community ? `🌐 Comunidade${s.authorName ? " • " + esc(s.authorName) : ""}`
+          : s._drive ? "📁 Drive"
+          : (sermonVisibility(s) === "public" ? "🌐 Pública" : "🔒 Privada");
+        return `
         <button onclick="selectSermon(${jsArg(s.id)})" class="w-full text-left p-3.5 rounded-xl border transition ${s.id === state.selectedSermonId ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-500 shadow-sm" : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 hover:border-amber-300"}">
           <div class="flex items-start justify-between gap-2">
             <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${esc(s.title)}</h4>
@@ -1658,9 +1773,11 @@
             <span class="font-semibold text-amber-800 dark:text-amber-300">${esc(s.ref)}</span>
             <span>${esc(s.date)}</span>
             <span>${esc(s.church || "")}</span>
+            <span class="text-[10px]">${tag}</span>
           </div>
         </button>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function selectSermon(id) {
@@ -1669,23 +1786,41 @@
       const s = state.sermons.find(x => x.id === id);
       const detail = document.getElementById("sermon-detail");
       if (!s) return;
+      if (s._drive && !s._loaded) ensureDriveSermonContent(s);
+
+      const origin = s._community ? `🌐 Comunidade${s.authorName ? " • " + esc(s.authorName) : ""}`
+        : s._drive ? "📁 Pasta do Drive"
+        : (sermonVisibility(s) === "public" ? "🌐 Pública" : "🔒 Privada");
+      let bodyHtml;
+      if (s._drive && !s._loaded) bodyHtml = `<p class="text-sm text-slate-500">Carregando o texto do documento do Drive...</p>`;
+      else if (s._drive && s._binary) bodyHtml = `<p class="text-sm text-slate-600 dark:text-slate-300">Este arquivo é um PDF ou outro formato que não dá para mostrar como texto. Use <strong>Ler no App</strong> ou <strong>Abrir no Drive</strong>.</p>`;
+      else if (s._error) bodyHtml = `<p class="text-sm text-amber-800 dark:text-amber-300">${esc(s._error)}</p>`;
+      else bodyHtml = `<div class="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">${esc(s.content || "")}</div>`;
+
+      const btn = "px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium";
+      const buttons = [];
+      if (s.bookId) buttons.push(`<button onclick="openBibleAt(${Number(s.bookId) || 1}, ${Number(s.chapter) || 1})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>`);
+      if (safeUrl(s.driveUrl)) buttons.push(`<a href="${esc(safeUrl(s.driveUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>`);
+      if (s._drive) {
+        buttons.push(`<button onclick="openDriveDocInApp(${jsArg(s.title)}, 'Pasta do Drive', ${jsArg(s.driveUrl)})" class="${btn}">Ler no App</button>`);
+        buttons.push(`<button onclick="importDriveSermon(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-amber-600 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-950/30">Importar para o meu acervo</button>`);
+      } else if (!s._community) {
+        buttons.push(`<button onclick="openSermonModal(${jsArg(s.id)})" class="${btn}">Editar</button>`);
+        buttons.push(`<button onclick="saveExistingSermonToGDocs(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>`);
+      }
+      if (s.content) buttons.push(`<button onclick="exportSermonMd(${jsArg(s.id)})" class="${btn}">Exportar .md</button>`);
+
       detail.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 dark:border-slate-800 pb-3">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${esc(s.type)} • ${esc(s.date)} • ${esc(s.church || "Acervo")}</span>
               <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">${esc(s.title)}</h3>
-              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">Texto-base: ${esc(s.ref)}</p>
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">${s.ref ? "Texto-base: " + esc(s.ref) : "Texto-base não identificado"} <span class="ml-2 text-[11px] font-medium text-slate-500">${origin}</span></p>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${s.bookId ? `<button onclick="openBibleAt(${s.bookId}, ${s.chapter || 1})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>` : ""}
-              ${safeUrl(s.driveUrl) ? `<a href="${esc(safeUrl(s.driveUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>` : ""}
-              <button onclick="openSermonModal(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Editar</button>
-              <button onclick="saveExistingSermonToGDocs(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>
-              <button onclick="exportSermonMd(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Exportar .md</button>
-            </div>
+            <div class="flex flex-wrap gap-1.5">${buttons.join("")}</div>
           </div>
-          <div class="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">${(s.content || "").replace(/</g, "&lt;")}</div>
+          ${bodyHtml}
         </div>
       `;
       lucide.createIcons();
@@ -1775,7 +1910,8 @@
       switchTab("sermons");
       selectSermon(item.id);
       const wantGDocs = document.getElementById("form-sermon-sync-gdocs")?.checked;
-      if (item.visibility === "public") syncPublicSermonToCloud(item);
+      if (authState.token || item.visibility === "public") syncPublicSermonToCloud(item);
+      if (driveFolderState.files.length) { mergeDriveFilesIntoSermons(driveFolderState.files); renderSermons(); }
       if (wantGDocs) {
         const bodyTxt = `Texto-Base: ${item.ref}\nTipo: ${item.type} | Data: ${item.date} | Local: ${item.church}\nVisibilidade: ${item.visibility === "public" ? "Pública" : "Privada"}\n\n${item.content}`;
         const savedDoc = await saveTextToGoogleDocs(item.title, bodyTxt, item.googleDocId || null);

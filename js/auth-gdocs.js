@@ -66,6 +66,11 @@ function startSession(resp) {
 }
 
 function clearSession() {
+  try { localStorage.removeItem("ve_drive_files"); } catch (e) {}
+  if (typeof state !== "undefined" && Array.isArray(state.sermons)) {
+    state.sermons = state.sermons.filter(s => !s._drive);
+    if (typeof renderSermons === "function") renderSermons();
+  }
   authState.user = null;
   authState.token = "";
   authState.tokenExp = 0;
@@ -241,10 +246,7 @@ async function submitLogin() {
       if (resp.userData.verseMarks) { state.verseMarks = { ...state.verseMarks, ...resp.userData.verseMarks }; persistMarks(); }
       if (resp.userData.illustrations && resp.userData.illustrations.length) { state.illustrations = resp.userData.illustrations; persistIllustrations(); }
     }
-    if (resp.sermons && resp.sermons.length) {
-      resp.sermons.forEach(s => { if (!state.sermons.some(x => x.id === s.id)) state.sermons.unshift(s); });
-      persistSermons();
-    }
+    if (resp.sermons && resp.sermons.length) mergeServerSermons(resp.sermons, { render: false });
   } else {
     const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
     const u = locals[email];
@@ -261,9 +263,11 @@ async function submitLogin() {
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();
+  populateChurchFilter();
   renderSermons();
   renderScripture();
   renderInductivePanel();
+  if (authState.token) loadDriveFolderFiles(true);
   showToast(`Bem-vindo de volta, ${authState.user.name}!`);
 }
 
@@ -345,13 +349,7 @@ async function fetchCommunityPublicSermons() {
   try {
     const res = await fetch(`${authState.sheetsApiUrl}?action=public_sermons`);
     const data = await res.json();
-    if (data && data.ok && Array.isArray(data.sermons)) {
-      let added = 0;
-      data.sermons.forEach(s => {
-        if (s.id && !state.sermons.some(x => x.id === s.id)) { state.sermons.push(s); added++; }
-      });
-      if (added > 0) renderSermons();
-    }
+    if (data && data.ok && Array.isArray(data.sermons)) mergeServerSermons(data.sermons);
   } catch (e) {}
 }
 
@@ -465,6 +463,9 @@ async function loadDriveFolderFiles(force = false) {
     driveFolderState.folderName = resp.folderName || "Pasta do Drive";
     driveFolderState.files = Array.isArray(resp.files) ? resp.files : [];
     driveFolderState.error = "";
+    mergeDriveFilesIntoSermons(driveFolderState.files);   // os arquivos da pasta entram na lista de pregações
+    populateChurchFilter();
+    renderSermons();
   } else {
     const errMsg = (resp && resp.error) || "Não foi possível listar a pasta.";
     if (errMsg.includes("Ação inválida")) {
