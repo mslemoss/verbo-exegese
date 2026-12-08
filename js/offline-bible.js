@@ -112,13 +112,13 @@ function renderOfflineBiblesModal() {
         return `
           <div class="p-2.5 rounded-xl border ${isDown ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"} flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${v.short_name} — ${v.full_name}</div>
-              <div id="dl-status-${v.short_name}" class="text-[10.5px] ${isDown ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-slate-500"}">${isDown ? "✓ Disponível offline neste aparelho" : "Online (toque em Baixar para salvar os 66 livros)"}</div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(v.short_name)} — ${esc(v.full_name)}</div>
+              <div id="dl-status-${esc(v.short_name)}" class="text-[10.5px] ${isDown ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-slate-500"}">${isDown ? "✓ Disponível offline neste aparelho" : "Online (toque em Baixar para salvar os 66 livros)"}</div>
             </div>
             <div class="shrink-0">
               ${isDown
-                ? `<button onclick="deleteOfflineBibleVersion('${v.short_name}')" class="text-[11px] px-2.5 py-1 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">Remover</button>`
-                : `<button onclick="downloadBibleVersionOffline('${v.short_name}', '${(v.full_name||'').replace(/'/g, "\\'")}')" class="text-[11px] px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar</button>`
+                ? `<button onclick="deleteOfflineBibleVersion(${jsArg(v.short_name)})" class="text-[11px] px-2.5 py-1 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">Remover</button>`
+                : `<button onclick="downloadBibleVersionOffline(${jsArg(v.short_name)}, ${jsArg(v.full_name || '')})" class="text-[11px] px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Baixar</button>`
               }
             </div>
           </div>

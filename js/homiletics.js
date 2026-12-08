@@ -138,8 +138,8 @@ function renderHomileticsTabHtml(bookId, chapter) {
         </div>
         ${(matchingIlus.length ? matchingIlus : (state.illustrations || []).slice(0, 2)).map(i => `
           <div class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-xs space-y-0.5">
-            <div class="font-bold text-slate-900 dark:text-white">${i.title} <span class="text-[10px] font-normal text-amber-700 dark:text-amber-400">(${i.ref})</span></div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">${i.body.replace(/</g, "&lt;")}</p>
+            <div class="font-bold text-slate-900 dark:text-white">${esc(i.title)} <span class="text-[10px] font-normal text-amber-700 dark:text-amber-400">(${esc(i.ref)})</span></div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">${esc(i.body)}</p>
           </div>
         `).join("")}
       </div>
@@ -253,12 +253,12 @@ function renderHomileticsView() {
               <div class="p-3 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">${i.title}</div>
-                    <div class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">${i.theme} • ${i.ref} • ${i.source}</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(i.title)}</div>
+                    <div class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">${esc(i.theme)} • ${esc(i.ref)} • ${esc(i.source)}</div>
                   </div>
-                  <button onclick="deleteIllustration('${i.id}')" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
+                  <button onclick="deleteIllustration(${jsArg(i.id)})" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
                 </div>
-                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${i.body.replace(/</g, "&lt;")}</p>
+                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(i.body)}</p>
               </div>
             `).join("") : `<p class="text-xs text-slate-500">Nenhuma ilustração encontrada.</p>`}
           </div>

@@ -1,19 +1,32 @@
-// ==================== GOOGLE SHEETS AUTH (LOGIN/SENHA) + USER DATA + GOOGLE DOCS ====================
+// ==================== LOGIN (Google Sheets via Apps Script) + DADOS DO USUÁRIO + GOOGLE DOCS ====================
+// Segurança: a senha NUNCA sai do aparelho. O navegador deriva uma chave com PBKDF2 (lenta de propósito)
+// e envia só essa chave, por POST. O servidor devolve um token assinado, enviado em toda chamada seguinte.
 const authState = {
-  user: null, // { email, name, driveFolderUrl, mode: 'sheets' | 'local' }
+  user: null,      // { email, name, driveFolderUrl, mode: 'sheets' | 'local' }
+  token: "",
+  tokenExp: 0,
   sheetsApiUrl: "",
   authTab: "login"
 };
 
+const PBKDF2_ITERATIONS = 150000;
+function bufToHex_(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+
+// Hash antigo (SHA-256 simples). Só é enviado para migrar contas criadas antes desta versão.
 async function sha256Hex(str) {
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  } catch (e) {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-    return "fallback_" + Math.abs(h).toString(16);
-  }
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return bufToHex_(buf);
+}
+
+async function derivePasswordKey(email, pass) {
+  if (!window.crypto || !crypto.subtle) throw new Error("Este navegador não oferece criptografia segura. Abra o app por HTTPS.");
+  const enc = new TextEncoder();
+  const material = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: enc.encode("verbo-exegese:v2:" + email), iterations: PBKDF2_ITERATIONS },
+    material, 256
+  );
+  return bufToHex_(bits);
 }
 
 function loadAuthSettings() {
@@ -22,7 +35,14 @@ function loadAuthSettings() {
     authState.sheetsApiUrl = (APP_CONFIG && APP_CONFIG.sheetsApiUrl) || savedCfg.sheetsApiUrl || "";
     const savedUser = localStorage.getItem("ve_auth_user");
     if (savedUser) authState.user = JSON.parse(savedUser);
+    const savedTok = JSON.parse(localStorage.getItem("ve_auth_token") || "null");
+    if (savedTok && savedTok.token && savedTok.exp > Date.now()) { authState.token = savedTok.token; authState.tokenExp = savedTok.exp; }
   } catch (e) {}
+  // Sessão de conta online sem token válido (ex.: versão antiga ou token vencido): pede login de novo.
+  if (authState.user && authState.user.mode === "sheets" && !authState.token) {
+    authState.user = null;
+    try { localStorage.removeItem("ve_auth_user"); } catch (e) {}
+  }
   renderAuthHeaderBadge();
   renderDriveFolderEmbed();
 }
@@ -35,68 +55,54 @@ function saveSheetsConfig() {
   renderAccountModal();
 }
 
-function callSheetsJsonp(payload) {
-  return new Promise((resolve) => {
-    const cbName = "__veSheetsCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    let settled = false;
-    const cleanup = () => {
-      if (script.parentNode) script.parentNode.removeChild(script);
-      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-    };
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve({ ok: false, error: "Tempo esgotado ao conectar com a planilha." });
-    }, 15000);
-    window[cbName] = (data) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      cleanup();
-      resolve(data || { ok: false, error: "Resposta vazia." });
-    };
-    script.onerror = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      cleanup();
-      resolve({ ok: false, error: "Não foi possível conectar ao Apps Script. Confira se a URL termina em /exec e está pública ('Qualquer pessoa')." });
-    };
-    const qs = new URLSearchParams({
-      action: payload.action || "ping",
-      callback: cbName,
-      data: JSON.stringify(payload)
-    });
-    script.src = `${authState.sheetsApiUrl}?${qs.toString()}`;
-    document.head.appendChild(script);
-  });
+function startSession(resp) {
+  authState.user = { ...resp.user, mode: "sheets" };
+  authState.token = resp.token || "";
+  authState.tokenExp = resp.expiresAt || 0;
+  try {
+    localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+    localStorage.setItem("ve_auth_token", JSON.stringify({ token: authState.token, exp: authState.tokenExp }));
+  } catch (e) {}
 }
 
+function clearSession() {
+  authState.user = null;
+  authState.token = "";
+  authState.tokenExp = 0;
+  try { localStorage.removeItem("ve_auth_user"); localStorage.removeItem("ve_auth_token"); } catch (e) {}
+}
+
+function handleSessionExpired() {
+  if (!authState.user || authState.user.mode !== "sheets") return;
+  clearSession();
+  renderAuthHeaderBadge();
+  renderAccountModal();
+  renderDriveFolderEmbed();
+  showToast("Sua sessão expirou. Entre novamente.");
+}
+
+// Todas as chamadas ao Apps Script usam POST (a URL nunca carrega senha ou dados) e levam o token da sessão.
 async function callSheetsApi(payload) {
   if (!authState.sheetsApiUrl) return { ok: false, noConfig: true, error: "Serviço de contas indisponível." };
-  const payloadStr = JSON.stringify(payload);
-  // Use JSONP first for lightweight calls (< 6 KB) — 100% immune to Apps Script CORS & 302 redirects!
-  if (payloadStr.length < 6000) {
-    const jsonpRes = await callSheetsJsonp(payload);
-    if (jsonpRes && (jsonpRes.ok || (jsonpRes.error && !jsonpRes.error.includes("Não foi possível conectar")))) {
-      return jsonpRes;
-    }
-  }
-  // Fallback to CORS-simple POST for large payloads (full study notes / long sermons)
+  const body = authState.token ? { ...payload, token: authState.token } : payload;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
   try {
     const res = await fetch(authState.sheetsApiUrl, {
       method: "POST",
       mode: "cors",
       credentials: "omit",
       redirect: "follow",
-      body: payloadStr
+      body: JSON.stringify(body),
+      signal: ctrl.signal
     });
-    const text = await res.text();
-    return JSON.parse(text);
+    const data = JSON.parse(await res.text());
+    if (data && data.code === "AUTH") handleSessionExpired();
+    return data;
   } catch (e) {
     return { ok: false, error: "Erro de conexão com o servidor de contas. Verifique se o Apps Script foi implantado como App da Web (/exec) para 'Qualquer pessoa'." };
+  } finally {
+    clearTimeout(timer);
   }
 }
 function renderAuthHeaderBadge() {
@@ -105,7 +111,7 @@ function renderAuthHeaderBadge() {
   if (btn) {
     if (authState.user) {
       const first = (authState.user.name || "Usuário").split(" ")[0];
-      btn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${first.charAt(0).toUpperCase()}</span><span class="hidden sm:inline max-w-[90px] truncate">${first}</span>`;
+      btn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${esc(first.charAt(0).toUpperCase())}</span><span class="hidden sm:inline max-w-[90px] truncate">${esc(first)}</span>`;
     } else {
       btn.innerHTML = `<i data-lucide="user-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Entrar</span>`;
     }
@@ -145,10 +151,10 @@ function renderAccountModal() {
         <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center shrink-0">${(u.name||"U").charAt(0).toUpperCase()}</div>
+              <div class="w-10 h-10 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center shrink-0">${esc((u.name||"U").charAt(0).toUpperCase())}</div>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${u.name}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email || "Perfil Local"} • ${u.mode === "sheets" ? "🟢 Conta conectada" : "Modo Local"}</div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(u.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(u.email || "Perfil Local")} • ${u.mode === "sheets" ? "🟢 Conta conectada" : "Modo Local"}</div>
               </div>
             </div>
             <button onclick="logoutUser()" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold shrink-0">Sair</button>
@@ -156,7 +162,7 @@ function renderAccountModal() {
           <div class="pt-2 border-t border-amber-200/70 dark:border-amber-900/60 space-y-1.5">
             <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-300">Pasta de Pregações no Google Drive</label>
             <div class="flex gap-1.5">
-              <input id="modal-drive-folder-input" type="url" value="${(u.driveFolderUrl || "").replace(/"/g, "&quot;")}" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
+              <input id="modal-drive-folder-input" type="url" value="${esc(u.driveFolderUrl || "")}" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none" />
               <button onclick="saveDriveFolderFromModal()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Salvar</button>
             </div>
           </div>
@@ -195,38 +201,41 @@ async function submitRegister() {
   const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
   const pass = document.getElementById("auth-password")?.value || "";
   const driveFolderUrl = (document.getElementById("auth-drive-folder")?.value || "").trim();
-  if (!name || !email || pass.length < 4) { showToast("Preencha nome, e-mail e senha (mín. 4 caracteres)."); return; }
-  const passwordHash = await sha256Hex(email + ":" + pass);
+  if (!name || !email || pass.length < 8) { showToast("Preencha nome, e-mail e senha (mínimo de 8 caracteres)."); return; }
+  let pwKey;
+  try { pwKey = await derivePasswordKey(email, pass); } catch (e) { showToast(e.message); return; }
 
   if (authState.sheetsApiUrl) {
     showToast("Criando sua conta...");
-    const resp = await callSheetsApi({ action: "register", name, email, passwordHash, driveFolderUrl });
+    const resp = await callSheetsApi({ action: "register", name, email, pwKey, driveFolderUrl });
     if (!resp.ok) { showToast(resp.error || "Erro ao cadastrar."); return; }
-    authState.user = { email, name, driveFolderUrl, mode: "sheets" };
+    startSession(resp);
   } else {
     const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
-    locals[email] = { email, name, passwordHash, driveFolderUrl };
+    locals[email] = { email, name, pwKey, driveFolderUrl };
     localStorage.setItem("ve_local_users", JSON.stringify(locals));
     authState.user = { email, name, driveFolderUrl, mode: "local" };
+    localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
   }
-  localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();
-  showToast(`Conta criada! Bem-vindo, ${name}.`);
+  showToast(`Conta criada! Bem-vindo, ${authState.user.name}.`);
 }
 
 async function submitLogin() {
   const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
   const pass = document.getElementById("auth-password")?.value || "";
   if (!email || !pass) { showToast("Informe e-mail e senha."); return; }
-  const passwordHash = await sha256Hex(email + ":" + pass);
+  let pwKey;
+  try { pwKey = await derivePasswordKey(email, pass); } catch (e) { showToast(e.message); return; }
+  const legacyHash = await sha256Hex(email + ":" + pass);   // só serve para migrar contas antigas
 
   if (authState.sheetsApiUrl) {
     showToast("Entrando na sua conta...");
-    const resp = await callSheetsApi({ action: "login", email, passwordHash });
+    const resp = await callSheetsApi({ action: "login", email, pwKey, legacyHash });
     if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
-    authState.user = { ...resp.user, mode: "sheets" };
+    startSession(resp);
     if (resp.userData) {
       if (resp.userData.studyNotes) { state.studyNotes = { ...state.studyNotes, ...resp.userData.studyNotes }; persistNotes(); }
       if (resp.userData.verseMarks) { state.verseMarks = { ...state.verseMarks, ...resp.userData.verseMarks }; persistMarks(); }
@@ -239,10 +248,16 @@ async function submitLogin() {
   } else {
     const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
     const u = locals[email];
-    if (!u || u.passwordHash !== passwordHash) { showToast("Conta local não encontrada ou senha incorreta."); return; }
+    let ok = false;
+    if (u && u.pwKey) ok = u.pwKey === pwKey;
+    else if (u && u.passwordHash) {                           // conta local antiga: migra
+      ok = u.passwordHash === legacyHash;
+      if (ok) { u.pwKey = pwKey; delete u.passwordHash; locals[email] = u; localStorage.setItem("ve_local_users", JSON.stringify(locals)); }
+    }
+    if (!ok) { showToast("Conta local não encontrada ou senha incorreta."); return; }
     authState.user = { email: u.email, name: u.name, driveFolderUrl: u.driveFolderUrl || "", mode: "local" };
+    localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
   }
-  localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();
@@ -253,8 +268,7 @@ async function submitLogin() {
 }
 
 function logoutUser() {
-  authState.user = null;
-  try { localStorage.removeItem("ve_auth_user"); } catch (e) {}
+  clearSession();
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();
@@ -262,13 +276,12 @@ function logoutUser() {
 }
 
 async function syncAllUserDataToSheets() {
-  if (!authState.user || !authState.sheetsApiUrl) {
-    showToast("Configure a URL do Google Sheets e faça login para sincronizar na nuvem.");
+  if (!authState.user || !authState.token || !authState.sheetsApiUrl) {
+    showToast("Faça login na sua conta para sincronizar na nuvem.");
     return;
   }
   const resp = await callSheetsApi({
     action: "save_user_data",
-    email: authState.user.email,
     studyNotes: state.studyNotes,
     verseMarks: state.verseMarks,
     illustrations: state.illustrations
@@ -277,16 +290,17 @@ async function syncAllUserDataToSheets() {
 }
 
 async function saveTextToGoogleDocs(title, bodyText) {
-  if (authState.sheetsApiUrl) {
+  if (authState.sheetsApiUrl && authState.token) {
     showToast("Gravando documento no Google Docs...");
-    const resp = await callSheetsApi({ action: "save_doc", title, text: bodyText, email: authState.user ? authState.user.email : "" });
+    const resp = await callSheetsApi({ action: "save_doc", title, text: bodyText });
     if (resp.ok && resp.docUrl) {
       showToast("Gravado no Google Docs com sucesso!");
       return { id: resp.docId, url: resp.docUrl };
     }
+    if (resp.error) showToast(resp.error);
   }
   // Fallback: instant .doc file compatible with Google Docs / Word
-  const safeHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title></head><body style="font-family:Georgia,serif;line-height:1.6;"><h1>${title}</h1><pre style="font-family:Georgia,serif;white-space:pre-wrap;">${(bodyText||"").replace(/</g,"&lt;")}</pre></body></html>`;
+  const safeHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif;line-height:1.6;"><h1>${esc(title)}</h1><pre style="font-family:Georgia,serif;white-space:pre-wrap;">${esc(bodyText||"")}</pre></body></html>`;
   const blob = new Blob([safeHtml], { type: "application/msword;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -320,12 +334,10 @@ async function saveStudyNotesToGoogleDocs() {
 
 async function syncPublicSermonToCloud(sermon, createGoogleDoc = false) {
   if (!authState.sheetsApiUrl) return null;
-  return await callSheetsApi({
-    action: "save_sermon",
-    email: authState.user ? authState.user.email : "publico@verboexegese",
-    sermon,
-    createGoogleDoc
-  });
+  if (!authState.token) { showToast("Entre na sua conta para publicar pregações na nuvem."); return null; }
+  const resp = await callSheetsApi({ action: "save_sermon", sermon, createGoogleDoc });
+  if (resp && !resp.ok && resp.error) showToast(resp.error);
+  return resp;
 }
 
 async function fetchCommunityPublicSermons() {
@@ -379,8 +391,12 @@ async function saveUserDriveFolder() {
   if (authState.user) {
     authState.user.driveFolderUrl = url;
     localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
-    if (authState.sheetsApiUrl) {
-      await callSheetsApi({ action: "save_drive_folder", email: authState.user.email, driveFolderUrl: url });
+    if (authState.sheetsApiUrl && authState.token) {
+      const r = await callSheetsApi({ action: "save_drive_folder", driveFolderUrl: url });
+      if (r && r.ok && typeof r.driveFolderUrl === "string") {
+        authState.user.driveFolderUrl = r.driveFolderUrl;
+        localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+      } else if (r && r.error) { showToast(r.error); }
     }
   }
   driveFolderState.folderId = "";
@@ -469,7 +485,7 @@ function renderDriveFolderList() {
     return;
   }
   if (driveFolderState.error) {
-    box.innerHTML = `<div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 leading-relaxed">${driveFolderState.error.replace(/</g, "&lt;")}</div>`;
+    box.innerHTML = `<div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 leading-relaxed">${esc(driveFolderState.error)}</div>`;
     return;
   }
   const q = (document.getElementById("drive-folder-filter")?.value || "").trim().toLowerCase();
@@ -481,16 +497,14 @@ function renderDriveFolderList() {
   box.innerHTML = filtered.map(f => {
     const isDoc = (f.mimeType || "").includes("document") || (f.mimeType || "").startsWith("text/");
     const badge = isDoc ? "Google Docs" : ((f.mimeType || "").includes("pdf") ? "PDF" : "Arquivo");
-    const safeName = (f.name || "Documento").replace(/'/g, "\'").replace(/"/g, "&quot;");
-    const safeUrl = (f.url || "").replace(/'/g, "\'");
     const dt = f.updatedAt ? new Date(f.updatedAt).toLocaleDateString("pt-BR") : "";
     return `
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 transition">
         <div class="min-w-0">
-          <div class="font-semibold text-slate-900 dark:text-white truncate">${(f.name || "").replace(/</g, "&lt;")}</div>
+          <div class="font-semibold text-slate-900 dark:text-white truncate">${esc(f.name || "")}</div>
           <div class="text-[10px] text-slate-500">${badge}${dt ? " • Atualizado em " + dt : ""}</div>
         </div>
-        <button onclick="${isDoc ? `openDriveTextDocInApp('${f.id}', '${safeName}', '${safeUrl}')` : `openDriveDocInApp('${safeName}', 'Minha Pasta do Drive', '${safeUrl}')`}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0">Ler no App</button>
+        <button onclick="${isDoc ? `openDriveTextDocInApp(${jsArg(f.id)}, ${jsArg(f.name || "Documento")}, ${jsArg(f.url)})` : `openDriveDocInApp(${jsArg(f.name || "Documento")}, 'Minha Pasta do Drive', ${jsArg(f.url)})`}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0">Ler no App</button>
       </div>
     `;
   }).join("");

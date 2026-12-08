@@ -313,9 +313,9 @@
     }
 
     function stripHtml(html) {
-      const tmp = document.createElement("div");
-      tmp.innerHTML = html || "";
-      return tmp.textContent || tmp.innerText || "";
+      // DOMParser é inerte: não carrega imagens nem dispara onerror (ao contrário de div.innerHTML).
+      const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+      return doc.body.textContent || "";
     }
 
     async function loadChapter() {
@@ -537,7 +537,7 @@
       if (!fid) { window.open(url, "_blank", "noopener"); return; }
       document.getElementById("pdf-reader-title").textContent = title;
       document.getElementById("pdf-reader-series").textContent = series || "Biblioteca do Drive";
-      document.getElementById("pdf-reader-ext").href = url;
+      document.getElementById("pdf-reader-ext").href = safeUrl(url) || "#";
       document.getElementById("pdf-reader-frame").src = `https://drive.google.com/file/d/${fid}/preview`;
       document.getElementById("pdf-reader-modal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
@@ -790,7 +790,7 @@
 
         const vOrigKey = `${state.bookId}:${state.chapter}:${v.verse}`;
         const origExpanded = state.showOriginalAll || !!state.expandedOriginals[vOrigKey];
-        const origBtnLabel = parIsOrig ? (parIsHeb ? `Hebraico (${state.parallelVersion})` : `Grego (${state.parallelVersion})`) : state.parallelVersion;
+        const origBtnLabel = parIsOrig ? (parIsHeb ? `Hebraico (${esc(state.parallelVersion)})` : `Grego (${esc(state.parallelVersion)})`) : esc(state.parallelVersion);
 
         let origBelowHtml = "";
         let footerLinksHtml = "";
@@ -798,7 +798,7 @@
           if (origExpanded) {
             const innerOrig = parIsOrig
               ? renderOrigWords(parRaw, parIsHeb, v.verse)
-              : `<div class="scripture-text text-slate-600 dark:text-slate-400 text-[0.92em]"><span class="text-[10px] font-sans font-bold uppercase text-slate-400 mr-1.5">${state.parallelVersion}</span>${renderClickablePtText(stripHtml(parRaw))}</div>`;
+              : `<div class="scripture-text text-slate-600 dark:text-slate-400 text-[0.92em]"><span class="text-[10px] font-sans font-bold uppercase text-slate-400 mr-1.5">${esc(state.parallelVersion)}</span>${renderClickablePtText(stripHtml(parRaw))}</div>`;
             origBelowHtml = `
               <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t border-stone-200/70 dark:border-slate-800/90">
                 ${innerOrig}
@@ -846,7 +846,7 @@
           return s ? `<span title="${s.label}" class="text-xs px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">${s.icon}</span>` : "";
         }).join("");
 
-        const notePreview = mark.note && !isOpen ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${mark.note.replace(/</g, "&lt;")}</div>` : "";
+        const notePreview = mark.note && !isOpen ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${esc(mark.note)}</div>` : "";
 
         const actionBar = isOpen ? `
           <div onclick="event.stopPropagation()" class="mt-2.5 p-2.5 rounded-lg bg-stone-100/90 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs font-sans space-y-2">
@@ -866,7 +866,7 @@
               ${INDUCTIVE_SYMBOLS.map(s => `<button onclick="toggleVerseSymbol(${v.verse},'${s.id}')" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${s.icon} ${s.label.split(' ')[0]}</button>`).join("")}
             </div>
             <div>
-              <textarea oninput="saveVerseNote(${v.verse}, this.value)" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${(mark.note || "").replace(/</g, "&lt;")}</textarea>
+              <textarea oninput="saveVerseNote(${v.verse}, this.value)" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
             </div>
           </div>
         ` : "";
@@ -915,7 +915,7 @@
       const basePtText = baseVObj ? stripHtml(baseVObj.text) : "";
       body.innerHTML = validRes.map(r => {
         const isBase = !r.orig && r.slug === state.ptVersion;
-        let displayTxt = r.text;
+        let displayTxt = esc(r.text);
         let badge = isBase ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-700 text-white font-semibold">Ativa</span>` : "";
         if (!r.orig && !isBase && state.showVersionDiffs && basePtText) {
           const d = computeDiffHighlight(basePtText, r.text);
@@ -927,7 +927,7 @@
         return `
           <div class="p-3 rounded-xl border ${isBase ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700"} ${r.orig ? "bg-amber-50/70 dark:bg-amber-950/30" : (isBase ? "" : "bg-stone-50/60 dark:bg-slate-800/60")}">
             <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">${r.label}</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">${esc(r.label)}</div>
               ${badge}
             </div>
             <div class="${r.orig ? (r.heb ? "hebrew-text" : "greek-text") : "scripture-text text-base"}">${displayTxt}</div>
@@ -1015,8 +1015,8 @@
       wrap.classList.remove("hidden");
       wrap.innerHTML = state.customKeywords.map(kw => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs kw-custom">
-          ${kw}
-          <button onclick="removeCustomKeyword('${kw.replace(/'/g, "\\'")}')" class="hover:text-rose-700 font-bold">&times;</button>
+          ${esc(kw)}
+          <button onclick="removeCustomKeyword(${jsArg(kw)})" class="hover:text-rose-700 font-bold">&times;</button>
         </span>
       `).join("");
     }
@@ -1094,7 +1094,7 @@
                 <li><strong>Repetições &amp; Contrastes:</strong> Por que <em>${topWords.slice(0, 3).map(x => x[0]).join(", ") || "os termos-chave"}</em> se repetem e o que os conectivos (<em>${uniqueConn.slice(0, 3).join(", ") || "mas, porque, portanto"}</em>) ligam?</li>
                 ${genreQs.map(q => `<li>${q}</li>`).join("")}
               </ul>
-              <textarea oninput="saveNoteField('obs', this.value)" rows="4" placeholder="Registre suas observações sobre ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${notes.obs || ""}</textarea>
+              <textarea oninput="saveNoteField('obs', this.value)" rows="4" placeholder="Registre suas observações sobre ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.obs)}</textarea>
             </div>
           </div>
         `;
@@ -1103,9 +1103,9 @@
           <div class="space-y-3">
             <div class="grid grid-cols-1 gap-2 p-3 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Ficha Estrutural do Capítulo</div>
-              <input oninput="saveNoteField('title', this.value)" value="${(notes.title || "").replace(/"/g, "&quot;")}" placeholder="Título do capítulo (em 1 frase)..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
-              <input oninput="saveNoteField('centralIdea', this.value)" value="${(notes.centralIdea || "").replace(/"/g, "&quot;")}" placeholder="Ideia Central: O autor ensina que..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
-              <input oninput="saveNoteField('keyVerse', this.value)" value="${(notes.keyVerse || "").replace(/"/g, "&quot;")}" placeholder="Versículo-Chave do capítulo (ex: v.12)" class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+              <input oninput="saveNoteField('title', this.value)" value="${esc(notes.title)}" placeholder="Título do capítulo (em 1 frase)..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+              <input oninput="saveNoteField('centralIdea', this.value)" value="${esc(notes.centralIdea)}" placeholder="Ideia Central: O autor ensina que..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
+              <input oninput="saveNoteField('keyVerse', this.value)" value="${esc(notes.keyVerse)}" placeholder="Versículo-Chave do capítulo (ex: v.12)" class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
             </div>
 
             <h4 class="font-bold text-slate-900 dark:text-white">Perguntas de Interpretação (Lente Reformada)</h4>
@@ -1115,12 +1115,12 @@
               <li>Onde <strong>Cristo, a Aliança e a História da Redenção</strong> se conectam a esta passagem?</li>
               <li>Que doutrina da <strong>CFBL 1689</strong> é fundamentada ou ilustrada neste capítulo?</li>
             </ul>
-            <textarea oninput="saveNoteField('int', this.value)" rows="4" placeholder="Escreva sua síntese exegética e interpretação teológica..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${notes.int || ""}</textarea>
+            <textarea oninput="saveNoteField('int', this.value)" rows="4" placeholder="Escreva sua síntese exegética e interpretação teológica..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.int)}</textarea>
             ${relatedSermons.length ? `
               <div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
                 <div class="text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">Pregações suas neste livro (${relatedSermons.length}):</div>
                 <div class="space-y-1">
-                  ${relatedSermons.map(s => `<button onclick="openSermonFromBible('${s.id}')" class="block w-full text-left text-xs text-amber-800 dark:text-amber-200 hover:underline">&rarr; ${s.title} (${s.ref})</button>`).join("")}
+                  ${relatedSermons.map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-200 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
                 </div>
               </div>
             ` : ""}
@@ -1136,7 +1136,7 @@
               <li><strong>O que devo obedecer</strong> hoje na família, no trabalho e na igreja local?</li>
               <li>Qual <strong>promessa pactual</strong> fortalece minha perseverança diante das lutas?</li>
             </ul>
-            <textarea oninput="saveNoteField('app', this.value)" rows="6" placeholder="Aplicação pessoal e pastoral para ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${notes.app || ""}</textarea>
+            <textarea oninput="saveNoteField('app', this.value)" rows="6" placeholder="Aplicação pessoal e pastoral para ${book.name} ${state.chapter}..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.app)}</textarea>
           </div>
         `;
       } else if (state.inductiveTab === "comm") {
@@ -1207,7 +1207,7 @@
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comentários Clássicos Versículo por Versículo (Português)</div>
               <div class="flex flex-wrap gap-1">
                 ${state.availableLiveComms.map(c => `
-                  <button onclick="selectLiveCommentary('${c.id}')" class="px-2 py-1 rounded-md text-[11px] font-medium transition ${state.selectedLiveComm === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${c.name}</button>
+                  <button onclick="selectLiveCommentary(${jsArg(c.id)})" class="px-2 py-1 rounded-md text-[11px] font-medium transition ${state.selectedLiveComm === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${c.name}</button>
                 `).join("")}
               </div>
 
@@ -1218,7 +1218,7 @@
                     <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${activeCommMeta.badge} • ${activeCommMeta.desc}</div>
                   </div>
                   ${sourceTextForTrans ? `
-                    <button onclick="toggleCommOriginalView('${tKey}')" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
+                    <button onclick="toggleCommOriginalView(${jsArg(tKey)})" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
                       ${showOrig ? "Ver em Português" : "Ver Original (EN)"}
                     </button>
                   ` : ""}
@@ -1258,7 +1258,7 @@
                       <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${d.title}</div>
                       <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${d.series}</div>
                     </div>
-                    <button onclick="openDriveDocInApp('${d.title.replace(/'/g, "\'")}', '${d.series.replace(/'/g, "\'")}', '${d.url}')" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
+                    <button onclick="openDriveDocInApp(${jsArg(d.title)}, ${jsArg(d.series)}, ${jsArg(d.url)})" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
                   </div>
                 `).join("")}
               </div>
@@ -1295,7 +1295,7 @@
             <!-- Personal Exegetical Commentary Note for this verse -->
             <div>
               <label class="block text-xs font-bold mb-1">Sua Nota Exegética para ${book.name} ${state.chapter}:${vNum}</label>
-              <textarea oninput="saveVerseNote(${vNum}, this.value)" rows="2" placeholder="Registre seus apontamentos de Hendriksen, Calvino ou da sua exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2 text-xs outline-none focus:ring-2 focus:ring-amber-600">${(verseMark.note || "").replace(/</g, "&lt;")}</textarea>
+              <textarea oninput="saveVerseNote(${vNum}, this.value)" rows="2" placeholder="Registre seus apontamentos de Hendriksen, Calvino ou da sua exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(verseMark.note)}</textarea>
             </div>
           </div>
         `;
@@ -1396,9 +1396,9 @@
                 <div class="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-slate-700 pb-2">
                   <div>
                     <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Estudo de Palavra</div>
-                    <div class="text-base font-bold text-slate-900 dark:text-white">${ws.word}</div>
+                    <div class="text-base font-bold text-slate-900 dark:text-white">${esc(ws.word)}</div>
                   </div>
-                  ${!ws.isOrig ? `<button onclick="quickMarkWord('${ws.word.toLowerCase().replace(/'/g, "\\'")}')" class="text-[11px] px-2 py-1 rounded-md bg-pink-100 dark:bg-pink-900/40 text-pink-800 dark:text-pink-200 font-semibold">+ Destacar no Texto</button>` : ""}
+                  ${!ws.isOrig ? `<button onclick="quickMarkWord(${jsArg(ws.word.toLowerCase())})" class="text-[11px] px-2 py-1 rounded-md bg-pink-100 dark:bg-pink-900/40 text-pink-800 dark:text-pink-200 font-semibold">+ Destacar no Texto</button>` : ""}
                 </div>
 
                 ${ws.ptInfo ? `
@@ -1418,7 +1418,7 @@
                       </div>
                     </div>
                   </div>
-                ` : (!ws.isOrig ? `<p class="text-xs text-slate-600 dark:text-slate-400">Veja abaixo a frequência exata na Bíblia, os momentos-chave em que <strong>"${ws.word}"</strong> aparece e a consulta no seu Dicionário Teológico do Drive.</p>` : "")}
+                ` : (!ws.isOrig ? `<p class="text-xs text-slate-600 dark:text-slate-400">Veja abaixo a frequência exata na Bíblia, os momentos-chave em que <strong>"${esc(ws.word)}"</strong> aparece e a consulta no seu Dicionário Teológico do Drive.</p>` : "")}
 
                 ${ws.loading ? `<div class="text-xs text-slate-500 py-2">Consultando frequência bíblica e léxico BDB/Thayer...</div>` : ""}
 
@@ -1433,7 +1433,7 @@
                         <div class="text-[11px] font-semibold text-slate-500">Momentos-chave encontrados (clique para abrir):</div>
                         ${ws.stats.results.slice(0, 8).map(r => {
                           const bk = BOOKS.find(b => b.id === r.book) || { name: `Livro ${r.book}` };
-                          return `<button onclick="openBibleAt(${r.book}, ${r.chapter})" class="block w-full text-left p-1.5 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-[11px]"><span class="font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse}</span> — ${stripHtml(r.text).slice(0, 95)}...</button>`;
+                          return `<button onclick="openBibleAt(${r.book}, ${r.chapter})" class="block w-full text-left p-1.5 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-[11px]"><span class="font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse}</span> — ${esc(stripHtml(r.text).slice(0, 95))}...</button>`;
                         }).join("")}
                       </div>
                     ` : ""}
@@ -1445,8 +1445,8 @@
                     <div class="text-xs font-bold text-amber-800 dark:text-amber-300">Léxico Original (Brown-Driver-Briggs / Thayer)</div>
                     ${ws.lexDefs.slice(0, 2).map(d => `
                       <div class="p-2 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs space-y-1">
-                        <div class="font-semibold">${d.lexeme || ws.word} <span class="text-slate-500">(${d.transliteration || ""} • ${d.topic || ""})</span></div>
-                        <div class="text-slate-700 dark:text-slate-300 leading-relaxed">${d.definition || d.short_definition || ""}</div>
+                        <div class="font-semibold">${esc(d.lexeme || ws.word)} <span class="text-slate-500">(${esc(d.transliteration || "")} • ${esc(d.topic || "")})</span></div>
+                        <div class="text-slate-700 dark:text-slate-300 leading-relaxed">${sanitizeHtml(d.definition || d.short_definition || "")}</div>
                       </div>
                     `).join("")}
                   </div>
@@ -1455,7 +1455,7 @@
                 ${ws.sermonMatches && ws.sermonMatches.length ? `
                   <div class="pt-2 border-t border-stone-200 dark:border-slate-700 space-y-1">
                     <div class="text-xs font-bold text-slate-900 dark:text-white">No Seu Acervo de Pregações (${ws.sermonMatches.length})</div>
-                    ${ws.sermonMatches.slice(0, 4).map(s => `<button onclick="openSermonFromBible('${s.id}')" class="block w-full text-left text-xs text-amber-800 dark:text-amber-300 hover:underline">&rarr; ${s.title} (${s.ref})</button>`).join("")}
+                    ${ws.sermonMatches.slice(0, 4).map(s => `<button onclick="openSermonFromBible(${jsArg(s.id)})" class="block w-full text-left text-xs text-amber-800 dark:text-amber-300 hover:underline">&rarr; ${esc(s.title)} (${esc(s.ref)})</button>`).join("")}
                   </div>
                 ` : ""}
 
@@ -1468,7 +1468,7 @@
 
             <div>
               <label class="block text-xs font-bold mb-1">Anotações Gerais do Capítulo</label>
-              <textarea oninput="saveNoteField('free', this.value)" rows="3" placeholder="Notas livres de exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${notes.free || ""}</textarea>
+              <textarea oninput="saveNoteField('free', this.value)" rows="3" placeholder="Notas livres de exegese..." class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-600">${esc(notes.free)}</textarea>
             </div>
           </div>
         `;
@@ -1649,15 +1649,15 @@
         return;
       }
       list.innerHTML = filtered.map(s => `
-        <button onclick="selectSermon('${s.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${s.id === state.selectedSermonId ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-500 shadow-sm" : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 hover:border-amber-300"}">
+        <button onclick="selectSermon(${jsArg(s.id)})" class="w-full text-left p-3.5 rounded-xl border transition ${s.id === state.selectedSermonId ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-500 shadow-sm" : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 hover:border-amber-300"}">
           <div class="flex items-start justify-between gap-2">
-            <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${s.title}</h4>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 font-semibold">${s.type}</span>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${esc(s.title)}</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 font-semibold">${esc(s.type)}</span>
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-amber-800 dark:text-amber-300">${s.ref}</span>
-            <span>${s.date}</span>
-            <span>${s.church || ""}</span>
+            <span class="font-semibold text-amber-800 dark:text-amber-300">${esc(s.ref)}</span>
+            <span>${esc(s.date)}</span>
+            <span>${esc(s.church || "")}</span>
           </div>
         </button>
       `).join("");
@@ -1673,16 +1673,16 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 dark:border-slate-800 pb-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${s.type} • ${s.date} • ${s.church || "Acervo"}</span>
-              <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">${s.title}</h3>
-              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">Texto-base: ${s.ref}</p>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${esc(s.type)} • ${esc(s.date)} • ${esc(s.church || "Acervo")}</span>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">${esc(s.title)}</h3>
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">Texto-base: ${esc(s.ref)}</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${s.bookId ? `<button onclick="openBibleAt(${s.bookId}, ${s.chapter || 1})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>` : ""}
-              ${s.driveUrl ? `<a href="${s.driveUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>` : ""}
-              <button onclick="openSermonModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Editar</button>
-              <button onclick="saveExistingSermonToGDocs('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>
-              <button onclick="exportSermonMd('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Exportar .md</button>
+              ${safeUrl(s.driveUrl) ? `<a href="${esc(safeUrl(s.driveUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>` : ""}
+              <button onclick="openSermonModal(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Editar</button>
+              <button onclick="saveExistingSermonToGDocs(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30">Google Docs</button>
+              <button onclick="exportSermonMd(${jsArg(s.id)})" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium">Exportar .md</button>
             </div>
           </div>
           <div class="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">${(s.content || "").replace(/</g, "&lt;")}</div>
@@ -1865,14 +1865,14 @@
         s.ref.toLowerCase().includes(q.toLowerCase())
       );
       sWrap.innerHTML = matchedSermons.length ? matchedSermons.map(s => `
-        <button onclick="openSermonFromBible('${s.id}')" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
-          <div class="font-bold text-slate-900 dark:text-white">${s.title}</div>
-          <div class="text-xs text-amber-700 dark:text-amber-300">${s.ref} • ${s.date}</div>
+        <button onclick="openSermonFromBible(${jsArg(s.id)})" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
+          <div class="font-bold text-slate-900 dark:text-white">${esc(s.title)}</div>
+          <div class="text-xs text-amber-700 dark:text-amber-300">${esc(s.ref)} • ${esc(s.date)}</div>
         </button>
-      `).join("") : `<p class="text-xs text-slate-500">Nenhuma pregação encontrada para "${q}".</p>`;
+      `).join("") : `<p class="text-xs text-slate-500">Nenhuma pregação encontrada para "${esc(q)}".</p>`;
 
       const bWrap = document.getElementById("global-bible-results");
-      bWrap.innerHTML = `<p class="text-xs text-slate-500">Buscando "${q}" em ${ver}...</p>`;
+      bWrap.innerHTML = `<p class="text-xs text-slate-500">Buscando "${esc(q)}" em ${esc(ver)}...</p>`;
       try {
         const res = await fetch(`https://bolls.life/v2/find/${encodeURIComponent(ver)}?search=${encodeURIComponent(q)}&limit=30&page=1`);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1882,11 +1882,11 @@
           const bk = BOOKS.find(b => b.id === r.book) || { name: `Livro ${r.book}` };
           return `
             <button onclick="openBibleAt(${r.book}, ${r.chapter})" class="w-full text-left p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500">
-              <div class="text-xs font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse} (${ver})</div>
-              <div class="text-xs mt-0.5">${stripHtml(r.text)}</div>
+              <div class="text-xs font-bold text-amber-800 dark:text-amber-300">${bk.name} ${r.chapter}:${r.verse} (${esc(ver)})</div>
+              <div class="text-xs mt-0.5">${esc(stripHtml(r.text))}</div>
             </button>
           `;
-        }).join("") : `<p class="text-xs text-slate-500">Nenhum versículo encontrado para "${q}".</p>`;
+        }).join("") : `<p class="text-xs text-slate-500">Nenhum versículo encontrado para "${esc(q)}".</p>`;
       } catch (e) {
         bWrap.innerHTML = `<p class="text-xs text-rose-600">Busca online indisponível no momento.</p>`;
       }

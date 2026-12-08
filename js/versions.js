@@ -59,8 +59,8 @@ function onTopVersionsClick() {
       const curV = state.versesPrimary.find(x => x.verse === vNum);
       body.innerHTML = `
         ${curV ? `<div class="p-2.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-0.5">${state.ptVersion} (Atual)</div>
-          <div class="scripture-text text-sm leading-relaxed">${stripHtml(curV.text)}</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-0.5">${esc(state.ptVersion)} (Atual)</div>
+          <div class="scripture-text text-sm leading-relaxed">${esc(stripHtml(curV.text))}</div>
         </div>` : ""}
         <div class="py-4 text-center text-xs text-slate-500">Carregando demais versões de ${book.name} ${state.chapter}:${vNum}...</div>
       `;
@@ -160,7 +160,7 @@ function onTopVersionsClick() {
       const legend = state.showVersionDiffs
         ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 px-0.5 pb-0.5 flex items-center gap-1.5">
             <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/55 text-emerald-900 dark:text-emerald-200 font-semibold">destaque</span>
-            <span>= palavras diferentes da versão ativa (<strong>${state.ptVersion}</strong>)</span>
+            <span>= palavras diferentes da versão ativa (<strong>${esc(state.ptVersion)}</strong>)</span>
           </div>`
         : "";
 
@@ -178,7 +178,7 @@ function onTopVersionsClick() {
         return `
           <div class="p-2.5 rounded-lg border ${isBase ? "border-amber-400 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"}">
             <div class="flex items-center justify-between gap-1 mb-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">${r.label}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">${esc(r.label)}</span>
               ${isBase ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-700 text-white font-semibold shrink-0">Ativa</span>` : diffBadge}
             </div>
             <div class="scripture-text text-[14px] leading-relaxed text-slate-800 dark:text-slate-100">${renderedText}</div>

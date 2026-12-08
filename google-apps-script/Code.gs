@@ -1,0 +1,558 @@
+/**
+ * Verbo & Exegese — backend no Google Apps Script (v21 seguro)
+ *
+ * O que mudou em relação à versão anterior:
+ *  - Login devolve um TOKEN assinado (HMAC) e todas as ações de usuário exigem esse token.
+ *    O e-mail do usuário vem SEMPRE do token, nunca do corpo da requisição.
+ *  - Senha: o navegador envia uma chave derivada com PBKDF2 (150 mil iterações); o servidor guarda
+ *    HMAC(chave + salt individual, pepper secreto). O pepper fica em "Propriedades do script",
+ *    fora da planilha. Contas antigas (SHA-256 simples) são migradas sozinhas no próximo login.
+ *  - Bloqueio após 5 senhas erradas (15 min) e limites de uso para ações caras.
+ *  - Cadastro FECHADO por padrão (REGISTRATION_OPEN / ALLOWED_EMAILS).
+ *  - Drive: só lê pastas/arquivos dentro da pasta padrão ou da pasta salva do próprio usuário.
+ *  - Sermões: só o dono altera; e-mail dos autores não aparece na lista pública.
+ *  - Valores gravados na planilha viram TEXTO (impede injeção de fórmulas como =IMPORTXML(...)).
+ *  - Sem JSONP: tudo por POST (a senha nunca mais vai na URL).
+ *
+ * Como publicar: veja o final deste arquivo (INSTRUÇÕES).
+ */
+
+const SPREADSHEET_ID = "15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito";
+const DEFAULT_FOLDER_ID = "12ceUNqZhH1GHDBuxF7bkbDPRZHafmLTY";   // pasta padrão do acervo
+const SESSION_DAYS = 14;
+const MAX_LOGIN_FAILS = 5;
+const LOCKOUT_SECONDS = 900;
+
+const HEADERS = {
+  Users: ["email", "name", "passwordHash", "driveFolderUrl", "createdAt", "salt", "scheme"],
+  Sermons: ["id", "userEmail", "authorName", "title", "ref", "type", "date", "church", "driveUrl", "visibility", "content", "updatedAt"],
+  UserData: ["email", "notesJson", "marksJson", "illustrationsJson", "updatedAt"]
+};
+const CELL_LIMIT = 49000; // limite do Google Sheets é 50.000 caracteres por célula
+
+// ============================================================================
+// Funções para rodar manualmente no editor do Apps Script
+// ============================================================================
+
+/** Rode UMA VEZ depois de colar este código: cria os segredos e autoriza Drive/Docs. */
+function configurarSeguranca() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  Object.keys(HEADERS).forEach(function (n) { getSheet_(ss, n); });
+  secret_("TOKEN_SECRET");
+  secret_("PEPPER");
+  if (prop_("SESSION_EPOCH") === null) setProp_("SESSION_EPOCH", "1");
+  if (prop_("REGISTRATION_OPEN") === null) setProp_("REGISTRATION_OPEN", "false");
+  DriveApp.getRootFolder().getName();          // força a autorização do Drive
+  Logger.log("Segurança configurada. Cadastro aberto? " + prop_("REGISTRATION_OPEN") +
+             " | E-mails permitidos: " + (prop_("ALLOWED_EMAILS") || "(nenhum)"));
+}
+
+/** Mantida por compatibilidade com a versão anterior. */
+function testarConexao() { configurarSeguranca(); }
+
+/** Derruba todas as sessões abertas (use se suspeitar de vazamento). */
+function revogarTodasAsSessoes() {
+  setProp_("SESSION_EPOCH", String(Number(prop_("SESSION_EPOCH") || "1") + 1));
+  Logger.log("Todas as sessões foram revogadas.");
+}
+
+function abrirCadastro()  { setProp_("REGISTRATION_OPEN", "true");  Logger.log("Cadastro ABERTO.");  }
+function fecharCadastro() { setProp_("REGISTRATION_OPEN", "false"); Logger.log("Cadastro FECHADO."); }
+
+// ============================================================================
+// Utilidades
+// ============================================================================
+
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, v); }
+function secret_(k) {
+  let v = prop_(k);
+  if (!v) { v = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid(); setProp_(k, v); }
+  return v;
+}
+
+function hex_(bytes) {
+  return bytes.map(function (b) { return ((b < 0 ? b + 256 : b)).toString(16).padStart(2, "0"); }).join("");
+}
+function constEq_(a, b) {
+  a = String(a); b = String(b);
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+function clip_(v, n) { return String(v == null ? "" : v).slice(0, n); }
+function cleanText_(v, n) { return clip_(v, n).replace(/[\u0000-\u001F\u007F]/g, " ").trim(); }
+
+function userError_(msg, code) { const e = new Error(msg); e.userFacing = true; e.code = code || ""; return e; }
+function authError_() { return userError_("Sessão expirada ou inválida. Entre novamente.", "AUTH"); }
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/** Limitador simples por janela de tempo (usa o cache do script). */
+function rateLimit_(key, max, windowSec) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get(key) || 0);
+  if (n >= max) return false;
+  cache.put(key, String(n + 1), Math.min(windowSec, 21600));
+  return true;
+}
+function digestKey_(prefix, text) {
+  return prefix + hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text));
+}
+
+// ---------- Planilha: tudo é gravado como TEXTO (bloqueia injeção de fórmulas) ----------
+
+function getSheet_(ss, name) {
+  const headers = HEADERS[name];
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    writeCells_(sh, 1, 1, headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  } else {
+    const cur = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+    for (let i = 0; i < headers.length; i++) {
+      if (!cur[i]) writeCells_(sh, 1, i + 1, [headers[i]]);   // acrescenta colunas novas (salt, scheme)
+    }
+  }
+  return sh;
+}
+function writeCells_(sh, row, col, vals) {
+  const r = sh.getRange(row, col, 1, vals.length);
+  r.setNumberFormat("@");
+  r.setValues([vals.map(function (v) { return v == null ? "" : String(v); })]);
+}
+function appendRow_(sh, vals) { writeCells_(sh, sh.getLastRow() + 1, 1, vals); }
+
+// ---------- Senha e sessão ----------
+
+function hashV2_(pwKey, salt) {
+  return hex_(Utilities.computeHmacSha256Signature(pwKey + ":" + salt, secret_("PEPPER")));
+}
+function b64_(s) { return Utilities.base64EncodeWebSafe(s, Utilities.Charset.UTF_8); }
+function sign_(data) { return hex_(Utilities.computeHmacSha256Signature(data, secret_("TOKEN_SECRET"))); }
+
+function makeToken_(email) {
+  const exp = Date.now() + SESSION_DAYS * 86400000;
+  const p = b64_(JSON.stringify({ e: email, x: exp, v: prop_("SESSION_EPOCH") || "1" }));
+  return { token: p + "." + sign_(p), expiresAt: exp };
+}
+function readToken_(token) {
+  if (!token || typeof token !== "string" || token.length > 600) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2 || !constEq_(sign_(parts[0]), parts[1])) return null;
+  let p;
+  try { p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString("UTF-8")); }
+  catch (e) { return null; }
+  if (!p || !p.e || !(p.x > Date.now()) || String(p.v) !== (prop_("SESSION_EPOCH") || "1")) return null;
+  return String(p.e);
+}
+
+function findUser_(usersSh, email) {
+  const rows = usersSh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === email) {
+      return {
+        row: i + 1, email: email, name: String(rows[i][1] || ""), hash: String(rows[i][2] || ""),
+        driveFolderUrl: String(rows[i][3] || ""), salt: String(rows[i][5] || ""), scheme: String(rows[i][6] || "")
+      };
+    }
+  }
+  return null;
+}
+
+/** Exige token válido e usuário existente. Devolve o usuário. */
+function requireUser_(body, ss) {
+  const email = readToken_(body.token);
+  if (!email) throw authError_();
+  const u = findUser_(getSheet_(ss, "Users"), email);
+  if (!u) throw authError_();
+  return u;
+}
+
+// ---------- Drive: só dentro das pastas permitidas ----------
+
+function folderIdFromUrl_(url) {
+  const m = String(url || "").match(/\/folders\/([A-Za-z0-9_-]{10,100})/) || String(url || "").match(/[?&]id=([A-Za-z0-9_-]{10,100})/);
+  return m ? m[1] : "";
+}
+function isInsideRoots_(item, roots) {
+  const seen = {};
+  let frontier = [item];
+  for (let depth = 0; depth < 12 && frontier.length; depth++) {
+    const next = [];
+    for (let k = 0; k < frontier.length; k++) {
+      const id = frontier[k].getId();
+      if (roots.indexOf(id) >= 0) return true;
+      if (seen[id]) continue;
+      seen[id] = true;
+      const ps = frontier[k].getParents();
+      while (ps.hasNext()) next.push(ps.next());
+    }
+    frontier = next;
+  }
+  return false;
+}
+function allowedRoots_(user) {
+  const roots = [DEFAULT_FOLDER_ID];
+  const own = folderIdFromUrl_(user.driveFolderUrl);
+  if (own) roots.push(own);
+  return roots;
+}
+function validDriveId_(id) { return /^[A-Za-z0-9_-]{10,100}$/.test(String(id || "")); }
+
+function stripHtmlTags_(html) {
+  if (!html) return "";
+  return String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<\/(p|div|h1|h2|h3|h4|li|br)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#8217;|&#8216;|&apos;/g, "'")
+    .replace(/&#8220;|&#8221;/g, "\"")
+    .replace(/&#8211;|&#8212;/g, "—")
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(parseInt(n, 10)); })
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+// ============================================================================
+// Entradas HTTP
+// ============================================================================
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) || "ping";
+    if (action === "ping") return jsonOut({ ok: true, app: "Verbo & Exegese backend v21-seguro" });
+    if (action === "public_sermons") {
+      const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+      return jsonOut({ ok: true, sermons: listSermons_(getSheet_(ss, "Sermons"), "") });
+    }
+    return jsonOut({ ok: false, error: "Ação desconhecida" });
+  } catch (err) {
+    Logger.log(err && err.stack ? err.stack : err);
+    return jsonOut({ ok: false, error: "Erro interno do servidor." });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) || "{}";
+    if (raw.length > 400000) return jsonOut({ ok: false, error: "Requisição grande demais." });
+    return handleAction_(JSON.parse(raw));
+  } catch (err) {
+    return fail_(err);
+  }
+}
+
+function fail_(err) {
+  if (err && err.userFacing) return jsonOut({ ok: false, error: err.message, code: err.code || "" });
+  Logger.log(err && err.stack ? err.stack : err);
+  return jsonOut({ ok: false, error: "Erro interno do servidor." });
+}
+
+function handleAction_(body) {
+  try {
+    const action = String(body.action || "");
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // ---- Sem login ----
+    if (action === "ping") return jsonOut({ ok: true });
+    if (action === "register") return withLock_(function () { return register_(body, ss); });
+    if (action === "login") return withLock_(function () { return login_(body, ss); });
+    if (action === "fetch_ligonier") return fetchLigonier_(body);
+
+    // ---- Exigem login (e-mail vem do token) ----
+    const user = requireUser_(body, ss);
+
+    if (action === "list_drive_folder") return listDriveFolder_(body, user);
+    if (action === "read_drive_doc") return readDriveDoc_(body, user);
+    if (action === "save_doc") return saveDoc_(body, user);
+    if (action === "save_drive_folder") return withLock_(function () { return saveDriveFolder_(body, user, ss); });
+    if (action === "save_user_data") return withLock_(function () { return saveUserData_(body, user, ss); });
+    if (action === "save_sermon") return withLock_(function () { return saveSermon_(body, user, ss); });
+
+    return jsonOut({ ok: false, error: "Ação inválida." });
+  } catch (err) {
+    return fail_(err);
+  }
+}
+
+// ============================================================================
+// Contas
+// ============================================================================
+
+function registrationAllowed_(email) {
+  if (prop_("REGISTRATION_OPEN") === "true") return true;
+  const list = String(prop_("ALLOWED_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  return list.indexOf(email) >= 0;
+}
+
+function register_(body, ss) {
+  const email = String(body.email || "").trim().toLowerCase();
+  const name = cleanText_(body.name, 80);
+  const pwKey = String(body.pwKey || "");
+  if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(email) || email.length > 120) throw userError_("E-mail inválido.");
+  if (!name) throw userError_("Informe seu nome.");
+  if (!/^[0-9a-f]{64}$/.test(pwKey)) throw userError_("Atualize o aplicativo (recarregue a página) e tente de novo.");
+  if (!registrationAllowed_(email)) throw userError_("Cadastro fechado. Peça ao administrador para liberar o seu e-mail.");
+  if (!rateLimit_("reg", 10, 3600)) throw userError_("Muitos cadastros em pouco tempo. Tente mais tarde.");
+
+  const usersSh = getSheet_(ss, "Users");
+  if (findUser_(usersSh, email)) throw userError_("Este e-mail já está cadastrado.");
+
+  const salt = Utilities.getUuid();
+  const folderId = folderIdFromUrl_(body.driveFolderUrl);
+  const folderUrl = folderId ? "https://drive.google.com/drive/folders/" + folderId : "";
+  appendRow_(usersSh, [email, name, hashV2_(pwKey, salt), folderUrl, new Date().toISOString(), salt, "v2"]);
+  const t = makeToken_(email);
+  return jsonOut({ ok: true, user: { email: email, name: name, driveFolderUrl: folderUrl }, token: t.token, expiresAt: t.expiresAt });
+}
+
+function login_(body, ss) {
+  const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+  const pwKey = String(body.pwKey || "");
+  const legacyHash = String(body.legacyHash || "");
+  const generic = "E-mail ou senha inválidos.";
+  if (!email || !/^[0-9a-f]{64}$/.test(pwKey)) throw userError_(generic);
+
+  const failKey = digestKey_("fail:", email);
+  const cache = CacheService.getScriptCache();
+  if (Number(cache.get(failKey) || 0) >= MAX_LOGIN_FAILS) {
+    throw userError_("Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.");
+  }
+
+  const usersSh = getSheet_(ss, "Users");
+  const u = findUser_(usersSh, email);
+  let ok = false;
+  if (!u) {
+    hashV2_(pwKey, "dummy");                       // gasta tempo parecido para não revelar se o e-mail existe
+  } else if (u.scheme === "v2" && u.salt) {
+    ok = constEq_(u.hash, hashV2_(pwKey, u.salt));
+  } else if (legacyHash && constEq_(u.hash, legacyHash)) {
+    ok = true;                                     // conta antiga: migra para o esquema novo
+    const salt = Utilities.getUuid();
+    writeCells_(usersSh, u.row, 3, [hashV2_(pwKey, salt)]);
+    writeCells_(usersSh, u.row, 6, [salt, "v2"]);
+  }
+
+  if (!ok) {
+    cache.put(failKey, String(Number(cache.get(failKey) || 0) + 1), LOCKOUT_SECONDS);
+    throw userError_(generic);
+  }
+  cache.remove(failKey);
+
+  const t = makeToken_(email);
+  return jsonOut({
+    ok: true,
+    user: { email: email, name: u.name, driveFolderUrl: u.driveFolderUrl },
+    token: t.token, expiresAt: t.expiresAt,
+    userData: loadUserDataRow_(getSheet_(ss, "UserData"), email),
+    sermons: listSermons_(getSheet_(ss, "Sermons"), email)
+  });
+}
+
+// ============================================================================
+// Dados do usuário e pregações
+// ============================================================================
+
+function saveDriveFolder_(body, user, ss) {
+  const raw = String(body.driveFolderUrl || "").trim();
+  let url = "";
+  if (raw) {
+    const id = folderIdFromUrl_(raw);
+    if (!id) throw userError_("Link de pasta do Google Drive inválido.");
+    url = "https://drive.google.com/drive/folders/" + id;
+  }
+  writeCells_(getSheet_(ss, "Users"), user.row, 4, [url]);
+  return jsonOut({ ok: true, driveFolderUrl: url });
+}
+
+function saveUserData_(body, user, ss) {
+  const notes = JSON.stringify(body.studyNotes || {});
+  const marks = JSON.stringify(body.verseMarks || {});
+  const illus = JSON.stringify(body.illustrations || []);
+  if (notes.length > CELL_LIMIT || marks.length > CELL_LIMIT || illus.length > CELL_LIMIT) {
+    throw userError_("Seus dados passaram do limite de uma célula da planilha (49 mil caracteres). Exporte/limpe estudos antigos antes de sincronizar.");
+  }
+  const sh = getSheet_(ss, "UserData");
+  const rows = sh.getDataRange().getValues();
+  let found = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === user.email) { found = i + 1; break; }
+  }
+  const vals = [user.email, notes, marks, illus, new Date().toISOString()];
+  if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
+  return jsonOut({ ok: true });
+}
+
+function loadUserDataRow_(sh, email) {
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === email) {
+      try {
+        return {
+          studyNotes: JSON.parse(rows[i][1] || "{}"),
+          verseMarks: JSON.parse(rows[i][2] || "{}"),
+          illustrations: JSON.parse(rows[i][3] || "[]")
+        };
+      } catch (e) { return null; }
+    }
+  }
+  return null;
+}
+
+/** Pregações do próprio usuário (com e-mail) + públicas de todos (SEM e-mail do autor). */
+function listSermons_(sh, viewerEmail) {
+  const rows = sh.getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const owner = String(rows[i][1]).trim().toLowerCase();
+    const vis = String(rows[i][9] || "private");
+    const mine = !!viewerEmail && owner === viewerEmail;
+    if (mine || vis === "public") {
+      out.push({
+        id: String(rows[i][0]), userEmail: mine ? owner : "", authorName: String(rows[i][2] || ""),
+        title: String(rows[i][3] || ""), ref: String(rows[i][4] || ""), type: String(rows[i][5] || ""),
+        date: String(rows[i][6] || ""), church: String(rows[i][7] || ""), driveUrl: String(rows[i][8] || ""),
+        visibility: vis, content: String(rows[i][10] || "")
+      });
+    }
+  }
+  return out;
+}
+
+function safeDocUrl_(u) {
+  u = String(u || "").trim();
+  return /^https:\/\/(docs|drive)\.google\.com\//.test(u) ? u.slice(0, 500) : "";
+}
+
+function saveSermon_(body, user, ss) {
+  const s = body.sermon || {};
+  const id = String(s.id || "").trim();
+  if (!/^[A-Za-z0-9_.-]{1,64}$/.test(id)) throw userError_("Identificador de pregação inválido.");
+  const title = cleanText_(s.title, 300);
+  if (!title) throw userError_("A pregação precisa de um título.");
+
+  const sh = getSheet_(ss, "Sermons");
+  const rows = sh.getDataRange().getValues();
+  let found = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === id) {
+      if (String(rows[i][1]).trim().toLowerCase() !== user.email) throw userError_("Esta pregação pertence a outro usuário.");
+      found = i + 1;
+      break;
+    }
+  }
+
+  let docUrl = safeDocUrl_(s.driveUrl);
+  const content = clip_(s.content, 45000);
+  if (body.createGoogleDoc) {
+    if (!rateLimit_(digestKey_("doc:", user.email), 20, 21600)) throw userError_("Limite de documentos criados atingido. Tente mais tarde.");
+    const doc = DocumentApp.create(title);
+    doc.getBody().setText((s.ref ? "Texto-Base: " + clip_(s.ref, 100) + "\n\n" : "") + content);
+    doc.saveAndClose();
+    docUrl = doc.getUrl();
+  }
+
+  const vals = [
+    id, user.email, user.name,                       // autor = nome da conta, não o que o cliente enviar
+    title, cleanText_(s.ref, 100), cleanText_(s.type || "Sermão", 40), cleanText_(s.date, 40),
+    cleanText_(s.church, 120), docUrl, s.visibility === "public" ? "public" : "private",
+    content, new Date().toISOString()
+  ];
+  if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
+  return jsonOut({ ok: true, docUrl: docUrl });
+}
+
+function saveDoc_(body, user) {
+  if (!rateLimit_(digestKey_("doc:", user.email), 20, 21600)) throw userError_("Limite de documentos criados atingido. Tente mais tarde.");
+  const doc = DocumentApp.create(cleanText_(body.title || "Estudo Bíblico — Verbo & Exegese", 200));
+  doc.getBody().setText(clip_(body.text, 100000));
+  doc.saveAndClose();
+  return jsonOut({ ok: true, docUrl: doc.getUrl(), docId: doc.getId() });
+}
+
+// ============================================================================
+// Drive e Ligonier
+// ============================================================================
+
+function listDriveFolder_(body, user) {
+  const folderId = String(body.folderId || "").trim();
+  if (!validDriveId_(folderId)) throw userError_("ID da pasta inválido.");
+  const roots = allowedRoots_(user);
+  const folder = DriveApp.getFolderById(folderId);
+  if (!isInsideRoots_(folder, roots)) throw userError_("Esta pasta não está liberada para a sua conta.");
+  const it = folder.getFiles();
+  const files = [];
+  while (it.hasNext() && files.length < 80) {
+    const f = it.next();
+    if (f.isTrashed()) continue;
+    files.push({ id: f.getId(), name: f.getName(), mimeType: f.getMimeType(), url: f.getUrl(), updatedAt: f.getLastUpdated().toISOString() });
+  }
+  files.sort(function (a, b) { return (b.updatedAt || "").localeCompare(a.updatedAt || ""); });
+  return jsonOut({ ok: true, folderName: folder.getName(), files: files });
+}
+
+function readDriveDoc_(body, user) {
+  const fileId = String(body.fileId || "").trim();
+  if (!validDriveId_(fileId)) throw userError_("ID do arquivo inválido.");
+  const file = DriveApp.getFileById(fileId);
+  if (!isInsideRoots_(file, allowedRoots_(user))) throw userError_("Este arquivo não está liberado para a sua conta.");
+  const mime = file.getMimeType();
+  let text = "";
+  if (mime === MimeType.GOOGLE_DOCS) text = DocumentApp.openById(fileId).getBody().getText() || "";
+  else if (mime.indexOf("text/") === 0) text = file.getBlob().getDataAsString("UTF-8") || "";
+  else return jsonOut({ ok: false, isBinary: true, mimeType: mime, url: file.getUrl(), title: file.getName(), error: "Arquivo binário (PDF/outro) — abra no leitor embutido." });
+  return jsonOut({ ok: true, title: file.getName(), url: file.getUrl(), text: text.slice(0, 28000) });
+}
+
+function fetchLigonier_(body) {
+  const query = cleanText_(body.query, 100);
+  if (!query) throw userError_("Termo de busca vazio.");
+  if (!rateLimit_("lig", 60, 3600)) throw userError_("Limite de buscas atingido. Tente mais tarde.");
+  const apiUrl = "https://pt.ligonier.org/wp-json/wp/v2/posts?search=" + encodeURIComponent(query) + "&per_page=4&_fields=id,date,title,excerpt,content";
+  const resp = UrlFetchApp.fetch(apiUrl, { muteHttpExceptions: true, followRedirects: true });
+  if (resp.getResponseCode() !== 200) throw userError_("Ligonier PT indisponível no momento (HTTP " + resp.getResponseCode() + ").");
+  const posts = JSON.parse(resp.getContentText() || "[]");
+  const articles = (Array.isArray(posts) ? posts : []).map(function (p) {
+    return {
+      id: p.id,
+      date: p.date ? String(p.date).slice(0, 10) : "",
+      title: stripHtmlTags_(p.title && p.title.rendered),
+      excerpt: stripHtmlTags_(p.excerpt && p.excerpt.rendered).slice(0, 320),
+      content: stripHtmlTags_(p.content && p.content.rendered).slice(0, 14000)
+    };
+  });
+  return jsonOut({ ok: true, articles: articles });
+}
+
+/*
+ * ============================== INSTRUÇÕES ==============================
+ * 1. No Apps Script, substitua TODO o conteúdo do Code.gs por este arquivo e salve.
+ * 2. Selecione a função  configurarSeguranca  e clique em Executar (autorize quando pedir).
+ *    Isso cria os segredos (TOKEN_SECRET e PEPPER) em "Configurações do projeto > Propriedades do script".
+ * 3. Implantar > Gerenciar implantações > lápis > Versão: "Nova versão" > Implantar.
+ *    (Executar como: Eu | Quem tem acesso: Qualquer pessoa.) A URL /exec continua a mesma.
+ * 4. Publique também os arquivos novos do site (js/security.js, js/auth-gdocs.js, js/app.js ...).
+ *    O site antigo NÃO consegue mais logar neste backend, então publique as duas partes juntas.
+ * 5. Entre no site com a sua conta de sempre: a senha é migrada automaticamente.
+ * 6. Cadastro de novas pessoas: está FECHADO. Para liberar só alguns e-mails, crie a propriedade
+ *    ALLOWED_EMAILS (separados por vírgula). Para abrir geral, rode abrirCadastro().
+ * 7. A planilha deve ficar PRIVADA (só você). Não compartilhe por link.
+ * 8. Se suspeitar de vazamento: rode revogarTodasAsSessoes().
+ * ========================================================================
+ */
