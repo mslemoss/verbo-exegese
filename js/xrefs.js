@@ -190,7 +190,7 @@ const USFM_BY_BOOK_ID = {
         const radiusY = Math.max(18, Math.min(126, dist * 0.44 + 14));
         const midX = (srcX + tgtX) / 2;
         const ctrlY = Math.max(8, baseY - radiusY * 1.45);
-        const col = tgtBook ? (GENRE_COLORS[getBookGenreBucket(tgtBook)] || "#d97706") : "#d97706";
+        const col = tgtBook ? (GENRE_COLORS[getBookGenreBucket(tgtBook)] || "#5F8157") : "#5F8157";
         const strokeW = r.score >= 80 ? 2.1 : (r.score >= 40 ? 1.4 : 0.9);
         const isDarkArc = document.documentElement.classList.contains("dark");
         const opacity = r.score >= 80 ? (isDarkArc ? 0.85 : 0.92) : (isDarkArc ? 0.52 : 0.65);
@@ -199,7 +199,7 @@ const USFM_BY_BOOK_ID = {
 
       const isDark = document.documentElement.classList.contains("dark");
       const labelFill = isDark ? "#94a3b8" : "#64748b";
-      const accentFill = isDark ? "#f59e0b" : "#b45309";
+      const accentFill = isDark ? "#8DB083" : "#425C3C";
       const dividerStroke = isDark ? "#94a3b8" : "#cbd5e1";
 
       return `
@@ -207,7 +207,7 @@ const USFM_BY_BOOK_ID = {
           ${arcs}
           <line x1="${ntDividerX.toFixed(1)}" y1="${baseY - 8}" x2="${ntDividerX.toFixed(1)}" y2="${baseY + 12}" stroke="${dividerStroke}" stroke-dasharray="2 2" stroke-width="1" />
           ${bars}
-          <circle cx="${srcX.toFixed(1)}" cy="${baseY + 3}" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+          <circle cx="${srcX.toFixed(1)}" cy="${baseY + 3}" r="4.5" fill="#ffffff" stroke="#5F8157" stroke-width="2" />
           <text x="${padX}" y="${H - 4}" fill="${labelFill}" font-size="9" font-family="Inter, sans-serif">Gênesis (AT)</text>
           <text x="${ntDividerX.toFixed(1)}" y="${H - 4}" fill="${accentFill}" font-size="9" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">AT | NT</text>
           <text x="${W - padX}" y="${H - 4}" fill="${labelFill}" font-size="9" text-anchor="end" font-family="Inter, sans-serif">Apocalipse (NT)</text>
@@ -240,11 +240,11 @@ const USFM_BY_BOOK_ID = {
       ctx.fillRect(0, 0, 1080, 1350);
 
       // Subtle amber accent bar
-      ctx.fillStyle = "#d97706";
+      ctx.fillStyle = "#5F8157";
       ctx.fillRect(88, 96, 84, 6);
 
       // Reference title
-      ctx.fillStyle = isDark ? "#fbbf24" : "#b45309";
+      ctx.fillStyle = isDark ? "#A9C9A0" : "#425C3C";
       ctx.font = "700 42px Inter, sans-serif";
       ctx.fillText(`${book.name} ${state.chapter}:${verseNum} (${state.ptVersion})`, 88, 165);
 

@@ -33,9 +33,9 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     .dark .v-hl-purple { background-color: rgba(139, 92, 246, 0.14); }
     .dark .v-hl-rose { background-color: rgba(244, 63, 94, 0.14); }
     .pt-word, .orig-word { cursor: pointer; border-radius: 3px; transition: background-color 0.12s; }
-    .pt-word:hover { background-color: rgba(217, 119, 6, 0.16); }
+    .pt-word:hover { background-color: rgba(95, 129, 87, 0.18); }
     .orig-word { padding: 0 2px; }
-    .orig-word:hover { background-color: rgba(180, 83, 9, 0.22); }
+    .orig-word:hover { background-color: rgba(66, 92, 60, 0.22); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
     /* Galaxy Z Fold & Desktop Layout: Left = Bible, Right = Selected Verse Versions, Bottom = Exegetical Panel */

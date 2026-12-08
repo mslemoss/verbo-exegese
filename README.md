@@ -34,7 +34,7 @@ npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.input.css -o css/ta
 Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes montadas por concatenação (ex.: `"bg-" + cor`) não são detectadas: escreva a classe completa no código.
 
 ## Visual e componentes
-- **Cores, bordas e sombras** ficam em `tailwind.config.js`: a família `amber` é a cor da marca, `stone` é o papel e as bordas, `slate` é a tinta e o modo escuro. Trocar os valores ali muda o app inteiro (depois, regenere o CSS).
+- **Cores, bordas e sombras** ficam em `tailwind.config.js`: a família `amber` é a cor da marca (hoje um verde-sálvia; o nome `amber` ficou por história), `stone` é o papel e as bordas, `slate` é a tinta e o modo escuro (neutros). Avisos e erros usam `yellow` e `red`, não a cor da marca. As mesmas cores aparecem como variáveis `--ve-*` no começo de `css/theme.css`, nos ícones do app (`icon-192.png`, `icon-512.png`) e em `theme_color` do `manifest.json`. Trocar os valores ali muda o app inteiro (depois, regenere o CSS).
 - **`css/theme.css`** é escrito à mão (não precisa regenerar) e tem os componentes: `.ve-btn`, `.ve-icon-btn`, `.ve-pill`, `.ve-chip`, `.ve-switch` (interruptor), `.ve-seg`, `.ve-tab`, a barra inferior `.ve-bottomnav`, a gaveta de ajustes `#reading-settings` e a gaveta do painel de estudo `#panel-col`. As variáveis `--ve-*` têm a versão clara e a escura.
 - Interruptores e botões liga/desliga são estilizados pelo atributo (`aria-checked` ou `aria-pressed`), não por classes: o JS só chama `setSwitch(id, ligado)`.
 - **Tema** (claro, escuro, automático): `js/theme-boot.js` roda no `<head>` e aplica o tema antes de a página aparecer, sem piscar branco. `setTheme()` em `navigation.js` troca e guarda a escolha.

@@ -58,7 +58,7 @@ async function loadChapter() {
 
   if (!primary) {
     badge.textContent = "Offline (sem cache)";
-    container.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-900 dark:text-amber-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).</div>`;
+    container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).</div>`;
   } else {
     badge.textContent = `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
     renderScripture();

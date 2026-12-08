@@ -255,7 +255,7 @@ function renderInductivePanel() {
           ${!ligEntry || ligEntry.loading ? `
             <div class="text-xs text-slate-500 py-1">Buscando artigos em português sobre ${book.name} ${state.chapter}...</div>
           ` : (ligEntry.error ? `
-            <div class="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">${ligEntry.error.replace(/</g, "&lt;")}</div>
+            <div class="text-[11px] text-yellow-800 dark:text-yellow-300 leading-relaxed">${ligEntry.error.replace(/</g, "&lt;")}</div>
           ` : (ligEntry.articles && ligEntry.articles.length ? `
             <div class="space-y-1.5">
               ${ligEntry.articles.map((art, i) => `

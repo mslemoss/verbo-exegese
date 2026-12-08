@@ -14,7 +14,7 @@
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.setAttribute("data-theme", mode);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#141311" : "#FAF7F2");
+    if (meta) meta.setAttribute("content", dark ? "#111311" : "#F6F7F5");
   }
   window.veApplyTheme = apply;
   window.veThemeMode = stored;
