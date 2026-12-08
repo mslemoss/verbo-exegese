@@ -26,7 +26,7 @@ function persistLectionaryProgress() {
   try {
     localStorage.setItem("ve_lectionary_done", JSON.stringify(lectionaryState.doneMap));
     localStorage.setItem("ve_lectionary_notes", JSON.stringify(lectionaryState.notesMap));
-  } catch (e) {}
+  } catch (e) { warnStorage("o progresso do lecionário", e); }
 }
 
 function formatLocalIsoDate(d) {

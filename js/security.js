@@ -4,6 +4,19 @@
 (function () {
   const MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" };
 
+  // ---- Falhas silenciosas viram avisos no console (e, quando afetam dados do usuário, um aviso na tela) ----
+  window.logWarn = function (what, err) {
+    try { console.warn("[verbo] falha ao " + what + ":", err && err.message ? err.message : err); } catch (e) { /* console indisponível */ }
+  };
+  let lastStorageToast = 0;
+  window.warnStorage = function (what, err) {
+    window.logWarn("guardar " + what + " no navegador", err);
+    const now = Date.now();
+    if (now - lastStorageToast < 30000) return;           // no máximo um aviso a cada 30 s
+    lastStorageToast = now;
+    if (typeof showToast === "function") showToast("Não foi possível guardar " + what + " neste navegador (armazenamento cheio ou bloqueado). Exporte um backup.");
+  };
+
   // Texto -> HTML seguro (serve para conteúdo de tag e para valor de atributo).
   window.esc = function (v) {
     return String(v == null ? "" : v).replace(/[&<>"'`]/g, function (c) { return MAP[c]; });

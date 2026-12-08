@@ -1,0 +1,132 @@
+// Aba de Teologia Batista Reformada: confissões, solas, TULIP e biblioteca do Drive.
+// (Parte do antigo app.js. Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
+
+// ==================== 15. REFORMED BAPTIST THEOLOGY & DRIVE LIBRARY TAB ====================
+function switchReformedSub(sub) {
+  state.reformedSub = sub;
+  ["cfbl", "solas", "library"].forEach(id => {
+    const b = document.getElementById(`ref-sub-${id}`);
+    b.className = id === sub
+      ? "px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white"
+      : "px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700";
+  });
+  renderReformedTab();
+}
+
+function renderReformedTab() {
+  const wrap = document.getElementById("reformed-content-area");
+  if (state.reformedSub === "cfbl" || state.reformedSub === "confessions") {
+    const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
+    const q = state.cfblFilter.toLowerCase();
+    const allItems = activeConf ? (activeConf.items || []).filter(item =>
+      !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
+    ) : [];
+    const pageSize = 8;
+    const totalPages = Math.max(1, Math.ceil(allItems.length / pageSize));
+    const curPage = Math.min(Math.max(1, state.confPage || 1), totalPages);
+    state.confPage = curPage;
+    const startIdx = (curPage - 1) * pageSize;
+    const pageItems = allItems.slice(startIdx, startIdx + pageSize);
+
+    const renderConfPager = () => {
+      if (totalPages <= 1) return "";
+      const btns = [];
+      for (let pg = 1; pg <= totalPages; pg++) {
+        btns.push(`<button onclick="state.confPage=${pg}; renderReformedTab(); document.getElementById('reformed-content-area')?.scrollIntoView({behavior:'smooth',block:'start'});" class="px-2.5 py-1 rounded-md text-xs font-semibold ${pg === curPage ? "bg-amber-700 text-white" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${pg}</button>`);
+      }
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-slate-800">
+          <span class="text-xs text-slate-500">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + pageSize, allItems.length)}</strong> de <strong>${allItems.length}</strong> capítulos/artigos</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="state.confPage=Math.max(1,${curPage - 1}); renderReformedTab();" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">&lsaquo; Anterior</button>
+            ${btns.join("")}
+            <button onclick="state.confPage=Math.min(${totalPages},${curPage + 1}); renderReformedTab();" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">Próxima &rsaquo;</button>
+          </div>
+        </div>
+      `;
+    };
+
+    wrap.innerHTML = `
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap gap-1.5">
+          ${(CONFESSIONS || []).map(c => `
+            <button onclick="selectConfessionStandard('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${c.short} (${c.year}) • ${(c.items || []).length}</button>
+          `).join("")}
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-stone-200 dark:border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? activeConf.name : "Confissões Reformadas"}</h3>
+            <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + allItems.length + " capítulos/artigos completos" : ""}</p>
+          </div>
+          <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" oninput="state.cfblFilter=this.value; state.confPage=1; renderReformedTab()" placeholder="Filtrar capítulo, artigo ou doutrina..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-64 outline-none" />
+        </div>
+        ${renderConfPager()}
+        <div class="space-y-3">
+          ${pageItems.map(item => `
+            <article class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
+              <div class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1.5">${item.code}</span> ${item.title}</div>
+              <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${item.summary}</div>
+              <div class="flex flex-wrap gap-1 pt-1">
+                ${(item.refs || []).map(r => `<button onclick="openBibleAt(${r.b}, ${r.c})" class="text-[10.5px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
+              </div>
+            </article>
+          `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">Nenhum artigo encontrado para este filtro.</p>`}
+        </div>
+        ${renderConfPager()}
+      </div>
+    `;
+  } else if (state.reformedSub === "solas") {
+    wrap.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Os 5 Solas da Reforma</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Sola Scriptura</strong> — Só a Escritura é autoridade suprema e suficiente. <button onclick="openBibleAt(55,3)" class="text-amber-700 font-semibold hover:underline ml-1">2Tm 3:16</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Sola Gratia</strong> — Salvação exclusivamente pela graça soberana. <button onclick="openBibleAt(49,2)" class="text-amber-700 font-semibold hover:underline ml-1">Ef 2:8-9</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Sola Fide</strong> — Justificação somente pela fé, sem méritos humanos. <button onclick="openBibleAt(45,3)" class="text-amber-700 font-semibold hover:underline ml-1">Rm 3:28</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Solus Christus</strong> — Cristo é o único Mediador e Salvador. <button onclick="openBibleAt(54,2)" class="text-amber-700 font-semibold hover:underline ml-1">1Tm 2:5</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Soli Deo Gloria</strong> — Toda a redenção e vida visam a glória de Deus. <button onclick="openBibleAt(45,11)" class="text-amber-700 font-semibold hover:underline ml-1">Rm 11:36</button></div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Doutrinas da Graça (TULIP)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>T — Depravação Total:</strong> O pecado afetou todo o ser humano. <button onclick="openBibleAt(49,2)" class="text-amber-700 font-semibold hover:underline ml-1">Ef 2:1-3</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>U — Eleição Incondicional:</strong> Escolha soberana em Cristo antes da fundação do mundo. <button onclick="openBibleAt(49,1)" class="text-amber-700 font-semibold hover:underline ml-1">Ef 1:4-5</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>L — Expiação Definida:</strong> Cristo redimiu eficazmente Suas ovelhas. <button onclick="openBibleAt(43,10)" class="text-amber-700 font-semibold hover:underline ml-1">Jo 10:11-15</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>I — Graça Irresistível:</strong> O chamado eficaz do Espírito regenera o eleito. <button onclick="openBibleAt(43,6)" class="text-amber-700 font-semibold hover:underline ml-1">Jo 6:37-44</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>P — Perseverança dos Santos:</strong> Os salvos são guardados até o fim. <button onclick="openBibleAt(50,1)" class="text-amber-700 font-semibold hover:underline ml-1">Fp 1:6</button></div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Teologia do Pacto (Federalismo 1689)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Pacto da Redenção:</strong> Acordo eterno intratrinitário para redimir os eleitos. <button onclick="openBibleAt(56,1)" class="text-amber-700 font-semibold hover:underline ml-1">Tt 1:2</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Pacto das Obras:</strong> Com Adão no Éden sob obediência perfeita; quebrado na Queda. <button onclick="openBibleAt(45,5)" class="text-amber-700 font-semibold hover:underline ml-1">Rm 5:12-19</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Pactos Promissórios (AT):</strong> Revelação progressiva em Gn 3:15, Noé, Abraão, Moisés e Davi apontando para Cristo. <button onclick="openBibleAt(1,3)" class="text-amber-700 font-semibold hover:underline ml-1">Gn 3:15</button></div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800"><strong>Nova Aliança (Pacto da Graça):</strong> Formalmente estabelecida no sangue de Cristo; todos os membros conhecem ao Senhor. <button onclick="openBibleAt(58,8)" class="text-amber-700 font-semibold hover:underline ml-1">Hb 8:6-13</button></div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    const q = state.libFilter.toLowerCase();
+    const items = DRIVE_LIBRARY.filter(d => !q || d.title.toLowerCase().includes(q) || d.series.toLowerCase().includes(q));
+    wrap.innerHTML = `
+      <div class="space-y-3">
+        <input type="text" value="${state.libFilter.replace(/"/g, "&quot;")}" oninput="state.libFilter=this.value; renderReformedTab()" placeholder="Pesquisar na sua biblioteca do Drive (Hendriksen, Esperança, SCB, Keener, Walton, Colin Brown, Gorman...)..." class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${items.map(d => `
+            <a href="${d.url}" target="_blank" rel="noopener" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-2 transition">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${d.series}</span>
+                <div class="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">${d.title}</div>
+              </div>
+              <span class="text-[11px] px-2 py-1 rounded bg-stone-100 dark:bg-slate-800 text-amber-800 dark:text-amber-300 font-semibold shrink-0">Abrir</span>
+            </a>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+}

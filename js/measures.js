@@ -10,7 +10,7 @@ function detectMeasuresInChapter(verses) {
         const matchedVerses = verses.filter(v => re.test(stripHtml(v.text))).map(v => v.verse);
         found.push({ ...m, verses: matchedVerses });
       }
-    } catch (e) {}
+    } catch (e) { logWarn("padrão de medida inválido", e); }
   });
   return found;
 }

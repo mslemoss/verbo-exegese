@@ -26,9 +26,12 @@ const LOCKOUT_SECONDS = 900;
 const HEADERS = {
   Users: ["email", "name", "passwordHash", "driveFolderUrl", "createdAt", "salt", "scheme"],
   Sermons: ["id", "userEmail", "authorName", "title", "ref", "type", "date", "church", "driveUrl", "visibility", "content", "updatedAt"],
-  UserData: ["email", "notesJson", "marksJson", "illustrationsJson", "updatedAt"]
+  UserData: ["email", "notesJson", "marksJson", "illustrationsJson", "updatedAt"],
+  Blobs: ["email", "key", "part", "data"]      // textos longos divididos em pedaços (notes, marks, illus, sermon:<id>)
 };
-const CELL_LIMIT = 49000; // limite do Google Sheets é 50.000 caracteres por célula
+const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
+const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
+const MAX_SERMON = 400000;         // teto de uma pregação
 
 // ============================================================================
 // Funções para rodar manualmente no editor do Apps Script
@@ -239,7 +242,7 @@ function doGet(e) {
     if (action === "ping") return jsonOut({ ok: true, app: "Verbo & Exegese backend v21-seguro" });
     if (action === "public_sermons") {
       const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-      return jsonOut({ ok: true, sermons: listSermons_(getSheet_(ss, "Sermons"), "") });
+      return jsonOut({ ok: true, sermons: listSermons_(ss, "") });
     }
     return jsonOut({ ok: false, error: "Ação desconhecida" });
   } catch (err) {
@@ -251,7 +254,7 @@ function doGet(e) {
 function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || "{}";
-    if (raw.length > 400000) return jsonOut({ ok: false, error: "Requisição grande demais." });
+    if (raw.length > 6000000) return jsonOut({ ok: false, error: "Requisição grande demais." });
     return handleAction_(JSON.parse(raw));
   } catch (err) {
     return fail_(err);
@@ -360,8 +363,8 @@ function login_(body, ss) {
     ok: true,
     user: { email: email, name: u.name, driveFolderUrl: u.driveFolderUrl },
     token: t.token, expiresAt: t.expiresAt,
-    userData: loadUserDataRow_(getSheet_(ss, "UserData"), email),
-    sermons: listSermons_(getSheet_(ss, "Sermons"), email)
+    userData: loadUserData_(ss, email),
+    sermons: listSermons_(ss, email)
   });
 }
 
@@ -381,56 +384,119 @@ function saveDriveFolder_(body, user, ss) {
   return jsonOut({ ok: true, driveFolderUrl: url });
 }
 
-function saveUserData_(body, user, ss) {
-  const notes = JSON.stringify(body.studyNotes || {});
-  const marks = JSON.stringify(body.verseMarks || {});
-  const illus = JSON.stringify(body.illustrations || []);
-  if (notes.length > CELL_LIMIT || marks.length > CELL_LIMIT || illus.length > CELL_LIMIT) {
-    throw userError_("Seus dados passaram do limite de uma célula da planilha (49 mil caracteres). Exporte/limpe estudos antigos antes de sincronizar.");
+// ---------- Textos longos: divididos em pedaços de CHUNK caracteres na aba "Blobs" ----------
+
+function blobIndex_(ss, onlyEmail, keyPrefix) {
+  const rows = getSheet_(ss, "Blobs").getDataRange().getValues();
+  const acc = {};
+  for (let i = 1; i < rows.length; i++) {
+    const e = String(rows[i][0]).trim().toLowerCase();
+    if (onlyEmail && e !== onlyEmail) continue;
+    const key = String(rows[i][1]);
+    if (keyPrefix && key.indexOf(keyPrefix) !== 0) continue;
+    const k = e + "|" + key;
+    (acc[k] = acc[k] || []).push({ p: Number(rows[i][2]) || 0, d: String(rows[i][3] || "") });
   }
+  const out = {};
+  Object.keys(acc).forEach(function (k) {
+    acc[k].sort(function (a, b) { return a.p - b.p; });
+    out[k] = acc[k].map(function (x) { return x.d; }).join("");
+  });
+  return out;
+}
+
+function blobRows_(sh, email, key) {
+  const rows = sh.getDataRange().getValues();
+  const mine = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === email && String(rows[i][1]) === key) mine.push(i + 1);
+  }
+  return mine;
+}
+
+function blobSet_(ss, email, key, text) {
+  const sh = getSheet_(ss, "Blobs");
+  const mine = blobRows_(sh, email, key);
+  const chunks = [];
+  for (let i = 0; i < text.length; i += CHUNK) chunks.push(text.slice(i, i + CHUNK));
+  if (!chunks.length) chunks.push("");
+  for (let k = 0; k < chunks.length; k++) {
+    const vals = [email, key, String(k), chunks[k]];
+    if (k < mine.length) writeCells_(sh, mine[k], 1, vals); else appendRow_(sh, vals);   // reaproveita linhas antigas
+  }
+  for (let k = mine.length - 1; k >= chunks.length; k--) sh.deleteRow(mine[k]);           // remove sobras (de baixo p/ cima)
+}
+
+function blobDelete_(ss, email, key) {
+  const sh = getSheet_(ss, "Blobs");
+  const mine = blobRows_(sh, email, key);
+  for (let k = mine.length - 1; k >= 0; k--) sh.deleteRow(mine[k]);
+}
+
+// ---------- Dados do usuário ----------
+
+function saveUserData_(body, user, ss) {
+  const parts = {
+    notes: JSON.stringify(body.studyNotes || {}),
+    marks: JSON.stringify(body.verseMarks || {}),
+    illus: JSON.stringify(body.illustrations || [])
+  };
+  if (parts.notes.length + parts.marks.length + parts.illus.length > MAX_USER_DATA) {
+    throw userError_("Seus dados passaram do limite de " + Math.round(MAX_USER_DATA / 1000000) + " milhões de caracteres. Exporte um backup e limpe estudos antigos antes de sincronizar.");
+  }
+  blobSet_(ss, user.email, "notes", parts.notes);
+  blobSet_(ss, user.email, "marks", parts.marks);
+  blobSet_(ss, user.email, "illus", parts.illus);
+
+  // A linha da aba UserData guarda só a data da última sincronização (os dados ficam na aba Blobs).
   const sh = getSheet_(ss, "UserData");
   const rows = sh.getDataRange().getValues();
   let found = -1;
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]).trim().toLowerCase() === user.email) { found = i + 1; break; }
   }
-  const vals = [user.email, notes, marks, illus, new Date().toISOString()];
+  const vals = [user.email, "", "", "", new Date().toISOString()];
   if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
   return jsonOut({ ok: true });
 }
 
-function loadUserDataRow_(sh, email) {
-  const rows = sh.getDataRange().getValues();
+function loadUserData_(ss, email) {
+  const rows = getSheet_(ss, "UserData").getDataRange().getValues();
+  let legacy = null;
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]).trim().toLowerCase() === email) {
-      try {
-        return {
-          studyNotes: JSON.parse(rows[i][1] || "{}"),
-          verseMarks: JSON.parse(rows[i][2] || "{}"),
-          illustrations: JSON.parse(rows[i][3] || "[]")
-        };
-      } catch (e) { return null; }
-    }
+    if (String(rows[i][0]).trim().toLowerCase() === email) { legacy = rows[i]; break; }
   }
-  return null;
+  const blobs = blobIndex_(ss, email, "");
+  if (!legacy && !Object.keys(blobs).length) return null;
+  function pick(key, col, fallback) {
+    const k = email + "|" + key;
+    const raw = (k in blobs) ? blobs[k] : (legacy ? legacy[col] : "");   // contas antigas: dados na própria linha
+    try { return JSON.parse(raw || fallback); } catch (e) { return JSON.parse(fallback); }
+  }
+  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]") };
 }
 
 /** Pregações do próprio usuário (com e-mail) + públicas de todos (SEM e-mail do autor). */
-function listSermons_(sh, viewerEmail) {
-  const rows = sh.getDataRange().getValues();
+function listSermons_(ss, viewerEmail) {
+  const rows = getSheet_(ss, "Sermons").getDataRange().getValues();
+  let blobs = null;
   const out = [];
   for (let i = 1; i < rows.length; i++) {
     const owner = String(rows[i][1]).trim().toLowerCase();
     const vis = String(rows[i][9] || "private");
     const mine = !!viewerEmail && owner === viewerEmail;
-    if (mine || vis === "public") {
-      out.push({
-        id: String(rows[i][0]), userEmail: mine ? owner : "", authorName: String(rows[i][2] || ""),
-        title: String(rows[i][3] || ""), ref: String(rows[i][4] || ""), type: String(rows[i][5] || ""),
-        date: String(rows[i][6] || ""), church: String(rows[i][7] || ""), driveUrl: String(rows[i][8] || ""),
-        visibility: vis, content: String(rows[i][10] || "")
-      });
+    if (!(mine || vis === "public")) continue;
+    let content = String(rows[i][10] || "");
+    if (content.length >= CHUNK) {                       // pregação longa: o resto está na aba Blobs
+      if (!blobs) blobs = blobIndex_(ss, null, "sermon:");
+      content += blobs[owner + "|sermon:" + String(rows[i][0])] || "";
     }
+    out.push({
+      id: String(rows[i][0]), userEmail: mine ? owner : "", authorName: String(rows[i][2] || ""),
+      title: String(rows[i][3] || ""), ref: String(rows[i][4] || ""), type: String(rows[i][5] || ""),
+      date: String(rows[i][6] || ""), church: String(rows[i][7] || ""), driveUrl: String(rows[i][8] || ""),
+      visibility: vis, content: content
+    });
   }
   return out;
 }
@@ -450,16 +516,20 @@ function saveSermon_(body, user, ss) {
   const sh = getSheet_(ss, "Sermons");
   const rows = sh.getDataRange().getValues();
   let found = -1;
+  let prevLong = false;
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === id) {
       if (String(rows[i][1]).trim().toLowerCase() !== user.email) throw userError_("Esta pregação pertence a outro usuário.");
       found = i + 1;
+      prevLong = String(rows[i][10] || "").length >= CHUNK;
       break;
     }
   }
 
   let docUrl = safeDocUrl_(s.driveUrl);
-  const content = clip_(s.content, 45000);
+  const content = clip_(s.content, MAX_SERMON);
+  const head = content.slice(0, CHUNK);
+  const tail = content.slice(CHUNK);
   if (body.createGoogleDoc) {
     if (!rateLimit_(digestKey_("doc:", user.email), 20, 21600)) throw userError_("Limite de documentos criados atingido. Tente mais tarde.");
     const doc = DocumentApp.create(title);
@@ -472,9 +542,11 @@ function saveSermon_(body, user, ss) {
     id, user.email, user.name,                       // autor = nome da conta, não o que o cliente enviar
     title, cleanText_(s.ref, 100), cleanText_(s.type || "Sermão", 40), cleanText_(s.date, 40),
     cleanText_(s.church, 120), docUrl, s.visibility === "public" ? "public" : "private",
-    content, new Date().toISOString()
+    head, new Date().toISOString()
   ];
   if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
+  if (tail) blobSet_(ss, user.email, "sermon:" + id, tail);
+  else if (prevLong) blobDelete_(ss, user.email, "sermon:" + id);
   return jsonOut({ ok: true, docUrl: docUrl });
 }
 

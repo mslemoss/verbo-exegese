@@ -1,0 +1,171 @@
+// Inicialização (initApp) e montagem dos seletores de livro, capítulo e versões.
+// (Parte do antigo app.js. Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
+
+// ==================== 10. INITIALIZATION ====================
+async function initApp() {
+  await loadAllAppData();
+  state.ptVersions = [...DEFAULT_PT_VERSIONS];
+  state.origVersions = [...DEFAULT_ORIG_VERSIONS];
+  loadIllustrationsState();
+  loadAuthSettings();
+  if (typeof loadLectionaryProgress === "function") loadLectionaryProgress();
+  if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
+  loadSavedState();
+  fetchCommunityPublicSermons();
+  if (authState.token) loadDriveFolderFiles(false);
+  populateBookSelect();
+  populateChapterSelect();
+  populateVersionSelects();
+  populateChurchFilter();
+  renderCustomKwChips();
+  renderSermons();
+  selectSermon(state.selectedSermonId);
+  renderReformedTab();
+  await fetchBollsLanguages();
+  await loadChapter();
+  lucide.createIcons();
+}
+
+async function fetchBollsLanguages() {
+  const badge = document.getElementById("versions-status");
+  try {
+    const res = await fetch("https://bolls.life/static/bolls/app/views/languages.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const groups = await res.json();
+    const ptList = [];
+    const origList = [];
+    groups.forEach(g => {
+      const lang = (g.language || "").toLowerCase();
+      if (lang.includes("portugu")) {
+        (g.translations || []).forEach(t => ptList.push({ short_name: t.short_name, full_name: t.full_name }));
+      }
+      if (lang.includes("hebrew") || lang.includes("greek") || lang.includes("ελλην") || lang.includes("עבר")) {
+        const code = lang.includes("hebrew") || lang.includes("עבר") ? "he" : "el";
+        (g.translations || []).forEach(t => origList.push({ short_name: t.short_name, full_name: `${code === "he" ? "Hebraico" : "Grego"} — ${t.full_name}`, lang: code }));
+      }
+    });
+    if (ptList.length > 0) state.ptVersions = ptList;
+    if (origList.length > 0) state.origVersions = origList;
+    badge.textContent = `(${state.ptVersions.length} versões)`;
+    populateVersionSelects();
+  } catch (err) {
+    badge.textContent = `(${state.ptVersions.length} offline/padrão)`;
+  }
+}
+
+function populateBookSelect() {
+  const sel = document.getElementById("select-book");
+  sel.innerHTML = "";
+  const atGroup = document.createElement("optgroup");
+  atGroup.label = "Antigo Testamento (39)";
+  const ntGroup = document.createElement("optgroup");
+  ntGroup.label = "Novo Testamento (27)";
+  BOOKS.forEach(b => {
+    const opt = document.createElement("option");
+    opt.value = b.id;
+    opt.textContent = `${b.name} (${b.abbr})`;
+    if (b.id === state.bookId) opt.selected = true;
+    (b.test === "AT" ? atGroup : ntGroup).appendChild(opt);
+  });
+  sel.appendChild(atGroup);
+  sel.appendChild(ntGroup);
+}
+
+function populateChapterSelect() {
+  const book = BOOKS.find(b => b.id === state.bookId);
+  const sel = document.getElementById("select-chapter");
+  sel.innerHTML = "";
+  for (let i = 1; i <= book.chapters; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = `Cap. ${i}`;
+    if (i === state.chapter) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function populateVersionSelects() {
+  const ptSel = document.getElementById("select-pt-version");
+  const parSel = document.getElementById("select-parallel-version");
+  const gSel = document.getElementById("global-search-version");
+  const curPt = state.ptVersion;
+  const curPar = state.parallelVersion;
+
+  state.ptVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
+  state.origVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
+  ptSel.innerHTML = "";
+  gSel.innerHTML = "";
+  state.ptVersions.forEach(v => {
+    const o1 = new Option(`${v.short_name} — ${v.full_name}`, v.short_name);
+    if (v.short_name === curPt) o1.selected = true;
+    ptSel.add(o1);
+    const o2 = new Option(`${v.short_name} — ${v.full_name}`, v.short_name);
+    if (v.short_name === curPt) o2.selected = true;
+    gSel.add(o2);
+  });
+
+  parSel.innerHTML = "";
+  parSel.add(new Option("Sem comparação paralela", "NONE"));
+  const origGrp = document.createElement("optgroup");
+  origGrp.label = "Idiomas Originais (Grego & Hebraico)";
+  state.origVersions.forEach(v => {
+    const o = new Option(`${v.short_name} — ${v.full_name}`, v.short_name);
+    if (v.short_name === curPar) o.selected = true;
+    origGrp.appendChild(o);
+  });
+  parSel.appendChild(origGrp);
+
+  const ptGrp = document.createElement("optgroup");
+  ptGrp.label = "Segunda Versão em Português";
+  state.ptVersions.forEach(v => {
+    const o = new Option(`${v.short_name} — ${v.full_name}`, v.short_name);
+    if (v.short_name === curPar) o.selected = true;
+    ptGrp.appendChild(o);
+  });
+  parSel.appendChild(ptGrp);
+}
+
+function populateChurchFilter() {
+  const sel = document.getElementById("sermon-filter-church");
+  const current = sel.value || "ALL";
+  const churches = [...new Set(state.sermons.map(s => s.church).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="ALL">Todos os locais (${churches.length})</option>`;
+  churches.forEach(c => {
+    const o = new Option(c, c);
+    if (c === current) o.selected = true;
+    sel.add(o);
+  });
+}
+
+function onBookChange() {
+  state.bookId = parseInt(document.getElementById("select-book").value, 10);
+  state.chapter = 1;
+  state.selectedVerseForComm = 1;
+  state.activeVerseMenu = null;
+  const book = BOOKS.find(b => b.id === state.bookId);
+  const par = document.getElementById("select-parallel-version").value;
+  if (book.test === "NT" && (par === "WLC" || par === "WLCC")) {
+    document.getElementById("select-parallel-version").value = "SBLGNT";
+  } else if (book.test === "AT" && (par === "SBLGNT" || par === "TR")) {
+    document.getElementById("select-parallel-version").value = "WLC";
+  }
+  populateChapterSelect();
+  loadAvailableCommentariesCatalog();
+  loadAvailableDatasetsCatalog();
+  renderHomileticsView();
+  loadChapter();
+}
+
+function stepChapter(delta) {
+  const book = BOOKS.find(b => b.id === state.bookId);
+  let next = state.chapter + delta;
+  if (next < 1) next = 1;
+  if (next > book.chapters) next = book.chapters;
+  if (next !== state.chapter) {
+    state.chapter = next;
+    state.selectedVerseForComm = 1;
+    state.activeVerseMenu = null;
+    document.getElementById("select-chapter").value = next;
+    loadChapter();
+  }
+}

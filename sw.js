@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v22";
+const CACHE_NAME = "verbo-exegese-v24";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,8 @@ const APP_SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./css/styles.css",
+  "./css/tailwind.css",
+  "./js/vendor/lucide.min.js",
   "./data/books.json",
   "./data/book-context.json",
   "./data/config.json",
@@ -33,8 +35,17 @@ const APP_SHELL = [
   "./js/concilio.js",
   "./js/auth-gdocs.js",
   "./js/offline-bible.js",
-  "./js/app.js"
+  "./js/state.js",
+  "./js/init.js",
+  "./js/reader.js",
+  "./js/commentary.js",
+  "./js/wordstudy.js",
+  "./js/inductive-panel.js",
+  "./js/reformed.js",
+  "./js/sermons.js",
+  "./js/search.js",
+  "./js/navigation.js"
 ];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(APP_SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(APP_SHELL.map((u) => c.add(u).catch((err) => console.warn("[sw] não foi possível guardar", u, err))))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => { if (e.request.method !== "GET") return; e.respondWith(fetch(e.request).then((r) => { if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cl)).catch(() => {}); } return r; }).catch(() => caches.match(e.request).then((c) => c || caches.match("./index.html")))); });

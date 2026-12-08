@@ -1,11 +1,13 @@
 # Verbo & Exegese — Arquitetura Modular (GitHub Pages + PWA)
 
-Projeto estático organizado em pastas limpas (sem necessidade de build/Node):
+Projeto estático organizado em pastas limpas (o site funciona sem build; o Node só é necessário se você mudar as classes do Tailwind):
 
 - `index.html` — Estrutura limpa da interface
 - `css/styles.css` — Tema claro/escuro, marcação indutiva e layout Galaxy Z Fold
+- `css/tailwind.css` — CSS do Tailwind já compilado (gerado; não edite à mão). Entrada: `css/tailwind.input.css`; configuração: `tailwind.config.js`
+- `js/vendor/lucide.min.js` — ícones Lucide 0.460.0 servidos localmente (sem CDN)
 - `data/` — Bases em JSON (`books.json`, `cfbl1689.json`, `sermons.json`, `drive-library.json`, `word-theology.json`, `homiletics.json`)
-- `js/` — Módulos separados (`data-loader.js`, `orig-lang.js`, `xrefs.js`, `versions.js`, `homiletics.js`, `app.js`)
+- `js/` — Módulos separados (`data-loader.js`, `orig-lang.js`, `xrefs.js`, `versions.js`, `homiletics.js` e os módulos do app: `state.js`, `init.js`, `reader.js`, `commentary.js`, `wordstudy.js`, `inductive-panel.js`, `reformed.js`, `sermons.js`, `search.js`, `navigation.js`)
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` — Suporte completo a PWA instalável
 
 ## Como subir no GitHub Pages
@@ -20,3 +22,17 @@ Projeto estático organizado em pastas limpas (sem necessidade de build/Node):
 - Cadastro de novas pessoas fica **fechado** por padrão (propriedades `ALLOWED_EMAILS` / `REGISTRATION_OPEN` do script).
 - Todo texto vindo de usuários ou de APIs externas passa por `esc()` / `sanitizeHtml()` (`js/security.js`) antes de ir para o HTML.
 - A planilha deve ficar **privada** (só o dono). Nunca compartilhe por link.
+
+## Como regenerar o CSS (Tailwind)
+Só é preciso quando você adicionar ou trocar classes do Tailwind no `index.html` ou nos arquivos de `js/`. Na pasta do projeto:
+
+```
+npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.input.css -o css/tailwind.css --minify
+```
+
+Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes montadas por concatenação (ex.: `"bg-" + cor`) não são detectadas: escreva a classe completa no código.
+
+## Organização do JavaScript
+Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
+`security.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
+Falhas silenciosas usam `logWarn()` (console) e `warnStorage()` (aviso na tela quando o navegador não consegue guardar os dados).

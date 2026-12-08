@@ -73,7 +73,7 @@ const USFM_BY_BOOK_ID = {
           const xref = list.find(d => /cross/i.test(d.id || "") || /cross/i.test(d.name || ""));
           if (xref && xref.id) state.crossRefDatasetId = xref.id;
         }
-      } catch (e) {}
+      } catch (e) { logWarn("listar os conjuntos de referências cruzadas", e); }
     }
 
     async function fetchChapterCrossRefs(bookId, chapter) {
@@ -111,7 +111,7 @@ const USFM_BY_BOOK_ID = {
           if (state.inductiveTab === "xref") renderInductivePanel();
           return map;
         }
-      } catch (e) {}
+      } catch (e) { logWarn("buscar referências cruzadas", e); }
 
       if (OFFLINE_XREFS[key]) {
         state.crossRefCache[key] = OFFLINE_XREFS[key];

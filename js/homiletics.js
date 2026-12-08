@@ -157,7 +157,7 @@ function loadIllustrationsState() {
 }
 
 function persistIllustrations() {
-  try { localStorage.setItem("ve_illustrations", JSON.stringify(state.illustrations)); } catch (e) {}
+  try { localStorage.setItem("ve_illustrations", JSON.stringify(state.illustrations)); } catch (e) { warnStorage("as ilustrações", e); }
 }
 
 function saveNewIllustration() {

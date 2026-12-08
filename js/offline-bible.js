@@ -26,7 +26,7 @@ async function refreshOfflineInstalledList() {
       r.onerror = () => rej(r.error);
     });
     offlineInstalledSlugs = new Set(keys);
-  } catch (e) {}
+  } catch (e) { logWarn("ler as versões offline", e); }
 }
 
 async function getOfflineBibleChapter(slug, bookId, chapter) {
@@ -86,7 +86,7 @@ async function deleteOfflineBibleVersion(slug) {
     offlineInstalledSlugs.delete(slug);
     showToast(`Versão ${slug} removida do armazenamento offline.`);
     renderOfflineBiblesModal();
-  } catch (e) {}
+  } catch (e) { logWarn("remover a versão offline", e); }
 }
 
 async function openOfflineBiblesModal() {

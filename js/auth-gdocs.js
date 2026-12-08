@@ -37,11 +37,11 @@ function loadAuthSettings() {
     if (savedUser) authState.user = JSON.parse(savedUser);
     const savedTok = JSON.parse(localStorage.getItem("ve_auth_token") || "null");
     if (savedTok && savedTok.token && savedTok.exp > Date.now()) { authState.token = savedTok.token; authState.tokenExp = savedTok.exp; }
-  } catch (e) {}
+  } catch (e) { logWarn("ler a sessão salva", e); }
   // Sessão de conta online sem token válido (ex.: versão antiga ou token vencido): pede login de novo.
   if (authState.user && authState.user.mode === "sheets" && !authState.token) {
     authState.user = null;
-    try { localStorage.removeItem("ve_auth_user"); } catch (e) {}
+    try { localStorage.removeItem("ve_auth_user"); } catch (e) { logWarn("limpar a sessão antiga", e); }
   }
   renderAuthHeaderBadge();
   renderDriveFolderEmbed();
@@ -50,7 +50,7 @@ function loadAuthSettings() {
 function saveSheetsConfig() {
   const url = (document.getElementById("cfg-sheets-url")?.value || "").trim();
   authState.sheetsApiUrl = url;
-  try { localStorage.setItem("ve_sheets_cfg", JSON.stringify({ sheetsApiUrl: url })); } catch (e) {}
+  try { localStorage.setItem("ve_sheets_cfg", JSON.stringify({ sheetsApiUrl: url })); } catch (e) { logWarn("guardar a URL da planilha", e); }
   showToast("URL do Google Sheets (Apps Script) salva!");
   renderAccountModal();
 }
@@ -62,11 +62,11 @@ function startSession(resp) {
   try {
     localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
     localStorage.setItem("ve_auth_token", JSON.stringify({ token: authState.token, exp: authState.tokenExp }));
-  } catch (e) {}
+  } catch (e) { logWarn("guardar a sessão", e); }
 }
 
 function clearSession() {
-  try { localStorage.removeItem("ve_drive_files"); } catch (e) {}
+  try { localStorage.removeItem("ve_drive_files"); } catch (e) { logWarn("limpar a lista de arquivos do Drive", e); }
   if (typeof state !== "undefined" && Array.isArray(state.sermons)) {
     state.sermons = state.sermons.filter(s => !s._drive);
     if (typeof renderSermons === "function") renderSermons();
@@ -74,7 +74,7 @@ function clearSession() {
   authState.user = null;
   authState.token = "";
   authState.tokenExp = 0;
-  try { localStorage.removeItem("ve_auth_user"); localStorage.removeItem("ve_auth_token"); } catch (e) {}
+  try { localStorage.removeItem("ve_auth_user"); localStorage.removeItem("ve_auth_token"); } catch (e) { logWarn("limpar a sessão", e); }
 }
 
 function handleSessionExpired() {
@@ -350,7 +350,7 @@ async function fetchCommunityPublicSermons() {
     const res = await fetch(`${authState.sheetsApiUrl}?action=public_sermons`);
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.sermons)) mergeServerSermons(data.sermons);
-  } catch (e) {}
+  } catch (e) { logWarn("carregar pregações da comunidade", e); }
 }
 
 // ==================== NATIVE GOOGLE DRIVE FOLDER LIST & IN-APP DOC READER ====================
@@ -374,7 +374,7 @@ function getActiveDriveFolderUrl() {
   try {
     const saved = localStorage.getItem("ve_user_drive_folder");
     if (saved) return saved;
-  } catch (e) {}
+  } catch (e) { logWarn("ler a pasta do Drive salva", e); }
   return (APP_CONFIG && APP_CONFIG.defaultDriveFolderUrl) || "";
 }
 
@@ -385,7 +385,7 @@ async function saveUserDriveFolder() {
     showToast("Cole um link válido de pasta do Google Drive (ex: drive.google.com/drive/folders/...).");
     return;
   }
-  try { localStorage.setItem("ve_user_drive_folder", url); } catch (e) {}
+  try { localStorage.setItem("ve_user_drive_folder", url); } catch (e) { logWarn("guardar a pasta do Drive", e); }
   if (authState.user) {
     authState.user.driveFolderUrl = url;
     localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
