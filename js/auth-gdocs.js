@@ -116,9 +116,9 @@ function renderAuthHeaderBadge() {
   if (btn) {
     if (authState.user) {
       const first = (authState.user.name || "Usuário").split(" ")[0];
-      btn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${esc(first.charAt(0).toUpperCase())}</span><span class="hidden sm:inline max-w-[90px] truncate">${esc(first)}</span>`;
+      btn.innerHTML = `<span class="w-[1.15rem] h-[1.15rem] rounded-full bg-amber-700 text-white text-[10px] font-bold flex items-center justify-center">${esc(first.charAt(0).toUpperCase())}</span><span class="hidden sm:inline max-w-[90px] truncate">${esc(first)}</span>`;
     } else {
-      btn.innerHTML = `<i data-lucide="user-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Entrar</span>`;
+      btn.innerHTML = `<i data-lucide="user-circle" class="w-4 h-4"></i><span class="hidden sm:inline">Entrar</span>`;
     }
   }
   renderSyncBadge();

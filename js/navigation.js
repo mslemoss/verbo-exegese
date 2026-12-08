@@ -29,16 +29,18 @@ function switchTab(tab) {
   if (tab === "liturgy") renderLiturgyView();
   if (tab === "lectionary") renderLectionaryView();
   if (tab === "concilio") renderConcilioView();
+  if (tab !== "bible" && state.panelExpanded) setPanelExpanded(false);
+  document.body.setAttribute("data-tab", tab);
   ["bible", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
-    const btn = document.getElementById(`tab-btn-${t}`);
-    if (btn) {
-      const isSerm = t === "sermons";
-      btn.className = t === tab
-        ? `w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center ${isSerm ? "justify-between" : "gap-2.5"} text-left`
-        : `w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center ${isSerm ? "justify-between" : "gap-2.5"} text-left`;
-    }
+    ["tab-btn-", "bn-"].forEach(prefix => {
+      const btn = document.getElementById(prefix + t);
+      if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
+    });
   });
+  const more = document.getElementById("bn-more");
+  if (more) more.setAttribute("data-active", ["homiletics", "liturgy", "lectionary", "concilio"].includes(tab) ? "true" : "false");
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 // ==================== 19. PWA INSTALL & SERVICE WORKER ====================
@@ -77,15 +79,48 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 
-function toggleDarkMode() {
-  const isDark = document.documentElement.classList.toggle("dark");
-  try { localStorage.setItem("ve_dark", isDark ? "1" : "0"); } catch (e) { logWarn("guardar o tema escuro", e); }
+// Tema: "light", "dark" ou "auto" (segue o aparelho). A página já nasce com o tema certo (js/theme-boot.js).
+function setTheme(mode) {
+  if (mode !== "light" && mode !== "dark") mode = "auto";
+  try { localStorage.setItem("ve_theme", mode); } catch (e) { logWarn("guardar o tema", e); }
+  if (window.veApplyTheme) window.veApplyTheme(mode);
+  document.querySelectorAll("#theme-seg [data-theme-mode]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-theme-mode") === mode ? "true" : "false"));
   if (state.inductiveTab === "xref") renderInductivePanel();
+}
+function toggleDarkMode() {
+  setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+}
+
+function toggleReadingSettings(open) {
+  const el = document.getElementById("reading-settings");
+  if (!el) return;
+  const shouldOpen = typeof open === "boolean" ? open : !el.classList.contains("is-open");
+  el.classList.toggle("is-open", shouldOpen);
+  if (shouldOpen) { updateFontUi(); if (window.lucide) lucide.createIcons(); }
+}
+
+function updateFontUi() {
+  const label = document.getElementById("font-size-label");
+  const sample = document.getElementById("font-sample");
+  if (label) label.textContent = `${state.fontSize} px`;
+  if (sample) sample.style.fontSize = `${state.fontSize}px`;
 }
 
 function adjustFontSize(delta) {
   state.fontSize = Math.min(26, Math.max(14, state.fontSize + delta));
+  try { localStorage.setItem("ve_font", String(state.fontSize)); } catch (e) { logWarn("guardar o tamanho da fonte", e); }
+  updateFontUi();
   renderScripture();
 }
+
+// Esc fecha o que estiver aberto por cima da tela (ajustes, painel de estudo, menu lateral).
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape") return;
+  const settings = document.getElementById("reading-settings");
+  const sidebar = document.getElementById("app-sidebar");
+  if (settings && settings.classList.contains("is-open")) toggleReadingSettings(false);
+  else if (sidebar && !sidebar.classList.contains("hidden")) toggleSidebar(false);
+  else if (state.panelExpanded) setPanelExpanded(false);
+});
 
 window.onload = initApp;

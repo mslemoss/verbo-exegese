@@ -19,6 +19,7 @@ async function initApp() {
   populateVersionSelects();
   populateChurchFilter();
   renderCustomKwChips();
+  syncReadingUi();
   renderSermons();
   selectSermon(state.selectedSermonId);
   renderReformedTab();

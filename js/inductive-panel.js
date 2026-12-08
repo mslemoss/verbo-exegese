@@ -6,10 +6,9 @@ function switchInductiveTab(tab) {
   state.inductiveTab = tab;
   ["obs", "int", "app", "comm", "xref", "struct", "hom", "lex"].forEach(t => {
     const btn = document.getElementById(`ind-tab-${t}`);
-    if (t === tab) {
-      btn.className = "py-1.5 px-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm truncate";
-    } else {
-      btn.className = "py-1.5 px-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 truncate";
+    if (btn) {
+      btn.classList.toggle("is-active", t === tab);
+      if (t === tab && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest", inline: "center" });
     }
   });
   renderInductivePanel();

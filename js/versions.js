@@ -10,14 +10,8 @@ function onTopVersionsClick() {
     function toggleSideVersions() {
       state.sideVersionsOpen = !state.sideVersionsOpen;
       const grid = document.getElementById("fold-versions-grid");
-      const btn = document.getElementById("btn-toggle-side-ver");
       if (grid) grid.classList.toggle("versions-side-open", state.sideVersionsOpen);
-      if (btn) {
-        btn.textContent = state.sideVersionsOpen ? "Versões: ON" : "Versões: OFF";
-        btn.className = state.sideVersionsOpen
-          ? "text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold transition"
-          : "text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-medium transition";
-      }
+      setSwitch("btn-toggle-side-ver", state.sideVersionsOpen);
       if (state.sideVersionsOpen) renderSideVersionsPanel(state.selectedVerseForComm || 1);
     }
 
@@ -139,13 +133,7 @@ function onTopVersionsClick() {
 
     function toggleVersionDiffs() {
       state.showVersionDiffs = !state.showVersionDiffs;
-      const btn = document.getElementById("btn-version-diffs");
-      if (btn) {
-        btn.textContent = state.showVersionDiffs ? "Diferenças: ON" : "Diferenças: OFF";
-        btn.className = state.showVersionDiffs
-          ? "px-2 py-0.5 rounded border border-emerald-600/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold transition"
-          : "px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-500 text-[10px] font-medium transition";
-      }
+      setSwitch("btn-version-diffs", state.showVersionDiffs);
       renderSideVersionsPanel(state.selectedVerseForComm || 1);
     }
 

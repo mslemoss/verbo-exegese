@@ -39,6 +39,7 @@ async function loadChapter() {
   const sumLbl = document.getElementById("controls-summary-label");
   if (sumLbl) sumLbl.textContent = `${book.name} ${state.chapter} • ${state.ptVersion}${state.parallelVersion !== "NONE" ? " • " + state.parallelVersion : ""}`;
   document.getElementById("reader-subheading").textContent = `Gênero: ${book.genre} • ${book.test === "AT" ? "Antigo Testamento" : "Novo Testamento"}`;
+  renderBookContextBanner(state.bookId);
 
   const badge = document.getElementById("api-badge");
   badge.textContent = "Carregando...";
@@ -157,44 +158,75 @@ function renderClickablePtText(text) {
 function toggleControlsBar() {
   state.controlsExpanded = !state.controlsExpanded;
   const body = document.getElementById("bible-controls-body");
-  const chev = document.getElementById("controls-chevron");
+  const btn = document.getElementById("btn-toggle-controls");
   if (body) body.classList.toggle("hidden", !state.controlsExpanded);
-  if (chev) chev.textContent = state.controlsExpanded ? "▾" : "▸";
+  if (btn) btn.setAttribute("aria-expanded", state.controlsExpanded ? "true" : "false");
+}
+
+// Legenda das marcações: aberta por padrão em telas largas; a escolha da pessoa fica guardada.
+function setLegendOpen(open, remember) {
+  const panel = document.getElementById("bible-legend-panel");
+  const btn = document.getElementById("btn-legend-toggle");
+  if (panel) panel.classList.toggle("hidden", !open);
+  if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (remember) { try { localStorage.setItem("ve_legend_open", open ? "1" : "0"); } catch (e) { logWarn("guardar a legenda aberta", e); } }
+}
+function toggleLegendPanel() {
+  const panel = document.getElementById("bible-legend-panel");
+  setLegendOpen(!!panel && panel.classList.contains("hidden"), true);
+}
+function syncLegendPanel() {
+  let saved = null;
+  try { saved = localStorage.getItem("ve_legend_open"); } catch (e) { logWarn("ler a legenda aberta", e); }
+  setLegendOpen(saved === null ? window.innerWidth >= 1024 : saved === "1", false);
 }
 
 function toggleWordSymbols() {
   state.showWordSymbols = !state.showWordSymbols;
-  const btn = document.getElementById("btn-word-symbols");
-  if (btn) {
-    btn.textContent = state.showWordSymbols ? "👑 Símbolos: ON" : "👑 Símbolos: OFF";
-    btn.className = state.showWordSymbols
-      ? "text-[11px] px-2.5 py-1 rounded-lg border border-amber-600/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-medium transition"
-      : "text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-medium transition";
-  }
+  setSwitch("btn-word-symbols", state.showWordSymbols);
   renderScripture();
 }
 
-function setPanelExpanded(expanded, scrollIntoView = false) {
+// Interruptores e botões de ligar/desligar: o estilo vem do atributo (aria-checked / aria-pressed), não de classes.
+function setSwitch(id, on) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.setAttribute(el.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed", on ? "true" : "false");
+}
+// Deixa a tela igual ao estado guardado (rodado ao abrir o app).
+function syncReadingUi() {
+  setSwitch("btn-word-symbols", state.showWordSymbols);
+  setSwitch("btn-toggle-side-ver", state.sideVersionsOpen);
+  setSwitch("btn-toggle-all-orig", state.showOriginalAll);
+  setSwitch("btn-version-diffs", state.showVersionDiffs);
+  updateFontUi();
+  const mode = typeof window.veThemeMode === "function" ? window.veThemeMode() : "auto";
+  document.querySelectorAll("#theme-seg [data-theme-mode]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-theme-mode") === mode ? "true" : "false"));
+  syncLegendPanel();
+}
+
+// O painel de estudo é uma gaveta: sobe de baixo no celular e abre ao lado no computador. (O 2º parâmetro só existe
+// por compatibilidade com quem chama; a gaveta aparece sozinha, não precisa rolar a página.)
+function setPanelExpanded(expanded) {
   state.panelExpanded = !!expanded;
   const panelCol = document.getElementById("panel-col");
+  const scrim = document.getElementById("panel-scrim");
   const tabs = document.getElementById("inductive-panel-tabs");
   const body = document.getElementById("inductive-panel-body");
-  const chev = document.getElementById("panel-chevron");
-  const btnCollapse = document.getElementById("btn-panel-collapse");
-
+  if (panelCol) panelCol.classList.toggle("is-open", state.panelExpanded);
+  if (scrim) scrim.classList.toggle("is-open", state.panelExpanded);
   if (tabs) tabs.classList.toggle("hidden", !state.panelExpanded);
   if (body) body.classList.toggle("hidden", !state.panelExpanded);
-  if (chev) chev.textContent = state.panelExpanded ? "▾" : "▸";
-  if (btnCollapse) btnCollapse.textContent = state.panelExpanded ? "Recolher ▴" : "Expandir ▸";
-  if (state.panelExpanded && scrollIntoView && panelCol) {
-    setTimeout(() => panelCol.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  }
+  document.body.classList.toggle("panel-open", state.panelExpanded);
+  if (state.panelExpanded && window.lucide) lucide.createIcons();
 }
 
 function renderBookContextBanner(bookId) {
   const box = document.getElementById("book-context-content");
   if (!box) return;
   const ctx = BOOK_CONTEXT && BOOK_CONTEXT[String(bookId)];
+  const banner = document.getElementById("book-context-banner");
+  if (banner) banner.classList.toggle("hidden", !ctx);          // sem dados do livro, a faixa some em vez de aparecer vazia
   if (!ctx) { box.innerHTML = ""; return; }
   if (state.bookContextCollapsed) {
     box.innerHTML = `<div class="text-[11px] text-amber-900 dark:text-amber-300 font-medium"><strong>Contexto Histórico:</strong> ${ctx.author} • ${ctx.date}</div>`;
@@ -218,11 +250,11 @@ function toggleBookContextBanner() {
 
 function toggleScriptureCollapse() {
   state.scriptureCollapsed = !state.scriptureCollapsed;
-  const sc = document.getElementById("scripture-container");
-  const svb = document.getElementById("side-versions-body");
+  ["scripture-container", "side-versions-body", "chapter-nav"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", state.scriptureCollapsed);
+  });
   const btn = document.getElementById("btn-collapse-scripture");
-  if (sc) sc.classList.toggle("hidden", state.scriptureCollapsed);
-  if (svb) svb.classList.toggle("hidden", state.scriptureCollapsed);
   if (btn) btn.textContent = state.scriptureCollapsed ? "Expandir ▸" : "Recolher ▴";
 }
 
@@ -265,13 +297,7 @@ function toggleVerseOriginal(verseNum) {
 
 function toggleAllOriginals() {
   state.showOriginalAll = !state.showOriginalAll;
-  const btn = document.getElementById("btn-toggle-all-orig");
-  if (btn) {
-    btn.textContent = state.showOriginalAll ? "Original: Visível ▾" : "Mostrar Original ▸";
-    btn.className = state.showOriginalAll
-      ? "text-[11px] px-2.5 py-1 rounded-lg border border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-semibold transition"
-      : "text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-medium transition";
-  }
+  setSwitch("btn-toggle-all-orig", state.showOriginalAll);
   renderScripture();
 }
 
@@ -331,39 +357,39 @@ function renderScripture() {
             ${innerOrig}
           </div>`;
         footerLinksHtml = `
-          <div class="mt-1 flex items-center gap-2">
+          <div class="ve-vfoot">
             <button data-click="${act([["$stop"], ["toggleVerseOriginal", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-800 dark:text-amber-300 hover:underline transition">
               <span>▾ Ocultar ${origBtnLabel}</span>
             </button>
             <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
-              <span>• Comentário</span>
+              <span>Comentário</span>
             </button>
             <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
-              <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
+              <span>Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
             </button>
           </div>`;
       } else {
         footerLinksHtml = `
-          <div class="mt-1 flex items-center gap-2">
+          <div class="ve-vfoot">
             <button data-click="${act([["$stop"], ["toggleVerseOriginal", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400 hover:text-amber-800 dark:hover:text-amber-300 transition">
               <span>▸ ${origBtnLabel}</span>
             </button>
             <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
-              <span>• Comentário</span>
+              <span>Comentário</span>
             </button>
             <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
-              <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
+              <span>Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
             </button>
           </div>`;
       }
     } else {
       footerLinksHtml = `
-        <div class="mt-1 flex items-center gap-2">
+        <div class="ve-vfoot">
           <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700/90 dark:text-amber-400/90 hover:underline transition">
-            <span>• Comentário</span>
+            <span>Comentário</span>
           </button>
           <button data-click="${act([["$stop"], ["openVerseCrossRefs", v.verse]])}" class="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-sky-700 dark:text-sky-400 hover:underline transition">
-            <span>• Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
+            <span>Referências${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length ? ` (${((state.crossRefCache[`${state.bookId}:${state.chapter}`] || {})[v.verse] || []).length})` : ""}</span>
           </button>
         </div>`;
     }
@@ -399,9 +425,9 @@ function renderScripture() {
     ` : "";
 
     return `
-      <div data-click="${act([["toggleVerseMenu", v.verse]])}" class="cursor-pointer px-2.5 py-2 rounded-xl hover:bg-stone-50 dark:hover:bg-slate-800/50 transition border ${hlClass}">
+      <div data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
         <div class="flex items-start gap-2.5">
-          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[11px] font-sans font-bold text-amber-800 dark:text-amber-300 hover:border-amber-600 mt-1 select-none shrink-0">${v.verse}</button>
+          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="ve-vnum">${v.verse}</button>
           <div class="flex-1 min-w-0">
             <p class="scripture-text">${highlightedPt} ${symBadges ? `<span class="inline-flex gap-1 ml-1 align-middle">${symBadges}</span>` : ""}</p>
             ${footerLinksHtml}

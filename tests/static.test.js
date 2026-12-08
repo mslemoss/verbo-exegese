@@ -22,7 +22,7 @@ t("todo arquivo de js/ tem sintaxe válida", () => {
 t("todo <script src> do index.html existe", () => scripts.forEach(s => assert.ok(fs.existsSync(path.join(root, s)), "falta " + s)));
 t("todo arquivo de js/ está carregado no index.html", () => jsFiles.forEach(f => assert.ok(scripts.includes("js/" + f), f + " não está no index.html")));
 t("security.js carrega primeiro e navigation.js por último", () => {
-  const own = scripts.filter(s => s.startsWith("js/") && !s.startsWith("js/vendor/"));
+  const own = scripts.filter(s => s.startsWith("js/") && !s.startsWith("js/vendor/") && s !== "js/theme-boot.js");   // theme-boot roda no <head>, antes de tudo, só para aplicar o tema
   assert.strictEqual(own[0], "js/security.js");
   assert.strictEqual(own[own.length - 1], "js/navigation.js");
 });
@@ -92,7 +92,22 @@ t("toda ação de data-click/data-change/data-input é uma função do app", () 
   assert.deepStrictEqual(missing, []);
 });
 t("events.js e storage.js carregam logo depois do security.js", () => {
-  const own = scripts.filter(s => s.startsWith("js/") && !s.startsWith("js/vendor/"));
+  const own = scripts.filter(s => s.startsWith("js/") && !s.startsWith("js/vendor/") && s !== "js/theme-boot.js");
   assert.deepStrictEqual(own.slice(0, 3), ["js/security.js", "js/storage.js", "js/events.js"]);
+});
+t("todo interruptor chamado por setSwitch existe no index.html com aria-checked ou aria-pressed", () => {
+  const ids = new Set();
+  jsFiles.forEach(f => { for (const m of read("js/" + f).matchAll(/setSwitch\("([\w-]+)"/g)) ids.add(m[1]); });
+  assert.ok(ids.size >= 4, "poucos interruptores: " + ids.size);
+  ids.forEach(id => {
+    const tag = (html.match(new RegExp('<button[^>]*id="' + id + '"[^>]*>')) || [])[0];
+    assert.ok(tag, id + " não existe no index.html");
+    assert.ok(/aria-(checked|pressed)=/.test(tag), id + " precisa de aria-checked ou aria-pressed");
+  });
+});
+t("theme.css carrega depois do tailwind.css e theme-boot.js roda no <head>", () => {
+  assert.ok(html.indexOf("css/theme.css") > html.indexOf("css/tailwind.css"));
+  const head = html.slice(0, html.indexOf("</head>"));
+  assert.ok(head.includes("js/theme-boot.js"), "theme-boot.js deve estar no <head>");
 });
 console.log(`\n${passed} verificações passaram.`);

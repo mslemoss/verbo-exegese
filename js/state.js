@@ -110,8 +110,8 @@ function loadSavedState() {
       const parsedPt = JSON.parse(savedCommPt);
       Object.keys(parsedPt).forEach(k => { state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
     }
-    const dark = localStorage.getItem("ve_dark");
-    if (dark === "1") document.documentElement.classList.add("dark");
+    const savedFont = parseInt(localStorage.getItem("ve_font") || "", 10);
+    if (savedFont >= 14 && savedFont <= 26) state.fontSize = savedFont;
   } catch (e) {
     logWarn("ler os dados salvos", e);
     state.sermons = [...DRIVE_SERMONS];

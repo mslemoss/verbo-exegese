@@ -33,9 +33,17 @@ npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.input.css -o css/ta
 
 Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes montadas por concatenação (ex.: `"bg-" + cor`) não são detectadas: escreva a classe completa no código.
 
+## Visual e componentes
+- **Cores, bordas e sombras** ficam em `tailwind.config.js`: a família `amber` é a cor da marca, `stone` é o papel e as bordas, `slate` é a tinta e o modo escuro. Trocar os valores ali muda o app inteiro (depois, regenere o CSS).
+- **`css/theme.css`** é escrito à mão (não precisa regenerar) e tem os componentes: `.ve-btn`, `.ve-icon-btn`, `.ve-pill`, `.ve-chip`, `.ve-switch` (interruptor), `.ve-seg`, `.ve-tab`, a barra inferior `.ve-bottomnav`, a gaveta de ajustes `#reading-settings` e a gaveta do painel de estudo `#panel-col`. As variáveis `--ve-*` têm a versão clara e a escura.
+- Interruptores e botões liga/desliga são estilizados pelo atributo (`aria-checked` ou `aria-pressed`), não por classes: o JS só chama `setSwitch(id, ligado)`.
+- **Tema** (claro, escuro, automático): `js/theme-boot.js` roda no `<head>` e aplica o tema antes de a página aparecer, sem piscar branco. `setTheme()` em `navigation.js` troca e guarda a escolha.
+- **Celular:** barra de navegação inferior (Bíblia, Pregações, Busca, Biblioteca, Mais); o painel de estudo sobe de baixo como gaveta. **Computador:** o mesmo painel abre na lateral direita.
+- Ao criar componentes que combinam `.ve-*` com `hidden` ou `sm:inline`, o `display` dos componentes usa `:where()` (especificidade zero), então as classes do Tailwind continuam mandando.
+
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
-`security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
+`theme-boot.js` (no `<head>`) → `security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
 **Cache:** todo `js/` e `css/` do `index.html` leva `?v=N`, e `N` precisa ser igual ao número de `CACHE_NAME` em `sw.js`. Ao mudar qualquer arquivo, aumente os dois juntos (o teste confere). O service worker busca sempre revalidando e só usa o cache sem internet.
 **Armazenamento:** notas, marcações, ilustrações e comentários grandes ficam no IndexedDB (`js/storage.js`, leitura síncrona por `bigGet` e gravação por `bigSet`), com migração automática do `localStorage` e retorno a ele se o navegador bloquear o IndexedDB.
 Falhas silenciosas usam `logWarn()` (console) e `warnStorage()` (aviso na tela quando o navegador não consegue guardar os dados).

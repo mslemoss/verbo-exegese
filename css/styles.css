@@ -39,7 +39,7 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
     /* Galaxy Z Fold & Desktop Layout: Left = Bible, Right = Selected Verse Versions, Bottom = Exegetical Panel */
-    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    
     #app-sidebar-panel { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
     #fold-versions-grid {
       display: grid;
@@ -57,10 +57,12 @@ body { font-family: 'Inter', system-ui, sans-serif; }
         grid-column: span 7 / span 7 !important;
       }
       #fold-versions-grid.versions-side-open #side-versions-col {
-        display: block;
+        display: flex;
+        flex-direction: column;
         grid-column: span 5 / span 5 !important;
         position: sticky;
-        top: 4.25rem;
+        top: 4.5rem;
+        max-height: calc(100vh - 5.5rem);
       }
     }
     @media (min-width: 540px) and (max-width: 900px) {
