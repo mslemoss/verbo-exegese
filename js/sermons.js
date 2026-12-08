@@ -322,8 +322,11 @@ function importBackupJson(evt) {
   reader.onload = () => {
     try {
       const data = JSON.parse(String(reader.result || "{}"));
-      if (data.studyNotes) { state.studyNotes = data.studyNotes; persistNotes(); }
-      if (data.verseMarks) { state.verseMarks = data.verseMarks; persistMarks(); }
+      // Restaurar um backup: as entradas importadas ganham a data de agora, para valerem sobre o que já está na nuvem.
+      const stampAll = (m) => { const now = Date.now(); Object.keys(m).forEach(k => { if (m[k] && typeof m[k] === "object") m[k]._ts = now; }); return m; };
+      if (data.studyNotes) { state.studyNotes = stampAll(data.studyNotes); persistNotes(); }
+      if (data.verseMarks) { state.verseMarks = stampAll(data.verseMarks); persistMarks(); }
+      scheduleCloudSync();
       if (data.customKeywords) { state.customKeywords = data.customKeywords; persistCustomKw(); }
       if (Array.isArray(data.sermons)) { state.sermons = data.sermons; persistSermons(); }
       populateChurchFilter();

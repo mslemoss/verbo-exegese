@@ -34,5 +34,20 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
-`security.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
+`security.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
 Falhas silenciosas usam `logWarn()` (console) e `warnStorage()` (aviso na tela quando o navegador não consegue guardar os dados).
+
+## Sincronização entre aparelhos
+- Cada nota e marcação guarda a data da última edição (`_ts`). Ao sincronizar, o servidor junta o que já estava na planilha com o que o aparelho enviou, **item por item**: vence a edição mais recente e nada é apagado por sobrescrita.
+- O envio é automático (cerca de 8 segundos depois de editar, ao sair da aba e ao abrir o app) e o botão "Sincronizar" continua funcionando.
+- Ilustrações apagadas ficam registradas (`illusDeleted`) para não voltarem por outro aparelho.
+- A regra de mesclagem existe em dois lugares (`js/sync.js` e `google-apps-script/Code.gs`); `tests/merge-parity.test.js` garante que são iguais.
+
+## Backup da planilha
+No Apps Script, rode `ativarBackupSemanal()` uma vez. Toda segunda-feira, por volta das 3h, a planilha é copiada para a pasta "Verbo & Exegese — Backups da planilha" do seu Drive e as 8 cópias mais novas são mantidas. As cópias têm os mesmos dados da planilha: **não compartilhe a pasta**. Para restaurar, veja o item 9 das instruções no fim do `Code.gs`.
+
+## Testes
+```
+npm test
+```
+Roda, sem instalar nada: verificações do site (sintaxe, scripts e arquivos referenciados, `onclick` com função existente, nenhum `catch` vazio, sem CDN), a paridade da mesclagem navegador/servidor e os testes do backend (`Code.gs`) em um Apps Script simulado. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).

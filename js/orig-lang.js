@@ -156,8 +156,10 @@ function toHebrewNumeral(n) {
       const key = `${state.bookId}:${state.chapter}:${verseNum}`;
       const cur = state.verseMarks[key] ? { ...state.verseMarks[key], symbols: [...(state.verseMarks[key].symbols || [])] } : { color: "", symbols: [], note: "" };
       updater(cur);
+      cur._ts = Date.now();
       state.verseMarks[key] = cur;
       persistMarks();
+      scheduleCloudSync();
       renderScripture();
     }
 

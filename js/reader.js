@@ -287,8 +287,10 @@ function saveVerseNote(verseNum, text) {
   const key = `${state.bookId}:${state.chapter}:${verseNum}`;
   const cur = state.verseMarks[key] || { color: "", symbols: [], note: "" };
   cur.note = text;
+  cur._ts = Date.now();
   state.verseMarks[key] = cur;
   persistMarks();
+  scheduleCloudSync();
 }
 
 function renderScripture() {

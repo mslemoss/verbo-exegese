@@ -241,11 +241,7 @@ async function submitLogin() {
     const resp = await callSheetsApi({ action: "login", email, pwKey, legacyHash });
     if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
     startSession(resp);
-    if (resp.userData) {
-      if (resp.userData.studyNotes) { state.studyNotes = { ...state.studyNotes, ...resp.userData.studyNotes }; persistNotes(); }
-      if (resp.userData.verseMarks) { state.verseMarks = { ...state.verseMarks, ...resp.userData.verseMarks }; persistMarks(); }
-      if (resp.userData.illustrations && resp.userData.illustrations.length) { state.illustrations = resp.userData.illustrations; persistIllustrations(); }
-    }
+    if (resp.userData) applyCloudUserData(resp.userData);   // junta nuvem + este aparelho, sem apagar nada
     if (resp.sermons && resp.sermons.length) mergeServerSermons(resp.sermons, { render: false });
   } else {
     const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
@@ -267,7 +263,7 @@ async function submitLogin() {
   renderSermons();
   renderScripture();
   renderInductivePanel();
-  if (authState.token) loadDriveFolderFiles(true);
+  if (authState.token) { loadDriveFolderFiles(true); syncAllUserDataToSheets({ silent: true }); }   // envia o que só existia aqui
   showToast(`Bem-vindo de volta, ${authState.user.name}!`);
 }
 
@@ -277,20 +273,6 @@ function logoutUser() {
   renderAccountModal();
   renderDriveFolderEmbed();
   showToast("Você saiu da conta.");
-}
-
-async function syncAllUserDataToSheets() {
-  if (!authState.user || !authState.token || !authState.sheetsApiUrl) {
-    showToast("Faça login na sua conta para sincronizar na nuvem.");
-    return;
-  }
-  const resp = await callSheetsApi({
-    action: "save_user_data",
-    studyNotes: state.studyNotes,
-    verseMarks: state.verseMarks,
-    illustrations: state.illustrations
-  });
-  showToast(resp.ok ? "Anotações, marcações e ilustrações salvas no Google Sheets!" : (resp.error || "Erro ao sincronizar."));
 }
 
 async function saveTextToGoogleDocs(title, bodyText) {

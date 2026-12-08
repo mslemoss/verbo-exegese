@@ -32,6 +32,9 @@ const HEADERS = {
 const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
 const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
 const MAX_SERMON = 400000;         // teto de uma pregação
+const BACKUP_KEEP = 8;             // quantas cópias da planilha guardar (as mais antigas vão para a lixeira)
+const BACKUP_FOLDER_NAME = "Verbo & Exegese — Backups da planilha";
+const BACKUP_PREFIX = "Backup Verbo & Exegese — ";
 
 // ============================================================================
 // Funções para rodar manualmente no editor do Apps Script
@@ -57,6 +60,49 @@ function testarConexao() { configurarSeguranca(); }
 function revogarTodasAsSessoes() {
   setProp_("SESSION_EPOCH", String(Number(prop_("SESSION_EPOCH") || "1") + 1));
   Logger.log("Todas as sessões foram revogadas.");
+}
+
+// ---------- Backup da planilha ----------
+// A cada backup a planilha inteira (todas as abas) é copiada para uma pasta privada do seu Drive.
+// ATENÇÃO: a cópia contém os mesmos dados da planilha (hashes de senha e anotações). Não compartilhe a pasta.
+
+function backupFolder_() {
+  const id = prop_("BACKUP_FOLDER_ID");
+  if (id) {
+    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; }
+    catch (e) { Logger.log("Pasta de backup antiga indisponível, criando outra: " + e.message); }
+  }
+  const folder = DriveApp.createFolder(BACKUP_FOLDER_NAME);
+  setProp_("BACKUP_FOLDER_ID", folder.getId());
+  return folder;
+}
+
+/** Copia a planilha para a pasta de backups e apaga as cópias mais antigas (mantém BACKUP_KEEP). */
+function fazerBackupDaPlanilha() {
+  const folder = backupFolder_();
+  const stamp = Utilities.formatDate(new Date(), "America/Sao_Paulo", "yyyy-MM-dd HH-mm");
+  const copy = DriveApp.getFileById(SPREADSHEET_ID).makeCopy(BACKUP_PREFIX + stamp, folder);
+  const backups = [];
+  const it = folder.getFiles();
+  while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(BACKUP_PREFIX) === 0) backups.push(f); }
+  backups.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });       // o nome começa pela data: mais novas primeiro
+  backups.slice(BACKUP_KEEP).forEach(function (f) { f.setTrashed(true); });
+  Logger.log("Backup criado: " + copy.getUrl() + " | cópias guardadas: " + Math.min(backups.length, BACKUP_KEEP));
+  return copy.getUrl();
+}
+
+/** Rode UMA VEZ: agenda o backup toda segunda-feira, de madrugada, e já faz o primeiro agora. */
+function ativarBackupSemanal() {
+  desativarBackupSemanal();
+  ScriptApp.newTrigger("fazerBackupDaPlanilha").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(3).create();
+  fazerBackupDaPlanilha();
+  Logger.log("Backup semanal ATIVADO (segundas, por volta das 3h).");
+}
+
+function desativarBackupSemanal() {
+  ScriptApp.getProjectTriggers().forEach(function (tr) {
+    if (tr.getHandlerFunction() === "fazerBackupDaPlanilha") ScriptApp.deleteTrigger(tr);
+  });
 }
 
 function abrirCadastro()  { setProp_("REGISTRATION_OPEN", "true");  Logger.log("Cadastro ABERTO.");  }
@@ -435,11 +481,78 @@ function blobDelete_(ss, email, key) {
 
 // ---------- Dados do usuário ----------
 
+// ---------- Mesclagem entre aparelhos ----------
+// Cada nota/marcação carrega "_ts" (milissegundos da última edição). Ao sincronizar, o servidor junta o que já
+// estava salvo com o que o aparelho enviou, item por item: vence a edição mais recente e nada some.
+
+const UNSAFE_KEYS_ = { "__proto__": 1, "constructor": 1, "prototype": 1 };
+
+function isPlain_(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function entryTs_(v) { return (isPlain_(v) && Number(v._ts)) || 0; }
+
+function mergeMaps_(server, client) {
+  const s = isPlain_(server) ? server : {};
+  const c = isPlain_(client) ? client : {};
+  const keys = {};
+  Object.keys(s).forEach(function (k) { keys[k] = 1; });
+  Object.keys(c).forEach(function (k) { keys[k] = 1; });
+  const out = {};
+  Object.keys(keys).forEach(function (k) {
+    if (UNSAFE_KEYS_[k]) return;
+    const hasS = Object.prototype.hasOwnProperty.call(s, k), hasC = Object.prototype.hasOwnProperty.call(c, k);
+    if (!hasS) { out[k] = c[k]; return; }
+    if (!hasC) { out[k] = s[k]; return; }
+    const ts = entryTs_(s[k]), tc = entryTs_(c[k]);
+    if (tc !== ts) out[k] = tc > ts ? c[k] : s[k];
+    else out[k] = JSON.stringify(c[k]).length >= JSON.stringify(s[k]).length ? c[k] : s[k];   // sem data: fica a versão mais completa
+  });
+  return out;
+}
+
+function illusTs_(i) {
+  if (isPlain_(i) && Number(i._ts)) return Number(i._ts);
+  const m = /^ilus-(\d+)$/.exec(String(i && i.id));
+  return m ? Number(m[1]) : 0;
+}
+
+function mergeIllus_(sList, cList, sDel, cDel) {
+  const del = {};
+  [sDel, cDel].forEach(function (m) {
+    if (!isPlain_(m)) return;
+    Object.keys(m).forEach(function (id) { if (!UNSAFE_KEYS_[id]) del[id] = Math.max(del[id] || 0, Number(m[id]) || 0); });
+  });
+  const seen = {}, list = [];
+  (Array.isArray(cList) ? cList : []).concat(Array.isArray(sList) ? sList : []).forEach(function (i) {
+    if (!isPlain_(i) || typeof i.id !== "string" || seen[i.id] || del[i.id]) return;
+    seen[i.id] = 1; list.push(i);
+  });
+  list.sort(function (a, b) { return illusTs_(b) - illusTs_(a); });   // mais novas primeiro; as sem data ficam no fim, na ordem original
+  return { list: list, del: del };
+}
+
+function mergeUserData_(server, client) {
+  const sv = server || {}, cl = client || {};
+  const ill = mergeIllus_(sv.illustrations, cl.illustrations, sv.illusDeleted, cl.illusDeleted);
+  return {
+    studyNotes: mergeMaps_(sv.studyNotes, cl.studyNotes),
+    verseMarks: mergeMaps_(sv.verseMarks, cl.verseMarks),
+    illustrations: ill.list,
+    illusDeleted: ill.del
+  };
+}
+
+// ---------- Dados do usuário ----------
+
 function saveUserData_(body, user, ss) {
+  const merged = mergeUserData_(loadUserData_(ss, user.email), {
+    studyNotes: body.studyNotes, verseMarks: body.verseMarks,
+    illustrations: body.illustrations, illusDeleted: body.illusDeleted
+  });
   const parts = {
-    notes: JSON.stringify(body.studyNotes || {}),
-    marks: JSON.stringify(body.verseMarks || {}),
-    illus: JSON.stringify(body.illustrations || [])
+    notes: JSON.stringify(merged.studyNotes),
+    marks: JSON.stringify(merged.verseMarks),
+    illus: JSON.stringify(merged.illustrations),
+    illusdel: JSON.stringify(merged.illusDeleted)
   };
   if (parts.notes.length + parts.marks.length + parts.illus.length > MAX_USER_DATA) {
     throw userError_("Seus dados passaram do limite de " + Math.round(MAX_USER_DATA / 1000000) + " milhões de caracteres. Exporte um backup e limpe estudos antigos antes de sincronizar.");
@@ -447,6 +560,7 @@ function saveUserData_(body, user, ss) {
   blobSet_(ss, user.email, "notes", parts.notes);
   blobSet_(ss, user.email, "marks", parts.marks);
   blobSet_(ss, user.email, "illus", parts.illus);
+  blobSet_(ss, user.email, "illusdel", parts.illusdel);
 
   // A linha da aba UserData guarda só a data da última sincronização (os dados ficam na aba Blobs).
   const sh = getSheet_(ss, "UserData");
@@ -457,7 +571,7 @@ function saveUserData_(body, user, ss) {
   }
   const vals = [user.email, "", "", "", new Date().toISOString()];
   if (found > 0) writeCells_(sh, found, 1, vals); else appendRow_(sh, vals);
-  return jsonOut({ ok: true });
+  return jsonOut({ ok: true, userData: merged });
 }
 
 function loadUserData_(ss, email) {
@@ -470,10 +584,10 @@ function loadUserData_(ss, email) {
   if (!legacy && !Object.keys(blobs).length) return null;
   function pick(key, col, fallback) {
     const k = email + "|" + key;
-    const raw = (k in blobs) ? blobs[k] : (legacy ? legacy[col] : "");   // contas antigas: dados na própria linha
+    const raw = (k in blobs) ? blobs[k] : (legacy && col >= 0 ? legacy[col] : "");   // contas antigas: dados na própria linha
     try { return JSON.parse(raw || fallback); } catch (e) { return JSON.parse(fallback); }
   }
-  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]") };
+  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}") };
 }
 
 /** Pregações do próprio usuário (com e-mail) + públicas de todos (SEM e-mail do autor). */
@@ -626,5 +740,10 @@ function fetchLigonier_(body) {
  *    ALLOWED_EMAILS (separados por vírgula). Para abrir geral, rode abrirCadastro().
  * 7. A planilha deve ficar PRIVADA (só você). Não compartilhe por link.
  * 8. Se suspeitar de vazamento: rode revogarTodasAsSessoes().
+ * 9. BACKUP: rode ativarBackupSemanal() uma vez (autorize quando pedir). Ela copia a planilha para a pasta
+ *    "Verbo & Exegese — Backups da planilha" do seu Drive toda segunda-feira e guarda as últimas 8 cópias.
+ *    Para fazer um backup na hora: fazerBackupDaPlanilha(). Para parar: desativarBackupSemanal().
+ *    RESTAURAR: abra a cópia desejada, copie o ID dela (trecho da URL entre /d/ e /edit), cole em SPREADSHEET_ID
+ *    no topo deste arquivo e faça "Nova versão" da implantação. (Ou copie só as abas que precisar para a planilha atual.)
  * ========================================================================
  */

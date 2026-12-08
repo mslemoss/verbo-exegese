@@ -12,7 +12,7 @@ async function initApp() {
   if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
   loadSavedState();
   fetchCommunityPublicSermons();
-  if (authState.token) loadDriveFolderFiles(false);
+  if (authState.token) { loadDriveFolderFiles(false); syncAllUserDataToSheets({ silent: true }); }
   populateBookSelect();
   populateChapterSelect();
   populateVersionSelects();

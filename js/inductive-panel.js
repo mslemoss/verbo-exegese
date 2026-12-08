@@ -32,7 +32,7 @@ function getNoteData() {
   if (!state.studyNotes[key]) state.studyNotes[key] = { obs: "", int: "", app: "", free: "", title: "", centralIdea: "", keyVerse: "" };
   return state.studyNotes[key];
 }
-function saveNoteField(field, val) { getNoteData()[field] = val; persistNotes(); }
+function saveNoteField(field, val) { const n = getNoteData(); n[field] = val; n._ts = Date.now(); persistNotes(); scheduleCloudSync(); }
 
 function getGenreSpecificQuestions(genre) {
   if (genre.includes("Epístola")) return GENRE_QUESTIONS["Epístola"];

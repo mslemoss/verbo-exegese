@@ -1,0 +1,39 @@
+// Garante que a mesclagem do navegador (js/sync.js) e a do servidor (Code.gs) seguem a MESMA regra.
+// Roda centenas de casos aleatórios nas duas e compara. Rode: node tests/merge-parity.test.js
+const vm = require("vm"), fs = require("fs"), path = require("path"), assert = require("assert");
+const root = path.join(__dirname, "..");
+
+const server = vm.createContext({ console });
+vm.runInContext(fs.readFileSync(path.join(root, "google-apps-script", "Code.gs"), "utf8"), server);
+const client = vm.createContext({ console, document: { addEventListener() {} }, authState: {} });
+vm.runInContext(fs.readFileSync(path.join(root, "js", "sync.js"), "utf8"), client);
+
+let seed = 12345;
+const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+const pickTs = () => [0, 0, 10, 20, 20, 30][rnd(6)];
+const text = () => "x".repeat(rnd(6));
+function entry() { const e = { obs: text() }; const ts = pickTs(); if (ts) e._ts = ts; return e; }
+function map() { const m = {}; const n = rnd(5); for (let i = 0; i < n; i++) m["k" + rnd(6)] = entry(); return m; }
+function illus() {
+  const l = []; const n = rnd(4);
+  for (let i = 0; i < n; i++) {
+    const id = "ilus-" + (1000 * (1 + rnd(5)));
+    if (!l.some(x => x.id === id)) { const o = { id, title: text() }; if (rnd(2)) o._ts = 1000 * (1 + rnd(5)); l.push(o); }
+  }
+  return l;
+}
+function del() { const d = {}; if (rnd(3) === 0) d["ilus-" + (1000 * (1 + rnd(5)))] = 5000; return d; }
+const norm = (v) => JSON.parse(JSON.stringify(v));      // tira diferenças de "realm" do vm
+
+let n = 0;
+for (let i = 0; i < 600; i++) {
+  const a = map(), b = map();
+  // servidor(guardado = a, enviado = b) tem de dar o mesmo que navegador(local = b, nuvem = a)
+  assert.deepStrictEqual(norm(server.mergeMaps_(a, b)), norm(client.mergeMapLocal(b, a)), "mapas, caso " + i);
+  const sl = illus(), cl = illus(), sd = del(), cd = del();
+  const s = server.mergeIllus_(sl, cl, sd, cd), c = client.mergeIllusLocal(cl, cd, sl, sd);
+  assert.deepStrictEqual(norm(s.list), norm(c.list), "ilustrações, caso " + i);
+  assert.deepStrictEqual(norm(s.del), norm(c.del), "exclusões, caso " + i);
+  n++;
+}
+console.log(n + " casos aleatórios: servidor e navegador mesclam igual.");

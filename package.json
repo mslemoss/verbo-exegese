@@ -1,0 +1,9 @@
+{
+  "name": "verbo-exegese",
+  "private": true,
+  "description": "Verbo & Exegese — site estático (sem dependências). Os scripts abaixo só rodam as verificações.",
+  "scripts": {
+    "test": "node tests/static.test.js && node tests/merge-parity.test.js && node tests/codegs.test.js",
+    "build:css": "npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.input.css -o css/tailwind.css --minify"
+  }
+}

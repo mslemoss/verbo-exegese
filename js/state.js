@@ -78,7 +78,8 @@ let state = {
   selectedSermonId: "drv-4",
   editingSermonId: null,
   studyNotes: {},
-  verseMarks: {}
+  verseMarks: {},
+  illusDeleted: {}
 };
 
 function loadSavedState() {

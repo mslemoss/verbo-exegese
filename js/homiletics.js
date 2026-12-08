@@ -154,10 +154,14 @@ function loadIllustrationsState() {
   } catch (e) {
     state.illustrations = [...(HOMILETICS.defaultIllustrations || [])];
   }
+  try { state.illusDeleted = JSON.parse(localStorage.getItem("ve_illus_deleted") || "{}") || {}; } catch (e) { state.illusDeleted = {}; }
 }
 
 function persistIllustrations() {
-  try { localStorage.setItem("ve_illustrations", JSON.stringify(state.illustrations)); } catch (e) { warnStorage("as ilustrações", e); }
+  try {
+    localStorage.setItem("ve_illustrations", JSON.stringify(state.illustrations));
+    localStorage.setItem("ve_illus_deleted", JSON.stringify(state.illusDeleted || {}));
+  } catch (e) { warnStorage("as ilustrações", e); }
 }
 
 function saveNewIllustration() {
@@ -167,8 +171,10 @@ function saveNewIllustration() {
   const source = document.getElementById("ilus-source").value.trim() || "Acervo Pessoal";
   const body = document.getElementById("ilus-body").value.trim();
   if (!title || !body) { showToast("Informe o título e o texto da ilustração."); return; }
-  state.illustrations.unshift({ id: "ilus-" + Date.now(), title, theme: theme || "Geral", ref: ref || "-", source, body });
+  const now = Date.now();
+  state.illustrations.unshift({ id: "ilus-" + now, title, theme: theme || "Geral", ref: ref || "-", source, body, _ts: now });
   persistIllustrations();
+  scheduleCloudSync();
   ["ilus-title", "ilus-theme", "ilus-ref", "ilus-source", "ilus-body"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   renderHomileticsView();
   showToast("Ilustração salva no seu banco!");
@@ -177,7 +183,10 @@ function saveNewIllustration() {
 
 function deleteIllustration(id) {
   state.illustrations = state.illustrations.filter(x => x.id !== id);
+  state.illusDeleted = state.illusDeleted || {};
+  state.illusDeleted[id] = Date.now();   // lembra a exclusão para outro aparelho não trazer a ilustração de volta
   persistIllustrations();
+  scheduleCloudSync();
   renderHomileticsView();
   showToast("Ilustração removida.");
 }
