@@ -505,7 +505,7 @@ function renderDriveFolderList() {
   }).join("");
 }
 
-function openDocTextModal(title, subtitle, bodyText, docMeta = null) {
+function openDocTextModal(title, subtitle, bodyText, docMeta = null, source = null) {
   driveFolderState.currentDoc = docMeta;
   const titleEl = document.getElementById("doc-text-modal-title");
   const subEl = document.getElementById("doc-text-modal-subtitle");
@@ -515,6 +515,14 @@ function openDocTextModal(title, subtitle, bodyText, docMeta = null) {
   if (subEl) subEl.textContent = subtitle || "Leitura no Sistema";
   if (bodyEl) bodyEl.textContent = bodyText || "";
   if (impBtn) impBtn.classList.toggle("hidden", !docMeta);
+  const srcEl = document.getElementById("doc-text-modal-source");
+  if (srcEl) {
+    const url = source && typeof safeHttpUrl === "function" ? safeHttpUrl(source.url) : "";
+    srcEl.classList.toggle("hidden", !url);
+    if (url) { srcEl.href = url; srcEl.textContent = (source.label || "Abrir a fonte") + " ↗"; }
+    else srcEl.removeAttribute("href");
+  }
+  if (bodyEl) bodyEl.scrollTop = 0;
   const modal = document.getElementById("doc-text-modal");
   if (modal) modal.classList.remove("hidden");
   if (window.lucide) lucide.createIcons();

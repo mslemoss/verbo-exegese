@@ -105,11 +105,8 @@ function loadSavedState() {
       const cachedFiles = JSON.parse(localStorage.getItem("ve_drive_files") || "[]");
       if (Array.isArray(cachedFiles) && cachedFiles.length) mergeDriveFilesIntoSermons(cachedFiles);
     }
-    const savedCommPt = bigGet("ve_comm_pt_cache");
-    if (savedCommPt) {
-      const parsedPt = JSON.parse(savedCommPt);
-      Object.keys(parsedPt).forEach(k => { state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
-    }
+    const parsedPt = typeof readCommPtCache === "function" ? readCommPtCache() : {};   // ignora o formato antigo e respostas de erro
+    Object.keys(parsedPt).forEach(k => { if (k !== "__v") state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
     const savedFont = parseInt(localStorage.getItem("ve_font") || "", 10);
     if (savedFont >= 14 && savedFont <= 26) state.fontSize = savedFont;
   } catch (e) {

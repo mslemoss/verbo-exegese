@@ -148,7 +148,7 @@ function renderInductivePanel() {
     // Load in-app Portuguese Reformed articles from Ligonier PT via Apps Script
     const lKey = `${book.name}:${state.chapter}`;
     const ligEntry = state.ligonierCache[lKey];
-    if (!ligEntry && authState.sheetsApiUrl) {
+    if (!ligEntry) {
       setTimeout(() => fetchLigonierArticlesInApp(book.name, state.chapter), 0);
     }
 
@@ -197,10 +197,16 @@ function renderInductivePanel() {
                 <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${activeCommMeta.badge} • ${activeCommMeta.desc}</div>
               </div>
               ${sourceTextForTrans ? `
-                <button data-click="${act([["toggleCommOriginalView", String(tKey)]])}" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold shrink-0">
-                  ${showOrig ? "Ver em Português" : "Ver Original (EN)"}
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button data-click="${act([["openLiveCommentaryReader", String(tKey)]])}" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold" title="Ler em tela cheia">Ler</button>
+                  <button data-click="${act([["toggleCommOriginalView", String(tKey)]])}" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 text-slate-700 dark:text-slate-200 font-semibold">
+                    ${showOrig ? "Ver em Português" : "Ver Original (EN)"}
+                  </button>
+                </div>
               ` : ""}
+            </div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">
+              Fonte: ${activeCommMeta.website ? `<a href="${esc(activeCommMeta.website)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">${esc(new URL(activeCommMeta.website).hostname.replace(/^www\./, ""))} ↗</a> · ` : ""}<a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">Free Use Bible API ↗</a>${activeCommMeta.licenseUrl ? ` · <a href="${esc(activeCommMeta.licenseUrl)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">licença ↗</a>` : ""}
             </div>
 
             ${state.liveCommLoading && !liveData ? `<div class="py-4 text-center text-xs text-slate-500">Carregando comentário de ${activeCommMeta.name} para ${book.name} ${state.chapter}:${vNum}...</div>` : ""}
@@ -213,14 +219,15 @@ function renderInductivePanel() {
                   <div class="space-y-1">
                     <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">${liveVerseText ? `Português (v.${vNum})` : "Introdução ao Capítulo (Português)"}</div>
                     <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${transObj.text.replace(/</g, "&lt;")}</div>
+                    ${transObj.partial ? `<div class="text-[10px] text-yellow-800 dark:text-yellow-300">Tradução automática parcial${transObj.failed ? ` (${transObj.failed} trecho(s) ficaram no original)` : ""}. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>` : ""}
                   </div>
                 ` : (
                   transObj && transObj.error ? `
                     <div class="space-y-2">
-                      <div class="text-[11px] text-amber-800 dark:text-amber-300">Tradução automática indisponível neste instante — exibindo o texto original:</div>
+                      <div class="text-[11px] text-yellow-800 dark:text-yellow-300">${transObj.quota ? "O limite gratuito diário do serviço de tradução foi atingido (volta amanhã)" : "Tradução automática indisponível neste instante"} — exibindo o texto original. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>
                       <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${sourceTextForTrans.replace(/</g, "&lt;")}</div>
                     </div>
-                  ` : `<div class="py-4 text-center text-xs text-emerald-700 dark:text-emerald-400">Traduzindo comentário de ${activeCommMeta.name} para o português...</div>`
+                  ` : `<div class="py-4 text-center text-xs text-emerald-700 dark:text-emerald-400">Traduzindo comentário de ${activeCommMeta.name} para o português... <span id="comm-trans-progress"></span></div>`
                 )
               )
             ) : (liveData ? `<p class="text-xs text-slate-500">${activeCommMeta.name} não possui nota específica cadastrada para ${book.name} ${state.chapter}:${vNum}. Experimente alternar para <strong>John Gill</strong> ou <strong>Matthew Henry</strong> acima.</p>` : "")}
@@ -265,6 +272,7 @@ function renderInductivePanel() {
                     <button data-click="${act([["openLigonierArticleInApp", String(lKey), i]])}" class="text-[10px] px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
                   </div>
                   <p class="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">${(art.excerpt || "").replace(/</g, "&lt;")}</p>
+                  ${art.link ? `<a href="${esc(art.link)}" target="_blank" rel="noopener noreferrer" class="text-[10px] underline text-slate-500 dark:text-slate-400 hover:text-amber-700">Fonte: pt.ligonier.org ↗</a>` : ""}
                 </div>
               `).join("")}
             </div>
