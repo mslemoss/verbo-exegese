@@ -41,6 +41,14 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - **Celular:** barra de navegação inferior (Bíblia, Pregações, Busca, Biblioteca, Mais); o painel de estudo sobe de baixo como gaveta. **Computador:** o mesmo painel abre na lateral direita.
 - Ao criar componentes que combinam `.ve-*` com `hidden` ou `sm:inline`, o `display` dos componentes usa `:where()` (especificidade zero), então as classes do Tailwind continuam mandando.
 
+## Ferramentas de estudo (v32)
+- **Guia da Passagem** (`js/guide.js`): uma tela com tudo sobre o capítulo aberto (texto, contexto, estrutura literária, referências cruzadas, confissões, comentários, artigos, pregações, tópicos, lugares, linha do tempo e suas notas).
+- **Planos de leitura** (`js/plans.js`): planos gerados a partir da lista de capítulos; o progresso fica no aparelho (`ve_reading_plans`, IndexedDB) e **não** é sincronizado com a planilha.
+- **Tópicos bíblicos** (`js/topics.js`, `data/topics.json`): índice temático com passagens lidas no app, "Copiar" e "Pregação".
+- **Atlas e linha do tempo** (`js/atlas.js`, `data/places.json`, `data/timeline.json`): mapa com a biblioteca Leaflet (`js/vendor/leaflet.js`, carregada só ao abrir o mapa) sobre os mapas do OpenStreetMap (por isso `img-src` libera `tile.openstreetmap.org`); sem internet o mapa fica em branco e a lista de lugares continua. Coordenadas e datas são aproximadas (cronologia conservadora).
+- **Copiar com referência / levar para pregação**: botões na barra de ação do versículo (`js/tools-common.js`).
+- Funções comuns em `js/tools-common.js` (`veLoadJson`, `veOpenRef`, `veRefText`...). Os dados são curados à mão (não vêm de download), então vale revisar passagens e coordenadas ao usar em estudo sério.
+
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
 `theme-boot.js` (no `<head>`) → `security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).
@@ -64,4 +72,4 @@ No Apps Script, rode `ativarBackupSemanal()` uma vez. Toda segunda-feira, por vo
 ```
 npm test
 ```
-Roda, sem instalar nada: verificações do site (sintaxe, scripts e arquivos referenciados, ações `data-click` apontando para funções existentes, nenhum código inline, nenhum `catch` vazio, sem CDN, `?v=` igual ao cache), a paridade da mesclagem navegador/servidor, os testes do backend (`Code.gs`) em um Apps Script simulado e o service worker. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).
+Roda, sem instalar nada (inclui `tests/tools.test.js`, que valida os dados dos planos, tópicos, lugares e linha do tempo): verificações do site (sintaxe, scripts e arquivos referenciados, ações `data-click` apontando para funções existentes, nenhum código inline, nenhum `catch` vazio, sem CDN, `?v=` igual ao cache), a paridade da mesclagem navegador/servidor, os testes do backend (`Code.gs`) em um Apps Script simulado e o service worker. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).

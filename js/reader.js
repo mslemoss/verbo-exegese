@@ -411,6 +411,8 @@ function renderScripture() {
           </div>
           <div class="flex items-center gap-1.5">
             <button data-click="${act([["openVerseCommentary", v.verse]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
+            <button data-click="${act([["copyVerseWithRef", v.verse]])}" class="ve-chip" title="Copiar o versículo com a referência">Copiar</button>
+            <button data-click="${act([["sendVerseToSermon", v.verse]])}" class="ve-chip" title="Levar para um esboço de pregação">Pregação</button>
             <button data-click="${act([["openCompareVerse", v.verse]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Comparar Versões</button>
           </div>
         </div>
@@ -425,7 +427,7 @@ function renderScripture() {
     ` : "";
 
     return `
-      <div data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
+      <div data-verse="${v.verse}" data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
         <div class="flex items-start gap-2.5">
           <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="ve-vnum">${v.verse}</button>
           <div class="flex-1 min-w-0">
@@ -504,5 +506,5 @@ function openBibleAt(bookId, chapter) {
   if (book.test === "NT" && (par === "WLC" || par === "WLCC")) document.getElementById("select-parallel-version").value = "SBLGNT";
   else if (book.test === "AT" && (par === "SBLGNT" || par === "TR")) document.getElementById("select-parallel-version").value = "WLC";
   switchTab("bible");
-  loadChapter();
+  return loadChapter();
 }

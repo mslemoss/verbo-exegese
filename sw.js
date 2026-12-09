@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v31";
+const CACHE_NAME = "verbo-exegese-v32";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,11 @@ const APP_SHELL = [
   "./css/styles.css",
   "./css/tailwind.css",
   "./css/theme.css",
+  "./css/leaflet.css",
+  "./js/vendor/leaflet.js",
+  "./data/places.json",
+  "./data/timeline.json",
+  "./data/topics.json",
   "./js/vendor/lucide.min.js",
   "./data/books.json",
   "./data/book-context.json",
@@ -49,6 +54,11 @@ const APP_SHELL = [
   "./js/reformed.js",
   "./js/sermons.js",
   "./js/search.js",
+  "./js/tools-common.js",
+  "./js/guide.js",
+  "./js/plans.js",
+  "./js/topics.js",
+  "./js/atlas.js",
   "./js/navigation.js"
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(APP_SHELL.map((u) => c.add(new Request(u, { cache: "reload" })).catch((err) => console.warn("[sw] não foi possível guardar", u, err))))).then(() => self.skipWaiting())); });

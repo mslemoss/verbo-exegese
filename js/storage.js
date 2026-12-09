@@ -4,7 +4,7 @@
 // Dados que já estavam no localStorage são movidos automaticamente na primeira abertura.
 // Se o IndexedDB não estiver disponível (navegação privada em alguns navegadores), tudo continua no localStorage como antes.
 
-const BIG_KEYS = ["ve_study_notes", "ve_verse_marks", "ve_custom_sermons", "ve_illustrations", "ve_comm_pt_cache", "ve_lectionary_done", "ve_lectionary_notes"];
+const BIG_KEYS = ["ve_study_notes", "ve_verse_marks", "ve_custom_sermons", "ve_illustrations", "ve_comm_pt_cache", "ve_lectionary_done", "ve_lectionary_notes", "ve_reading_plans"];
 const IDB_NAME = "verbo-exegese-dados", IDB_STORE = "kv";
 const bigCache = {};                 // chave -> texto (JSON)
 let bigDb = null, bigPending = new Set(), bigTimer = null, bigFlushing = Promise.resolve();

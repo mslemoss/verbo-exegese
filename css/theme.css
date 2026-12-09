@@ -277,3 +277,14 @@ body:not([data-tab="bible"]) #panel-launcher { display: none; }
 
 /* Barras de rolagem mais discretas */
 * { scrollbar-width: thin; scrollbar-color: rgba(142, 150, 142, .5) transparent; }
+
+
+/* ---------- ferramentas de estudo (guia, planos, tópicos, atlas) ---------- */
+.ve-progress { height: .5rem; border-radius: 9999px; background: var(--ve-surface-2); overflow: hidden; }
+.ve-progress > span { display: block; height: 100%; border-radius: 9999px; background: var(--ve-brand); transition: width .3s; }
+@keyframes ve-flash { 0%, 60% { background-color: var(--ve-brand-soft); } 100% { background-color: transparent; } }
+.ve-verse-flash { animation: ve-flash 2.2s ease-out; }
+.ve-stop { background: none; border: 0; }
+.ve-stop span, .ve-stop-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; border-radius: 9999px; color: #fff; font-size: .6875rem; font-weight: 700; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+#atlas-map { z-index: 0; }
+.leaflet-popup-content .ve-chip { cursor: pointer; }

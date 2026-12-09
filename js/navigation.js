@@ -10,6 +10,10 @@ const TAB_LABELS = {
   liturgy: "Liturgia & Hinários",
   lectionary: "Lecionário Devocional",
   concilio: "Concílio Batista",
+  guide: "Guia da Passagem",
+  plans: "Planos de Leitura",
+  topics: "Tópicos Bíblicos",
+  atlas: "Atlas & Linha do Tempo",
   search: "Busca Global"
 };
 
@@ -29,9 +33,13 @@ function switchTab(tab) {
   if (tab === "liturgy") renderLiturgyView();
   if (tab === "lectionary") renderLectionaryView();
   if (tab === "concilio") renderConcilioView();
+  if (tab === "guide") renderGuideView();
+  if (tab === "plans") renderPlansView();
+  if (tab === "topics") renderTopicsView();
+  if (tab === "atlas") renderAtlasView();
   if (tab !== "bible" && state.panelExpanded) setPanelExpanded(false);
   document.body.setAttribute("data-tab", tab);
-  ["bible", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "search"].forEach(t => {
+  ["bible", "guide", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "plans", "topics", "atlas", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
     ["tab-btn-", "bn-"].forEach(prefix => {
       const btn = document.getElementById(prefix + t);
@@ -39,7 +47,7 @@ function switchTab(tab) {
     });
   });
   const more = document.getElementById("bn-more");
-  if (more) more.setAttribute("data-active", ["homiletics", "liturgy", "lectionary", "concilio"].includes(tab) ? "true" : "false");
+  if (more) more.setAttribute("data-active", ["guide", "homiletics", "liturgy", "lectionary", "concilio", "plans", "topics", "atlas"].includes(tab) ? "true" : "false");
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
