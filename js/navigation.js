@@ -8,7 +8,7 @@ const TAB_LABELS = {
   reformed: "Teologia & Biblioteca",
   homiletics: "Estrutura & Homilética",
   liturgy: "Liturgia & Hinários",
-  lectionary: "Lecionário Devocional",
+  lectionary: "Lecionário (IECLB)",
   concilio: "Concílio Batista",
   guide: "Guia da Passagem",
   plans: "Planos de Leitura",

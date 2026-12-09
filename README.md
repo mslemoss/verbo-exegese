@@ -61,10 +61,12 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
-## Lecionário (v35)
-- Corrigido: o lecionário mostrava **Gênesis 1 e Mateus 1 todos os dias** (o código lia `bk.ch`, mas o campo se chama `chapters`) e, mesmo corrigido, repetia cada capítulo por 3 a 4 dias seguidos.
-- Agora cada ano (A, B, C) lê seus livros em uma única fila contínua (AT e NT intercalados, na ordem da Bíblia), **um capítulo por dia no máximo, sem repetir nenhum capítulo no ano**. Os livros foram redistribuídos entre os anos (~345 capítulos cada); os três anos juntos cobrem a Bíblia toda, com os Salmos nos cartões de manhã e noite. Dias sem capítulo novo aparecem como "Dia de revisão".
-- Teste: `tests/lectionary.test.js` (sem repetição no ano, ordem dos livros, cobertura dos 3 anos, 3 anos de datas reais).
+## Lecionário (v36)
+- O lecionário agora é o **Lecionário Comum Revisado da IECLB** (aprovado no XXV Concílio da Igreja, 2006; Oikos, 2007), extraído do PDF oficial para `data/lectionary.json`: 101 celebrações (54 domingos, 13 festas, 25 festas menores, 7 datas comemorativas e 2 especiais), cada uma com **Anos A, B e C** (AT, Salmo, Epístola e Evangelho), **aclamação ao Evangelho**, **antífonas** por ano e **cor litúrgica**. Domingo de Ramos (Liturgia de Ramos + Paixão), Ascensão e Vigília Pascal (13 leituras com cantos) têm tratamento próprio. Antes (v35) o app usava uma leitura contínua inventada; ela foi removida.
+- As **datas são calculadas**: Páscoa, Advento, domingos por faixa de datas (Epifania e Tempo comum, "Próprio N"), Transfiguração, Trindade e a regra do domingo de 24 a 28 de maio. O ano A/B/C segue o Advento (Advento de 2007 = Ano A; Advento de 2026 = Ano B). Em dia comum, vale o **próximo domingo**; festas e datas comemorativas aparecem ao lado do domingo ("Também neste dia").
+- Telas: **Leituras do Dia** (botões *Texto* — mostra o texto na versão escolhida — e *Ler*, alternativas "ou", aclamação, antífonas, diário e envio ao Google Docs), **Calendário Litúrgico** (todo o ano litúrgico, navegável, com filtro de festas menores) e **Índice de Passagens** (digite "Lc 15" ou "Isaías": mostra onde e em que ano a passagem é lida).
+- As referências seguem a notação do lecionário (`Is 2.1-5`; parênteses = versículos opcionais). Cada passagem do JSON foi conferida contra o índice remissivo do PDF e contra os livros/capítulos do app.
+- Teste: `tests/lectionary.test.js` (estrutura do JSON, 850+ passagens válidas, datas conhecidas, todo domingo de 2025–2036 com celebração e sem repetição no ano, Evangelhos diferentes em domingos seguidos, índice).
 
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:

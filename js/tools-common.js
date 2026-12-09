@@ -21,7 +21,7 @@ function veBook(id) { return BOOKS.find(b => b.id === id) || null; }
 function veRefLabel(ref, full) {
   const bk = veBook(ref[0]);
   let s = `${bk ? (full ? bk.name : bk.abbr) : "?"} ${ref[1]}`;
-  if (ref[2]) s += ":" + ref[2] + (ref[3] && ref[3] !== ref[2] ? "-" + ref[3] : "");
+  if (ref[2]) s += ":" + ref[2] + (ref[3] >= 999 ? "ss" : ref[3] && ref[3] !== ref[2] ? "-" + ref[3] : "");   // 999 = até o fim do capítulo
   return s;
 }
 

@@ -10,7 +10,7 @@ let CFBL_1689 = [];
 let CONFESSIONS = [];
 let LITERARY_STRUCTURES = { books: {}, chapters: {} };
 let LITURGY_DB = { hymns: [], themes: [] };
-let LECTIONARY_DB = { years: [], seasons: [], festivals: [] };
+let LECTIONARY_DB = { seasons: [], entries: [] };
 let CONCILIO_DB = { driveSources: [], categories: [] };
 let BIBLE_MEASURES = [];
 let WORD_THEOLOGY = {};
@@ -30,7 +30,7 @@ async function loadAllAppData() {
     fetch("./data/confessions.json").then(r => r.json()).catch(() => ([])),
     fetch("./data/literary-structures.json").then(r => r.json()).catch(() => ({ books: {}, chapters: {} })),
     fetch("./data/liturgy.json").then(r => r.json()).catch(() => ({ hymns: [], themes: [] })),
-    fetch("./data/lectionary.json").then(r => r.json()).catch(() => ({ years: [], seasons: [], festivals: [] })),
+    fetch("./data/lectionary.json").then(r => r.json()).catch(() => ({ seasons: [], entries: [] })),
     fetch("./data/concilio.json").then(r => r.json()).catch(() => ({ driveSources: [], categories: [] })),
     fetch("./data/bible-measures.json").then(r => r.json()).catch(() => ([])),
     fetch("./data/word-theology.json").then(r => r.json()),
@@ -48,7 +48,7 @@ async function loadAllAppData() {
   CONFESSIONS = confData || [];
   LITERARY_STRUCTURES = litStruct || { books: {}, chapters: {} };
   LITURGY_DB = litDb || { hymns: [], themes: [] };
-  LECTIONARY_DB = lectDb || { years: [], seasons: [], festivals: [] };
+  LECTIONARY_DB = lectDb || { seasons: [], entries: [] };
   CONCILIO_DB = concDb || { driveSources: [], categories: [] };
   BIBLE_MEASURES = measDb || [];
   WORD_THEOLOGY = wordData.WORD_THEOLOGY || {};
