@@ -513,7 +513,7 @@ function openDocTextModal(title, subtitle, bodyText, docMeta = null, source = nu
   const impBtn = document.getElementById("doc-text-modal-import-btn");
   if (titleEl) titleEl.textContent = title || "Documento";
   if (subEl) subEl.textContent = subtitle || "Leitura no Sistema";
-  if (bodyEl) bodyEl.textContent = bodyText || "";
+  if (bodyEl) bodyEl.innerHTML = veLinkRefs(bodyText || "");   // referências bíblicas viram botões (o resto é escapado)
   if (impBtn) impBtn.classList.toggle("hidden", !docMeta);
   const srcEl = document.getElementById("doc-text-modal-source");
   if (srcEl) {

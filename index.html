@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=32"></script>
+  <script src="./js/theme-boot.js?v=33"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=32" />
-  <script src="./js/vendor/lucide.min.js?v=32"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=33" />
+  <script src="./js/vendor/lucide.min.js?v=33"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=32" />
-  <link rel="stylesheet" href="./css/theme.css?v=32" />
+  <link rel="stylesheet" href="./css/styles.css?v=33" />
+  <link rel="stylesheet" href="./css/theme.css?v=33" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -111,6 +111,10 @@
           <button id="tab-btn-topics" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;topics&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="tags" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Tópicos Bíblicos</span>
+          </button>
+          <button id="tab-btn-lexicon" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;lexicon&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="languages" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Léxico (Strong)</span>
           </button>
           <button id="tab-btn-atlas" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;atlas&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="map" class="w-[18px] h-[18px] shrink-0"></i>
@@ -416,6 +420,7 @@
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Planos de Leitura</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">Planos prontos (Bíblia em 1 ano, Novo Testamento em 90 dias, Salmos e Provérbios...) com o seu progresso salvo neste aparelho.</p>
       </div>
+      <div id="votd-plans"></div>
       <div id="plans-content-area"></div>
     </section>
 
@@ -435,18 +440,40 @@
       <div id="atlas-content-area"></div>
     </section>
 
+    <section id="view-lexicon" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Léxico &amp; Números de Strong</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Consulte palavras do hebraico e do grego por número de Strong, por palavra em inglês ou no original, em três dicionários. Cada definição leva a outras entradas com um toque.</p>
+      </div>
+      <div id="lexicon-content-area"></div>
+    </section>
+
     <!-- ==================== TAB 4: BUSCA GLOBAL ==================== -->
     <section id="view-search" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
         <h2 class="text-lg font-bold mb-2">Busca na Bíblia e no Acervo de Pregações</h2>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="global-search-input" type="text" placeholder="Ex: refúgio, fé, aliança, prudente, misericórdia..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none" />
+          <input id="global-search-input" type="text" data-change="[[&quot;runGlobalSearch&quot;]]" placeholder="Ex: refúgio, fé, aliança, prudente, misericórdia..." class="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-600 outline-none" />
           <select id="global-search-version" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
           <button data-click="[[&quot;runGlobalSearch&quot;]]" class="px-4 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5">
             <i data-lucide="search" class="w-4 h-4"></i> Pesquisar
           </button>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2.5">
+          <select id="global-search-mode" data-change="[[&quot;searchSetOpt&quot;,&quot;mode&quot;,&quot;$:value&quot;]]" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs" aria-label="Tipo de busca">
+            <option value="semantic">Por sentido (acha versículos parecidos)</option>
+            <option value="whole">Palavra exata</option>
+            <option value="case">Texto idêntico (maiúsculas importam)</option>
+          </select>
+          <select id="global-search-scope" data-change="[[&quot;searchSetOpt&quot;,&quot;scope&quot;,&quot;$:value&quot;]]" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs" aria-label="Onde buscar">
+            <option value="all">Bíblia toda</option>
+            <option value="ot">Só Antigo Testamento</option>
+            <option value="nt">Só Novo Testamento</option>
+          </select>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1.5">Dica: descreva a ideia (“amor de Deus pelos pecadores”) na busca por sentido; para uma palavra específica use “Palavra exata” e escreva com acentos. A caixa de versão também aceita hebraico e grego.</p>
       </div>
+      <div id="votd-search"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
           <h3 class="text-sm font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-3">Resultados na Bíblia</h3>
@@ -687,36 +714,38 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=32"></script>
-  <script src="./js/storage.js?v=32"></script>
-  <script src="./js/events.js?v=32"></script>
-  <script src="./js/data-loader.js?v=32"></script>
-  <script src="./js/orig-lang.js?v=32"></script>
-  <script src="./js/xrefs.js?v=32"></script>
-  <script src="./js/versions.js?v=32"></script>
-  <script src="./js/homiletics.js?v=32"></script>
-  <script src="./js/measures.js?v=32"></script>
-  <script src="./js/confessions.js?v=32"></script>
-  <script src="./js/liturgy.js?v=32"></script>
-  <script src="./js/lectionary.js?v=32"></script>
-  <script src="./js/concilio.js?v=32"></script>
-  <script src="./js/auth-gdocs.js?v=32"></script>
-  <script src="./js/offline-bible.js?v=32"></script>
-  <script src="./js/state.js?v=32"></script>
-  <script src="./js/sync.js?v=32"></script>
-  <script src="./js/init.js?v=32"></script>
-  <script src="./js/reader.js?v=32"></script>
-  <script src="./js/commentary.js?v=32"></script>
-  <script src="./js/wordstudy.js?v=32"></script>
-  <script src="./js/inductive-panel.js?v=32"></script>
-  <script src="./js/reformed.js?v=32"></script>
-  <script src="./js/sermons.js?v=32"></script>
-  <script src="./js/search.js?v=32"></script>
-  <script src="./js/tools-common.js?v=32"></script>
-  <script src="./js/guide.js?v=32"></script>
-  <script src="./js/plans.js?v=32"></script>
-  <script src="./js/topics.js?v=32"></script>
-  <script src="./js/atlas.js?v=32"></script>
-  <script src="./js/navigation.js?v=32"></script>
+    <script src="./js/security.js?v=33"></script>
+  <script src="./js/storage.js?v=33"></script>
+  <script src="./js/events.js?v=33"></script>
+  <script src="./js/data-loader.js?v=33"></script>
+  <script src="./js/orig-lang.js?v=33"></script>
+  <script src="./js/xrefs.js?v=33"></script>
+  <script src="./js/versions.js?v=33"></script>
+  <script src="./js/homiletics.js?v=33"></script>
+  <script src="./js/measures.js?v=33"></script>
+  <script src="./js/confessions.js?v=33"></script>
+  <script src="./js/liturgy.js?v=33"></script>
+  <script src="./js/lectionary.js?v=33"></script>
+  <script src="./js/concilio.js?v=33"></script>
+  <script src="./js/auth-gdocs.js?v=33"></script>
+  <script src="./js/offline-bible.js?v=33"></script>
+  <script src="./js/state.js?v=33"></script>
+  <script src="./js/sync.js?v=33"></script>
+  <script src="./js/init.js?v=33"></script>
+  <script src="./js/reader.js?v=33"></script>
+  <script src="./js/commentary.js?v=33"></script>
+  <script src="./js/wordstudy.js?v=33"></script>
+  <script src="./js/inductive-panel.js?v=33"></script>
+  <script src="./js/reformed.js?v=33"></script>
+  <script src="./js/sermons.js?v=33"></script>
+  <script src="./js/search.js?v=33"></script>
+  <script src="./js/tools-common.js?v=33"></script>
+  <script src="./js/guide.js?v=33"></script>
+  <script src="./js/plans.js?v=33"></script>
+  <script src="./js/topics.js?v=33"></script>
+  <script src="./js/atlas.js?v=33"></script>
+  <script src="./js/refs.js?v=33"></script>
+  <script src="./js/lexicon.js?v=33"></script>
+  <script src="./js/navigation.js?v=33"></script>
 </body>
 </html>

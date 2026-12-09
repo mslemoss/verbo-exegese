@@ -288,3 +288,9 @@ body:not([data-tab="bible"]) #panel-launcher { display: none; }
 .ve-stop span, .ve-stop-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; border-radius: 9999px; color: #fff; font-size: .6875rem; font-weight: 700; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 #atlas-map { z-index: 0; }
 .leaflet-popup-content .ve-chip { cursor: pointer; }
+
+/* ---------- referências bíblicas clicáveis e destaque de busca ---------- */
+.ve-ref { display: inline; padding: 0 .1rem; font: inherit; color: var(--ve-brand-strong); border-bottom: 1px dotted var(--ve-brand); cursor: pointer; background: none; border-radius: 2px; }
+.ve-ref:hover { background: var(--ve-brand-soft); }
+.ve-mark { background: #FDE68A; color: inherit; border-radius: 2px; padding: 0 .1rem; }
+.dark .ve-mark { background: rgba(250, 204, 21, .35); }

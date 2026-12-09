@@ -68,17 +68,9 @@ function onTopVersionsClick() {
 
       const list = picked.map(v => ({ slug: v.short_name, label: `${v.short_name} — ${v.full_name}`, isCurrent: v.short_name === state.ptVersion }));
 
-      const results = await Promise.all(list.map(async v => {
-        if (v.isCurrent && curV) return { ...v, text: stripHtml(curV.text) };
-        try {
-          const res = await fetch(`https://bolls.life/get-verse/${encodeURIComponent(v.slug)}/${state.bookId}/${state.chapter}/${vNum}/`);
-          if (!res.ok) return { ...v, text: null };
-          const d = await res.json();
-          return { ...v, text: d && d.text ? stripHtml(d.text) : null };
-        } catch (e) {
-          return { ...v, text: null };
-        }
-      }));
+      // uma única requisição (get-parallel-verses) traz as demais versões; a versão atual já está na tela
+      const texts = await veVerseTexts(list.filter(v => !(v.isCurrent && curV)).map(v => v.slug), state.bookId, state.chapter, vNum);
+      const results = list.map(v => (v.isCurrent && curV) ? { ...v, text: stripHtml(curV.text) } : { ...v, text: texts[v.slug] ? stripHtml(texts[v.slug]) : null });
 
       const valid = results.filter(r => r.text);
       state.sideVersionsCache[cacheKey] = valid;

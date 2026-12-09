@@ -49,6 +49,13 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - **Copiar com referência / levar para pregação**: botões na barra de ação do versículo (`js/tools-common.js`).
 - Funções comuns em `js/tools-common.js` (`veLoadJson`, `veOpenRef`, `veRefText`...). Os dados são curados à mão (não vêm de download), então vale revisar passagens e coordenadas ao usar em estudo sério.
 
+## Estudo da palavra e pesquisa (v33)
+- **Léxico** (`js/lexicon.js`): consulta por número de Strong (G26, H2617), palavra em inglês ou no original, nos dicionários BDB/Thayer, Strong's e Gesenius (API da Bolls). Os números de Strong dentro das definições são clicáveis; "Ver usos no texto original" abre a Busca Global em SBLGNT/WLC.
+- **Busca global** (`js/search.js`): por sentido (busca semântica da Bolls), palavra exata ou texto idêntico; filtro AT/NT; total de resultados; "Carregar mais"; destaque dos termos; "Copiar lista". A busca anterior é cancelada ao digitar uma nova e as páginas ficam em cache.
+- **Referências clicáveis** (`js/refs.js`): "Jo 3:16", "Romanos 8.28-30", "1 Co 13" (e nomes em inglês) viram botões nas pregações, comentários traduzidos e artigos; abre uma janelinha com o texto, "Abrir no leitor", "Copiar", "Pregação" e "Guia do capítulo". Abreviações que também são palavras ("Os", "Is", "Na"...) só valem com versículo.
+- **Versículo do dia** (`get-random-verse`): fixo durante o dia (localStorage `ve_votd`), com botão "Outro".
+- **Chamadas em lote**: a comparação de versões e o painel lateral usam uma única requisição `get-parallel-verses` (com reserva de uma por versão); os tópicos buscam todas as passagens em paralelo. O POST `get-verses` não funciona a partir do navegador (a Bolls recusa o pré-voo), por isso não é usado.
+
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
 `theme-boot.js` (no `<head>`) → `security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).

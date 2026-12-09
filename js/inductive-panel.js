@@ -216,19 +216,19 @@ function renderInductivePanel() {
 
             ${sourceTextForTrans ? (
               showOrig ? `
-                <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${sourceTextForTrans.replace(/</g, "&lt;")}</div>
+                <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(sourceTextForTrans)}</div>
               ` : (
                 transObj && transObj.text ? `
                   <div class="space-y-1">
                     <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">${liveVerseText ? `Português (v.${vNum})` : "Introdução ao Capítulo (Português)"}</div>
-                    <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${transObj.text.replace(/</g, "&lt;")}</div>
+                    <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(transObj.text)}</div>
                     ${transObj.partial ? `<div class="text-[10px] text-yellow-800 dark:text-yellow-300">Tradução automática parcial${transObj.failed ? ` (${transObj.failed} trecho(s) ficaram no original)` : ""}. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>` : ""}
                   </div>
                 ` : (
                   transObj && transObj.error ? `
                     <div class="space-y-2">
                       <div class="text-[11px] text-yellow-800 dark:text-yellow-300">${transObj.quota ? "O limite gratuito diário do serviço de tradução foi atingido (volta amanhã)" : "Tradução automática indisponível neste instante"} — exibindo o texto original. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>
-                      <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${sourceTextForTrans.replace(/</g, "&lt;")}</div>
+                      <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(sourceTextForTrans)}</div>
                     </div>
                   ` : `<div class="py-4 text-center text-xs text-emerald-700 dark:text-emerald-400">Traduzindo comentário de ${activeCommMeta.name} para o português... <span id="comm-trans-progress"></span></div>`
                 )
@@ -461,7 +461,7 @@ function renderInductivePanel() {
                 <div class="text-xs font-bold text-amber-800 dark:text-amber-300">Léxico Original (Brown-Driver-Briggs / Thayer)</div>
                 ${ws.lexDefs.slice(0, 2).map(d => `
                   <div class="p-2 rounded bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs space-y-1">
-                    <div class="font-semibold">${esc(d.lexeme || ws.word)} <span class="text-slate-500">(${esc(d.transliteration || "")} • ${esc(d.topic || "")})</span></div>
+                    <div class="flex items-center justify-between gap-2"><div class="font-semibold">${esc(d.lexeme || ws.word)} <span class="text-slate-500">(${esc(d.transliteration || "")} • ${esc(d.topic || "")})</span></div><button data-click="${act([["openLexicon", String(d.topic || d.lexeme || ws.word)]])}" class="ve-chip shrink-0">Abrir no Léxico</button></div>
                     <div class="text-slate-700 dark:text-slate-300 leading-relaxed">${sanitizeHtml(d.definition || d.short_definition || "")}</div>
                   </div>
                 `).join("")}

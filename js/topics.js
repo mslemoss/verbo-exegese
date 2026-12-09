@@ -106,13 +106,15 @@ async function renderTopicDetail(body, t) {
     </div>`;
   if (!topicsState.showText) return;
 
-  // Carrega os textos (capítulos em cache; poucas requisições por tópico).
-  const blocks = [];
-  for (const r of t.refs) {
-    const verses = await veRefText(r, slug);
-    if (topicsState.open !== t.id || !topicsState.showText) return;     // o usuário saiu
+  // Carrega os textos de todas as passagens ao mesmo tempo (capítulos repetidos viram uma requisição só).
+  const all = await veRefTexts(t.refs, slug);
+  if (topicsState.open !== t.id || !topicsState.showText) return;            // o usuário saiu
+  const holder = document.getElementById("topic-refs");
+  if (!holder) return;
+  holder.innerHTML = t.refs.map((r, i) => {
+    const verses = all[i];
     const label = veRefLabel(r, true);
-    blocks.push(`
+    return `
       <div class="ve-card p-3 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <button data-click="${act([["veOpenRef", r[0], r[1], r[2] || 0]])}" class="text-xs font-bold text-amber-800 dark:text-amber-300 hover:underline">${esc(label)}</button>
@@ -122,8 +124,6 @@ async function renderTopicDetail(body, t) {
           </div>
         </div>
         <p class="text-sm leading-relaxed text-slate-800 dark:text-slate-200">${verses && verses.length ? esc(verses.map(v => (verses.length > 1 ? v.verse + " " : "") + v.text).join(" ")) : '<span class="text-slate-500">Texto indisponível agora.</span>'}</p>
-      </div>`);
-    const holder = document.getElementById("topic-refs");
-    if (holder && topicsState.open === t.id) holder.innerHTML = blocks.join("");
-  }
+      </div>`;
+  }).join("");
 }

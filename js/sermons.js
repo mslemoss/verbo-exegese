@@ -179,7 +179,7 @@ function selectSermon(id) {
   if (s._drive && !s._loaded) bodyHtml = `<p class="text-sm text-slate-500">Carregando o texto do documento do Drive...</p>`;
   else if (s._drive && s._binary) bodyHtml = `<p class="text-sm text-slate-600 dark:text-slate-300">Este arquivo é um PDF ou outro formato que não dá para mostrar como texto. Use <strong>Ler no App</strong> ou <strong>Abrir no Drive</strong>.</p>`;
   else if (s._error) bodyHtml = `<p class="text-sm text-yellow-800 dark:text-yellow-300">${esc(s._error)}</p>`;
-  else bodyHtml = `<div class="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">${esc(s.content || "")}</div>`;
+  else bodyHtml = `<div class="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">${veLinkRefs(s.content || "")}</div>`;
 
   const btn = "px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium";
   const buttons = [];

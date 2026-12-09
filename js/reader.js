@@ -454,16 +454,12 @@ async function openCompareVerse(verseNum) {
   const origSlug = book.test === "AT" ? "WLC" : "SBLGNT";
   versionsToFetch.unshift({ slug: origSlug, label: book.test === "AT" ? "Hebraico (WLC)" : "Grego (SBLGNT)", orig: true, heb: book.test === "AT" });
 
-  const results = await Promise.all(versionsToFetch.map(async v => {
-    try {
-      const res = await fetch(`https://bolls.life/get-verse/${encodeURIComponent(v.slug)}/${state.bookId}/${state.chapter}/${verseNum}/`);
-      if (!res.ok) return { ...v, text: null };
-      const d = await res.json();
-      return { ...v, text: d && d.text ? stripHtml(d.text.replace(/<S>[^<]+<\/S>|<m>[^<]+<\/m>/gi, "")).replace(/[\u0591-\u05AF]/g, "") : null };
-    } catch (e) {
-      return { ...v, text: null };
-    }
-  }));
+  // uma única requisição (get-parallel-verses) traz todas as versões do versículo
+  const texts = await veVerseTexts(versionsToFetch.map(v => v.slug), state.bookId, state.chapter, verseNum);
+  const results = versionsToFetch.map(v => {
+    const raw = texts[v.slug];
+    return { ...v, text: raw ? stripHtml(raw.replace(/<S>[^<]+<\/S>|<m>[^<]+<\/m>/gi, "")).replace(/[֑-֯]/g, "") : null };
+  });
 
   const validRes = results.filter(r => r.text);
   const baseVObj = state.versesPrimary.find(x => x.verse === verseNum);

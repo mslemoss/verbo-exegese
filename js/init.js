@@ -105,6 +105,10 @@ function populateVersionSelects() {
     if (v.short_name === curPt) o2.selected = true;
     gSel.add(o2);
   });
+  const gOrig = document.createElement("optgroup");                        // a busca também aceita hebraico e grego
+  gOrig.label = "Idiomas Originais (Grego & Hebraico)";
+  state.origVersions.forEach(v => gOrig.appendChild(new Option(`${v.short_name} — ${v.full_name}`, v.short_name)));
+  if (gOrig.children.length) gSel.appendChild(gOrig);
 
   parSel.innerHTML = "";
   parSel.add(new Option("Sem comparação paralela", "NONE"));
