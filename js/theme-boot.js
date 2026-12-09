@@ -16,6 +16,11 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#111311" : "#F6F7F5");
   }
+  // Fonte escolhida (padrão ou OpenDyslexic): também aplicada antes de a página aparecer.
+  function applyFont(f) { document.documentElement.classList.toggle("font-dyslexic", f === "dyslexic"); }
+  function storedFont() { try { var p = JSON.parse(localStorage.getItem("ve_prefs") || "{}"); return p && p.font === "dyslexic" ? "dyslexic" : "default"; } catch (e) { return "default"; } }
+  window.veApplyFont = applyFont;
+  applyFont(storedFont());
   window.veApplyTheme = apply;
   window.veThemeMode = stored;
   apply(stored());

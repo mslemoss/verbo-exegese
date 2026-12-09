@@ -73,6 +73,7 @@ let state = {
   wordStudy: null, // { word, isOrig, ptInfo, lexDefs, stats: { total, results }, sermonMatches, loading }
   activeVerseMenu: null,
   fontSize: 18,
+  prefs: { font: "default", _ts: 0 },   // preferências que acompanham a conta (sincronizadas): fonte do app
   versesPrimary: [],
   versesParallel: [],
   sermons: [],
@@ -110,12 +111,15 @@ function loadSavedState() {
     Object.keys(parsedPt).forEach(k => { if (k !== "__v") state.liveCommTranslations[k] = { loading: false, text: parsedPt[k] }; });
     const savedFont = parseInt(localStorage.getItem("ve_font") || "", 10);
     if (savedFont >= 14 && savedFont <= 26) state.fontSize = savedFont;
+    const sp = JSON.parse(localStorage.getItem("ve_prefs") || "{}");
+    if (sp && typeof sp === "object") state.prefs = { font: sp.font === "dyslexic" ? "dyslexic" : "default", _ts: Number(sp._ts) || 0 };
   } catch (e) {
     logWarn("ler os dados salvos", e);
     state.sermons = [...DRIVE_SERMONS];
   }
 }
 
+function persistPrefs() { try { localStorage.setItem("ve_prefs", JSON.stringify(state.prefs)); } catch (e) { logWarn("guardar a fonte escolhida", e); } }
 function persistNotes() { try { bigSet("ve_study_notes", JSON.stringify(state.studyNotes)); } catch (e) { warnStorage("suas notas", e); } }
 function persistMarks() { try { bigSet("ve_verse_marks", JSON.stringify(state.verseMarks)); } catch (e) { warnStorage("suas marcações", e); } }
 function persistCustomKw() {

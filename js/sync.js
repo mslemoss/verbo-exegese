@@ -89,6 +89,24 @@ function applyCloudUserData(ud) {
   state.kwMap = mergeMapLocal(state.kwMap, ud.kwMap);
   rebuildKeywords();
   persistNotes(); persistMarks(); persistIllustrations(); persistCustomKw();
+  applyCloudPrefs(ud.prefs);
+}
+
+// Preferências da conta (por ora: fonte). A edição mais recente vence, igual ao resto.
+function mergePrefsLocal(local, remote) {
+  const ok = p => isPlainObj(p) && (p.font === "default" || p.font === "dyslexic");
+  const l = ok(local) ? local : null, r = ok(remote) ? remote : null;
+  if (!l || !r) return l || r || null;
+  return (Number(r._ts) || 0) > (Number(l._ts) || 0) ? r : l;
+}
+function applyCloudPrefs(remote) {
+  const mine = state.prefs && state.prefs._ts ? state.prefs : null;     // sem data = nunca escolhida neste aparelho
+  const m = mergePrefsLocal(mine, remote);
+  if (!m || (mine && m.font === mine.font && (Number(m._ts) || 0) === (Number(mine._ts) || 0))) return;
+  state.prefs = { font: m.font, _ts: Number(m._ts) || 0 };
+  persistPrefs();
+  if (window.veApplyFont) window.veApplyFont(state.prefs.font);
+  if (typeof updateFontUi === "function") updateFontUi();
 }
 
 function userDataSnapshot() { return JSON.stringify([state.studyNotes, state.verseMarks, state.illustrations, state.kwMap]); }
@@ -152,7 +170,8 @@ async function syncAllUserDataToSheets(opts) {
       verseMarks: state.verseMarks,
       illustrations: state.illustrations,
       illusDeleted: state.illusDeleted,
-      kwMap: state.kwMap
+      kwMap: state.kwMap,
+      prefs: state.prefs && state.prefs._ts ? state.prefs : undefined
     });
     if (resp.ok) {
       ok = true; lastSyncAt = Date.now(); lastSyncError = ""; syncFailures = 0;

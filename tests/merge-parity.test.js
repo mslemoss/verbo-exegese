@@ -36,4 +36,16 @@ for (let i = 0; i < 600; i++) {
   assert.deepStrictEqual(norm(s.del), norm(c.del), "exclusões, caso " + i);
   n++;
 }
+// Preferências da conta (fonte): mesma regra no servidor e no navegador; valores inválidos são ignorados.
+const fonts = ["default", "dyslexic", "comic", undefined];
+for (let i = 0; i < 300; i++) {
+  const mk = () => { const f = fonts[rnd(4)]; return rnd(5) === 0 ? null : { font: f, _ts: pickTs() }; };
+  const a = mk(), b = mk();
+  const srv = norm(server.cleanPrefs_(server.mergePrefs_(a, b)));
+  const cli = norm(client.mergePrefsLocal(b, a));
+  const strip = (p) => p && { font: p.font, _ts: Number(p._ts) || 0 };
+  assert.deepStrictEqual(strip(srv), strip(cli), "preferências, caso " + i);
+  if (srv) assert.ok(srv.font === "default" || srv.font === "dyslexic", "fonte inválida passou");
+}
+assert.strictEqual(server.mergePrefs_({ font: "dyslexic", _ts: 5 }, { font: "default", _ts: 9 }).font, "default");
 console.log(n + " casos aleatórios: servidor e navegador mesclam igual.");

@@ -111,7 +111,18 @@ function toggleReadingSettings(open) {
   if (shouldOpen) { updateFontUi(); if (window.lucide) lucide.createIcons(); }
 }
 
+// Fonte do app: "default" (a atual) ou "dyslexic" (OpenDyslexic). Fica salva neste aparelho e vai para a conta (sincroniza entre aparelhos).
+function setFontFamily(f) {
+  f = f === "dyslexic" ? "dyslexic" : "default";
+  state.prefs = { font: f, _ts: nowTs() };
+  persistPrefs();
+  if (window.veApplyFont) window.veApplyFont(f);
+  updateFontUi();
+  scheduleCloudSync();
+}
+
 function updateFontUi() {
+  document.querySelectorAll("#font-family-seg [data-font-family]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-font-family") === state.prefs.font ? "true" : "false"));
   const label = document.getElementById("font-size-label");
   const sample = document.getElementById("font-sample");
   if (label) label.textContent = `${state.fontSize} px`;

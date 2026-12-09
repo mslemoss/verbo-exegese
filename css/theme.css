@@ -294,3 +294,11 @@ body:not([data-tab="bible"]) #panel-launcher { display: none; }
 .ve-ref:hover { background: var(--ve-brand-soft); }
 .ve-mark { background: #FDE68A; color: inherit; border-radius: 2px; padding: 0 .1rem; }
 .dark .ve-mark { background: rgba(250, 204, 21, .35); }
+
+/* ---------- Fonte para dislexia (OpenDyslexic, licença OFL em fonts/OpenDyslexic-OFL.txt) ---------- */
+@font-face { font-family: 'OpenDyslexic'; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/opendyslexic-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: 'OpenDyslexic'; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/opendyslexic-latin-700-normal.woff2") format("woff2"); }
+html.font-dyslexic :where(body, button, input, select, textarea, .font-serif, .font-sans, .scripture-text, .ve-sample, .ve-brand-name) { font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif; }
+html.font-dyslexic .scripture-text { line-height: 1.95; letter-spacing: .01em; }
+html.font-dyslexic .hebrew-text { font-family: 'Noto Sans Hebrew', 'Arial Hebrew', 'Times New Roman', sans-serif; }   /* a OpenDyslexic não tem hebraico nem grego */
+html.font-dyslexic .greek-text { font-family: 'Times New Roman', 'SBL Greek', serif; }

@@ -56,6 +56,11 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - **Versículo do dia** (`get-random-verse`): fixo durante o dia (localStorage `ve_votd`), com botão "Outro".
 - **Chamadas em lote**: a comparação de versões e o painel lateral usam uma única requisição `get-parallel-verses` (com reserva de uma por versão); os tópicos buscam todas as passagens em paralelo. O POST `get-verses` não funciona a partir do navegador (a Bolls recusa o pré-voo), por isso não é usado.
 
+## Fonte para dislexia (v34)
+- Em **Ajustes de leitura → Fonte** dá para escolher entre **Padrão** e **OpenDyslexic**. A escolha vale para o app inteiro (hebraico e grego mantêm suas fontes) e é aplicada antes da página aparecer, sem piscar.
+- Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
+- A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
+
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
 `theme-boot.js` (no `<head>`) → `security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).

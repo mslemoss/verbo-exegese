@@ -32,7 +32,7 @@ const HEADERS = {
 const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
 const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
 const MAX_SERMON = 400000;         // teto de uma pregação
-const BACKEND_VERSION = 3;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
+const BACKEND_VERSION = 4;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
 const BACKUP_KEEP = 8;             // quantas cópias da planilha guardar (as mais antigas vão para a lixeira)
 const BACKUP_FOLDER_NAME = "Verbo & Exegese — Backups da planilha";
 const BACKUP_PREFIX = "Backup Verbo & Exegese — ";
@@ -533,6 +533,15 @@ function mergeIllus_(sList, cList, sDel, cDel) {
   return { list: list, del: del };
 }
 
+// Preferências da conta (fonte do app): vale a mais recente (_ts); valores fora da lista são ignorados.
+function mergePrefs_(s, c) {
+  const ok = function (p) { return isPlain_(p) && (p.font === "default" || p.font === "dyslexic"); };
+  const a = ok(s) ? s : null, b = ok(c) ? c : null;
+  if (!a || !b) return a || b || null;
+  return (Number(b._ts) || 0) > (Number(a._ts) || 0) ? b : a;
+}
+function cleanPrefs_(p) { return p ? { font: p.font, _ts: Number(p._ts) || 0 } : null; }
+
 function mergeUserData_(server, client) {
   const sv = server || {}, cl = client || {};
   const ill = mergeIllus_(sv.illustrations, cl.illustrations, sv.illusDeleted, cl.illusDeleted);
@@ -541,7 +550,8 @@ function mergeUserData_(server, client) {
     verseMarks: mergeMaps_(sv.verseMarks, cl.verseMarks),
     illustrations: ill.list,
     illusDeleted: ill.del,
-    kwMap: mergeMaps_(sv.kwMap, cl.kwMap)       // palavra -> { _ts, del }: apagar também é uma edição com data
+    kwMap: mergeMaps_(sv.kwMap, cl.kwMap),      // palavra -> { _ts, del }: apagar também é uma edição com data
+    prefs: cleanPrefs_(mergePrefs_(sv.prefs, cl.prefs))
   };
 }
 
@@ -550,14 +560,15 @@ function mergeUserData_(server, client) {
 function saveUserData_(body, user, ss) {
   const merged = mergeUserData_(loadUserData_(ss, user.email), {
     studyNotes: body.studyNotes, verseMarks: body.verseMarks,
-    illustrations: body.illustrations, illusDeleted: body.illusDeleted, kwMap: body.kwMap
+    illustrations: body.illustrations, illusDeleted: body.illusDeleted, kwMap: body.kwMap, prefs: body.prefs
   });
   const parts = {
     notes: JSON.stringify(merged.studyNotes),
     marks: JSON.stringify(merged.verseMarks),
     illus: JSON.stringify(merged.illustrations),
     illusdel: JSON.stringify(merged.illusDeleted),
-    kw: JSON.stringify(merged.kwMap)
+    kw: JSON.stringify(merged.kwMap),
+    prefs: JSON.stringify(merged.prefs || {})
   };
   if (parts.notes.length + parts.marks.length + parts.illus.length + parts.kw.length > MAX_USER_DATA) {
     throw userError_("Seus dados passaram do limite de " + Math.round(MAX_USER_DATA / 1000000) + " milhões de caracteres. Exporte um backup e limpe estudos antigos antes de sincronizar.");
@@ -567,6 +578,7 @@ function saveUserData_(body, user, ss) {
   blobSet_(ss, user.email, "illus", parts.illus);
   blobSet_(ss, user.email, "illusdel", parts.illusdel);
   blobSet_(ss, user.email, "kw", parts.kw);
+  blobSet_(ss, user.email, "prefs", parts.prefs);
 
   // A linha da aba UserData guarda só a data da última sincronização (os dados ficam na aba Blobs).
   const sh = getSheet_(ss, "UserData");
@@ -593,7 +605,7 @@ function loadUserData_(ss, email) {
     const raw = (k in blobs) ? blobs[k] : (legacy && col >= 0 ? legacy[col] : "");   // contas antigas: dados na própria linha
     try { return JSON.parse(raw || fallback); } catch (e) { return JSON.parse(fallback); }
   }
-  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}"), kwMap: pick("kw", -1, "{}") };
+  return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}"), kwMap: pick("kw", -1, "{}"), prefs: pick("prefs", -1, "{}") };
 }
 
 function isoOf_(v) { return v instanceof Date ? v.toISOString() : String(v || ""); }
