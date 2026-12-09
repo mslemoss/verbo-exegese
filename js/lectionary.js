@@ -140,27 +140,37 @@ function getLiturgicalInfo(date) {
 
   // Day of liturgical year (0..364)
   const litStart = inNewLitYear ? adventThisYear : getFirstAdventSunday(y - 1);
-  const dayOfLitYear = Math.max(0, Math.min(364, diffDays(date, litStart)));
+  const dayOfLitYear = Math.max(0, Math.min(370, diffDays(date, litStart)));
 
   return { yearLetter, autoYearLetter, litYearNum, seasonId, season, weekLabel, festival, dayOfLitYear };
 }
 
-// Build flat chapter sequences per Triennial Year (A, B, C) so 3 years cover ALL 66 books cleanly
-function buildYearChapterStreams(yearLetter) {
-  const yDef = (LECTIONARY_DB.years || []).find(y => y.id === yearLetter) || (LECTIONARY_DB.years || [])[0];
-  const expandBooks = (bookIds) => {
+// Leitura contínua do ano litúrgico: os livros do ano (AT e NT, na ordem) são intercalados em uma única fila e
+// espalhados pelos 365 dias, UM capítulo por dia ou menos: nenhum capítulo se repete no ano. Dias sem capítulo
+// viram dias de revisão. Os Salmos têm seus próprios cartões (manhã e noite) e giram durante o ano.
+const LECT_DAYS = 365;
+const lectionaryStreamCache = {};
+function buildYearStream(yearLetter) {
+  if (lectionaryStreamCache[yearLetter]) return lectionaryStreamCache[yearLetter];
+  const yDef = (LECTIONARY_DB.years || []).find(y => y.id === yearLetter) || (LECTIONARY_DB.years || [])[0] || { otBooks: [1], ntBooks: [40] };
+  const expand = (ids, t) => {
     const out = [];
-    (bookIds || []).forEach(bid => {
-      const bk = BOOKS.find(b => b.id === bid);
+    (ids || []).forEach(id => {
+      const bk = BOOKS.find(x => x.id === id);
       if (!bk) return;
-      for (let c = 1; c <= bk.ch; c++) out.push({ b: bk.id, c, name: bk.name, label: `${bk.name} ${c}` });
+      for (let c = 1; c <= bk.chapters; c++) out.push({ b: bk.id, c, name: bk.name, label: `${bk.name} ${c}`, t });
     });
     return out;
   };
-  return {
-    ot: expandBooks(yDef ? yDef.otBooks : [1]),
-    nt: expandBooks(yDef ? yDef.ntBooks : [40])
-  };
+  const ot = expand(yDef.otBooks, "AT"), nt = expand(yDef.ntBooks, "NT");
+  const merged = [];
+  ot.forEach((x, i) => merged.push({ pos: (i + 0.5) / ot.length, x }));
+  nt.forEach((x, i) => merged.push({ pos: (i + 0.5) / nt.length, x }));
+  merged.sort((p, q) => p.pos - q.pos || (p.x.t === "AT" ? -1 : 1));
+  const items = merged.map(m => m.x), n = items.length;
+  const byDay = Array.from({ length: LECT_DAYS }, () => []);
+  items.forEach((x, k) => byDay[Math.min(LECT_DAYS - 1, Math.floor(((k + 0.5) * LECT_DAYS) / n))].push(x));
+  return (lectionaryStreamCache[yearLetter] = { items, byDay });
 }
 
 function getDailyReadingsForDate(date, yearOverride = null) {
@@ -169,20 +179,13 @@ function getDailyReadingsForDate(date, yearOverride = null) {
   const info = getLiturgicalInfo(date);
   if (yearOverride) lectionaryState.selectedYearOverride = prevOverride;
 
-  const streams = buildYearChapterStreams(info.yearLetter);
-  const dIdx = info.dayOfLitYear; // 0..364
+  const dIdx = info.dayOfLitYear; // 0..370 (anos litúrgicos de 53 semanas têm dias extras)
 
-  // Psalms cycle twice per year (150 Psalms): morning + evening
+  // Salmos: manhã e noite, 150 salmos em ciclo (cada salmo volta a cada 150 dias; manhã e noite nunca coincidem no mesmo dia)
   const psMorning = (dIdx % 150) + 1;
   const psEvening = ((dIdx + 75) % 150) + 1;
 
-  // Continuous OT & NT reading across 365 days of the liturgical year
-  const otStart = Math.floor((dIdx * streams.ot.length) / 365);
-  const otEnd = Math.max(otStart + 1, Math.floor(((dIdx + 1) * streams.ot.length) / 365));
-  const otList = streams.ot.slice(otStart, Math.min(streams.ot.length, otEnd));
-
-  const ntIdx = Math.floor((dIdx * streams.nt.length) / 365);
-  const ntItem = streams.nt[Math.min(streams.nt.length - 1, ntIdx)] || { b: 40, c: 1, name: "Mateus", label: "Mateus 1" };
+  const readings = dIdx < LECT_DAYS ? buildYearStream(info.yearLetter).byDay[dIdx] : [];
 
   // If today is a major Liturgical Sunday/Festival, include its Proper readings too!
   const festReadings = info.festival && info.festival.readings ? info.festival.readings[info.yearLetter] : null;
@@ -193,11 +196,14 @@ function getDailyReadingsForDate(date, yearOverride = null) {
     info,
     psMorning: { b: 19, c: psMorning, label: `Salmo ${psMorning}` },
     psEvening: { b: 19, c: psEvening, label: `Salmo ${psEvening}` },
-    otList: otList.length ? otList : [{ b: 1, c: 1, name: "Gênesis", label: "Gênesis 1" }],
-    ntItem,
+    readings,
     festReadings,
     prayer
   };
+}
+
+function readingsLabel(daily) {
+  return daily.readings.length ? daily.readings.map(x => x.label).join(", ") : "Dia de revisão";
 }
 
 function stepLectionaryDay(delta) {
@@ -250,8 +256,7 @@ function saveLectionaryDevotionalToGDocs(iso) {
     ``,
     `LEITURAS DO DIA:`,
     `- Salmo da Manhã: ${daily.psMorning.label}`,
-    `- Antigo Testamento: ${daily.otList.map(x => x.label).join(", ")}`,
-    `- Novo Testamento: ${daily.ntItem.label}`,
+    `- Leitura contínua: ${readingsLabel(daily)}`,
     `- Salmo da Noite: ${daily.psEvening.label}`,
     ``,
     `ORAÇÃO COLETA DO DIA:`,
@@ -329,7 +334,7 @@ function renderLectionaryView() {
             <!-- Daily Triennial Reading Cards -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leituras Devocionais de Hoje (Dia ${info.dayOfLitYear + 1}/365)</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leituras Devocionais de Hoje (Dia ${Math.min(365, info.dayOfLitYear + 1)}/365)</span>
                 <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${isDone ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">
                   <input type="checkbox" ${isDone ? 'checked' : ''} data-change="${act([["toggleLectionaryDayDone", String(iso)]])}" class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-600" />
                   <span>${isDone ? "Leitura concluída ✓" : "Marcar como lido"}</span>
@@ -345,20 +350,13 @@ function renderLectionaryView() {
                   <button data-click="${act([["openBibleAt", daily.psMorning.b, daily.psMorning.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
                 </div>
 
-                <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Antigo Testamento</div>
-                    <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.otList.map(x => x.label).join(" • ")}</div>
-                  </div>
-                  <button data-click="${act([["openBibleAt", daily.otList[0].b, daily.otList[0].c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
-                </div>
-
-                <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Novo Testamento (Ano ${info.yearLetter})</div>
-                    <div class="text-sm font-bold text-slate-900 dark:text-white">${daily.ntItem.label}</div>
-                  </div>
-                  <button data-click="${act([["openBibleAt", daily.ntItem.b, daily.ntItem.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                <div class="sm:col-span-2 p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
+                  <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Leitura contínua (Ano ${info.yearLetter})</div>
+                  ${daily.readings.length ? daily.readings.map(x => `
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="text-sm font-bold text-slate-900 dark:text-white">${esc(x.label)} <span class="text-[10px] font-semibold ${x.t === "NT" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}">${x.t === "NT" ? "Novo Testamento" : "Antigo Testamento"}</span></div>
+                      <button data-click="${act([["openBibleAt", x.b, x.c]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Ler</button>
+                    </div>`).join("") : `<div class="text-xs text-slate-600 dark:text-slate-300">Dia de revisão: sem capítulo novo hoje. Releia a leitura da semana, medite nos Salmos e registre suas anotações.</div>`}
                 </div>
 
                 <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-2">
@@ -499,8 +497,7 @@ function renderLectionaryView() {
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button data-click="${act([["openBibleAt", row.dr.psMorning.b, row.dr.psMorning.c]])}" class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/40 text-sky-900 dark:text-sky-200 font-semibold hover:bg-sky-200">${row.dr.psMorning.label}</button>
-                <button data-click="${act([["openBibleAt", row.dr.otList[0].b, row.dr.otList[0].c]])}" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${row.dr.otList.map(x => x.label).join(", ")}</button>
-                <button data-click="${act([["openBibleAt", row.dr.ntItem.b, row.dr.ntItem.c]])}" class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 font-semibold hover:bg-emerald-200">${row.dr.ntItem.label}</button>
+                ${row.dr.readings.length ? row.dr.readings.map(x => `<button data-click="${act([["openBibleAt", x.b, x.c]])}" class="px-2 py-0.5 rounded ${x.t === "NT" ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-200" : "bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 hover:bg-amber-200"} font-semibold">${esc(x.label)}</button>`).join("") : `<span class="text-[10px] text-slate-500 px-1">Dia de revisão</span>`}
                 <button data-click="${act([["$set", "lectionaryState.selectedDate", String(row.dIso)], ["$set", "lectionaryState.subTab", "daily"], ["renderLectionaryView"]])}" class="px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 text-[10px] font-semibold hover:border-amber-600">Oração ▸</button>
               </div>
             </div>

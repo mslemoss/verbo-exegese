@@ -3,7 +3,7 @@
   "private": true,
   "description": "Verbo & Exegese — site estático (sem dependências). Os scripts abaixo só rodam as verificações.",
   "scripts": {
-    "test": "node tests/static.test.js && node tests/merge-parity.test.js && node tests/codegs.test.js && node tests/sw.test.js && node tests/translate.test.js && node tests/tools.test.js && node tests/refs.test.js",
+    "test": "node tests/static.test.js && node tests/merge-parity.test.js && node tests/codegs.test.js && node tests/sw.test.js && node tests/translate.test.js && node tests/tools.test.js && node tests/refs.test.js && node tests/lectionary.test.js",
     "build:css": "npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.input.css -o css/tailwind.css --minify"
   }
 }

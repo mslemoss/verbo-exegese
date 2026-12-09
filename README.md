@@ -61,6 +61,11 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
+## Lecionário (v35)
+- Corrigido: o lecionário mostrava **Gênesis 1 e Mateus 1 todos os dias** (o código lia `bk.ch`, mas o campo se chama `chapters`) e, mesmo corrigido, repetia cada capítulo por 3 a 4 dias seguidos.
+- Agora cada ano (A, B, C) lê seus livros em uma única fila contínua (AT e NT intercalados, na ordem da Bíblia), **um capítulo por dia no máximo, sem repetir nenhum capítulo no ano**. Os livros foram redistribuídos entre os anos (~345 capítulos cada); os três anos juntos cobrem a Bíblia toda, com os Salmos nos cartões de manhã e noite. Dias sem capítulo novo aparecem como "Dia de revisão".
+- Teste: `tests/lectionary.test.js` (sem repetição no ano, ordem dos livros, cobertura dos 3 anos, 3 anos de datas reais).
+
 ## Organização do JavaScript
 Os scripts são clássicos e compartilham o escopo global; a **ordem** em `index.html` importa:
 `theme-boot.js` (no `<head>`) → `security.js` → `storage.js` → `events.js` → dados e utilitários → `auth-gdocs.js` → `state.js` (estado e persistência) → `sync.js` (mesclagem e envio automático) → `init.js` → `reader.js` → `commentary.js` → `wordstudy.js` → `inductive-panel.js` → `reformed.js` → `sermons.js` → `search.js` → `navigation.js` (o último; define `window.onload = initApp`).

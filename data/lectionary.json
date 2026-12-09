@@ -5,7 +5,7 @@
       "name": "Ano A — Evangelho de Mateus",
       "gospel": "Mateus",
       "theme": "O Rei Messiânico e o Cumprimento das Escrituras",
-      "otBooks": [1, 2, 3, 4, 5, 19, 20, 23, 24, 25, 29, 30, 31, 32],
+      "otBooks": [1, 2, 3, 4, 5, 23],
       "ntBooks": [40, 45, 46, 47, 50, 52, 53, 59, 60, 61]
     },
     {
@@ -13,7 +13,7 @@
       "name": "Ano B — Evangelho de Marcos",
       "gospel": "Marcos",
       "theme": "O Servo Sofredor e o Caminho da Cruz",
-      "otBooks": [6, 7, 8, 9, 10, 11, 12, 18, 21, 22, 26, 27, 28, 33, 34],
+      "otBooks": [6, 7, 8, 9, 10, 11, 12, 18, 22, 26, 28],
       "ntBooks": [41, 43, 49, 51, 54, 55, 56, 57, 58, 62, 63, 64]
     },
     {
@@ -21,7 +21,7 @@
       "name": "Ano C — Evangelho de Lucas",
       "gospel": "Lucas",
       "theme": "O Salvador das Nações e o Reino do Espírito",
-      "otBooks": [13, 14, 15, 16, 17, 35, 36, 37, 38, 39],
+      "otBooks": [13, 14, 15, 16, 17, 20, 21, 24, 25, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
       "ntBooks": [42, 44, 48, 65, 66]
     }
   ],
