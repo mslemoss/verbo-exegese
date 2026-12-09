@@ -64,6 +64,7 @@ let state = {
   showCommOriginal: {},
   autoTranslateComm: true,
   ligonierCache: {},
+  sitePastorCache: {},
   liveCommLoading: false,
   crossRefDatasetId: "open-cross-ref",
   crossRefCache: {},

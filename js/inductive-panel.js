@@ -152,6 +152,9 @@ function renderInductivePanel() {
       setTimeout(() => fetchLigonierArticlesInApp(book.name, state.chapter), 0);
     }
 
+    const spEntry = state.sitePastorCache[lKey];
+    if (!spEntry) setTimeout(() => fetchSitePastorArticles(book.name, state.chapter), 0);
+
     const verseMark = getVerseMark(vNum);
 
     body.innerHTML = `
@@ -277,6 +280,32 @@ function renderInductivePanel() {
               `).join("")}
             </div>
           ` : `<div class="text-xs text-slate-500">Nenhum artigo específico encontrado para ${book.name} ${state.chapter}.</div>`))}
+        </div>
+
+        <!-- Site do Pastor (esboços, ilustrações e sermões): lido no sistema, com link da fonte -->
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Esboços e Sermões (Site do Pastor — Ler no Sistema)</div>
+            <button data-click="${act([["fetchSitePastorArticles", String(book.name), state.chapter, true]])}" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
+          </div>
+          ${!spEntry || spEntry.loading ? `
+            <div class="text-xs text-slate-500 py-1">Buscando esboços e sermões sobre ${book.name} ${state.chapter}...</div>
+          ` : (spEntry.error ? `
+            <div class="text-[11px] text-yellow-800 dark:text-yellow-300 leading-relaxed">${esc(spEntry.error)}</div>
+          ` : (spEntry.articles && spEntry.articles.length ? `
+            <div class="space-y-1.5">
+              ${spEntry.articles.map((art, i) => `
+                <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${esc(art.title)}</div>
+                    <button data-click="${act([["openSitePastorArticleInApp", String(lKey), i]])}" class="text-[10px] px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
+                  </div>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">${esc(art.excerpt || "")}</p>
+                  ${art.link ? `<a href="${esc(art.link)}" target="_blank" rel="noopener noreferrer" class="text-[10px] underline text-slate-500 dark:text-slate-400 hover:text-amber-700">Fonte: sitedopastor.com.br ↗</a>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="text-xs text-slate-500">Nenhum esboço encontrado para ${book.name} ${state.chapter}.</div>`))}
         </div>
 
         <!-- Personal Exegetical Commentary Note for this verse -->

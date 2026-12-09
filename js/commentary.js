@@ -261,9 +261,9 @@ function htmlToPlainText(html) {
   } catch (e) { return String(html).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
 }
 
-// Busca direta no site do Ligonier PT (a API pública do WordPress permite leitura pelo navegador).
-async function fetchLigonierDirect(query) {
-  const url = "https://pt.ligonier.org/wp-json/wp/v2/posts?search=" + encodeURIComponent(query) + "&per_page=4&_fields=id,date,link,title,excerpt,content";
+// Busca direta em sites WordPress (a API pública permite leitura pelo navegador).
+async function fetchWpPosts(origin, query) {
+  const url = origin + "/wp-json/wp/v2/posts?search=" + encodeURIComponent(query) + "&per_page=4&_fields=id,date,link,title,excerpt,content";
   const res = await fetch(url);
   if (!res.ok) throw new Error("HTTP " + res.status);
   const posts = await res.json();
@@ -275,6 +275,32 @@ async function fetchLigonierDirect(query) {
     excerpt: htmlToPlainText(p.excerpt && p.excerpt.rendered).slice(0, 320),
     content: htmlToPlainText(p.content && p.content.rendered).slice(0, 40000)
   }));
+}
+function fetchLigonierDirect(query) { return fetchWpPosts("https://pt.ligonier.org", query); }
+
+// Site do Pastor (esboços, ilustrações e sermões): mesma ideia, guardada em state.sitePastorCache.
+async function fetchSitePastorArticles(bookName, chapter, force = false) {
+  const lKey = `${bookName}:${chapter}`;
+  if (!force && state.sitePastorCache[lKey]) return state.sitePastorCache[lKey];
+  state.sitePastorCache[lKey] = { loading: true, articles: [], error: "" };
+  if (state.inductiveTab === "comm") renderInductivePanel();
+  try {
+    let articles = await fetchWpPosts("https://sitedopastor.com.br", `${bookName} ${chapter}`);
+    if (!articles.length) articles = await fetchWpPosts("https://sitedopastor.com.br", bookName);
+    state.sitePastorCache[lKey] = { loading: false, articles, error: "" };
+  } catch (e) {
+    logWarn("buscar no Site do Pastor", e);
+    state.sitePastorCache[lKey] = { loading: false, articles: [], error: "Site do Pastor indisponível agora. Verifique a conexão e toque em Atualizar." };
+  }
+  if (state.inductiveTab === "comm") renderInductivePanel();
+  return state.sitePastorCache[lKey];
+}
+
+function openSitePastorArticleInApp(lKey, idx) {
+  const entry = state.sitePastorCache[lKey];
+  const art = entry && entry.articles && entry.articles[idx];
+  if (!art) return;
+  openDocTextModal(art.title, `Site do Pastor • Leitura no Sistema${art.date ? " (" + art.date + ")" : ""}`, art.content || art.excerpt, null, art.link ? { url: art.link, label: "Fonte: sitedopastor.com.br" } : null);
 }
 
 async function fetchLigonierArticlesInApp(bookName, chapter, force = false) {
