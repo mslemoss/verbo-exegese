@@ -203,4 +203,19 @@ t("as três telas desenham sem erro em várias datas (Advento, Ramos, Vigília, 
   assert.ok(area.innerHTML.includes("Próxima data") && area.innerHTML.includes("Quaresma"));
 });
 
+// ---- Correções da revisão de lógica (v37) ----
+t("Conversão de Paulo: Sl 67 no salmo e Gl 1.11-24 na epístola (nos 3 anos)", () => {
+  const e = E.find(x => /conversao-de-paulo/.test(x.id)); assert.ok(e, "entrada não encontrada");
+  ["A", "B", "C"].forEach(y => {
+    const lec = e.readings[y];
+    if (!lec) return;
+    assert.strictEqual(lec.ps[0].r, "Sl 67", "salmo do ano " + y); assert.strictEqual(lec.ep[0].r, "Gl 1.11-24", "epístola do ano " + y);
+  });
+});
+t("aclamações têm texto e referência; nenhuma é só a referência; sem número de versículo solto", () => {
+  const bad = [];
+  (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.acclamation) { const a = o.acclamation; if (!a.ref || /^\d?\s?[A-Za-zÀ-ú]{1,3}\s\d+[.,]\d+$/.test(a.text) || /, \d{1,2} [a-zà-ú]/.test(a.text)) bad.push(o.title + ": " + a.text.slice(0, 40)); } Object.values(o).forEach(walk); } })(LECTIONARY_DB.entries);
+  assert.deepStrictEqual(bad, []);
+});
+
 console.log(passed + " verificações passaram.");

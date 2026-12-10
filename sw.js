@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v36";
+const CACHE_NAME = "verbo-exegese-v37";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,6 +48,7 @@ const APP_SHELL = [
   "./js/sync.js",
   "./js/init.js",
   "./js/reader.js",
+  "./js/commentary-format.js",
   "./js/commentary.js",
   "./js/wordstudy.js",
   "./js/inductive-panel.js",
@@ -68,10 +69,13 @@ self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) =
 // Rede primeiro (sempre revalida com o servidor, para não misturar arquivos novos e antigos); sem rede, usa o cache.
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const sameOrigin = new URL(e.request.url).origin === self.location.origin;
+  const url = new URL(e.request.url);
+  const sameOrigin = url.origin === self.location.origin;
+  // O Apps Script (login, sincronização, relógio, versão) nunca vem do cache: uma resposta velha estragaria o relógio e a checagem de versão.
+  if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
   const network = sameOrigin ? fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(e.request);
   e.respondWith(network.then((r) => {
     if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cl)).catch((err) => console.warn("[sw] cache", err)); }
     return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((c) => c || caches.match("./index.html"))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: sameOrigin }).then((c) => c || (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error()))));
 });

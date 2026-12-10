@@ -19,6 +19,7 @@ function makeEnv() {
     constructor(sh, r, c, nr, nc) { this.sh = sh; this.r = r; this.c = c; this.nr = nr; this.nc = nc; }
     setValues(v) { for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) {
       const row = this.r - 1 + i; const col = this.c - 1 + j;
+      if (row >= this.sh.max) throw new Error("As coordenadas ou dimensões do intervalo estão fora das dimensões da planilha.");
       while (this.sh.rows.length <= row) this.sh.rows.push([]);
       while (this.sh.rows[row].length < col) this.sh.rows[row].push("");
       this.sh.rows[row][col] = v[i][j];
@@ -29,7 +30,9 @@ function makeEnv() {
     getValues() { const out = []; for (let i = 0; i < this.nr; i++) { const row = []; for (let j = 0; j < this.nc; j++) row.push((this.sh.rows[this.r - 1 + i] || [])[this.c - 1 + j] ?? ""); out.push(row); } return out; }
   }
   class Sheet {
-    constructor(name) { this.name = name; this.rows = []; }
+    constructor(name) { this.name = name; this.rows = []; this.max = 1000; }      // o Google Sheets cria abas com 1000 linhas
+    getMaxRows() { return this.max; }
+    insertRowsAfter(after, n) { this.max += n; }
     getRange(r, c, nr = 1, nc = 1) { return new Range(this, r, c, nr, nc); }
     getDataRange() { const w = Math.max(0, ...this.rows.map(r => r.length)); const self = this; return { getValues: () => self.rows.map(r => { const x = r.slice(); while (x.length < w) x.push(""); return x; }) }; }
     getLastRow() { return this.rows.length; }
@@ -511,6 +514,14 @@ t("ativarBackupSemanal agenda 1 gatilho (sem duplicar) e desativar remove", () =
   assert.strictEqual(trig.length, 1); assert.strictEqual(trig[0].o.fn, "fazerBackupDaPlanilha"); assert.strictEqual(trig[0].o.day, "MON");
   E.ctx.desativarBackupSemanal();
   assert.strictEqual(trig.length, 0);
+});
+
+console.log("\n== Planilha cheia ==");
+t("acrescentar linhas além das 1000 iniciais da aba não falha (a aba cresce)", () => {
+  const tab = E.ss.insertSheet("Cheia");
+  for (let i = 0; i < 1105; i++) E.ctx.appendRow_(tab, ["linha", String(i)]);
+  assert.strictEqual(tab.rows.length, 1105);
+  assert.strictEqual(tab.rows[1104][1], "1104");
 });
 
 console.log(`\n${passed} verificações passaram.`);

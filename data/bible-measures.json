@@ -1,7 +1,7 @@
 [
   {
     "id": "denario",
-    "pattern": "\\b(denários?|dinheiros?)\\b",
+    "pattern": "\\b(denários?)\\b",
     "name": "Denário",
     "cat": "Moeda (NT)",
     "metric": "~3,8 g de prata",
@@ -109,7 +109,7 @@
   },
   {
     "id": "bato",
-    "pattern": "\\b(batos?|coros?|hins?|him|cântaros?|metretas?)\\b",
+    "pattern": "\\b(batos?|hins?|him|cântaros?|metretas?|(?:\\d+|um|dois|três|dez|vinte|trinta|quarenta|cem|duzentos|mil)\\s+coros?)\\b",
     "name": "Bato / Coro / Him / Cântaro",
     "cat": "Volume (Líquidos)",
     "metric": "Bato ≈ 22 L; Him ≈ 3,7 L; Coro ≈ 220 L; Metreta/Cântaro (Jo 2:6) ≈ 39 L",

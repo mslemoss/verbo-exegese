@@ -6,9 +6,10 @@ async function studyPortugueseWord(rawWord) {
   const clean = rawWord.trim();
   const lower = clean.toLowerCase();
   const ptInfo = WORD_THEOLOGY[lower] || null;
-  const sermonMatches = state.sermons.filter(s => (s.content || "").toLowerCase().includes(lower) || s.title.toLowerCase().includes(lower));
+  const wordRe = new RegExp("(?<![\\p{L}\\p{N}])" + lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "iu");   // palavra inteira: "pai" não casa com "paixão"
+  const sermonMatches = state.sermons.filter(s => wordRe.test(s.content || "") || wordRe.test(s.title || ""));
 
-  state.wordStudy = { word: clean, isOrig: false, ptInfo, lexDefs: [], stats: null, sermonMatches, loading: true };
+  const ws = state.wordStudy = { word: clean, isOrig: false, ptInfo, lexDefs: [], stats: null, sermonMatches, loading: true };
   setPanelExpanded(true, true);
   switchInductiveTab("lex");
 
@@ -21,23 +22,25 @@ async function studyPortugueseWord(rawWord) {
     : Promise.resolve([]);
 
   const [freqData, lexDefs] = await Promise.all([freqPromise, lexPromise]);
-  state.wordStudy.stats = freqData;
-  state.wordStudy.lexDefs = Array.isArray(lexDefs) ? lexDefs : [];
-  state.wordStudy.loading = false;
+  if (state.wordStudy !== ws) return;               // o usuário já estudou outra palavra: esta resposta é velha
+  ws.stats = freqData;
+  ws.lexDefs = Array.isArray(lexDefs) ? lexDefs : [];
+  ws.loading = false;
   renderInductivePanel();
 }
 
 async function studyOriginalWord(word) {
   if (!word) return;
-  state.wordStudy = { word, isOrig: true, ptInfo: null, lexDefs: [], stats: null, sermonMatches: [], loading: true };
+  const ws = state.wordStudy = { word, isOrig: true, ptInfo: null, lexDefs: [], stats: null, sermonMatches: [], loading: true };
   setPanelExpanded(true, true);
   switchInductiveTab("lex");
   try {
     const res = await fetch(`https://bolls.life/dictionary-definition/BDBT/${encodeURIComponent(word)}/`);
     const defs = res.ok ? await res.json() : [];
-    state.wordStudy.lexDefs = Array.isArray(defs) ? defs : [];
+    ws.lexDefs = Array.isArray(defs) ? defs : [];
   } catch (e) { logWarn("buscar a definição no dicionário", e); }
-  state.wordStudy.loading = false;
+  if (state.wordStudy !== ws) return;
+  ws.loading = false;
   renderInductivePanel();
 }
 

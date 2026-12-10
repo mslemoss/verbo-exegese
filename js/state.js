@@ -98,7 +98,12 @@ function loadSavedState() {
     state.customKeywords.forEach(w => { if (!state.kwMap[w]) state.kwMap[w] = { _ts: 1, del: false }; });   // palavras de versões antigas
     rebuildKeywords();
     const savedSermons = bigGet("ve_custom_sermons");
-    const customSermons = savedSermons ? JSON.parse(savedSermons) : [];
+    let customSermons = [];
+    try { customSermons = savedSermons ? JSON.parse(savedSermons) : []; }
+    catch (e) {                                       // pregações ilegíveis: guarda uma cópia antes que a próxima gravação as sobrescreva
+      logWarn("ler as pregações salvas (cópia guardada em ve_custom_sermons_corrompido)", e);
+      try { localStorage.setItem("ve_custom_sermons_corrompido", savedSermons); } catch (e2) { logWarn("guardar a cópia das pregações", e2); }
+    }
     const map = new Map();
     DRIVE_SERMONS.forEach(s => map.set(s.id, s));
     customSermons.forEach(s => map.set(s.id, s));

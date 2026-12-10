@@ -12,6 +12,7 @@ function goGuide(bookId, chapter) {
   const bk = veBook(bookId); if (!bk) return;
   const ch = Math.min(Math.max(1, chapter || 1), bk.chapters);
   document.getElementById("select-book").value = bookId;
+  state.bookId = bookId; state.chapter = ch;     // a lista de capítulos é montada a partir do estado: precisa do livro novo antes
   populateChapterSelect();
   document.getElementById("select-chapter").value = ch;
   state.selectedVerseForComm = 1;

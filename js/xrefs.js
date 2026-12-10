@@ -76,11 +76,14 @@ const USFM_BY_BOOK_ID = {
       } catch (e) { logWarn("listar os conjuntos de referências cruzadas", e); }
     }
 
+    const crossRefFailedAt = {};     // chave do capítulo -> instante da última falha de rede
     async function fetchChapterCrossRefs(bookId, chapter) {
       const key = `${bookId}:${chapter}`;
       if (state.crossRefCache[key]) return state.crossRefCache[key];
       const usfm = USFM_BY_BOOK_ID[bookId];
       if (!usfm) return {};
+      if (crossRefFailedAt[key] && Date.now() - crossRefFailedAt[key] < 30000) return {};
+      let netFailed = false;
 
       try {
         const res = await fetch(`https://bible.helloao.org/api/d/${encodeURIComponent(state.crossRefDatasetId)}/${usfm}/${chapter}.json`);
@@ -111,7 +114,7 @@ const USFM_BY_BOOK_ID = {
           if (state.inductiveTab === "xref") renderInductivePanel();
           return map;
         }
-      } catch (e) { logWarn("buscar referências cruzadas", e); }
+      } catch (e) { netFailed = true; logWarn("buscar referências cruzadas", e); }
 
       if (OFFLINE_XREFS[key]) {
         state.crossRefCache[key] = OFFLINE_XREFS[key];
@@ -119,7 +122,9 @@ const USFM_BY_BOOK_ID = {
         if (state.inductiveTab === "xref") renderInductivePanel();
         return OFFLINE_XREFS[key];
       }
-      state.crossRefCache[key] = {};
+      // Capítulo realmente sem dados: guarda o vazio. Falha de rede: não guarda (tenta de novo, no máximo a cada 30 s).
+      if (netFailed) crossRefFailedAt[key] = Date.now();
+      else state.crossRefCache[key] = {};
       return {};
     }
 

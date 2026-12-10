@@ -13,7 +13,7 @@ function makeSw({ online = true, failUrls = [] } = {}) {
     put: async (req, res) => { store[req.url] = res; }
   };
   const ctx = {
-    console: { warn() {}, log() {} }, URL, Request, Promise,
+    console: { warn() {}, log() {} }, URL, Request, Promise, Response: { error: () => ({ error: true }) },
     self: { location: { origin: "https://site.test" }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: () => {}, clients: { claim: () => {} } },
     caches: {
       open: async () => cacheObj, keys: async () => ["verbo-exegese-v1", "outro"], delete: async () => true,
@@ -23,8 +23,8 @@ function makeSw({ online = true, failUrls = [] } = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), ctx);
-  const respond = (url, method = "GET") => new Promise((resolve, reject) => {
-    let p; handlers.fetch({ request: { url, method }, respondWith: (x) => { p = x; } });
+  const respond = (url, method = "GET", mode = "cors") => new Promise((resolve, reject) => {
+    let p; handlers.fetch({ request: { url, method, mode }, respondWith: (x) => { p = x; } });
     if (!p) return resolve(null);
     p.then(resolve, reject);
   });
@@ -55,8 +55,20 @@ function makeSw({ online = true, failUrls = [] } = {}) {
   await t("sem rede e sem cache: cai para o index.html", async () => {
     const sw = makeSw({ online: false });
     sw.store["./index.html"] = { status: 200, body: "casca" };
-    const r = await sw.respond("https://site.test/qualquer");
+    const r = await sw.respond("https://site.test/qualquer", "GET", "navigate");
     assert.strictEqual(r.body, "casca");
+  });
+  await t("sem rede, pedido de dados (não é navegação) nunca recebe o index.html no lugar", async () => {
+    const sw = makeSw({ online: false });
+    sw.store["./index.html"] = { status: 200, body: "casca" };
+    const r = await sw.respond("https://site.test/data/x.json");
+    assert.ok(r && r.error, "deveria falhar em vez de devolver HTML");
+  });
+  await t("Apps Script (login, sincronização, relógio) nunca passa pelo cache", async () => {
+    const sw = makeSw();
+    assert.strictEqual(await sw.respond("https://script.google.com/macros/s/ABC/exec?action=ping"), null);
+    assert.strictEqual(await sw.respond("https://script.googleusercontent.com/macros/echo?x=1"), null);
+    assert.strictEqual(sw.fetched.length, 0);
   });
   await t("requisições que não são GET passam direto", async () => {
     const sw = makeSw();

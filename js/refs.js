@@ -51,12 +51,13 @@ function veFindRefs(text) {
     const id = idx.map.get(alias) || idx.map.get(alias.replace(/ /g, ""));
     const letter = (m[1].match(/\p{L}/u) || [""])[0];
     const book = veBook(id);
-    const ch = parseInt(m[2], 10), v1 = m[3] ? parseInt(m[3], 10) : 0;
+    let ch = parseInt(m[2], 10), v1 = m[3] ? parseInt(m[3], 10) : 0;
     let v2 = m[4] ? parseInt(m[4], 10) : 0;
     if (!book || !letter || letter !== letter.toUpperCase()) continue;               // referências começam com maiúscula
+    if (book.chapters === 1 && !v1 && ch > 1) { v1 = ch; ch = 1; }                    // "Jd 24" = Judas 1:24 (livros de um capítulo só)
     if (ch < 1 || ch > book.chapters) continue;
     const bare = m[1].replace(/[\s\d.ºª]/g, "").toLowerCase();
-    if (bare.length <= 3 && !v1 && REF_AMBIGUOUS.has(bare)) continue;                  // "Is 5", "Os 3": abreviação que também é palavra comum só vale com versículo
+    if (bare.length <= 3 && !v1 && !/^\d/.test(m[1]) && REF_AMBIGUOUS.has(bare)) continue;                 // "Is 5", "Os 3": abreviação que também é palavra comum só vale com versículo
     if (v2 && v2 <= v1) v2 = 0;
     out.push({ start: m.index, end: m.index + m[0].length, ref: [book.id, ch, v1, v2] });
   }

@@ -181,7 +181,12 @@ function writeCells_(sh, row, col, vals) {
   r.setNumberFormat("@");
   r.setValues([vals.map(function (v) { return v == null ? "" : String(v); })]);
 }
-function appendRow_(sh, vals) { writeCells_(sh, sh.getLastRow() + 1, 1, vals); }
+function appendRow_(sh, vals) {
+  const row = sh.getLastRow() + 1;
+  // O Sheets cria abas com 1000 linhas e getRange/setValues NÃO aumenta a aba (o appendRow nativo aumentaria): cresce antes de escrever.
+  if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), Math.max(100, row - sh.getMaxRows()));
+  writeCells_(sh, row, 1, vals);
+}
 
 // ---------- Senha e sessão ----------
 

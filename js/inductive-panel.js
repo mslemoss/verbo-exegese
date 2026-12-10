@@ -139,6 +139,7 @@ function renderInductivePanel() {
     const tKey = `${state.selectedLiveComm}:${state.bookId}:${state.chapter}:${vNum}`;
     const transObj = state.liveCommTranslations[tKey];
     const showOrig = !!state.showCommOriginal[tKey];
+    const commFmt = { lemma: /gill/i.test(String(state.selectedLiveComm)) };   // Gill: "texto do versículo,.... comentário"
 
     // Auto-translate live English commentary to Portuguese by default
     if (state.autoTranslateComm && sourceTextForTrans && !transObj) {
@@ -216,19 +217,19 @@ function renderInductivePanel() {
 
             ${sourceTextForTrans ? (
               showOrig ? `
-                <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(sourceTextForTrans)}</div>
+                <div class="space-y-2.5 text-sm text-slate-800 dark:text-slate-200 leading-relaxed max-h-96 overflow-y-auto pr-1">${commentaryHtml(sourceTextForTrans, commFmt)}</div>
               ` : (
                 transObj && transObj.text ? `
                   <div class="space-y-1">
                     <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">${liveVerseText ? `Português (v.${vNum})` : "Introdução ao Capítulo (Português)"}</div>
-                    <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(transObj.text)}</div>
+                    <div class="space-y-2.5 text-sm text-slate-800 dark:text-slate-200 leading-relaxed max-h-96 overflow-y-auto pr-1">${commentaryHtml(transObj.text, commFmt)}</div>
                     ${transObj.partial ? `<div class="text-[10px] text-yellow-800 dark:text-yellow-300">Tradução automática parcial${transObj.failed ? ` (${transObj.failed} trecho(s) ficaram no original)` : ""}. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>` : ""}
                   </div>
                 ` : (
                   transObj && transObj.error ? `
                     <div class="space-y-2">
                       <div class="text-[11px] text-yellow-800 dark:text-yellow-300">${transObj.quota ? "O limite gratuito diário do serviço de tradução foi atingido (volta amanhã)" : "Tradução automática indisponível neste instante"} — exibindo o texto original. <button data-click="${act([["retryCommTranslation", String(tKey)]])}" class="underline font-semibold">Tentar de novo</button></div>
-                      <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto pr-1">${veLinkRefs(sourceTextForTrans)}</div>
+                      <div class="space-y-2.5 text-sm text-slate-800 dark:text-slate-200 leading-relaxed max-h-96 overflow-y-auto pr-1">${commentaryHtml(sourceTextForTrans, commFmt)}</div>
                     </div>
                   ` : `<div class="py-4 text-center text-xs text-emerald-700 dark:text-emerald-400">Traduzindo comentário de ${activeCommMeta.name} para o português... <span id="comm-trans-progress"></span></div>`
                 )

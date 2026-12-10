@@ -18,7 +18,10 @@ async function fetchTranslationChapter(slug, bookId, chapter) {
     if (Array.isArray(data) && data.length > 0) return data;
   } catch (e) { logWarn("buscar o capítulo na API (usando o texto offline)", e); }
   if (OFFLINE_CORPUS[key]) return OFFLINE_CORPUS[key];
-  if (OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`] && !isOriginalLang(slug)) return OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`];
+  if (OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`] && !isOriginalLang(slug)) {
+    // texto de OUTRA versão (NVI) no lugar da pedida: marcado em "fallback" para o leitor avisar e para ninguém citar/guardar como se fosse a versão pedida
+    return Object.assign(OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`].slice(), { fallback: "NVI" });
+  }
   return null;
 }
 
@@ -28,11 +31,19 @@ function stripHtml(html) {
   return doc.body.textContent || "";
 }
 
+let loadChapterSeq = 0;      // só a carga mais recente pode desenhar (resposta lenta de um capítulo antigo não sobrescreve o atual)
 async function loadChapter() {
+  const mySeq = ++loadChapterSeq;
   state.bookId = parseInt(document.getElementById("select-book").value, 10);
   state.chapter = parseInt(document.getElementById("select-chapter").value, 10);
   state.ptVersion = document.getElementById("select-pt-version").value;
   state.parallelVersion = document.getElementById("select-parallel-version").value;
+  const chapterKey = `${state.bookId}:${state.chapter}`;
+  if (state.loadedChapterKey !== chapterKey) {     // outro capítulo (ex.: pelo seletor): o versículo/menu de antes não vale mais
+    state.loadedChapterKey = chapterKey;
+    state.selectedVerseForComm = 1;
+    state.activeVerseMenu = null;
+  }
 
   const book = BOOKS.find(b => b.id === state.bookId);
   document.getElementById("reader-heading").textContent = `${book.name} ${state.chapter}`;
@@ -51,6 +62,8 @@ async function loadChapter() {
     fetchTranslationChapter(state.parallelVersion, state.bookId, state.chapter)
   ]);
 
+  if (mySeq !== loadChapterSeq) return;            // o usuário já pediu outro capítulo/versão
+
   state.versesPrimary = primary || [];
   state.versesParallel = parallel || [];
 
@@ -60,7 +73,7 @@ async function loadChapter() {
     badge.textContent = "Offline (sem cache)";
     container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).</div>`;
   } else {
-    badge.textContent = `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
+    badge.textContent = primary.fallback ? `${primary.fallback} (offline; ${state.ptVersion} indisponível)` : `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
     renderScripture();
     renderMeasuresBanner(state.versesPrimary);
     renderSideVersionsPanel(state.selectedVerseForComm || 1);
@@ -490,8 +503,10 @@ async function openCompareVerse(verseNum) {
 function closeCompareModal() { document.getElementById("compare-modal").classList.add("hidden"); }
 
 function openBibleAt(bookId, chapter) {
+  const bk = BOOKS.find(b => b.id === bookId);
+  if (!bk) return Promise.resolve();
   state.bookId = bookId;
-  state.chapter = chapter || 1;
+  state.chapter = Math.min(Math.max(1, parseInt(chapter, 10) || 1), bk.chapters);   // referência de fora do intervalo não deixa o seletor vazio
   state.selectedVerseForComm = 1;
   state.activeVerseMenu = null;
   document.getElementById("select-book").value = bookId;

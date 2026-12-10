@@ -4912,7 +4912,7 @@
      "y": [
       "A"
      ],
-     "text": "Preparas-me uma mesa na presença dos meus adversários, unges-me a cabeça com óleo; o meu cálice transborda. (Sl 3.5)"
+     "text": "Preparas-me uma mesa na presença dos meus adversários, unges-me a cabeça com óleo; o meu cálice transborda. (Sl 23.5)"
     },
     {
      "y": [
@@ -5707,8 +5707,8 @@
   {
    "title": "Quinta-feira da Paixão",
    "acclamation": {
-    "text": "1 Co 11.26",
-    "ref": ""
+    "text": "Porque, todas as vezes que comerdes este pão e beberdes o cálice, anunciais a morte do Senhor, até que ele venha.",
+    "ref": "1 Co 11.26"
    },
    "color": "branco",
    "antiphons": [
@@ -6607,7 +6607,7 @@
     {
      "t": "O povo de Deus",
      "read": {
-      "r": "So 3.14-20",
+      "r": "Sf 3.14-20",
       "b": 36,
       "s": [
        [
@@ -16553,19 +16553,6 @@
      ],
      "ps": [
       {
-       "r": "Gl 1.11-24",
-       "b": 48,
-       "s": [
-        [
-         1,
-         11,
-         24
-        ]
-       ]
-      }
-     ],
-     "ep": [
-      {
        "r": "Sl 67",
        "b": 19,
        "s": [
@@ -16573,6 +16560,19 @@
          67,
          1,
          0
+        ]
+       ]
+      }
+     ],
+     "ep": [
+      {
+       "r": "Gl 1.11-24",
+       "b": 48,
+       "s": [
+        [
+         1,
+         11,
+         24
         ]
        ]
       }
@@ -16607,19 +16607,6 @@
      ],
      "ps": [
       {
-       "r": "Gl 1.11-24",
-       "b": 48,
-       "s": [
-        [
-         1,
-         11,
-         24
-        ]
-       ]
-      }
-     ],
-     "ep": [
-      {
        "r": "Sl 67",
        "b": 19,
        "s": [
@@ -16627,6 +16614,19 @@
          67,
          1,
          0
+        ]
+       ]
+      }
+     ],
+     "ep": [
+      {
+       "r": "Gl 1.11-24",
+       "b": 48,
+       "s": [
+        [
+         1,
+         11,
+         24
         ]
        ]
       }
@@ -16661,19 +16661,6 @@
      ],
      "ps": [
       {
-       "r": "Gl 1.11-24",
-       "b": 48,
-       "s": [
-        [
-         1,
-         11,
-         24
-        ]
-       ]
-      }
-     ],
-     "ep": [
-      {
        "r": "Sl 67",
        "b": 19,
        "s": [
@@ -16681,6 +16668,19 @@
          67,
          1,
          0
+        ]
+       ]
+      }
+     ],
+     "ep": [
+      {
+       "r": "Gl 1.11-24",
+       "b": 48,
+       "s": [
+        [
+         1,
+         11,
+         24
         ]
        ]
       }
@@ -17133,7 +17133,7 @@
   {
    "title": "Anunciação do Nascimento de Jesus",
    "acclamation": {
-    "text": "Maria diz: O meu espírito se alegrou em Deus, meu Salvador, 48 porque contemplou na humildade da sua serva.",
+    "text": "Maria diz: O meu espírito se alegrou em Deus, meu Salvador, porque contemplou na humildade da sua serva.",
     "ref": "Lc 1.47-48a"
    },
    "color": "branco",

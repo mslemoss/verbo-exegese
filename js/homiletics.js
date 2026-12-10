@@ -76,8 +76,8 @@ function renderHomileticsTabHtml(bookId, chapter) {
   const leandroMatches = (HOMILETICS.leandroPeixotoSeries || []).filter(s => s.books.includes(bookId));
   const defaultQuery = `${book.name} ${chapter}`;
   const matchingIlus = (state.illustrations || []).filter(i =>
-    i.ref.toLowerCase().includes(book.name.toLowerCase()) ||
-    i.body.toLowerCase().includes(book.name.toLowerCase())
+    // só pela referência e com limite de palavra ("Atos" não casa "fatos"; "Joel" não casa "joelho")
+    (typeof findBookInText === "function" ? (findBookInText(i.ref || "") || {}).bookId === book.id : String(i.ref || "").toLowerCase().includes(book.name.toLowerCase()))
   );
 
   return `
@@ -177,7 +177,6 @@ function saveNewIllustration() {
   ["ilus-title", "ilus-theme", "ilus-ref", "ilus-source", "ilus-body"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   renderHomileticsView();
   showToast("Ilustração salva no seu banco!");
-  if (typeof authState !== "undefined" && authState.accessToken) saveTextToGoogleDocs(`Ilustração — ${title}`, `Tema: ${theme}\nReferência: ${ref}\nFonte: ${source}\n\n${body}`);
 }
 
 function deleteIllustration(id) {
@@ -196,7 +195,7 @@ function renderHomileticsView() {
   const q = (state.homFilter || "").toLowerCase();
   const book = BOOKS.find(b => b.id === state.bookId) || { id: 19, name: "Salmos" };
   const litUrl = getBookLiteraryStructureUrl(book.id);
-  const filteredIlus = (state.illustrations || []).filter(i => !q || i.title.toLowerCase().includes(q) || i.theme.toLowerCase().includes(q) || i.body.toLowerCase().includes(q) || i.ref.toLowerCase().includes(q));
+  const filteredIlus = (state.illustrations || []).filter(i => !q || [i.title, i.theme, i.body, i.ref].some(f => String(f || "").toLowerCase().includes(q)));
   const filteredSeries = (HOMILETICS.leandroPeixotoSeries || []).filter(s => !q || s.title.toLowerCase().includes(q));
 
   area.innerHTML = `

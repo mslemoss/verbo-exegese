@@ -33,7 +33,8 @@ function veRefButton(ref, cls) {
 async function veOpenRef(bookId, chapter, verse) {
   await openBibleAt(bookId, chapter);
   if (verse) {
-    state.selectedVerseForComm = verse;
+    if (typeof selectVerseForSideVersions === "function") selectVerseForSideVersions(verse);   // painel lateral e comentários acompanham o versículo
+    else state.selectedVerseForComm = verse;
     const el = document.querySelector(`#scripture-container [data-verse="${verse}"]`);
     if (el) {
       el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -49,6 +50,7 @@ function veChapterVerses(slug, bookId, chapter) {
   const key = `${slug}:${bookId}:${chapter}`;
   if (veChapterCache.has(key)) return veChapterCache.get(key);
   const p = fetchTranslationChapter(slug, bookId, chapter).then(data => {
+    if (data && data.fallback) data = null;          // texto de outra versão (NVI): nunca citar/guardar com o nome da versão pedida
     const list = Array.isArray(data) ? data.map(v => ({ verse: v.verse, text: stripHtml(v.text).replace(/\s+/g, " ").trim() })) : null;
     if (!list) veChapterCache.delete(key);
     return list;

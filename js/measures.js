@@ -5,7 +5,9 @@ function detectMeasuresInChapter(verses) {
   const found = [];
   BIBLE_MEASURES.forEach(m => {
     try {
-      const re = new RegExp(m.pattern, "i");
+      // \b do JavaScript só conhece A-Z: "ômer" (começa com acento) e "seá" (termina com acento) nunca casavam. Troca por limites de letra Unicode.
+      const src = m.pattern.replace(/^\\b/, "(?<![\\p{L}\\p{N}_])").replace(/\\b$/, "(?![\\p{L}\\p{N}_])");
+      const re = new RegExp(src, "iu");
       if (re.test(fullText)) {
         const matchedVerses = verses.filter(v => re.test(stripHtml(v.text))).map(v => v.verse);
         found.push({ ...m, verses: matchedVerses });

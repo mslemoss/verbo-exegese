@@ -4,7 +4,13 @@
 // ==================== 10. INITIALIZATION ====================
 async function initApp() {
   await storageReady();            // carrega notas, marcações e pregações do IndexedDB (e migra do localStorage)
-  await loadAllAppData();
+  try { await loadAllAppData(); }
+  catch (e) {                      // um arquivo de dados não carregou (sem rede na 1ª visita, ou arquivo ausente): avisa em vez de ficar em branco
+    logWarn("carregar os dados do app", e);
+    const box = document.getElementById("scripture-container");
+    if (box) box.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não consegui carregar os dados do aplicativo. Verifique a conexão e recarregue a página.</div>`;
+    return;
+  }
   state.ptVersions = [...DEFAULT_PT_VERSIONS];
   state.origVersions = [...DEFAULT_ORIG_VERSIONS];
   loadIllustrationsState();
@@ -31,9 +37,14 @@ async function initApp() {
 async function fetchBollsLanguages() {
   const badge = document.getElementById("versions-status");
   try {
-    const res = await fetch("https://bolls.life/static/bolls/app/views/languages.json");
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const groups = await res.json();
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);      // rede travada não pode segurar a abertura do capítulo
+    let groups;
+    try {
+      const res = await fetch("https://bolls.life/static/bolls/app/views/languages.json", { signal: ctl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      groups = await res.json();
+    } finally { clearTimeout(timer); }
     const ptList = [];
     const origList = [];
     groups.forEach(g => {

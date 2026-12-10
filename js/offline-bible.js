@@ -29,18 +29,27 @@ async function refreshOfflineInstalledList() {
   } catch (e) { logWarn("ler as versões offline", e); }
 }
 
+// O registro de uma versão é a Bíblia inteira (vários MB): lê uma vez e guarda em memória (promessa), em vez de reler a cada capítulo.
+const offlineChaptersCache = new Map();
 async function getOfflineBibleChapter(slug, bookId, chapter) {
   if (!offlineInstalledSlugs.has(slug)) return null;
   try {
-    const db = await openOfflineBibleDb();
-    const tx = db.transaction(OFFLINE_STORE, "readonly");
-    const rec = await new Promise((res, rej) => {
-      const r = tx.objectStore(OFFLINE_STORE).get(slug);
-      r.onsuccess = () => res(r.result || null);
-      r.onerror = () => rej(r.error);
-    });
-    if (!rec || !rec.chapters) return null;
-    return rec.chapters[`${bookId}:${chapter}`] || null;
+    if (!offlineChaptersCache.has(slug)) {
+      offlineChaptersCache.set(slug, (async () => {
+        const db = await openOfflineBibleDb();
+        try {
+          const tx = db.transaction(OFFLINE_STORE, "readonly");
+          const rec = await new Promise((res, rej) => {
+            const r = tx.objectStore(OFFLINE_STORE).get(slug);
+            r.onsuccess = () => res(r.result || null);
+            r.onerror = () => rej(r.error);
+          });
+          return rec && rec.chapters ? rec.chapters : null;
+        } finally { db.close(); }
+      })().catch(e => { offlineChaptersCache.delete(slug); throw e; }));
+    }
+    const chapters = await offlineChaptersCache.get(slug);
+    return (chapters && chapters[`${bookId}:${chapter}`]) || null;
   } catch (e) {
     return null;
   }
@@ -66,7 +75,9 @@ async function downloadBibleVersionOffline(slug, fullName) {
     const db = await openOfflineBibleDb();
     const tx = db.transaction(OFFLINE_STORE, "readwrite");
     tx.objectStore(OFFLINE_STORE).put({ slug, fullName, downloadedAt: new Date().toISOString(), verseCount: verses.length, chapters });
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("gravação cancelada (espaço insuficiente?)")); });
+    db.close();
+    offlineChaptersCache.delete(slug);
     offlineInstalledSlugs.add(slug);
     showToast(`${slug} baixada (${verses.length.toLocaleString("pt-BR")} versículos offline)!`);
     renderOfflineBiblesModal();
@@ -82,7 +93,9 @@ async function deleteOfflineBibleVersion(slug) {
     const db = await openOfflineBibleDb();
     const tx = db.transaction(OFFLINE_STORE, "readwrite");
     tx.objectStore(OFFLINE_STORE).delete(slug);
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("remoção cancelada")); });
+    db.close();
+    offlineChaptersCache.delete(slug);
     offlineInstalledSlugs.delete(slug);
     showToast(`Versão ${slug} removida do armazenamento offline.`);
     renderOfflineBiblesModal();

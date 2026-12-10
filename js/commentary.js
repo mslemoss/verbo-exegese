@@ -54,13 +54,13 @@ async function fetchLiveCommentary(commId, bookId, chapter) {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     const ch = data.chapter || {};
-    const intro = ch.introduction || "";
+    const intro = normalizeCommentaryText(flattenCommentaryRich(ch.introduction || ""));
     const versesMap = {};
     const sections = [];
     (ch.content || []).forEach(block => {
       if (!block) return;
       if (block.type === "verse") {
-        const txt = flattenCommentaryContent(block.content);
+        const txt = normalizeCommentaryText(flattenCommentaryRich(block.content));
         if (txt) {
           const num = block.number;
           if (typeof num === "number") {
@@ -105,8 +105,8 @@ function safeHttpUrl(u) {
   try { const x = new URL(u.trim()); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (e) { return ""; }
 }
 
-// Cache das traduções (v2): descarta o formato antigo, que podia guardar mensagens de erro e textos cortados.
-const COMM_PT_CACHE_VERSION = 2;
+// Cache das traduções (v3): descarta o formato antigo (v2: texto corrido, sem parágrafos) e o anterior (mensagens de erro, textos cortados).
+const COMM_PT_CACHE_VERSION = 3;
 function readCommPtCache() {
   try {
     const cur = JSON.parse(bigGet("ve_comm_pt_cache") || "{}");

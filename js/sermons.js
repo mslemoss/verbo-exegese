@@ -50,8 +50,10 @@ function mergeServerSermons(list, opts) {
     if (mine) {
       if (idx < 0) { s._srvAt = srvAt; state.sermons.unshift(s); changed = true; return; }     // minha, criada em outro aparelho
       const loc = state.sermons[idx];
+      if (loc._community || loc._drive) { state.sermons[idx] = { ...s, _srvAt: srvAt }; changed = true; return; }   // chegou antes como "da comunidade": na verdade é minha
       if (!srvAt || loc._srvAt === srvAt) return;                                              // nada novo na planilha
-      if (loc.title === s.title && loc.content === s.content && loc.ref === s.ref) { loc._srvAt = srvAt; loc._dirty = false; changed = true; return; }   // igual: só atualiza a marca
+      const sameMeta = ["visibility", "type", "date", "church", "driveUrl"].every(k => String(loc[k] || "") === String(s[k] || ""));
+      if (sameMeta && loc.title === s.title && loc.content === s.content && loc.ref === s.ref) { loc._srvAt = srvAt; loc._dirty = false; changed = true; return; }   // igual: só atualiza a marca
       if (loc._dirty || !loc._srvAt) {
         // Os dois lados mudaram: a planilha vence na posição original e a versão deste aparelho vira cópia.
         const copy = { ...loc, id: "usr-c" + Date.now().toString(36) + conflicts, title: loc.title + " (cópia de conflito)", visibility: "private", _srvAt: "", _dirty: true };
@@ -223,19 +225,18 @@ function openSermonModal(id, prefill) {
   document.getElementById("form-sermon-church").value = s.church || "";
   document.getElementById("form-sermon-url").value = s.driveUrl || "";
   document.getElementById("form-sermon-body").value = s.content || "";
+  const visSel = document.getElementById("form-sermon-visibility");
+  if (visSel) visSel.value = s.visibility === "public" ? "public" : "private";      // não herda o valor da última pregação aberta
+  const gdSel = document.getElementById("form-sermon-sync-gdocs");
+  if (gdSel) gdSel.checked = !(s.googleDocId || s.driveUrl);                          // pregação que já tem Doc não cria outro a cada salvamento
   document.getElementById("sermon-modal").classList.remove("hidden");
 }
 function closeSermonModal() { document.getElementById("sermon-modal").classList.add("hidden"); }
 
 function inferBookFromRef(ref) {
-  const lower = (ref || "").toLowerCase();
-  for (const b of BOOKS) {
-    if (lower.includes(b.name.toLowerCase())) {
-      const m = lower.match(/(\d+)/g);
-      return { bookId: b.id, chapter: m && m.length ? parseInt(m[m.length - 1], 10) : 1 };
-    }
-  }
-  return { bookId: state.bookId, chapter: state.chapter };
+  // Mesma regra do restante do app: nome mais longo primeiro ("1 João" antes de "João") e capítulo = 1º número depois do nome.
+  const hit = findBookInText(ref);
+  return hit ? { bookId: hit.bookId, chapter: hit.chapter } : { bookId: undefined, chapter: undefined };   // "Geral": sem livro, não gruda no que está aberto no leitor
 }
 
 async function saveExistingSermonToGDocs(id) {
@@ -258,6 +259,8 @@ async function saveSermonForm() {
   const { bookId, chapter } = inferBookFromRef(ref);
   const prev = state.editingSermonId ? state.sermons.find(x => x.id === state.editingSermonId) : null;
   const item = {
+    ...(prev || {}),                            // preserva googleDocId e demais campos que o formulário não mostra
+    _community: undefined, _drive: undefined,
     id: state.editingSermonId || ("usr-" + Date.now()),
     _dirty: true,                               // ainda não enviada à planilha
     _srvAt: prev && prev._srvAt || "",

@@ -159,7 +159,6 @@ function lectCelebrationsOn(date) {
 // Em dia comum (sem festa), vale a liturgia do próximo domingo.
 function lectDayInfo(date) {
   const ly = lectAdventYearOf(date);
-  const autoYear = lectYearLetter(ly);
   const cel = lectCelebrationsOn(date);
   let weekEntry = null, weekDate = null;
   if (date.getDay() !== 0 && (!cel.length || ["minor", "civil", "special"].includes(cel[0].kind))) {
@@ -170,6 +169,7 @@ function lectDayInfo(date) {
   if (weekEntry) options.push(weekEntry);
   let focus = options.find(e => e.id === lectionaryState.focusId) || cel[0] || weekEntry || null;
   const focusDate = focus && focus === weekEntry && !cel.includes(focus) ? weekDate : date;
+  const autoYear = lectYearLetter(lectAdventYearOf(focusDate));     // o ano "automático" é o do dia em foco, não o da data escolhida
   const yearLetter = lectionaryState.selectedYearOverride || lectYearLetter(lectAdventYearOf(focusDate));
   const seasonId = (focus && focus.season) || lectSeasonIdFor(date);
   const season = ((LECTIONARY_DB && LECTIONARY_DB.seasons) || []).find(s => s.id === seasonId) || ((LECTIONARY_DB && LECTIONARY_DB.seasons) || [])[0] || {};
@@ -277,7 +277,7 @@ function lectFindPassages(query) {
 
 // Próxima data (a partir de "from") em que a celebração acontece num ano litúrgico com a letra pedida.
 function lectNextOccurrence(entryId, from, year) {
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 8000; i++) {      // ~22 anos: há celebrações que só voltam depois de vários anos (ex.: 8º dom. após Epifania)
     const d = addDays(from, i);
     if (!lectCelebrationsOn(d).some(e => e.id === entryId)) continue;
     if (!year || lectYearLetter(lectAdventYearOf(d)) === year) return d;
@@ -300,7 +300,7 @@ function lectYearCalendar(adventYear, filter) {
 }
 
 // ---------------- Ações ----------------
-function lectResetFocus() { lectionaryState.focusId = ""; }
+function lectResetFocus() { lectionaryState.focusId = ""; lectionaryState.calAdvent = 0; }   // o calendário volta a seguir a data escolhida
 
 function stepLectionaryDay(delta) {
   const cur = parseIsoDateLocal(lectionaryState.selectedDate);
@@ -357,6 +357,7 @@ function setLectionaryQuery(q) {
 function openLectionaryEntry(iso, id) {
   lectionaryState.selectedDate = iso;
   lectionaryState.focusId = id || "";
+  lectionaryState.calAdvent = 0;
   lectionaryState.subTab = "daily";
   renderLectionaryView();
 }
@@ -365,7 +366,7 @@ function openLectionaryEntry(iso, id) {
 function jumpLectionaryToEntry(entryId, year) {
   const from = parseIsoDateLocal(lectionaryState.selectedDate);
   const d = lectNextOccurrence(entryId, from, year) || lectNextOccurrence(entryId, from, "");
-  if (!d) return;
+  if (!d) { showToast("Esta celebração não tem data própria no calendário; use a data em que ela for celebrada."); return; }
   lectionaryState.selectedYearOverride = "";
   openLectionaryEntry(formatLocalIsoDate(d), entryId);
 }
@@ -384,7 +385,7 @@ function saveLectionaryDayNote(iso, val) {
 
 // Mostra/esconde o texto bíblico da passagem, na versão escolhida em "state.ptVersion".
 async function toggleLectionaryText(entryId, year, slot, idx) {
-  const key = [entryId, year, slot, idx].join("|");
+  const key = [entryId, year, slot, idx, state.ptVersion].join("|");     // a versão faz parte da chave: trocar de versão não mostra o texto antigo
   if (lectionaryState.openText[key]) { delete lectionaryState.openText[key]; renderLectionaryView(); return; }
   const opt = lectGetOption(entryId, year, slot, idx);
   if (!opt) return;
@@ -393,7 +394,7 @@ async function toggleLectionaryText(entryId, year, slot, idx) {
   let html = "";
   try {
     const lists = await veRefTexts(opt.s.map(sg => lectSegRef(opt, sg)), state.ptVersion);
-    html = lists.map(list => (list || []).map(v => `<sup class="text-[9px] text-amber-700 dark:text-amber-400 font-bold">${v.verse}</sup> ${esc(v.text)}`).join(" ")).filter(Boolean).join(" <span class=\"text-slate-400\">[…]</span> ");
+    html = lists.map(list => (list || []).map(v => `<sup class="text-[9px] text-amber-700 dark:text-amber-400 font-bold">${esc(String(v.verse))}</sup> ${esc(v.text)}`).join(" ")).filter(Boolean).join(" <span class=\"text-slate-400\">[…]</span> ");
   } catch (err) { logWarn("texto do lecionário", err); }
   if (!lectionaryState.openText[key]) return; // fechado enquanto carregava
   lectionaryState.openText[key] = { html: html || `<span class="italic">Texto indisponível agora (sem conexão ou versão sem este trecho). Use "Ler" para abrir no leitor.</span>` };
@@ -444,7 +445,7 @@ function lectColorDots(color) {
 }
 
 function lectOptRow(entryId, year, slot, idx, opt, withOu) {
-  const open = lectionaryState.openText[[entryId, year, slot, idx].join("|")];
+  const open = lectionaryState.openText[[entryId, year, slot, idx, state.ptVersion].join("|")];
   const ref = lectFirstRef(opt);
   return `
     <div class="space-y-1.5">

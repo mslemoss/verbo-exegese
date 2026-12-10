@@ -76,7 +76,10 @@ function flushBig() {
   if (!bigDb || !bigPending.size) return bigFlushing;
   const keys = [...bigPending]; bigPending = new Set();
   const entries = keys.map(k => [k, bigCache[k]]);
-  bigFlushing = bigFlushing.then(() => idbPutMany(entries)).catch(e => {
+  bigFlushing = bigFlushing.then(() => idbPutMany(entries)).then(() => {
+    // Gravou no IndexedDB: a cópia de emergência de um flush que falhou antes ficou velha e não pode vencer na próxima abertura.
+    entries.forEach(([k]) => { try { if (localStorage.getItem("ve_fb_" + k) === "1") { localStorage.removeItem(k); localStorage.removeItem("ve_fb_" + k); } } catch (e3) { logWarn("limpar cópia de emergência de " + k, e3); } });
+  }).catch(e => {
     // Falhou (cota/disco): tenta o localStorage como plano B e avisa na tela.
     let saved = true;
     entries.forEach(([k, v]) => { try { localStorage.setItem(k, v); localStorage.setItem("ve_fb_" + k, "1"); } catch (e2) { saved = false; } });   // "ve_fb_": esta cópia é a mais nova

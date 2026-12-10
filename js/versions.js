@@ -65,6 +65,8 @@ function onTopVersionsClick() {
       const picked = [];
       priority.forEach(s => { if (availableSlugs.has(s)) picked.push(state.ptVersions.find(v => v.short_name === s)); });
       state.ptVersions.forEach(v => { if (picked.length < 8 && !picked.some(x => x.short_name === v.short_name)) picked.push(v); });
+      const active = state.ptVersions.find(v => v.short_name === state.ptVersion);
+      if (active && !picked.includes(active)) picked.unshift(active);        // a versão ativa sempre entra (é a base da comparação)
 
       const list = picked.map(v => ({ slug: v.short_name, label: `${v.short_name} — ${v.full_name}`, isCurrent: v.short_name === state.ptVersion }));
 
@@ -73,8 +75,10 @@ function onTopVersionsClick() {
       const results = list.map(v => (v.isCurrent && curV) ? { ...v, text: stripHtml(curV.text) } : { ...v, text: texts[v.slug] ? stripHtml(texts[v.slug]) : null });
 
       const valid = results.filter(r => r.text);
-      state.sideVersionsCache[cacheKey] = valid;
-      if ((state.selectedVerseForComm || 1) === vNum) {
+      // só guarda quando a busca trouxe as outras versões (falha de rede/versículo inexistente não fica gravado para sempre)
+      if (valid.length > (curV ? 1 : 0)) state.sideVersionsCache[cacheKey] = valid;
+      const stillHere = cacheKey === `${state.bookId}:${state.chapter}:${state.selectedVerseForComm || 1}`;   // livro, capítulo e versículo
+      if (stillHere) {
         paintSideVersions(body, valid);
       }
     }
