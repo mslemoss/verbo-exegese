@@ -269,8 +269,38 @@ async function submitLogin() {
   showToast(`Bem-vindo de volta, ${authState.user.name}!`);
 }
 
-function logoutUser() {
+// Apaga do aparelho o que pertence à conta (notas, marcações, ilustrações, palavras-chave, pregações próprias e a pasta do Drive),
+// para a próxima pessoa a entrar neste aparelho não receber esses dados. Preferências do aparelho (fonte, tema, plano de leitura, lecionário) ficam.
+function clearLocalUserData() {
+  state.studyNotes = {};
+  state.verseMarks = {};
+  state.illustrations = [];
+  state.illusDeleted = {};
+  state.customKeywords = [];
+  state.kwMap = {};
+  state.sermons = [...DRIVE_SERMONS];
+  state.selectedSermonId = state.sermons.length ? state.sermons[0].id : null;
+  persistNotes(); persistMarks(); persistIllustrations(); persistCustomKw(); persistSermons();
+  try { localStorage.removeItem("ve_user_drive_folder"); localStorage.removeItem("ve_custom_sermons_corrompido"); } catch (e) { logWarn("limpar a pasta do Drive", e); }
+  Object.assign(driveFolderState, { folderId: "", folderName: "", files: [], loading: false, error: "", currentDoc: null });
+  clearTimeout(syncTimer); syncTimer = null;
+  lastSyncAt = 0; lastSyncError = ""; syncFailures = 0;
+  if (typeof rebuildKeywords === "function") rebuildKeywords();
+}
+
+async function logoutUser() {
+  // Antes de apagar, tenta enviar tudo à planilha; se não der, pergunta (os dados só existem neste aparelho).
+  let safe = true;
+  if (authState.token) {
+    const ok = await syncAllUserDataToSheets({ silent: true });
+    safe = ok && !state.sermons.some(s => s._dirty && !s._community && !s._drive);
+    if (!safe && !confirm("Algumas alterações ainda não foram enviadas à sua conta (sem conexão ou erro no envio). Se sair agora, elas serão apagadas deste aparelho. Sair mesmo assim?")) return;
+  }
   clearSession();
+  clearLocalUserData();
+  if (typeof renderSermons === "function") { renderSermons(); if (typeof populateChurchFilter === "function") populateChurchFilter(); }
+  if (typeof renderCustomKwChips === "function") renderCustomKwChips();
+  if (typeof loadChapter === "function") loadChapter();
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();

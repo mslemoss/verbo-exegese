@@ -61,10 +61,11 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
-## Comentários clássicos e revisão de lógica (v37)
+## Comentários clássicos e revisão de lógica (v37-v38)
 
 - **Comentários clássicos legíveis:** o texto de John Gill e Matthew Henry agora vem em parágrafos curtos (`js/commentary-format.js`). No Gill, a palavra do versículo comentada vira um subtítulo; no Henry, os tópicos numerados (I., II., 1., 2.) viram títulos e itens. A tradução para o português mantém os parágrafos. A tradução antiga em cache é descartada uma vez (formato novo).
 - **Correções de lógica:** troca rápida de capítulo (resposta antiga não sobrescreve a nova); capítulo anterior no Guia ao mudar de livro; formulário de pregação (visibilidade herdada da última pregação, livro inferido errado, Doc duplicado a cada salvamento); caches que guardavam falhas (referências cruzadas, versões lado a lado, estudo de palavras); referências de livros de um capítulo (“Jd 24”); medidas bíblicas com palavras acentuadas (ômer, seá); service worker não guarda mais respostas do Apps Script (relógio/versão); cópia de emergência do IndexedDB não sobrescreve dados novos; Banco offline mais rápido (lê a versão uma vez); lecionário (calendário preso em um ano, “ano automático”, texto da passagem ao trocar de versão) e 6 correções de dados (Conversão de Paulo, Quinta da Paixão, Anunciação etc.).
+- **Sair da conta (v38):** antes de sair o app envia tudo à planilha e, se algo não foi enviado, pergunta. Depois apaga do aparelho notas, marcações, ilustrações, palavras-chave, pregações próprias e a pasta do Drive, para a próxima conta não herdar nada. Fonte, tema, plano de leitura e lecionário ficam.
 - **Code.gs:** `appendRow_` agora aumenta a planilha além de 1000 linhas. **Requer republicar o Code.gs.**
 
 ## Lecionário (v36)
