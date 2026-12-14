@@ -1,413 +1,216 @@
 {
-  "hymns": [
+  "versao": 2,
+  "comentario": "Cada tema tem: palavras-chave (kw: radicais sem acento; '$' no fim = palavra inteira) usadas para ler o texto da passagem e os títulos dos hinos; faixas de números dos hinários (hcc/cc: [de, até]) por assunto; e os textos bíblicos da liturgia (chamado, confissão, certeza do perdão, bênção). 'books' dá um pequeno peso extra aos livros bíblicos típicos do tema.",
+  "topics": [
     {
-      "hymnal": "HCC",
-      "num": 4,
-      "title": "Santo! Santo! Santo!",
-      "theme": "Adoração & Soberania",
-      "refs": "Is 6:3; Ap 4:8",
-      "lyrics": "1. Santo! Santo! Santo! Deus Onipotente!\nCedo de manhã cantaremos Teu louvor.\nSanto! Santo! Santo! Deus Jeová Triúno!\nÉs um só Deus, excelso Criador.\n\n2. Santo! Santo! Santo! Todos os remidos,\nJuntos com os anjos, proclamam Teu louvor.\nAntes de formar-se o firmamento e a terra,\nEras e sempre és e hás de ser, Senhor.\n\n3. Santo! Santo! Santo! Nós, os pecadores,\nNão podemos ver Tua glória sem tremor.\nTu somente és santo; não há nenhum outro,\nPuro e perfeito, excelso Benfeitor.\n\n4. Santo! Santo! Santo! Deus Onipotente!\nTuas obras louvam Teu nome com fervor.\nSanto! Santo! Santo! Justo e compassivo!\nDeus soberano, excelso Criador!"
+      "id": "adoracao", "name": "Adoração e glória de Deus", "w": 1,
+      "kw": ["adora", "louv", "santo$", "santa$", "glori", "majest", "exalt", "bendiz", "bendit", "cantai", "aleluia", "excels", "onipotent", "soberan", "rei$", "reina", "reino de deus"],
+      "books": [19, 23, 27, 66],
+      "hcc": [[1, 26], [222, 241]], "cc": [[1, 16], [119, 135], [139, 141]],
+      "call": "Salmos 95:1-7a — Vinde, adoremos e prostremo-nos diante do Senhor, nosso Criador.",
+      "confession": "Isaías 6:1-5 — Diante do Deus três vezes santo, reconhecemos a nossa impureza.",
+      "assurance": "Isaías 6:6-7 — A iniquidade foi tirada e o pecado, perdoado.",
+      "benediction": "Números 6:24-26 — O Senhor te abençoe e te guarde; faça resplandecer o seu rosto sobre ti."
     },
     {
-      "hymnal": "HCC",
-      "num": 17,
-      "title": "Castelo Forte É Nosso Deus",
-      "theme": "Soberania & Proteção",
-      "refs": "Sl 46; Sl 90:1",
-      "lyrics": "1. Castelo forte é nosso Deus, espada e bom escudo;\nCom Seu poder defende os Seus em todo transe agudo.\nCom fúria pertinaz persegue Satanás,\nCom ânimo cruel, astuto e mui rebel;\nIgual não há na terra.\n\n2. A força do homem nada faz, sozinho está perdido;\nMas nosso Deus socorro traz em Seu Filho escolhido.\nSabeis quem é Jesus? O que venceu na cruz,\nSenhor dos altos céus, e sendo o próprio Deus,\nTriunfa na batalha.\n\n3. Se nos quisessem devorar demônios não contados,\nNão nos podiam assustar, nem somos derrotados.\nO grande acusador dos servos do Senhor\nJá condenado está; vencido cairá\nPor uma só palavra.\n\n4. Sim, que a Palavra ficará, sabemos com certeza,\nE nada nos assustará com Cristo por defesa.\nSe temos de perder os filhos, bens, mulher,\nEmbora a vida vá, por nós Jesus está,\nE dar-nos-á Seu reino!"
+      "id": "criacao", "name": "Criação e providência cósmica", "w": 1,
+      "kw": ["cria$", "criou", "criador", "criacao", "criatura", "firmament", "estrela", "mares$", "montanha", "obras de", "ceus", "formou", "sabedoria"],
+      "books": [1, 18, 19],
+      "hcc": [[45, 55]], "cc": [[7, 7]],
+      "call": "Salmos 19:1-6 — Os céus proclamam a glória de Deus e o firmamento anuncia a obra das suas mãos.",
+      "confession": "Salmos 8:3-4; Romanos 1:21 — Maravilhados com a criação, confessamos que nem sempre o glorificamos como Deus.",
+      "assurance": "Salmos 103:8-14 — Como um pai se compadece dos filhos, assim o Senhor se compadece de nós.",
+      "benediction": "Salmos 121:7-8 — O Senhor guardará a tua saída e a tua entrada, desde agora e para sempre."
     },
     {
-      "hymnal": "HCC",
-      "num": 24,
-      "title": "Ao Deus de Abraão Louvai",
-      "theme": "Adoração & Soberania",
-      "refs": "Gn 12; Êx 3:14",
-      "lyrics": "1. Ao Deus de Abraão louvai, do vasto céu Senhor,\nEterno e poderoso Pai, e Deus de amor.\nAugusto Jeová, que terra e céu criou,\nMinha alma o nome exaltará do grande Eu Sou!"
+      "id": "providencia", "name": "Providência, guia e fidelidade de Deus", "w": 1,
+      "kw": ["prove", "cuid", "guia", "pastor", "sustent", "fiel$", "fieis$", "fidelidad", "providenc", "guard", "livra", "ampar", "caminho", "dirig", "alimenta", "pao$"],
+      "books": [8, 17, 25, 35],
+      "hcc": [[27, 44], [181, 187]], "cc": [[17, 26], [351, 366]],
+      "call": "Salmos 23 — O Senhor é o meu pastor; nada me faltará.",
+      "confession": "Salmos 139:23-24 — Sonda-me, ó Deus, e conhece o meu coração; guia-me pelo caminho eterno.",
+      "assurance": "Lamentações 3:22-23 — As misericórdias do Senhor não têm fim; renovam-se cada manhã.",
+      "benediction": "2 Tessalonicenses 3:16 — O Senhor da paz vos dê a paz em todo tempo e de todas as maneiras."
     },
     {
-      "hymnal": "HCC",
-      "num": 31,
-      "title": "Tu És Fiel, Senhor",
-      "theme": "Fidelidade & Providência",
-      "refs": "Lm 3:22-23; Sl 90",
-      "lyrics": "1. Tu és fiel, Senhor, ó Pai celeste,\nPleno poder aos Teus filhos darás;\nNunca mudaste, Tu nunca faltaste,\nTal como eras, Tu sempre serás.\n\n[Coro]\nTu és fiel, Senhor! Tu és fiel, Senhor!\nDia após dia, com bênçãos sem fim,\nTua mercê me sustenta e me guarda;\nTu és fiel, Senhor, fiel a mim!\n\n2. Flores e frutos, montanhas e mares,\nSol, lua, estrelas no céu a brilhar,\nTudo criaste na terra e nos ares,\nTodo o universo vem Te louvar!\n\n3. Pleno perdão Tu dás, paz, segurança,\nCada momento me guias, Senhor;\nE, no porvir, oh, que doce esperança:\nDesfrutarei do Teu rico favor!"
+      "id": "cristo", "name": "Cristo: pessoa, nome e reino", "w": 0.6,
+      "kw": ["jesus", "cristo", "messias", "filho de deus", "filho do homem", "senhor jesus", "salvador", "nome de jesus", "rei dos reis", "cordeiro", "pastor", "verbo$", "luz do mundo"],
+      "books": [40, 41, 42, 43, 51, 58],
+      "hcc": [[56, 84], [160, 180], [194, 205]], "cc": [[34, 81]],
+      "call": "Filipenses 2:9-11 — Deus o exaltou soberanamente: Jesus Cristo é Senhor, para glória do Pai.",
+      "confession": "1 João 1:8-9 — Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar.",
+      "assurance": "Hebreus 4:14-16 — Temos um grande sumo sacerdote; cheguemos com confiança ao trono da graça.",
+      "benediction": "Hebreus 13:20-21 — O Deus da paz vos aperfeiçoe em toda boa obra, por Jesus Cristo."
     },
     {
-      "hymnal": "HCC",
-      "num": 36,
-      "title": "Grandioso És Tu",
-      "theme": "Criação & Adoração",
-      "refs": "Gn 1:1; Sl 19:1",
-      "lyrics": "1. Senhor meu Deus, quando eu, maravilhado,\nFico a pensar nas obras de Tuas mãos,\nNo céu azul de estrelas pontilhado,\nO Teu poder mostrando a criação.\n\n[Coro]\nEntão minha alma canta a Ti, Senhor:\nGrandioso és Tu! Grandioso és Tu!\nEntão minha alma canta a Ti, Senhor:\nGrandioso és Tu! Grandioso és Tu!\n\n2. Quando a vagar nas matas e florestas,\nO passaredo alegre ouço a cantar;\nOlhando os montes, vales e campinas,\nEm tudo vejo o Teu poder sem par.\n\n3. Quando eu medito em Teu amor tão grande,\nTeu Filho dando ao mundo pra salvar;\nNa cruz vertendo o Seu precioso sangue,\nMinha alma pôde assim purificar.\n\n4. Quando enfim, Jesus vier em glória,\nE ao lar celeste então me transportar,\nTe adorarei, prostrado e para sempre:\nGrandioso és Tu, meu Deus, hei de cantar!"
+      "id": "natal", "name": "Encarnação: Advento e Natal", "w": 1.2,
+      "kw": ["nasc", "belem", "manjedoura", "pastores", "magos", "anjo", "virgem", "maria$", "emanuel", "estrela", "advento", "encarna", "menino", "herodes", "gabriel", "isabel", "zacarias"],
+      "books": [],
+      "hcc": [[85, 115]], "cc": [[27, 33]],
+      "call": "Lucas 2:10-14 — Boa-nova de grande alegria: glória a Deus nas alturas e paz na terra.",
+      "confession": "Mateus 1:21 — Ele salvará o seu povo dos seus pecados: confessemos a necessidade de salvação.",
+      "assurance": "João 1:14,16-17 — O Verbo se fez carne e habitou entre nós, cheio de graça e de verdade.",
+      "benediction": "Romanos 15:13 — O Deus da esperança vos encha de todo gozo e paz no crer."
     },
     {
-      "hymnal": "HCC",
-      "num": 52,
-      "title": "Saudai o Nome de Jesus",
-      "theme": "Cristo & Exaltação",
-      "refs": "Fp 2:9-11; Ap 5",
-      "lyrics": "1. Saudai o nome de Jesus! Arcanjos, vos prostrai;\nAo Filho do eterno Deus com glória coroai!\nÓ escolhida geração de Deus, o eterno Pai,\nO grande Autor da salvação com glória coroai!"
+      "id": "cruz", "name": "Cruz, sangue e expiação", "w": 1.2,
+      "kw": ["cruz", "crucific", "sangue", "calvario", "morreu", "morte de", "sofr", "cordeiro", "expia", "resgat", "paixao", "espinh", "feridas", "sacrific", "propici", "redencao", "redimi", "pagou"],
+      "books": [3, 41],
+      "hcc": [[116, 134], [188, 190]], "cc": [[82, 98]],
+      "call": "Gálatas 6:14 — Longe de nós gloriar-nos senão na cruz de nosso Senhor Jesus Cristo.",
+      "confession": "Isaías 53:5-6 — Todos nós andávamos desgarrados; o Senhor fez cair sobre ele a iniquidade de nós todos.",
+      "assurance": "1 Pedro 2:24; Romanos 5:8 — Cristo levou em seu corpo os nossos pecados: Deus prova o seu amor por nós.",
+      "benediction": "Hebreus 13:20-21 — O Deus da paz, que levantou dentre os mortos o grande Pastor das ovelhas, vos faça aptos."
     },
     {
-      "hymnal": "HCC",
-      "num": 115,
-      "title": "Rude Cruz",
-      "theme": "Cruz & Redenção",
-      "refs": "Gl 6:14; 1Co 1:18",
-      "lyrics": "1. Rude cruz se erigiu, dela o dia fugiu,\nComo emblema de vergonha e dor;\nMas contemplo essa cruz, porque nela Jesus\nDeu a vida por mim, pecador.\n\n[Coro]\nSim, eu amo a mensagem da cruz;\nTé morrer eu a vou proclamar;\nLevarei eu também minha cruz,\nTé por uma coroa trocar.\n\n2. Desde a glória dos céus, o Cordeiro de Deus\nAo Calvário humilhante baixou;\nEssa cruz tem pra mim atrativos sem fim,\nPorque nela Jesus me salvou.\n\n3. Nessa cruz padeceu e por mim já morreu\nMeu Jesus, para dar-me o perdão;\nE eu me alegro na cruz, dela vem graça e luz,\nPara minha santificação.\n\n4. Eu aqui com Jesus, a vergonha da cruz\nQuero sempre levar e sofrer;\nCristo vem me buscar, e com Ele, no lar,\nUma parte da glória hei de ter."
+      "id": "ressurreicao", "name": "Ressurreição e vitória de Cristo", "w": 1.3,
+      "kw": ["ressusc", "ressurre", "tumulo", "sepulcro", "vive$", "viveu", "vivo$", "vitoria", "venc", "primicias", "pascoa", "levantou", "triunf"],
+      "books": [],
+      "hcc": [[135, 149]], "cc": [[99, 101]],
+      "call": "Salmos 118:22-24 — Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.",
+      "confession": "Romanos 6:1-4 — Mortos para o pecado, como viveríamos ainda nele? Confessemos o que nos prende.",
+      "assurance": "1 Coríntios 15:55-57 — Graças a Deus, que nos dá a vitória por nosso Senhor Jesus Cristo.",
+      "benediction": "1 Pedro 1:3-5 — Bendito o Deus que nos regenerou para uma viva esperança, pela ressurreição de Jesus Cristo."
     },
     {
-      "hymnal": "HCC",
-      "num": 124,
-      "title": "Oh, Fronte Ensanguentada",
-      "theme": "Cruz & Ceia",
-      "refs": "Is 53; Mt 27",
-      "lyrics": "1. Oh, fronte ensanguentada em tanto opróbrio e dor,\nDe espinhos coroada, ferida, ó Salvador!\nOutrora tão gloriosa, cercada de esplendor,\nAgora desprezada, por mim, vil pecador!"
+      "id": "volta", "name": "Volta de Cristo, esperança e céu", "w": 1,
+      "kw": ["volta", "vinda", "breve$", "juizo", "eterna", "eterno", "jerusalem", "nova terra", "ceu$", "gloria futura", "apocalipse", "vem$", "esperanc", "fim dos tempos", "arrebat", "trombeta", "herdar", "heranca", "patria celeste"],
+      "books": [27, 66],
+      "hcc": [[150, 159], [531, 532], [575, 581]], "cc": [[102, 116], [476, 523]],
+      "call": "Apocalipse 21:1-5 — Eis que faço novas todas as coisas; Deus enxugará toda lágrima.",
+      "confession": "Tito 2:11-14 — A graça nos ensina a renunciar à impiedade enquanto aguardamos a bendita esperança.",
+      "assurance": "João 14:1-3 — Vou preparar-vos lugar; voltarei para vos receber comigo.",
+      "benediction": "1 Tessalonicenses 5:23-24 — O Deus da paz vos santifique em tudo; fiel é o que vos chama."
     },
     {
-      "hymnal": "HCC",
-      "num": 144,
-      "title": "Porque Ele Vive",
-      "theme": "Ressurreição & Esperança",
-      "refs": "Jo 11:25; 1Co 15",
-      "lyrics": "1. Deus enviou Seu Filho amado para morrer em meu lugar;\nNa cruz sofreu por meus pecados, mas o sepulcro vazio está, porque Ele vive!\n\n[Coro] Porque Ele vive, posso crer no amanhã;\nPorque Ele vive, temor não há;\nMas eu bem sei, eu sei que a minha vida\nEstá nas mãos do meu Jesus, que vivo está!"
+      "id": "espirito", "name": "Espírito Santo", "w": 1.2,
+      "kw": ["espirito", "consolador", "pentecoste", "dons$", "fogo$", "vento", "uncao", "ungi", "selo$", "paraclito", "enche", "cheios", "fruto do espirito"],
+      "books": [44],
+      "hcc": [[206, 213]], "cc": [[117, 118]],
+      "call": "Atos 2:1-4,17 — Derramarei do meu Espírito sobre toda a carne.",
+      "confession": "Efésios 4:30-32 — Não entristeçais o Espírito Santo de Deus; confessemos as nossas amarguras.",
+      "assurance": "Romanos 8:14-16 — O Espírito testifica com o nosso espírito que somos filhos de Deus.",
+      "benediction": "2 Coríntios 13:13 — A graça do Senhor Jesus, o amor de Deus e a comunhão do Espírito Santo sejam com todos vós."
     },
     {
-      "hymnal": "HCC",
-      "num": 191,
-      "title": "A Tua Palavra",
-      "theme": "Palavra de Deus",
-      "refs": "Sl 119:105; 2Tm 3:16",
-      "lyrics": "1. A Tua Palavra escondi, guardada no meu coração,\nPra eu não pecar contra Ti, Senhor,\nA Tua Palavra escondi.\nLâmpada para os meus pés é a Tua Palavra e luz para o meu caminho."
+      "id": "palavra", "name": "Palavra de Deus e obediência", "w": 1,
+      "kw": ["palavra", "escritura", "lei$", "preceito", "mandament", "ensin", "livro$", "testemunho", "verdade", "estatuto", "ouvir", "obedec", "instru", "mestre"],
+      "books": [5, 19, 59],
+      "hcc": [[214, 221], [247, 247]], "cc": [[136, 138]],
+      "call": "Salmos 19:7-11 — A lei do Senhor é perfeita e restaura a alma.",
+      "confession": "Tiago 1:22-25 — Sejamos praticantes da palavra e não somente ouvintes; confessemos a nossa desobediência.",
+      "assurance": "Isaías 55:10-11 — A palavra que sai da boca de Deus não volta vazia.",
+      "benediction": "Colossenses 3:16-17 — A palavra de Cristo habite ricamente em vós."
     },
     {
-      "hymnal": "HCC",
-      "num": 203,
-      "title": "Maravilhosa Graça",
-      "theme": "Graça & Salvação",
-      "refs": "Ef 2:8-9; Rm 5:20",
-      "lyrics": "1. Maravilhosa graça! Maior que o meu pecar!\nComo poder cantá-la? Como hei de começar?\nPois alivia a minha alma e vivo em toda a calma,\nPela maravilhosa graça de Jesus!\n\n[Coro]\nGraça, quão maravilhosa, graça de Jesus,\nAlta como o firmamento, ampla como o mar!\nGraça, quão maravilhosa, suficiente a mim!\nÉ maior que a minha vida inútil, é maior que o meu pecar!\nO nome de Jesus engrandecei e glória dai!\n\n2. Maravilhosa graça! Traz vida ao pecador!\nPor ela estou salvo, sou livre de temor.\nQuebrou as minhas cadeias, tirou as minhas penas,\nPela maravilhosa graça de Jesus!\n\n3. Maravilhosa graça! Quão ricas bênçãos traz!\nO Seu poder transforma o pecador falaz;\nEstou salvo com a verdade por toda a eternidade,\nPela maravilhosa graça de Jesus!"
+      "id": "oracao", "name": "Oração e dependência de Deus", "w": 1,
+      "kw": ["oracao", "orar", "ora$", "orai", "clam", "suplic", "rogo", "pedi", "pedir", "interced", "ouve", "atende", "vigiai", "gemid"],
+      "books": [],
+      "hcc": [[374, 388]], "cc": [[148, 164]],
+      "call": "Salmos 145:18-19 — O Senhor está perto de todos os que o invocam em verdade.",
+      "confession": "Lucas 18:9-14 — Ó Deus, sê propício a mim, pecador.",
+      "assurance": "1 João 5:14-15 — Se pedimos segundo a sua vontade, ele nos ouve.",
+      "benediction": "Filipenses 4:6-7 — A paz de Deus, que excede todo entendimento, guardará o vosso coração."
     },
     {
-      "hymnal": "HCC",
-      "num": 227,
-      "title": "Rocha Eterna",
-      "theme": "Graça & Salvação",
-      "refs": "Is 26:4; 1Co 10:4",
-      "lyrics": "1. Rocha eterna, meu Jesus, que por mim morreste na cruz,\nEsconde-me em Ti, Senhor, do pecado e seu horror.\nSó em Ti há salvação, paz, justiça e perdão!"
+      "id": "arrependimento", "name": "Pecado, arrependimento e perdão", "w": 1.2,
+      "kw": ["pecado", "pecador", "perdao", "perdoa", "arrepend", "confess", "misericordia", "transgress", "iniquidad", "culpa", "purifica", "limpa", "lava$", "impur", "ira de deus", "castigo", "volta-te", "convert"],
+      "books": [],
+      "hcc": [[275, 286]], "cc": [[258, 277]],
+      "call": "Joel 2:12-13 — Rasgai o coração e voltai ao Senhor, que é clemente e misericordioso.",
+      "confession": "Salmos 51:1-4,10 — Tem misericórdia de mim, ó Deus; cria em mim um coração puro.",
+      "assurance": "1 João 1:9; Isaías 1:18 — Se confessarmos, ele perdoa; ainda que os pecados sejam como a escarlata, ficarão brancos.",
+      "benediction": "Judas 24-25 — Aquele que é poderoso para vos guardar de tropeços vos apresente com alegria."
     },
     {
-      "hymnal": "HCC",
-      "num": 258,
-      "title": "Justo És, Senhor",
-      "theme": "Arrependimento & Confissão",
-      "refs": "Sl 51; 1Jo 1:9",
-      "lyrics": "1. Justo és, Senhor, nos Teus santos caminhos,\nE digno de todo louvor e adoração.\nSonda o meu coração, conhece os meus pensamentos,\nE guia-me pelo caminho eterno."
+      "id": "salvacao", "name": "Graça, fé e salvação", "w": 0.9,
+      "kw": ["salv", "graca", "fe$", "justific", "redim", "vida eterna", "nascer de novo", "crer", "creio", "creu", "convers", "evangelho", "eleit", "predestin", "adot", "filhos de deus", "gratuit", "dom de deus"],
+      "books": [45, 48, 49, 51, 56, 58],
+      "hcc": [[250, 266], [287, 323], [442, 464]], "cc": [[183, 257], [278, 287], [377, 392], [399, 409]],
+      "call": "Salmos 103:1-5 — Bendize, ó minha alma, ao Senhor, e não te esqueças de nenhum dos seus benefícios.",
+      "confession": "Romanos 3:23-24 — Todos pecaram, mas são justificados gratuitamente pela graça, mediante a redenção em Cristo.",
+      "assurance": "Romanos 8:1; João 3:16-18 — Nenhuma condenação há para os que estão em Cristo Jesus.",
+      "benediction": "Romanos 15:13 — O Deus da esperança vos encha de todo gozo e paz no crer."
     },
     {
-      "hymnal": "HCC",
-      "num": 315,
-      "title": "Vem, Pecador",
-      "theme": "Evangelismo & Missões",
-      "refs": "Mt 11:28; Is 55:1",
-      "lyrics": "1. Vem, pecador, vem a Jesus, que te convida com amor;\nEle morreu na dura cruz para salvar o pecador.\nOh, vem agora, sem tardar, a Cristo teu coração dar!"
+      "id": "consagracao", "name": "Consagração, santificação e seguimento", "w": 1,
+      "kw": ["consagr", "santific", "obedi", "segui", "seguir", "negue", "discipul", "servir", "servo", "entreg", "vontade", "renuncia", "cruz de cada", "fruto", "perseveran", "batalha", "combate", "soldado", "armadura"],
+      "books": [20, 54, 55, 59, 60, 61],
+      "hcc": [[358, 373], [392, 404], [429, 440], [465, 496], [560, 561]], "cc": [[165, 176], [288, 309], [455, 475]],
+      "call": "Romanos 12:1-2 — Apresentai o vosso corpo em sacrifício vivo, santo e agradável a Deus.",
+      "confession": "Mateus 16:24-26 — Quem quiser vir após mim, negue-se a si mesmo; confessemos o que ainda guardamos.",
+      "assurance": "Filipenses 1:6 — Aquele que começou boa obra em vós há de completá-la até o dia de Cristo.",
+      "benediction": "Hebreus 13:20-21 — Que Deus vos aperfeiçoe em toda boa obra para cumprirdes a sua vontade."
     },
     {
-      "hymnal": "HCC",
-      "num": 389,
-      "title": "Sou Feliz com Jesus",
-      "theme": "Consolo & Esperança",
-      "refs": "Fp 4:6-7; Rm 8:28",
-      "lyrics": "1. Se paz a mais doce me deres gozar,\nSe dor a mais forte sofrer,\nOh, seja o que for, Tu me fazes saber\nQue feliz com Jesus sempre sou!\n\n[Coro]\nSou feliz com Jesus!\nSou feliz com Jesus, meu Senhor!\n\n2. Embora me assalte o cruel Satanás,\nE ataque com vis tentações,\nOh, certo eu estou, apesar de aflições,\nQue feliz eu serei com Jesus!\n\n3. Meu triste pecado, por meu Salvador\nFoi pago de um modo cabal;\nValeu-me o Senhor, oh, mercê sem igual!\nSou feliz! Graças dou a Jesus!\n\n4. A vinda eu anseio do meu Salvador,\nEm breve virá me levar\nAo céu, onde eu vou para sempre morar\nCom remidos na luz do Senhor!"
+      "id": "missoes", "name": "Missões e evangelização", "w": 1,
+      "kw": ["ide$", "anunci", "pregar", "pregai", "evangeli", "nacoes", "missa", "testemunh", "enviou", "enviar", "ceifa", "seara", "obreiro", "ate os confins", "povos", "gentios"],
+      "books": [32, 44, 47, 52, 53],
+      "hcc": [[524, 561], [310, 311]], "cc": [[412, 454]],
+      "call": "Salmos 67 — Conheça-se na terra o teu caminho e entre todas as nações a tua salvação.",
+      "confession": "Romanos 10:13-15 — Como crerão naquele de quem nada ouviram? Confessemos a nossa omissão.",
+      "assurance": "Mateus 28:18-20 — Toda a autoridade me foi dada; eis que estou convosco todos os dias.",
+      "benediction": "Atos 1:8; Mateus 28:20 — Sereis minhas testemunhas; eis que estou convosco."
     },
     {
-      "hymnal": "HCC",
-      "num": 405,
-      "title": "Firme nas Promessas",
-      "theme": "Fidelidade & Providência",
-      "refs": "2Co 1:20; Hb 10:23",
-      "lyrics": "1. Firme nas promessas do meu Salvador,\nCantarei louvores ao meu Criador.\nFico na dispensação do Seu amor,\nFirme nas promessas de Jesus.\n\n[Coro] Firme, firme, firme nas promessas de Jesus, meu Mestre!"
+      "id": "igreja", "name": "Igreja, comunhão e unidade", "w": 1,
+      "kw": ["igreja", "irmaos", "comunhao", "unidade", "corpo de cristo", "congrega", "uns aos outros", "membros", "povo de deus", "assembleia", "ministerio", "presbitero", "diacono", "amai-vos"],
+      "books": [46, 49, 52, 53, 54, 55],
+      "hcc": [[504, 509], [562, 574]], "cc": [[379, 381], [559, 566], [569, 570]],
+      "call": "Salmos 133 — Como é bom e agradável viverem unidos os irmãos!",
+      "confession": "Efésios 4:25-32 — Confessemos a mentira, a ira e a amargura que ferem o corpo de Cristo.",
+      "assurance": "Colossenses 3:12-15 — Perdoai como o Senhor vos perdoou; que a paz de Cristo seja árbitra em vossos corações.",
+      "benediction": "2 Coríntios 13:11-13 — Alegrai-vos, aperfeiçoai-vos, tende o mesmo sentir; o Deus de amor e paz será convosco."
     },
     {
-      "hymnal": "HCC",
-      "num": 438,
-      "title": "Mais de Cristo",
-      "theme": "Santificação & Consagração",
-      "refs": "Jo 3:30; Fp 3:8",
-      "lyrics": "1. Mais de Cristo quero ver, mais do Seu amor saber;\nMais da Sua compaixão, mais da Sua salvação.\n[Coro] Mais, mais de Cristo! Mais, mais de Cristo!\nMais do Seu puro e santo amor, mais de Ti, ó Salvador!"
+      "id": "ordenancas", "name": "Ceia do Senhor e batismo", "w": 1.3,
+      "kw": ["ceia", "batism", "batiz", "pao e", "calice", "mesa do senhor", "memorial", "alianca", "pascoa"],
+      "books": [2, 3, 40, 41, 42, 46],
+      "hcc": [[510, 523]], "cc": [[142, 147]],
+      "call": "1 Coríntios 10:16-17 — O cálice da bênção e o pão que partimos: comunhão com o corpo e o sangue de Cristo.",
+      "confession": "1 Coríntios 11:27-29 — Examine-se cada um a si mesmo antes de comer do pão e beber do cálice.",
+      "assurance": "Mateus 26:26-28 — Este é o meu sangue, derramado para remissão de pecados.",
+      "benediction": "Romanos 6:3-4 — Fomos sepultados com Cristo no batismo para andarmos em novidade de vida."
     },
     {
-      "hymnal": "HCC",
-      "num": 506,
-      "title": "Comunhão Preciosa",
-      "theme": "Cruz & Ceia",
-      "refs": "1Co 11:23-26",
-      "lyrics": "1. Comunhão preciosa temos ao redor da mesa do Senhor,\nRelembrando o pão partido e o cálice do Seu eterno amor.\nAté que Ele venha, anunciamos Sua morte e redenção!"
+      "id": "consolo", "name": "Consolo, paz e confiança na aflição", "w": 1,
+      "kw": ["consol", "confort", "paz$", "tribula", "afli", "temor", "medo", "descans", "refugio", "angusti", "lagrim", "sofrimento", "fortaleza", "escudo", "rocha", "abrigo", "socorro", "tempestade", "vale"],
+      "books": [8, 17, 18, 25, 35, 50, 57],
+      "hcc": [[324, 357], [405, 417]], "cc": [[310, 350], [367, 376], [393, 398]],
+      "call": "Salmos 46:1-3 — Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.",
+      "confession": "Salmos 130:1-4 — Do profundo clamo a ti, Senhor; se observares iniquidades, quem subsistirá?",
+      "assurance": "Romanos 8:31-39 — Quem nos separará do amor de Cristo?",
+      "benediction": "Filipenses 4:6-7 — A paz de Deus guardará o vosso coração e os vossos pensamentos em Cristo Jesus."
     },
     {
-      "hymnal": "HCC",
-      "num": 556,
-      "title": "A Mensagem da Cruz / Missões",
-      "theme": "Evangelismo & Missões",
-      "refs": "Mt 28:19-20; At 1:8",
-      "lyrics": "1. Ide por todo o mundo e pregai o evangelho a toda criatura;\nO Senhor nos envia como testemunhas da Sua graça e verdade,\nEm Jerusalém, na Judeia, em Samaria e até os confins da terra."
+      "id": "gratidao", "name": "Gratidão e ação de graças", "w": 1,
+      "kw": ["gracas a", "gracas$", "grato", "grata", "agradec", "gratidao", "bencao", "bencaos", "dadiva", "colheita", "oferta", "dizimo", "contar as", "generos"],
+      "books": [],
+      "hcc": [[419, 428], [243, 246], [30, 30]], "cc": [[559, 563]],
+      "call": "Salmos 100 — Entrai por suas portas com ações de graças e nos seus átrios com louvor.",
+      "confession": "Deuteronômio 8:10-18 — Cuidado para não esquecer o Senhor na abundância.",
+      "assurance": "Salmos 103:8-12 — Quanto dista o Oriente do Ocidente, assim afasta de nós as nossas transgressões.",
+      "benediction": "1 Tessalonicenses 5:16-18 — Em tudo dai graças, porque esta é a vontade de Deus."
     },
     {
-      "hymnal": "HCC",
-      "num": 589,
-      "title": "Abençoa Este Lar",
-      "theme": "Família & Ação de Graças",
-      "refs": "Gn 2:24; Sl 127:1",
-      "lyrics": "1. Abençoa este lar, ó Senhor, com Tua presença e paz;\nQue a Tua Palavra governe cada passo da nossa família,\nPois se o Senhor não edificar a casa, em vão trabalham os que a edificam."
+      "id": "familia", "name": "Família, lar e crianças", "w": 1,
+      "kw": ["casa$", "lar$", "pais$", "mae$", "filhos", "esposa", "marido", "casament", "crianca", "familia", "jovem", "jovens", "geracao", "noivo", "mulher"],
+      "books": [],
+      "hcc": [[590, 598], [607, 613]], "cc": [[523, 555], [567, 568]],
+      "call": "Salmos 127:1-3 — Se o Senhor não edificar a casa, em vão trabalham os que a edificam.",
+      "confession": "Efésios 6:1-4 — Confessemos as faltas de honra, paciência e instrução nos nossos lares.",
+      "assurance": "Salmos 103:13-18 — Como um pai se compadece dos filhos, o Senhor se compadece dos que o temem.",
+      "benediction": "Números 6:24-26 — O Senhor te abençoe e te guarde."
     },
     {
-      "hymnal": "CC",
-      "num": 1,
-      "title": "Antífona (Vinde Adorar)",
-      "theme": "Adoração & Soberania",
-      "refs": "Sl 95:6; Sl 100",
-      "lyrics": "1. Vinde, ó cristãos, cantai: Aleluia! Amém!\nA Cristo, o Rei, louvai: Aleluia! Amém!\nDe todo o coração, com fé e gratidão,\nErguei a vossa voz: Aleluia! Amém!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 13,
-      "title": "Louvamos-Te, ó Deus",
-      "theme": "Adoração & Soberania",
-      "refs": "Sl 103:1-5",
-      "lyrics": "1. Louvamos-Te, ó Deus, pelo dom de Jesus,\nQue por nós, pecadores, morreu sobre a cruz.\n[Coro] Aleluia! Toda a glória Te rendemos sem fim;\nAleluia! Tua graça imploramos, amém!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 15,
-      "title": "Exultação (A Deus Demos Glória)",
-      "theme": "Graça & Salvação",
-      "refs": "Jo 3:16; Rm 5:8",
-      "lyrics": "1. A Deus demos glória, porquanto do céu\nSeu Filho bendito por nós todos deu;\nE graça concede a qualquer pecador,\nAbrindo-lhe a porta de entrada no céu.\n[Coro] Exultai! Exultai! Vinde todos louvar a Jesus, Salvador!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 33,
-      "title": "Maravilhosa Graça",
-      "theme": "Graça & Salvação",
-      "refs": "Ef 2:8-9",
-      "lyrics": "1. Maravilhosa graça! Graça de Deus sem par!\nComo poder cantá-la? Como hei de começar?\nEla salvou um perdido e deu-me paz no coração!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 91,
-      "title": "O Sangue de Jesus",
-      "theme": "Cruz & Redenção",
-      "refs": "1Jo 1:7; Hb 9:22",
-      "lyrics": "1. Oh, que precioso sangue meu Senhor verteu,\nQuando para resgatar-nos padeceu!\n[Coro] Oh, que precioso sangue de Jesus, meu Rei,\nQue me limpa do pecado e me dá paz!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 103,
-      "title": "Vencendo Vem Jesus",
-      "theme": "Cristo & Exaltação",
-      "refs": "Ap 19:11-16",
-      "lyrics": "1. Vencendo vem Jesus! Sua glória já reluz;\nReina o Filho de Deus sobre toda a criação.\n[Coro] Glória, glória, aleluia! Vencendo vem Jesus!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 149,
-      "title": "A Bíblia Sagrada",
-      "theme": "Palavra de Deus",
-      "refs": "Sl 119:105; 2Tm 3:16",
-      "lyrics": "1. A Bíblia Sagrada é a Palavra de Deus,\nQue guia os remidos na estrada dos céus.\nÉ lâmpada acesa na noite a brilhar,\nVerdade eterna que não há de passar!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 196,
-      "title": "Tal Qual Estou",
-      "theme": "Arrependimento & Confissão",
-      "refs": "Jo 6:37; Sl 51:17",
-      "lyrics": "1. Tal qual estou, sem nada a dar,\nSenão Teu sangue em meu lugar,\nE porque Tu me vens chamar,\nÓ Salvador, me chego a Ti!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 274,
-      "title": "Firme nas Promessas",
-      "theme": "Fidelidade & Providência",
-      "refs": "2Pe 1:4; Hb 6:19",
-      "lyrics": "1. Firme nas promessas do meu Salvador,\nCantarei louvores ao meu Criador.\nFico na dispensação do Seu amor,\nFirme nas promessas de Jesus!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 323,
-      "title": "Castelo Forte",
-      "theme": "Soberania & Proteção",
-      "refs": "Sl 46; Sl 90:1",
-      "lyrics": "1. Castelo forte é nosso Deus, espada e bom escudo;\nCom Seu poder defende os Seus em todo transe agudo.\nCom fúria pertinaz persegue Satanás,\nCom ânimo cruel, astuto e mui rebel;\nIgual não há na terra.\n\n2. A força do homem nada faz, sozinho está perdido;\nMas nosso Deus socorro traz em Seu Filho escolhido.\nSabeis quem é Jesus? O que venceu na cruz,\nSenhor dos altos céus, e sendo o próprio Deus,\nTriunfa na batalha.\n\n3. Se nos quisessem devorar demônios não contados,\nNão nos podiam assustar, nem somos derrotados.\nO grande acusador dos servos do Senhor\nJá condenado está; vencido cairá\nPor uma só palavra.\n\n4. Sim, que a Palavra ficará, sabemos com certeza,\nE nada nos assustará com Cristo por defesa.\nSe temos de perder os filhos, bens, mulher,\nEmbora a vida vá, por nós Jesus está,\nE dar-nos-á Seu reino!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 370,
-      "title": "Que Segurança! Sou de Jesus",
-      "theme": "Consolo & Esperança",
-      "refs": "Rm 8:1; 1Jo 5:13",
-      "lyrics": "1. Que segurança! Sou de Jesus!\nEu já desfruto o gozo da luz!\nSou por Jesus herdeiro de Deus,\nEle me leva à glória dos céus.\n\n[Coro]\nCanta, minha alma! Canta ao Senhor!\nRende-Lhe sempre ardente louvor!\nCanta, minha alma! Canta ao Senhor!\nRende-Lhe sempre ardente louvor!\n\n2. Ao Seu amor eu me submeti,\nE extasiado então me senti;\nAnjos descendo trazem dos céus\nEcos da excelsa graça de Deus.\n\n3. Sempre vivendo em Seu grande amor,\nMe regozijo em meu Salvador;\nEsperançoso vivo na luz;\nPela bondade do meu Jesus."
-    },
-    {
-      "hymnal": "CC",
-      "num": 438,
-      "title": "Trabalhai e Orai",
-      "theme": "Evangelismo & Missões",
-      "refs": "Jo 4:35; Mt 9:37",
-      "lyrics": "1. Trabalhai e orai na seara do Senhor,\nPois os campos já branquejam para a ceifa!\nProclamai a salvação com zelo e amor,\nAté que volte Cristo, o nosso Rei!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 462,
-      "title": "A Ceia do Senhor",
-      "theme": "Cruz & Ceia",
-      "refs": "1Co 11:23-26",
-      "lyrics": "1. Ao redor da Tua mesa, ó Cristo, nos reunimos com gratidão,\nLembrando o Teu corpo entregue e o Teu sangue derramado por nós.\nAnunciamos a Tua morte, Senhor, até que venhas em glória!"
-    },
-    {
-      "hymnal": "CC",
-      "num": 526,
-      "title": "Conta as Bênçãos",
-      "theme": "Família & Ação de Graças",
-      "refs": "Sl 103:2; 1Ts 5:18",
-      "lyrics": "1. Se da vida as vagas procelosas são,\nSe com desalento julgas tudo vão,\nConta as muitas bênçãos, dize-as duma vez,\nE hás de ver, surpreso, quanto Deus já fez!\n\n[Coro]\nConta as bênçãos, conta quantas são,\nRecebidas da divina mão!\nUma a uma, dize-as de uma vez,\nE hás de ver, surpreso, quanto Deus já fez!\n\n2. Tens acaso mágoas, triste é teu lidar?\nÉ pesada a cruz que tens de suportar?\nConta as muitas bênçãos, não duvidarás,\nE em canção alegre os dias passarás.\n\n3. Quando vires outros com seu ouro e bens,\nLembra que tesouros prometidos tens;\nNunca os bens da terra poderão comprar\nA mansão celeste em que tu vais morar.\n\n4. Seja o teu conflito fraco ou forte cá,\nNão te desanimes, Deus por cima está;\nSeu divino auxílio minorando o mal,\nTe dará consolo e galardão final."
-    }
-  ],
-  "themes": [
-    {
-      "id": "adoracao",
-      "name": "Adoração, Criação & Soberania de Deus",
-      "books": [
-        1,
-        18,
-        19,
-        23,
-        27,
-        66
-      ],
-      "callToWorship": "Salmos 95:1-7 ou Salmos 100:1-5 — Chamado à adoração ao Criador soberano.",
-      "confessionText": "Isaías 6:5 e Salmos 51:1-4 — Reconhecimento da santidade de Deus e da nossa pequenez.",
-      "assuranceText": "Salmos 103:8-12 — Quanto dista o Oriente do Ocidente, assim afasta de nós as nossas transgressões.",
-      "hymnsSuggested": [
-        "HCC 4 — Santo! Santo! Santo!",
-        "HCC 36 — Grandioso És Tu",
-        "CC 1 — Antífona",
-        "HCC 17 / CC 323 — Castelo Forte"
-      ],
-      "benediction": "Números 6:24-26 — O SENHOR te abençoe e te guarde..."
-    },
-    {
-      "id": "graca",
-      "name": "Graça, Justificação & Salvação em Cristo",
-      "books": [
-        43,
-        45,
-        48,
-        49,
-        51,
-        56,
-        58,
-        62
-      ],
-      "callToWorship": "Efésios 1:3-6 — Bendito o Deus e Pai que nos abençoou com toda sorte de bênção espiritual em Cristo.",
-      "confessionText": "Romanos 3:10-12, 23 e Efésios 2:1-3 — Confissão da nossa incapacidade e dependência total da graça.",
-      "assuranceText": "Romanos 5:1 e 8:1 — Justificados pela fé, temos paz com Deus; nenhuma condenação há para os que estão em Cristo.",
-      "hymnsSuggested": [
-        "HCC 203 / CC 33 — Maravilhosa Graça",
-        "HCC 227 — Rocha Eterna",
-        "CC 15 — Exultação",
-        "HCC 115 — Rude Cruz"
-      ],
-      "benediction": "2 Coríntios 13:13 — A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo..."
-    },
-    {
-      "id": "ceia",
-      "name": "Ceia do Senhor & Memorial da Cruz",
-      "books": [
-        2,
-        3,
-        23,
-        40,
-        41,
-        42,
-        46
-      ],
-      "callToWorship": "Apocalipse 5:9-13 — Digno é o Cordeiro que foi morto de receber o poder, a riqueza e a glória.",
-      "confessionText": "1 Coríntios 11:27-29 — Autoexame sincero e confissão silenciosa diante da mesa do Senhor.",
-      "assuranceText": "1 João 1:7-9 e Isaías 53:5 — O sangue de Jesus nos purifica de todo pecado.",
-      "hymnsSuggested": [
-        "HCC 124 — Oh, Fronte Ensanguentada",
-        "HCC 506 — Comunhão Preciosa",
-        "CC 91 — O Sangue de Jesus",
-        "CC 462 — A Ceia do Senhor"
-      ],
-      "benediction": "Hebreus 13:20-21 — Ora, o Deus da paz, que tornou a trazer dentre os mortos a Jesus..."
-    },
-    {
-      "id": "palavra",
-      "name": "Suficiência da Palavra & Santificação",
-      "books": [
-        5,
-        19,
-        20,
-        54,
-        55,
-        59,
-        60,
-        61
-      ],
-      "callToWorship": "Salmos 119:105 e Isaías 40:8 — A palavra do nosso Deus permanece eternamente.",
-      "confessionText": "Tiago 1:22-25 — Confissão de termos sido apenas ouvintes e não praticantes da Palavra.",
-      "assuranceText": "Salmos 19:7-8 e João 17:17 — A lei do SENHOR é perfeita e restaura a alma.",
-      "hymnsSuggested": [
-        "HCC 191 — A Tua Palavra",
-        "CC 149 — A Bíblia Sagrada",
-        "HCC 438 — Mais de Cristo"
-      ],
-      "benediction": "Judas 24-25 — Àquele que é poderoso para vos guardar de tropeços..."
-    },
-    {
-      "id": "missoes",
-      "name": "Missões, Evangelismo & Igreja",
-      "books": [
-        32,
-        40,
-        44,
-        47,
-        52,
-        53
-      ],
-      "callToWorship": "Salmos 67:1-5 — Seja conhecido na terra o teu caminho e, em todas as nações, a tua salvação.",
-      "confessionText": "Jonas 1:1-3 e Mateus 28:19 — Confissão pela omissão no testemunho do evangelho.",
-      "assuranceText": "Atos 1:8 e Mateus 28:20 — Recebereis poder ao descer sobre vós o Espírito Santo; eis que estou convosco todos os dias.",
-      "hymnsSuggested": [
-        "HCC 315 — Vem, Pecador",
-        "HCC 556 — Missões",
-        "CC 438 — Trabalhai e Orai"
-      ],
-      "benediction": "Romanos 15:13 — E o Deus da esperança vos encha de todo o gozo e paz no vosso crer..."
-    },
-    {
-      "id": "consolo",
-      "name": "Consolo, Esperança & Ação de Graças",
-      "books": [
-        8,
-        17,
-        25,
-        35,
-        50,
-        57
-      ],
-      "callToWorship": "Lamentações 3:22-26 — As misericórdias do SENHOR se renovam cada manhã.",
-      "confessionText": "Filipenses 4:6-7 — Confissão de ansiedade e falta de confiança na providência divina.",
-      "assuranceText": "Romanos 8:28-39 — Todas as coisas cooperam para o bem daqueles que amam a Deus.",
-      "hymnsSuggested": [
-        "HCC 31 — Tu És Fiel, Senhor",
-        "HCC 389 — Sou Feliz com Jesus",
-        "CC 370 — Que Segurança!",
-        "CC 526 — Conta as Bênçãos"
-      ],
-      "benediction": "Filipenses 4:7 — E a paz de Deus, que excede todo o entendimento, guardará o vosso coração..."
+      "id": "ocasioes", "name": "Ocasiões: ano novo, templo, pátria", "w": 0.8,
+      "kw": ["ano novo", "ano velho", "templo", "dedica", "patria", "nacao", "governo", "autoridade", "brasil", "pais$"],
+      "books": [],
+      "hcc": [[583, 589], [599, 606]], "cc": [[564, 565], [574, 581]],
+      "call": "Salmos 90:1-2,12 — Ensina-nos a contar os nossos dias para que alcancemos coração sábio.",
+      "confession": "Daniel 9:4-9 — Confessemos os pecados do povo e da nação.",
+      "assurance": "Lamentações 3:22-26 — Bom é esperar em silêncio pela salvação do Senhor.",
+      "benediction": "Números 6:24-26 — O Senhor te abençoe e te guarde."
     }
   ]
 }

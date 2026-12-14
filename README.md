@@ -61,6 +61,13 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
+## Liturgia e hinários (v39)
+
+- **Busca de hinos no celular:** o campo de busca não é mais recriado a cada letra (era isso que fechava o teclado). Há um campo só para o **número** (teclado numérico) e a busca de texto aceita “hcc 72”, “cc126”, título ou assunto, sem acento.
+- **Hinários completos em `data/hymns.json`:** HCC (nº 1 a 613; 441 com título, os demais são leituras responsivas sem título no índice online) e Cantor Cristão (1 a 581, todos). Fonte: hymnary.org (HPCC1991, CC1971) e Wikisource (CC 1-141). Só número e título/primeira linha, **sem letras** (direitos autorais). Os títulos vêm de índices não revisados e podem ter erros de grafia: edite o JSON, é uma lista simples `[número, "título"]`.
+- **Liturgia pela passagem:** o texto do capítulo é lido em busca de 19 temas (`data/liturgy.json`, com chamado à adoração, confissão, certeza do perdão e bênção de cada tema). Os temas sugeridos aparecem em destaque e dá para trocar a passagem na própria aba.
+- **Hinos ideais:** para cada tema, os hinos das faixas do assunto nos dois hinários, com preferência aos que repetem palavras da passagem. O boletim traz um hino para cada momento (adoração, resposta, preparação, consagração, final), sem repetir.
+
 ## Comentários clássicos e revisão de lógica (v37-v38)
 
 - **Comentários clássicos legíveis:** o texto de John Gill e Matthew Henry agora vem em parágrafos curtos (`js/commentary-format.js`). No Gill, a palavra do versículo comentada vira um subtítulo; no Henry, os tópicos numerados (I., II., 1., 2.) viram títulos e itens. A tradução para o português mantém os parágrafos. A tradução antiga em cache é descartada uma vez (formato novo).

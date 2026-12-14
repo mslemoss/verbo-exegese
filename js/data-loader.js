@@ -9,7 +9,7 @@ let DRIVE_LIBRARY = [];
 let CFBL_1689 = [];
 let CONFESSIONS = [];
 let LITERARY_STRUCTURES = { books: {}, chapters: {} };
-let LITURGY_DB = { hymns: [], themes: [] };
+let LITURGY_DB = { topics: [] };
 let LECTIONARY_DB = { seasons: [], entries: [] };
 let CONCILIO_DB = { driveSources: [], categories: [] };
 let BIBLE_MEASURES = [];
@@ -29,7 +29,7 @@ async function loadAllAppData() {
     fetch("./data/cfbl1689.json").then(r => r.json()),
     fetch("./data/confessions.json").then(r => r.json()).catch(() => ([])),
     fetch("./data/literary-structures.json").then(r => r.json()).catch(() => ({ books: {}, chapters: {} })),
-    fetch("./data/liturgy.json").then(r => r.json()).catch(() => ({ hymns: [], themes: [] })),
+    fetch("./data/liturgy.json").then(r => r.json()).catch(() => ({ topics: [] })),
     fetch("./data/lectionary.json").then(r => r.json()).catch(() => ({ seasons: [], entries: [] })),
     fetch("./data/concilio.json").then(r => r.json()).catch(() => ({ driveSources: [], categories: [] })),
     fetch("./data/bible-measures.json").then(r => r.json()).catch(() => ([])),
@@ -47,7 +47,7 @@ async function loadAllAppData() {
   CFBL_1689 = cfblData || [];
   CONFESSIONS = confData || [];
   LITERARY_STRUCTURES = litStruct || { books: {}, chapters: {} };
-  LITURGY_DB = litDb || { hymns: [], themes: [] };
+  LITURGY_DB = litDb || { topics: [] };
   LECTIONARY_DB = lectDb || { seasons: [], entries: [] };
   CONCILIO_DB = concDb || { driveSources: [], categories: [] };
   BIBLE_MEASURES = measDb || [];

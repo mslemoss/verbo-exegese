@@ -1,0 +1,103 @@
+// Liturgia e hinários: dados completos, busca por número/título, temas por passagem e o campo de busca que não pode ser recriado.
+// Rode: node tests/liturgy.test.js
+const vm = require("vm"), fs = require("fs"), path = require("path"), assert = require("assert");
+const root = path.join(__dirname, "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+let passed = 0;
+function t(name, fn) {
+  try { fn(); console.log("  ok  " + name); passed++; }
+  catch (e) { console.log("FALHOU " + name + "\n      " + e.message); process.exitCode = 1; }
+}
+
+const books = JSON.parse(read("data/books.json"));
+const BOOKS = books.BOOKS, CORPUS = books.OFFLINE_CORPUS;
+const LITURGY_DB = JSON.parse(read("data/liturgy.json"));
+const HYMNS = JSON.parse(read("data/hymns.json"));
+const ctx = vm.createContext({
+  console, BOOKS, LITURGY_DB, Map, Set, Date, Math, Array, Object, String, Number, RegExp, parseInt,
+  state: { bookId: 19, chapter: 90, ptVersion: "ARA", versesPrimary: [], versesKey: "", selectedLiturgyTheme: "", hymnFilter: "", hymnNum: "", hymnalFilter: "ALL", hymnShown: 60 },
+  stripHtml: (s) => String(s).replace(/<[^>]+>/g, ""), esc: (s) => String(s), act: (a) => JSON.stringify(a), logWarn() {}
+});
+vm.runInContext(read("js/liturgy.js") + "\n;this.__t = { scoreLiturgyTopics, buildHymnIndex, searchHymns, hymnsForTopic, buildBulletinText, liturgyContext, topicRegex, liturgyTopics, setDb: (d) => { HYMNS_DB = buildHymnIndex(d); } };", ctx);
+const T = ctx.__t;
+T.setDb(HYMNS);
+
+const verses = (txt) => txt.split(/(?<=[.!?])\s+/).map((x, i) => ({ verse: i + 1, text: x }));
+const topTopics = (txt, book = 43) => Array.from(T.scoreLiturgyTopics(verses(txt), book).slice(0, 3), r => r.topic.id);
+
+t("hinário: HCC até 613 (441 com título) e CC completo de 1 a 581, sem repetição", () => {
+  const hcc = HYMNS.hinarios.HCC, cc = HYMNS.hinarios.CC;
+  assert.strictEqual(hcc.total, 613); assert.ok(hcc.hinos.length >= 440);
+  assert.strictEqual(new Set(hcc.hinos.map(h => h[0])).size, hcc.hinos.length);
+  assert.ok(hcc.hinos.every(h => h[0] >= 1 && h[0] <= 613 && h[1].length > 3));
+  assert.strictEqual(cc.hinos.length, 581);
+  cc.hinos.forEach((h, i) => assert.strictEqual(h[0], i + 1, "CC buraco em " + (i + 1)));
+});
+t("temas: palavras-chave sem acento, faixas válidas e textos litúrgicos preenchidos", () => {
+  const topics = LITURGY_DB.topics;
+  assert.ok(topics.length >= 15);
+  assert.strictEqual(new Set(topics.map(x => x.id)).size, topics.length);
+  topics.forEach(x => {
+    x.kw.forEach(k => assert.ok(/^[a-z0-9 $-]+$/.test(k), `${x.id}: palavra-chave com acento/maiúscula: ${k}`));
+    ["hcc", "cc"].forEach(code => x[code].forEach(([a, b]) => assert.ok(a >= 1 && b >= a && b <= (code === "hcc" ? 613 : 581), `${x.id}: faixa ${code} ${a}-${b}`)));
+    ["call", "confession", "assurance", "benediction"].forEach(f => assert.ok(x[f] && /\d/.test(x[f]), `${x.id}: falta ${f}`));
+    (x.books || []).forEach(b => assert.ok(BOOKS.some(k => k.id === b), `${x.id}: livro ${b}`));
+  });
+});
+t("todo tema tem hinos nos dois hinários", () => {
+  T.liturgyTopics().forEach(x => ["HCC", "CC"].forEach(code => assert.ok(T.hymnsForTopic(code, x.id, null, 3).length >= 1, `${x.id} sem hino ${code}`)));
+});
+t("busca por número: '72', 'hcc 72', 'cc72' e o campo Nº", () => {
+  let r = T.searchHymns("72", "", "ALL").rows;
+  assert.ok(r.slice(0, 2).every(h => h.n === 72), "os dois hinos 72 vêm primeiro");
+  r = T.searchHymns("hcc 72", "", "ALL").rows; assert.ok(r.length === 1 && r[0].h === "HCC" && r[0].n === 72 && /Mil línguas/.test(r[0].t));
+  r = T.searchHymns("cc72", "", "ALL").rows; assert.ok(r.length === 1 && r[0].h === "CC" && r[0].n === 72);
+  r = T.searchHymns("", "126", "CC").rows; assert.strictEqual(r[0].n, 126); assert.ok(r.every(h => h.h === "CC" && String(h.n).startsWith("126")));
+  assert.strictEqual(T.searchHymns("", "581", "CC").rows[0].t.slice(0, 5), "Do Am");
+});
+t("busca: número do HCC sem título aparece como lacuna, e fora do hinário não aparece", () => {
+  const g = T.searchHymns("", "3", "HCC"); assert.ok(g.gap.some(x => x.n === 3));
+  assert.strictEqual(T.searchHymns("", "999", "HCC").gap.length, 0);
+});
+t("busca por texto: sem acento, várias palavras, e pelo assunto do tema", () => {
+  let r = T.searchHymns("castelo forte", "", "ALL").rows; assert.ok(r.some(h => h.h === "HCC" && h.n === 406) && r.some(h => h.h === "CC" && h.n === 323));
+  r = T.searchHymns("ressurreicao", "", "ALL").rows; assert.ok(r.length > 5, "busca pelo nome do assunto");
+  r = T.searchHymns("GRACA", "", "CC").rows; assert.ok(r.length >= 3 && r.every(h => h.h === "CC"));
+});
+t("passagem → tema: textos de exemplo", () => {
+  assert.strictEqual(topTopics("Naquele tempo nasceu em Belém o menino, e os pastores e os magos adoraram. O anjo disse a Maria que o menino seria chamado Emanuel.")[0], "natal");
+  assert.strictEqual(topTopics("Tem misericórdia de mim, ó Deus; lava-me do meu pecado, purifica-me da minha iniquidade e perdoa a minha transgressão. Confesso a minha culpa.", 19)[0], "arrependimento");
+  assert.ok(topTopics("Cristo foi crucificado; a cruz, o sangue e a morte de Jesus; o Cordeiro sofreu por nós na cruz do Calvário.").includes("cruz"));
+  assert.ok(topTopics("Ide, portanto, e anunciai o evangelho a todas as nações; sereis testemunhas. A seara é grande e poucos os obreiros.", 44).includes("missoes"));
+});
+t("passagem → tema: capítulos do acervo offline", () => {
+  const txt = (key) => CORPUS[key].map(v => v.text).join(" ");
+  assert.strictEqual(T.scoreLiturgyTopics(CORPUS["NVI:1:1"], 1)[0].topic.id, "criacao");
+  assert.ok(Array.from(T.scoreLiturgyTopics(CORPUS["NVI:50:4"], 50).slice(0, 3), r => r.topic.id).some(id => ["consolo", "oracao", "gratidao"].includes(id)), "Filipenses 4");
+  assert.ok(txt("NVI:19:90").length > 100);
+});
+t("o boletim acompanha o tema escolhido e traz hinos dos dois hinários sem repetir", () => {
+  const mk = (themeId) => { ctx.state.versesPrimary = CORPUS["NVI:1:1"]; ctx.state.bookId = 1; ctx.state.chapter = 1; ctx.state.versesKey = "1:1"; ctx.state.selectedLiturgyTheme = themeId; return T.buildBulletinText(T.liturgyContext()); };
+  const a = mk(""), b = mk("cruz"), c = mk("natal");
+  assert.ok(a.includes("Gênesis 1") && a.includes("Salmos 19"), "Criação: chamado do Sl 19");
+  assert.ok(b.includes("Gálatas 6:14") && c.includes("Lucas 2:10-14"));
+  assert.ok(b !== c);
+  [a, b, c].forEach(txt => {
+    const hymns = txt.match(/(?:HCC|CC) \d+/g) || [];
+    assert.ok(hymns.length >= 8, "poucos hinos: " + hymns.length);
+    assert.strictEqual(new Set(hymns).size, hymns.length, "hino repetido no boletim");
+    assert.ok(/HINO FINAL: .*(HCC|CC) \d+/.test(txt) && txt.indexOf("HINO FINAL") < txt.indexOf("BÊNÇÃO"));
+  });
+});
+t("o campo de busca de hinos não é recriado a cada tecla (teclado do celular)", () => {
+  const src = read("js/liturgy.js");
+  const inputs = src.match(/<input id="hymn-(?:num|q)"[^>]*>/g) || [];
+  assert.strictEqual(inputs.length, 2);
+  inputs.forEach(i => { assert.ok(/onHymnQuery/.test(i) && !/renderLiturgyView/.test(i), "o input deve só atualizar a lista de resultados"); });
+  // onHymnQuery só pode mexer na lista de resultados
+  const fn = src.slice(src.indexOf("function onHymnQuery"), src.indexOf("function onHymnHymnal"));
+  assert.ok(fn.includes("renderHymnResults()") && !fn.includes("renderLiturgyView") && !fn.includes("renderLiturgyPassage"));
+  assert.ok(src.includes('inputmode="numeric"'));
+});
+
+console.log(passed + " verificações passaram.");

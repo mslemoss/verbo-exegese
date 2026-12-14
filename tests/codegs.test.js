@@ -171,7 +171,7 @@ t("token adulterado é recusado", () => {
   const [p, s] = tokA.split(".");
   const forged = Buffer.from(JSON.stringify({ e: "bia@x.com", x: Date.now() + 1e9, v: "1" })).toString("base64");
   assert.strictEqual(E.call({ action: "save_user_data", token: forged + "." + s }).code, "AUTH");
-  assert.strictEqual(E.call({ action: "save_user_data", token: p + ".00" + s.slice(2) }).code, "AUTH");
+  assert.strictEqual(E.call({ action: "save_user_data", token: p + "." + (s[0] === "0" ? "1" : "0") + s.slice(1) }).code, "AUTH");   // sempre muda o 1º caractere (antes, 1 em 256 vezes a assinatura "adulterada" era a original)
 });
 t("e-mail enviado no corpo é IGNORADO (dados vão para o dono do token)", () => {
   const r = E.call({ action: "save_user_data", token: tokA, email: "bia@x.com", studyNotes: { a: 1 } });

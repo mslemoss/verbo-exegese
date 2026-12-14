@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v38";
+const CACHE_NAME = "verbo-exegese-v39";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./css/leaflet.css",
   "./js/vendor/leaflet.js",
   "./data/places.json",
+  "./data/hymns.json",
   "./data/timeline.json",
   "./data/topics.json",
   "./js/vendor/lucide.min.js",

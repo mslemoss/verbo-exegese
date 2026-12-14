@@ -65,6 +65,7 @@ async function loadChapter() {
   if (mySeq !== loadChapterSeq) return;            // o usuário já pediu outro capítulo/versão
 
   state.versesPrimary = primary || [];
+  state.versesKey = `${state.bookId}:${state.chapter}`;      // de qual capítulo é o texto carregado (a liturgia só usa texto do capítulo certo)
   state.versesParallel = parallel || [];
 
   fetchChapterCrossRefs(state.bookId, state.chapter);
@@ -79,6 +80,7 @@ async function loadChapter() {
     renderSideVersionsPanel(state.selectedVerseForComm || 1);
   }
   renderInductivePanel();
+  if (typeof refreshLiturgyAfterChapter === "function") refreshLiturgyAfterChapter();
 }
 
 const PT_COMMON_VERBS = new Set([
