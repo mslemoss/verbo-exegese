@@ -4,7 +4,7 @@
 //   { "versao": 1, "hinario": "CC", "hinos": { "30": { "t": "Noite de Paz",
 //       "a": [["Letra", "Joseph Mohr"], ["Música", "Franz Gruber"]],
 //       "e": [["v", ["linha 1", "linha 2"]], ["c", ["linhas do estribilho"]], ["f", ["final"]]] } } }
-// "v" = estrofe, "c" = estribilho/coro, "f" = final.
+// "v" = estrofe, "c" = estribilho/coro, "f" = final, "t" = texto corrido (leituras responsivas).
 
 let HYMN_LYRICS = { HCC: {}, CC: {} };
 let hymnLyricsReady = false;
@@ -44,7 +44,7 @@ function sanitizeHymnRecord(r) {
   const e = [];
   r.e.slice(0, 60).forEach(b => {
     if (!Array.isArray(b) || !Array.isArray(b[1])) return;
-    const kind = b[0] === "c" ? "c" : b[0] === "f" ? "f" : "v";
+    const kind = b[0] === "c" ? "c" : b[0] === "f" ? "f" : b[0] === "t" ? "t" : "v";
     const lines = b[1].slice(0, 40).map(l => str(l, 240)).filter(l => l.trim());
     if (lines.length) e.push([kind, lines]);
   });
@@ -105,6 +105,8 @@ function hymnBlocksHtml(rec, repeat) {
       if (spread && (rec.e[i + 1] || [])[0] !== "c" && i > rec.e.findIndex(x => x[0] === "c")) parts.push(chorusHtml(chorus[0][1], true));
     } else if (b[0] === "c") {
       parts.push(chorusHtml(b[1], false));
+    } else if (b[0] === "t") {
+      parts.push(`<p class="leading-relaxed">${linesHtml(b[1])}</p>`);
     } else {
       parts.push(`<div class="flex gap-3"><span class="shrink-0 w-6"></span><p class="leading-relaxed font-semibold">${linesHtml(b[1])}</p></div>`);
     }

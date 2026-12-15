@@ -27,6 +27,7 @@ const SAMPLE = { versao: 1, hinario: "CC", hinos: {
   "30": { t: "Noite de Paz", a: [["Letra", "Joseph Mohr"], ["Música", "Franz Gruber"]], e: [["v", ["Tudo é paz! Tudo amor!", "Dormem todos em redor;"]], ["c", ["Rei da paz, Rei de amor"]], ["v", ["Glória a Deus! Glória a Deus!"]], ["v", ["Vinde todos lhe pedir"]]] },
   "31": { t: "<img src=x onerror=alert(1)>", a: [["Letra", "<b>x</b>"]], e: [["v", ["<script>alert(1)</script>"]]] },
   "32": { t: "sem estrofes", e: [] },
+  "33": { t: "Leitura", a: [["Leitura", "Sl 23"]], e: [["t", ["DIRIGENTE: O Senhor é o meu pastor."]], ["t", ["TODOS: Nada me faltará."]]] },
   "abc": { t: "número inválido", e: [["v", ["x"]]] }
 } };
 const fakeInput = (obj) => ({ files: [{ size: 1000, text: () => Promise.resolve(JSON.stringify(obj)) }], value: "x" });
@@ -44,16 +45,16 @@ t("busca: hino 581 do CC acha pelo título e pela primeira linha", () => {
 t("importar: só letras válidas, texto puro, e salva no aparelho", async () => {
   T.importHymnLyrics(fakeInput(SAMPLE));
   await new Promise(r => setTimeout(r, 20));
-  assert.strictEqual(T.hymnLyricsCount("CC"), 2, "30 e 31 entram; 32 (sem estrofes) e 'abc' não");
+  assert.strictEqual(T.hymnLyricsCount("CC"), 3, "30, 31 e 33 entram; 32 (sem estrofes) e 'abc' não");
   assert.ok(T.hasHymnLyrics("CC", 30) && !T.hasHymnLyrics("CC", 32) && !T.hasHymnLyrics("HCC", 30));
   assert.ok(JSON.parse(store.ve_hymn_lyrics).CC["30"], "gravou no armazenamento");
-  assert.ok(toasts.some(m => /2 letras de CC/.test(m)));
+  assert.ok(toasts.some(m => /3 letras de CC/.test(m)));
 });
 t("importar: arquivo inválido ou de outro tipo é recusado sem estragar o que já existe", async () => {
   T.importHymnLyrics(fakeInput({ hinario: "XX", hinos: {} }));
   T.importHymnLyrics({ files: [{ size: 10, text: () => Promise.resolve("não é json") }], value: "" });
   await new Promise(r => setTimeout(r, 20));
-  assert.strictEqual(T.hymnLyricsCount("CC"), 2);
+  assert.strictEqual(T.hymnLyricsCount("CC"), 3);
   assert.ok(toasts.some(m => /inválido/.test(m)));
 });
 t("leitor: estrofes numeradas, estribilho destacado e nada do arquivo vira HTML", () => {
@@ -67,6 +68,11 @@ t("leitor: 'repetir estribilho' repete depois de cada estrofe seguinte", () => {
   const once = T.hymnBlocksHtml(T.lyr.CC[30], false), spread = T.hymnBlocksHtml(T.lyr.CC[30], true);
   assert.strictEqual((once.match(/Estribilho/g) || []).length, 1);
   assert.strictEqual((spread.match(/Estribilho/g) || []).length, 3, "original + depois das estrofes 2 e 3");
+});
+t("leitura responsiva (texto corrido): parágrafos sem numeração", () => {
+  const html = T.hymnBlocksHtml(T.lyr.CC[33], false);
+  assert.strictEqual((html.match(/<p class="leading-relaxed">/g) || []).length, 2);
+  assert.ok(!html.includes("Estribilho") && html.includes("Nada me faltará."));
 });
 t("busca dentro da letra importada", () => {
   const r = T.searchHymns("dormem todos em redor", "", "CC").rows;
