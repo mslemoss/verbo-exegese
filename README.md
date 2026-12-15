@@ -61,6 +61,13 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
+## Letras dos hinos (v40)
+
+- **As letras não vão para o site** (direitos autorais; o repositório é público). Cada pessoa **importa** o seu arquivo em *Liturgia → Importar letras (JSON)*; ele fica só no aparelho (IndexedDB) e é preciso importar uma vez em cada aparelho.
+- **Formato do arquivo** (serve para CC e HCC): `{ "versao": 1, "hinario": "CC", "hinos": { "30": { "t": "Título", "a": [["Letra", "..."], ["Música", "..."]], "e": [["v", ["linha", "linha"]], ["c", ["estribilho"]]] } } }`, onde `v` = estrofe, `c` = estribilho e `f` = final. O app só aceita texto puro nesse formato.
+- **Leitor:** toque num hino para abrir a letra com estrofes numeradas, estribilho destacado, autores, tamanho da letra (A−/A+), “Repetir estribilho”, copiar e passar para o hino anterior/seguinte (setas do teclado também). A busca passa a achar hinos por trechos da letra.
+- O índice público (`data/hymns.json`) agora usa os títulos da Coletânea Cantor Cristão e, quando há, a primeira linha em um terceiro campo.
+
 ## Liturgia e hinários (v39)
 
 - **Busca de hinos no celular:** o campo de busca não é mais recriado a cada letra (era isso que fechava o teclado). Há um campo só para o **número** (teclado numérico) e a busca de texto aceita “hcc 72”, “cc126”, título ou assunto, sem acento.

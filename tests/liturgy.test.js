@@ -53,7 +53,7 @@ t("busca por número: '72', 'hcc 72', 'cc72' e o campo Nº", () => {
   r = T.searchHymns("hcc 72", "", "ALL").rows; assert.ok(r.length === 1 && r[0].h === "HCC" && r[0].n === 72 && /Mil línguas/.test(r[0].t));
   r = T.searchHymns("cc72", "", "ALL").rows; assert.ok(r.length === 1 && r[0].h === "CC" && r[0].n === 72);
   r = T.searchHymns("", "126", "CC").rows; assert.strictEqual(r[0].n, 126); assert.ok(r.every(h => h.h === "CC" && String(h.n).startsWith("126")));
-  assert.strictEqual(T.searchHymns("", "581", "CC").rows[0].t.slice(0, 5), "Do Am");
+  assert.ok(T.searchHymns("", "581", "CC").rows[0].p.startsWith("Do Am"));
 });
 t("busca: número do HCC sem título aparece como lacuna, e fora do hinário não aparece", () => {
   const g = T.searchHymns("", "3", "HCC"); assert.ok(g.gap.some(x => x.n === 3));

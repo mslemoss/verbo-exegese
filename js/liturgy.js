@@ -80,15 +80,15 @@ function buildHymnIndex(d) {
   const out = {};
   Object.keys((d && d.hinarios) || {}).forEach(code => {
     const h = d.hinarios[code];
-    out[code] = (h.hinos || []).map(([n, t]) => {
-      const norm = liturgyNorm(t);
+    out[code] = (h.hinos || []).map(([n, t, p]) => {
+      const norm = liturgyNorm(t + " " + (p || ""));      // título + primeira linha (quando o índice tem)
       const tags = [];
       topics.forEach(tp => {
         const byRange = inRanges(tp[code.toLowerCase()], n);
         const byKw = countMatches(topicRegex(tp), norm) > 0;
         if (byRange || byKw) tags.push({ id: tp.id, range: byRange, kw: byKw });
       });
-      return { h: code, n, t, norm, topics: tags };
+      return { h: code, n, t, p: p || "", norm, topics: tags };
     });
     out[code].total = h.total || out[code].length;
   });
@@ -235,7 +235,8 @@ function searchHymns(query, numStr, hymnal) {
     (HYMNS_DB[code] || []).forEach(h => {
       if (num && !String(h.n).startsWith(num)) return;
       if (tokens.length) {
-        const hay = h.norm + " " + h.topics.map(x => topicName[x.id]).join(" ") + " " + code.toLowerCase();
+        const lyr = typeof hymnLyricsNorm === "function" ? hymnLyricsNorm(code, h.n) : "";       // se as letras foram importadas, busca também dentro delas
+        const hay = h.norm + " " + h.topics.map(x => topicName[x.id]).join(" ") + " " + code.toLowerCase() + " " + lyr;
         if (!tokens.every(tk => hay.includes(tk))) return;
       }
       rows.push(h);
@@ -253,9 +254,12 @@ function searchHymns(query, numStr, hymnal) {
 function hymnRowHtml(h) {
   const tags = h.topics.slice().sort((a, b) => (b.range ? 1 : 0) - (a.range ? 1 : 0)).slice(0, 2)
     .map(x => (liturgyTopics().find(t => t.id === x.id) || {}).name).filter(Boolean);
-  return `<button data-click="${act([["copyHymnRef", hymnRef(h)]])}" class="w-full text-left p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 hover:bg-amber-50 dark:hover:bg-slate-800 flex items-start gap-2" aria-label="Copiar ${esc(hymnRef(h))}">
+  const lyr = typeof hasHymnLyrics === "function" && hasHymnLyrics(h.h, h.n);
+  const action = lyr ? [["openHymnReader", h.h, h.n]] : [["copyHymnRef", hymnRef(h)]];
+  return `<button data-click="${act(action)}" class="w-full text-left p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 hover:bg-amber-50 dark:hover:bg-slate-800 flex items-start gap-2" aria-label="${lyr ? "Abrir a letra de" : "Copiar"} ${esc(hymnRef(h))}">
     <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-bold">${h.h} ${h.n}</span>
-    <span class="min-w-0"><span class="block text-xs font-semibold text-slate-900 dark:text-white">${esc(h.t)}</span>${tags.length ? `<span class="block text-[10.5px] text-slate-500 dark:text-slate-400">${esc(tags.join(" • "))}</span>` : ""}</span>
+    <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-slate-900 dark:text-white">${esc(h.t)}</span>${h.p ? `<span class="block text-[10.5px] italic text-slate-500 dark:text-slate-400 truncate">${esc(h.p)}</span>` : ""}${tags.length ? `<span class="block text-[10.5px] text-slate-500 dark:text-slate-400">${esc(tags.join(" • "))}</span>` : ""}</span>
+    ${lyr ? `<span class="shrink-0 text-[10px] font-semibold text-amber-700 dark:text-amber-400 mt-0.5">Letra ▸</span>` : ""}
   </button>`;
 }
 
@@ -273,6 +277,17 @@ function renderHymnResults() {
 }
 
 // ---------- Tela ----------
+// Letras importadas (js/hymns.js): quantas há e como importar.
+function lyricsBarHtml() {
+  if (typeof hymnLyricsCount !== "function") return "";
+  const cc = hymnLyricsCount("CC"), hcc = hymnLyricsCount("HCC");
+  const has = cc + hcc > 0;
+  return `<span class="text-[11px] text-slate-500 dark:text-slate-400">${has ? `Letras neste aparelho: ${cc ? "CC " + cc : ""}${cc && hcc ? " · " : ""}${hcc ? "HCC " + hcc : ""}` : "Sem letras neste aparelho."}</span>
+    <label for="hymn-import" class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 underline cursor-pointer">${has ? "Importar mais letras" : "Importar letras (JSON)"}</label>
+    <input id="hymn-import" type="file" accept=".json,application/json" class="hidden" data-change="[[&quot;importHymnLyrics&quot;,&quot;$:this&quot;]]" />
+    ${has ? `<button data-click="[[&quot;clearHymnLyrics&quot;]]" class="text-[11px] font-semibold text-rose-700 dark:text-rose-300 underline">Remover letras</button>` : ""}`;
+}
+
 function suggestionsHtml(ctx) {
   if (!HYMNS_DB) return `<p class="text-xs text-slate-500">Carregando os hinários…</p>`;
   return ctx.top.map((t, i) => {
@@ -348,7 +363,7 @@ function renderLiturgyView() {
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3 self-start">
         <div>
           <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${HYMNAL_NAMES.HCC} (HCC) &amp; ${HYMNAL_NAMES.CC} (CC)</h3>
-          <p class="text-[11px] text-slate-500">Digite o número (ex.: 72) ou o nome. “hcc 72” e “cc 126” também funcionam. Toque no hino para copiar. <span id="hymn-count"></span></p>
+          <p class="text-[11px] text-slate-500">Digite o número (ex.: 72) ou o nome. “hcc 72” e “cc 126” também funcionam. Toque num hino para abrir a letra (se importada) ou copiar. <span id="hymn-count"></span></p>
         </div>
         <div class="flex gap-1.5">
           <input id="hymn-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${esc(state.hymnNum || "")}" data-input="${act([["onHymnQuery", "num", "$:value"]])}" placeholder="Nº" aria-label="Número do hino" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs text-center outline-none focus:ring-2 focus:ring-amber-500" />
@@ -359,7 +374,10 @@ function renderLiturgyView() {
             <option value="CC" ${hFilter === "CC" ? "selected" : ""}>Só CC</option>
           </select>
         </div>
-        <button data-click="[[&quot;clearHymnSearch&quot;]]" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 underline">Limpar busca</button>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button data-click="[[&quot;clearHymnSearch&quot;]]" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 underline">Limpar busca</button>
+          ${lyricsBarHtml()}
+        </div>
         <div id="hymn-results" class="space-y-1.5 max-h-[64vh] overflow-y-auto pr-1"></div>
       </div>
     </div>`;
