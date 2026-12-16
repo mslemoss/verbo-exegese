@@ -228,7 +228,7 @@ body:not([data-tab="bible"]) #panel-launcher { display: none; }
 .ve-bn-ico { display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 1.75rem; border-radius: 9999px; transition: background-color .18s; }
 .ve-bn[data-active="true"] { color: var(--ve-brand-strong); }
 .ve-bn[data-active="true"] .ve-bn-ico { background: var(--ve-brand-soft); }
-@media (min-width: 768px) { .ve-bottomnav { display: none; } }
+@media (min-width: 768px) { .ve-bottomnav, .ve-mobile-only { display: none; } }
 @media (max-width: 767.98px) {
   body { padding-bottom: calc(var(--ve-nav-h) + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(var(--ve-nav-h) + env(safe-area-inset-bottom) + .75rem); }

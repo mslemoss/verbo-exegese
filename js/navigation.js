@@ -45,13 +45,10 @@ function switchTab(tab) {
   document.body.setAttribute("data-tab", tab);
   ["bible", "guide", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
-    ["tab-btn-", "bn-"].forEach(prefix => {
-      const btn = document.getElementById(prefix + t);
-      if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
-    });
+    const btn = document.getElementById("tab-btn-" + t);
+    if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
   });
-  const more = document.getElementById("bn-more");
-  if (more) more.setAttribute("data-active", ["guide", "homiletics", "liturgy", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon"].includes(tab) ? "true" : "false");
+  bnavSyncActive(tab);           // barra inferior (js/bottomnav.js): botão da tela atual, ou "Mais" se a tela não está na barra
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
@@ -108,7 +105,7 @@ function toggleReadingSettings(open) {
   if (!el) return;
   const shouldOpen = typeof open === "boolean" ? open : !el.classList.contains("is-open");
   el.classList.toggle("is-open", shouldOpen);
-  if (shouldOpen) { updateFontUi(); if (window.lucide) lucide.createIcons(); }
+  if (shouldOpen) { updateFontUi(); renderBottomNavEditor(); if (window.lucide) lucide.createIcons(); }
 }
 
 // Fonte do app: "default" (a atual) ou "dyslexic" (OpenDyslexic). Fica salva neste aparelho e vai para a conta (sincroniza entre aparelhos).

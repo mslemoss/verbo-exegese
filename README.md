@@ -61,6 +61,10 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
+## Barra de baixo personalizável (v42)
+
+- No celular, em **Ajustes de leitura (Aa) → Barra de baixo**, a pessoa escolhe até 4 telas para a barra inferior, a ordem delas, e pode restaurar o padrão. O botão “Mais” continua abrindo o menu completo. A escolha fica só no aparelho (`ve_bnav`). Código em `js/bottomnav.js`.
+
 ## Letras dos hinos (v40/v41)
 
 - v41: o índice agora tem os títulos oficiais do HCC (1–613) e leituras responsivas aparecem como texto corrido (tipo `t`) no leitor. O arquivo `hcc-letras.json` é gerado a partir do PDF do HCC e importado do mesmo jeito que o do CC.
