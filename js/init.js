@@ -28,10 +28,10 @@ async function initApp() {
   syncReadingUi();
   renderSermons();
   selectSermon(state.selectedSermonId);
-  renderReformedTab();
-  await fetchBollsLanguages();
   await loadChapter();
   lucide.createIcons();
+  fetchBollsLanguages();           // lista de versões da Bolls: em segundo plano, sem segurar a abertura do capítulo
+  preloadLazyDatasets();           // confissões, Concílio e lecionário
 }
 
 async function fetchBollsLanguages() {

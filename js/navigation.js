@@ -29,11 +29,11 @@ function toggleSidebar(open) {
 function switchTab(tab) {
   const sub = document.getElementById("active-page-subtitle");
   if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
-  if (tab === "reformed") renderReformedTab();
+  if (tab === "reformed") whenDataset("confessions", renderReformedTab);
   if (tab === "homiletics") renderHomileticsView();
   if (tab === "liturgy") renderLiturgyView();
-  if (tab === "lectionary") renderLectionaryView();
-  if (tab === "concilio") renderConcilioView();
+  if (tab === "lectionary") whenDataset("lectionary", renderLectionaryView);
+  if (tab === "concilio") whenDataset("concilio", renderConcilioView);
   if (tab === "guide") renderGuideView();
   if (tab === "plans") renderPlansView();
   if (tab === "topics") renderTopicsView();
