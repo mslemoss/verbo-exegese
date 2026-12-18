@@ -13,6 +13,7 @@ let LITURGY_DB = { topics: [] };
 let LECTIONARY_DB = { seasons: [], entries: [] };
 let CONCILIO_DB = { driveSources: [], categories: [] };
 let BIBLE_MEASURES = [];
+let KALENDAR_DB = { meta: {}, dias: {} };
 let WORD_THEOLOGY = {};
 let CURATED_COMMENTARIES = {};
 let GENRE_QUESTIONS = {};
@@ -59,6 +60,7 @@ async function loadAllAppData() {
 const LAZY_DATASETS = {
   confessions: { url: "./data/confessions.json", empty: () => [], apply(d) { CONFESSIONS = Array.isArray(d) ? d : []; }, refresh: ["reformed", "guide"] },
   concilio: { url: "./data/concilio.json", empty: () => ({ driveSources: [], categories: [] }), apply(d) { CONCILIO_DB = d && typeof d === "object" ? d : this.empty(); }, refresh: ["concilio"] },
+  kalendar: { url: "./data/kalendar.json", empty: () => ({ meta: {}, dias: {} }), apply(d) { KALENDAR_DB = d && typeof d === "object" && d.dias ? d : this.empty(); }, refresh: ["lectionary"] },
   lectionary: { url: "./data/lectionary.json", empty: () => ({ seasons: [], entries: [] }), apply(d) { LECTIONARY_DB = d && typeof d === "object" ? d : this.empty(); }, refresh: ["lectionary"] }
 };
 const lazyState = {};   // nome -> { ready, promise }
@@ -102,6 +104,6 @@ function lazyRefreshViews(tabs) {
 
 // Depois que o primeiro capítulo aparece, busca o resto sem atrapalhar (uma por vez).
 function preloadLazyDatasets() {
-  const run = () => ["confessions", "concilio", "lectionary"].reduce((p, n) => p.then(() => loadDataset(n)), Promise.resolve());
+  const run = () => ["confessions", "concilio", "lectionary", "kalendar"].reduce((p, n) => p.then(() => loadDataset(n)), Promise.resolve());
   if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 800);
 }

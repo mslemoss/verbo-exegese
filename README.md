@@ -61,6 +61,12 @@ Depois suba o `css/tailwind.css` atualizado junto com as mudanças. Classes mont
 - Fica salva no aparelho (`ve_prefs`) e, com login, na planilha (aba Blobs, chave `prefs`; a mais recente vence). **Requer publicar o Code.gs novo (versão 4)**; com o script antigo a escolha continua valendo só no aparelho.
 - A fonte (`fonts/`, licença OFL incluída) é hospedada no próprio site, baixada só quando alguém a usa e guardada pelo service worker para funcionar offline depois.
 
+## Leitura do dia: Kalendar (v44)
+
+- Em **Lecionário → Leituras do Dia**, a leitura do dia agora vem do plano bienal **Kalendar** (Ano I, 26/11/2026 a 24/11/2027, de Daniel de Lima Vieira, lecionario.com): um trecho e um salmo por dia, que mudam todo dia. Domingos e festas trazem as quatro leituras. O app guarda só datas e referências (`data/kalendar.json`), sem o texto do livro; cada trecho abre o texto bíblico na versão escolhida.
+- As leituras do Lecionário IECLB (culto) continuam a um toque: “Ver as leituras do Lecionário IECLB”. Fora do período do Kalendar a tela mostra só o IECLB.
+- A tela acompanha a virada do dia: se o app ficou aberto de ontem para hoje, ela passa para o novo dia.
+
 ## Abertura mais rápida (v43)
 
 - `data-loader.js` carrega no início só o necessário para o 1º capítulo. Confissões, Concílio e lecionário (`LAZY_DATASETS`) vêm em segundo plano logo após o capítulo aparecer (`preloadLazyDatasets`) ou quando a aba é aberta (`whenDataset`); as telas se redesenham quando os dados chegam.

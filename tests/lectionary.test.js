@@ -10,7 +10,8 @@ function t(name, fn) {
 
 const BOOKS = JSON.parse(fs.readFileSync(path.join(root, "data/books.json"), "utf8")).BOOKS;
 const LECTIONARY_DB = JSON.parse(fs.readFileSync(path.join(root, "data/lectionary.json"), "utf8"));
-const ctx = vm.createContext({ console, BOOKS, LECTIONARY_DB, Date, Math, Set, bigGet() { return null; }, bigSet() {}, warnStorage() {}, esc: String });
+const KALENDAR_DB = { meta: {}, dias: {} };
+const ctx = vm.createContext({ console, BOOKS, LECTIONARY_DB, KALENDAR_DB, Date, Math, Set, bigGet() { return null; }, bigSet() {}, warnStorage() {}, esc: String });
 vm.runInContext(fs.readFileSync(path.join(root, "js/lectionary.js"), "utf8") +
   "\n;this.__t = { lectCelebrationsOn, lectDayInfo, lectYearLetter, lectAdventYearOf, lectYearCalendar, lectFindPassages, lectSeasonIdFor, getFirstAdventSunday, computeEasterDate, formatLocalIsoDate, addDays, lectionaryState };", ctx);
 const T = ctx.__t;
@@ -181,7 +182,7 @@ t("índice de passagens: acha Lc 15 e distingue capítulo/versículo", () => {
 
 t("as três telas desenham sem erro em várias datas (Advento, Ramos, Vigília, Páscoa, festa menor, dia comum)", () => {
   const area = { innerHTML: "" };
-  const rctx = vm.createContext({ console, BOOKS, LECTIONARY_DB, Date, Math, Set, bigGet() { return null; }, bigSet() {}, warnStorage() {}, esc: (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+  const rctx = vm.createContext({ console, BOOKS, LECTIONARY_DB, KALENDAR_DB, Date, Math, Set, bigGet() { return null; }, bigSet() {}, warnStorage() {}, esc: (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     act: (a) => JSON.stringify(a).replace(/"/g, "&quot;"), veLinkRefs: String, veRefTexts: async () => [], logWarn() {}, state: { ptVersion: "ARA" },
     document: { getElementById: (id) => (id === "lectionary-content-area" ? area : null) }, saveTextToGoogleDocs() {} });
   vm.runInContext(fs.readFileSync(path.join(root, "js/lectionary.js"), "utf8") + ";\nthis.__r = { lectionaryState, renderLectionaryView, setLectionaryDate, switchLectionarySub, setLectionaryQuery };", rctx);

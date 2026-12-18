@@ -32,7 +32,7 @@ function switchTab(tab) {
   if (tab === "reformed") whenDataset("confessions", renderReformedTab);
   if (tab === "homiletics") renderHomileticsView();
   if (tab === "liturgy") renderLiturgyView();
-  if (tab === "lectionary") whenDataset("lectionary", renderLectionaryView);
+  if (tab === "lectionary") whenDataset("lectionary", () => whenDataset("kalendar", renderLectionaryView));
   if (tab === "concilio") whenDataset("concilio", renderConcilioView);
   if (tab === "guide") renderGuideView();
   if (tab === "plans") renderPlansView();

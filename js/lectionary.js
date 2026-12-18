@@ -11,6 +11,8 @@ const lectionaryState = {
   calFilter: "main", // "main" (domingos e festas) | "all" (inclui festas menores e datas comemorativas)
   query: "", // busca por passagem
   openText: {}, // textos bíblicos abertos: chave -> { loading } | { html }
+  showIeclb: false, // dia: mostra as leituras do Lecionário IECLB em vez do plano diário Kalendar
+  followToday: "", // data de "hoje" que a tela está seguindo (avança sozinha na virada do dia)
   doneMap: {}, // { "YYYY-MM-DD": true }
   notesMap: {} // { "YYYY-MM-DD": "..." }
 };
@@ -30,6 +32,7 @@ function loadLectionaryProgress() {
   }
   if (!lectionaryState.selectedDate) {
     lectionaryState.selectedDate = formatLocalIsoDate(new Date());
+    lectionaryState.followToday = lectionaryState.selectedDate;
   }
 }
 
@@ -300,7 +303,7 @@ function lectYearCalendar(adventYear, filter) {
 }
 
 // ---------------- Ações ----------------
-function lectResetFocus() { lectionaryState.focusId = ""; lectionaryState.calAdvent = 0; }   // o calendário volta a seguir a data escolhida
+function lectResetFocus() { lectionaryState.showIeclb = false; lectionaryState.focusId = ""; lectionaryState.calAdvent = 0; }   // o calendário volta a seguir a data escolhida
 
 function stepLectionaryDay(delta) {
   const cur = parseIsoDateLocal(lectionaryState.selectedDate);
@@ -318,6 +321,7 @@ function setLectionaryDate(iso) {
 
 function setLectionaryToday() {
   lectionaryState.selectedDate = formatLocalIsoDate(new Date());
+  lectionaryState.followToday = lectionaryState.selectedDate;
   lectResetFocus();
   renderLectionaryView();
 }
@@ -401,6 +405,57 @@ async function toggleLectionaryText(entryId, year, slot, idx) {
   renderLectionaryView();
 }
 
+// ---------------- Kalendar: plano bienal de leitura diária (data/kalendar.json) ----------------
+// Autor do plano: Daniel de Lima Vieira (lecionario.com). O app guarda só as datas e as referências bíblicas.
+const KAL_GENRE = ["Dia do Senhor", "Atos, Epístolas e Apocalipse", "Profetas Posteriores", "Os Escritos", "A Torá", "Os Evangelhos", "Profetas Anteriores"];   // por dia da semana (0 = domingo)
+function kalendarDay(iso) { return (KALENDAR_DB && KALENDAR_DB.dias && KALENDAR_DB.dias[iso]) || null; }
+
+function kalOptRow(iso, idx, opt) {
+  const open = lectionaryState.openText[["kal", iso, idx, state.ptVersion].join("|")];
+  const s0 = opt.s[0] || [1, 1, 0];
+  return `
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-sm font-bold text-slate-900 dark:text-white min-w-0">${esc(opt.r)}</div>
+        <div class="flex gap-1 shrink-0">
+          <button data-click="${act([["toggleKalendarText", String(iso), idx]])}" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-600 text-xs font-semibold hover:border-amber-600">${open ? "Ocultar" : "Texto"}</button>
+          <button data-click="${act([["veOpenRef", opt.b, s0[0], s0[1] || 1]])}" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Ler</button>
+        </div>
+      </div>
+      ${open ? `<div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs leading-relaxed text-slate-700 dark:text-slate-200">${open.loading ? "Carregando…" : open.html}</div>` : ""}
+    </div>`;
+}
+
+async function toggleKalendarText(iso, idx) {
+  const key = ["kal", iso, idx, state.ptVersion].join("|");
+  if (lectionaryState.openText[key]) { delete lectionaryState.openText[key]; renderLectionaryView(); return; }
+  const kd = kalendarDay(iso), opt = kd && kd.r[idx];
+  if (!opt) return;
+  lectionaryState.openText[key] = { loading: true };
+  renderLectionaryView();
+  let html = "";
+  try {
+    const lists = await veRefTexts(opt.s.map(sg => [opt.b, sg[0], sg[1] || 1, sg[2] || 9999]), state.ptVersion);
+    html = lists.map(list => (list || []).map(v => `<sup class="text-[9px] text-amber-700 dark:text-amber-400 font-bold">${esc(String(v.verse))}</sup> ${esc(v.text)}`).join(" ")).filter(Boolean).join(" <span class=\"text-slate-400\">[…]</span> ");
+  } catch (err) { logWarn("texto do Kalendar", err); }
+  if (!lectionaryState.openText[key]) return;
+  lectionaryState.openText[key] = { html: html || `<span class="italic">Texto indisponível agora (sem conexão ou versão sem este trecho). Use "Ler" para abrir no leitor.</span>` };
+  renderLectionaryView();
+}
+
+function kalendarCardHtml(kd, iso) {
+  const tones = { ps: "text-sky-700 dark:text-sky-400" };
+  return kd.r.map((opt, i) => `
+    <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
+      <div class="text-[10px] font-bold uppercase ${opt.k === "ps" ? tones.ps : "text-amber-700 dark:text-amber-400"}">${opt.k === "ps" ? "Salmo" : "Leitura"}</div>
+      ${kalOptRow(iso, i, opt)}
+    </div>`).join("");
+}
+
+function kalendarLines(kd) {
+  return kd.r.map(o => `- ${o.k === "ps" ? "Salmo" : "Leitura"}: ${o.r}`);
+}
+
 // ---------------- Texto para o Google Docs ----------------
 function lectReadingLines(entry, year) {
   const lines = [];
@@ -419,6 +474,23 @@ function saveLectionaryDevotionalToGDocs(iso) {
   const note = lectionaryState.notesMap[iso] || "";
   const formattedDate = dt.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
   const f = info.focus;
+  const kd = kalendarDay(iso);
+  if (kd && !lectionaryState.showIeclb) {
+    saveTextToGoogleDocs(`Devocional — ${iso}${kd.l ? " (" + kd.l + ")" : ""}`, [
+      `KALENDAR — ${formattedDate.toUpperCase()}`,
+      kd.l ? `Celebração: ${kd.l}` : "",
+      ``,
+      `LEITURAS:`,
+      ...kalendarLines(kd),
+      ``,
+      `PERGUNTA DE MEDITAÇÃO:`,
+      info.season.meditation || "",
+      ``,
+      `DIÁRIO DE ORAÇÃO & APLICAÇÃO:`,
+      note || "(sem anotações)"
+    ].join("\n"));
+    return;
+  }
   const text = [
     `LECIONÁRIO IECLB — ${formattedDate.toUpperCase()}`,
     f ? `Celebração: ${lectEntryTitle(f)}${info.weekEntry === f && !info.celebrations.includes(f) ? ` (próximo domingo, ${info.weekDate.toLocaleDateString("pt-BR")})` : ""}` : "",
@@ -529,6 +601,13 @@ function lectDailyHtml(info, iso, curDate) {
   const weekIdx = Math.max(0, Math.floor(diffDays(curDate, getFirstAdventSunday(info.ly)) / 7));
   const prayer = prayers.length ? prayers[weekIdx % prayers.length] : "";
 
+  const kd = kalendarDay(iso);
+  const useKal = !!kd && !lectionaryState.showIeclb;
+  const kalHeader = kd ? `
+    <div class="space-y-1">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">${esc(kd.l || KAL_GENRE[curDate.getDay()])}</h3>
+      <div class="text-xs font-semibold text-amber-800 dark:text-amber-300">${kd.l ? esc(KAL_GENRE[curDate.getDay()]) + " • " : ""}Plano Kalendar, Ano I</div>
+    </div>` : "";
   const header = f ? `
     <div class="space-y-1">
       <div class="flex flex-wrap items-center gap-2">
@@ -557,14 +636,25 @@ function lectDailyHtml(info, iso, curDate) {
           </div>
 
           <div class="text-xs font-semibold text-amber-800 dark:text-amber-300 capitalize">${formattedDate}</div>
-          ${header}
-          ${others.length ? `
+          ${useKal ? kalHeader : header}
+          ${!useKal && others.length ? `
             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span class="text-slate-500">Também neste dia:</span>
               ${others.map(e => `<button data-click="${act([["setLectionaryFocus", e.id]])}" class="px-2 py-0.5 rounded-full border border-stone-300 dark:border-slate-600 font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-600">${esc(e === info.weekEntry && !info.celebrations.includes(e) ? "Próximo domingo: " + e.title : e.title)}</button>`).join("")}
             </div>` : ""}
 
-          ${f ? `
+          ${useKal ? `
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leitura do dia</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${isDone ? "text-emerald-700 dark:text-emerald-400" : "text-slate-600 dark:text-slate-300"}">
+                <input type="checkbox" ${isDone ? "checked" : ""} data-change="${act([["toggleLectionaryDayDone", String(iso)]])}" class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-600" />
+                <span>${isDone ? "Leitura concluída ✓" : "Marcar como lido"}</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${kalendarCardHtml(kd, iso)}</div>
+            <button data-click="[[&quot;$set&quot;,&quot;lectionaryState.showIeclb&quot;,true],[&quot;renderLectionaryView&quot;]]" class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 underline">Ver as leituras do Lecionário IECLB (culto)</button>` : ""}
+          ${!useKal && kd ? `<button data-click="[[&quot;$set&quot;,&quot;lectionaryState.showIeclb&quot;,false],[&quot;renderLectionaryView&quot;]]" class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 underline">← Voltar à leitura do dia (Kalendar)</button>` : ""}
+          ${!useKal && f ? `
             <div class="flex items-center justify-between pt-1">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leituras</span>
               <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${isDone ? "text-emerald-700 dark:text-emerald-400" : "text-slate-600 dark:text-slate-300"}">
@@ -576,7 +666,7 @@ function lectDailyHtml(info, iso, curDate) {
             <div class="space-y-2">${lectLiturgyHtml(f, info.yearLetter)}</div>` : ""}
 
           <div class="pt-2 border-t border-stone-200 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Lecionário Comum Revisado da IECLB • Anos A, B e C</span>
+            <span>${useKal ? "Kalendar (Daniel de Lima Vieira, lecionario.com) • Ano I, 26/11/2026 a 24/11/2027" : "Lecionário Comum Revisado da IECLB • Anos A, B e C"}</span>
             <span class="font-bold text-amber-800 dark:text-amber-300">${totalDone} ${totalDone === 1 ? "dia lido" : "dias lidos"}</span>
           </div>
         </div>
@@ -718,6 +808,12 @@ function renderLectionaryView() {
   const area = document.getElementById("lectionary-content-area");
   if (!area) return;
   if (!lectionaryState.selectedDate) loadLectionaryProgress();
+  const todayIso = formatLocalIsoDate(new Date());      // app aberto de um dia para o outro: quem estava vendo "hoje" passa para o novo hoje
+  if (lectionaryState.followToday && lectionaryState.selectedDate === lectionaryState.followToday && todayIso !== lectionaryState.followToday) {
+    lectionaryState.selectedDate = todayIso;
+    lectionaryState.followToday = todayIso;
+    lectResetFocus();
+  }
 
   const iso = lectionaryState.selectedDate;
   const curDate = parseIsoDateLocal(iso);
