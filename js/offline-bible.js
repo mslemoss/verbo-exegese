@@ -138,6 +138,45 @@ async function downloadBibleVersionOffline(slug, fullName) {
   }
 }
 
+// ---- Pacote offline: oferece baixar as versões em uso (a ativa e a segunda) na primeira vez com internet ----
+const OFFLINE_OFFER_KEY = "ve_offline_offer";
+function offlinePackSlugs() {
+  return [...new Set([state.ptVersion, state.parallelVersion].filter(s => s && s !== "NONE"))];
+}
+function maybeOfferOfflineBible() {
+  try { if (localStorage.getItem(OFFLINE_OFFER_KEY)) return; } catch (e) { return; }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const need = offlinePackSlugs().filter(s => !offlineInstalledSlugs.has(s));
+  if (!need.length || document.getElementById("offline-offer")) return;
+  const box = document.createElement("div");
+  box.id = "offline-offer";
+  box.setAttribute("role", "dialog");
+  box.className = "fixed inset-x-3 bottom-20 z-50 mx-auto max-w-md rounded-xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-3 shadow-xl text-sm";
+  const nomes = need.map(s => esc(s)).join(" e ");
+  box.innerHTML = `<p class="font-semibold text-slate-900 dark:text-white">Ler a Bíblia sem internet?</p>
+    <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Sem isso, só abrem os capítulos que você já leu com internet. Baixe ${nomes} uma vez (alguns MB) e o texto passa a abrir na hora, mesmo no modo avião.</p>
+    <div class="mt-2 flex gap-2"><button data-click="${act([["acceptOfflineOffer"]])}" class="ve-btn ve-btn-primary">Baixar agora</button><button data-click="${act([["dismissOfflineOffer"]])}" class="ve-btn">Agora não</button></div>`;
+  document.body.appendChild(box);
+}
+function dismissOfflineOffer() {
+  const box = document.getElementById("offline-offer"); if (box) box.remove();
+  try { localStorage.setItem(OFFLINE_OFFER_KEY, "no"); } catch (e) { logWarn("guardar a escolha do download offline", e); }
+}
+async function acceptOfflineOffer() {
+  const box = document.getElementById("offline-offer"); if (box) box.remove();
+  try { localStorage.setItem(OFFLINE_OFFER_KEY, "yes"); } catch (e) { logWarn("guardar a escolha do download offline", e); }
+  for (const slug of offlinePackSlugs()) {
+    if (offlineInstalledSlugs.has(slug)) continue;
+    const v = [...state.ptVersions, ...state.origVersions].find(x => x.short_name === slug);
+    await downloadBibleVersionOffline(slug, v ? v.full_name : slug);
+  }
+}
+// Pede ao navegador que não apague os dados do app quando faltar espaço (sem isso o Android pode limpar a Bíblia baixada).
+function requestPersistentStorage() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(e => logWarn("armazenamento persistente", e)); }
+  catch (e) { logWarn("armazenamento persistente", e); }
+}
+
 async function deleteOfflineBibleVersion(slug) {
   try {
     const db = await openOfflineBibleDb();

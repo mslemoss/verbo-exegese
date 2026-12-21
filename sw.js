@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v45";
+const CACHE_NAME = "verbo-exegese-v46";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -78,7 +78,9 @@ self.addEventListener("fetch", (e) => {
   // O Apps Script (login, sincronização, relógio, versão) nunca vem do cache: uma resposta velha estragaria o relógio e a checagem de versão.
   if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
   const network = sameOrigin ? fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(e.request);
-  e.respondWith(network.then((r) => {
+  // Rede primeiro, mas sem esperar para sempre: com sinal fraco (ou "lie-fi") passados 6 s vale o que já está guardado.
+  const limited = sameOrigin ? Promise.race([network, new Promise((_, rej) => setTimeout(() => rej(new Error("tempo esgotado")), 6000))]) : network;
+  e.respondWith(limited.then((r) => {
     if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cl)).catch((err) => console.warn("[sw] cache", err)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: sameOrigin }).then((c) => c || (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error()))));
