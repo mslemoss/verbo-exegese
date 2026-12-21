@@ -127,6 +127,30 @@ function loadSavedState() {
   }
 }
 
+// Onde a pessoa estava (aba, livro, capítulo, versões): ao recarregar a página o app volta exatamente para lá.
+const NAV_KEY = "ve_nav";
+let navTab = "bible";
+function saveNavState() {
+  try {
+    localStorage.setItem(NAV_KEY, JSON.stringify({ tab: navTab, bookId: state.bookId, chapter: state.chapter, pt: state.ptVersion, par: state.parallelVersion, side: !!state.sideVersionsOpen }));
+  } catch (e) { logWarn("guardar onde você parou", e); }
+}
+function restoreNavState() {
+  let nav = null;
+  try { nav = JSON.parse(localStorage.getItem(NAV_KEY) || "null"); } catch (e) { logWarn("ler onde você parou", e); }
+  if (!nav || typeof nav !== "object") return "bible";
+  const book = typeof BOOKS !== "undefined" ? BOOKS.find(b => b.id === nav.bookId) : null;
+  if (book) {
+    state.bookId = book.id;
+    const ch = parseInt(nav.chapter, 10);
+    state.chapter = ch >= 1 && ch <= book.chapters ? ch : 1;
+  }
+  if (typeof nav.pt === "string" && /^[\w-]{1,20}$/.test(nav.pt)) state.ptVersion = nav.pt;
+  if (typeof nav.par === "string" && /^[\w-]{1,20}$/.test(nav.par)) state.parallelVersion = nav.par;
+  if (typeof nav.side === "boolean") state.sideVersionsOpen = nav.side;
+  return typeof nav.tab === "string" ? nav.tab : "bible";
+}
+
 function persistPrefs() { try { localStorage.setItem("ve_prefs", JSON.stringify(state.prefs)); } catch (e) { logWarn("guardar a fonte escolhida", e); } }
 function persistNotes() { try { bigSet("ve_study_notes", JSON.stringify(state.studyNotes)); } catch (e) { warnStorage("suas notas", e); } }
 function persistMarks() { try { bigSet("ve_verse_marks", JSON.stringify(state.verseMarks)); } catch (e) { warnStorage("suas marcações", e); } }

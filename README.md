@@ -130,3 +130,10 @@ No Apps Script, rode `ativarBackupSemanal()` uma vez. Toda segunda-feira, por vo
 npm test
 ```
 Roda, sem instalar nada (inclui `tests/tools.test.js`, que valida os dados dos planos, tópicos, lugares e linha do tempo): verificações do site (sintaxe, scripts e arquivos referenciados, ações `data-click` apontando para funções existentes, nenhum código inline, nenhum `catch` vazio, sem CDN, `?v=` igual ao cache), a paridade da mesclagem navegador/servidor, os testes do backend (`Code.gs`) em um Apps Script simulado e o service worker. O GitHub roda o mesmo a cada push (`.github/workflows/ci.yml`).
+
+## Melhorias da v45
+
+- **Onde você parou:** ao recarregar, o app volta para a mesma aba, livro, capítulo e versões (`ve_nav`, no aparelho).
+- **Versões do versículo:** botão ao lado das setas de capítulo (telas a partir de 540 px, como o Z Fold aberto) oculta ou mostra a coluna lateral.
+- **NVI:** a Bolls retirou a NVI a pedido da Biblica. O texto **não** está neste repositório: em Versões offline, "Baixar" busca o arquivo público do projeto bible-edge e guarda só no aparelho (IndexedDB). O app recusa a mensagem de protesto que a Bolls devolve no lugar do texto.
+- **Léxico:** "Traduzir para o português" em cada verbete (MyMemory, com cache no aparelho).

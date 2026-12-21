@@ -15,7 +15,7 @@ async function fetchTranslationChapter(slug, bookId, chapter) {
     const res = await fetch(`https://bolls.life/get-text/${encodeURIComponent(slug)}/${bookId}/${chapter}/`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
+    if (Array.isArray(data) && data.length > 0 && !data.some(v => isBlockedVerseText(v && v.text))) return data;   // a NVI voltou como mensagem de protesto, não como texto
   } catch (e) { logWarn("buscar o capítulo na API (usando o texto offline)", e); }
   if (OFFLINE_CORPUS[key]) return OFFLINE_CORPUS[key];
   if (OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`] && !isOriginalLang(slug)) {
@@ -38,6 +38,7 @@ async function loadChapter() {
   state.chapter = parseInt(document.getElementById("select-chapter").value, 10);
   state.ptVersion = document.getElementById("select-pt-version").value;
   state.parallelVersion = document.getElementById("select-parallel-version").value;
+  saveNavState();
   const chapterKey = `${state.bookId}:${state.chapter}`;
   if (state.loadedChapterKey !== chapterKey) {     // outro capítulo (ex.: pelo seletor): o versículo/menu de antes não vale mais
     state.loadedChapterKey = chapterKey;
@@ -72,7 +73,10 @@ async function loadChapter() {
 
   if (!primary) {
     badge.textContent = "Offline (sem cache)";
-    container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).</div>`;
+    const nviHint = state.ptVersion === "NVI"
+      ? `<p class="mt-2">A NVI não está mais disponível na fonte online. Baixe-a uma vez para este aparelho e ela passa a abrir direto, mesmo sem internet.</p><button data-click="${act([["downloadNviFromRepo"]])}" class="ve-btn ve-btn-primary mt-2">Baixar a NVI</button>`
+      : "";
+    container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).${nviHint}</div>`;
   } else {
     badge.textContent = primary.fallback ? `${primary.fallback} (offline; ${state.ptVersion} indisponível)` : `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
     renderScripture();
@@ -212,6 +216,7 @@ function setSwitch(id, on) {
 function syncReadingUi() {
   setSwitch("btn-word-symbols", state.showWordSymbols);
   setSwitch("btn-toggle-side-ver", state.sideVersionsOpen);
+  if (typeof syncSideVersionsButton === "function") syncSideVersionsButton();
   setSwitch("btn-toggle-all-orig", state.showOriginalAll);
   setSwitch("btn-version-diffs", state.showVersionDiffs);
   updateFontUi();

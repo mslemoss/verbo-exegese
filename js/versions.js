@@ -7,11 +7,22 @@ function onTopVersionsClick() {
       }
     }
 
+    // Botão ao lado da passagem (Z Fold aberto, tablets e computador): mostra ou oculta a coluna "Versões do versículo".
+    function syncSideVersionsButton() {
+      const b = document.getElementById("btn-side-ver-head");
+      if (!b) return;
+      b.setAttribute("aria-pressed", state.sideVersionsOpen ? "true" : "false");
+      const label = state.sideVersionsOpen ? "Ocultar as versões do versículo" : "Mostrar as versões do versículo";
+      b.title = label; b.setAttribute("aria-label", label);
+    }
+
     function toggleSideVersions() {
       state.sideVersionsOpen = !state.sideVersionsOpen;
       const grid = document.getElementById("fold-versions-grid");
       if (grid) grid.classList.toggle("versions-side-open", state.sideVersionsOpen);
       setSwitch("btn-toggle-side-ver", state.sideVersionsOpen);
+      syncSideVersionsButton();
+      saveNavState();
       if (state.sideVersionsOpen) renderSideVersionsPanel(state.selectedVerseForComm || 1);
     }
 
@@ -43,7 +54,7 @@ function onTopVersionsClick() {
       const vNum = verseNum || state.selectedVerseForComm || 1;
       titleEl.textContent = `${book.name} ${state.chapter}:${vNum}`;
 
-      const cacheKey = `${state.bookId}:${state.chapter}:${vNum}`;
+      const cacheKey = `${state.ptVersion}:${state.bookId}:${state.chapter}:${vNum}`;       // a versão ativa faz parte da chave: a lista guarda qual é a "atual"
       if (state.sideVersionsCache[cacheKey]) {
         paintSideVersions(body, state.sideVersionsCache[cacheKey]);
         return;
@@ -77,7 +88,7 @@ function onTopVersionsClick() {
       const valid = results.filter(r => r.text);
       // só guarda quando a busca trouxe as outras versões (falha de rede/versículo inexistente não fica gravado para sempre)
       if (valid.length > (curV ? 1 : 0)) state.sideVersionsCache[cacheKey] = valid;
-      const stillHere = cacheKey === `${state.bookId}:${state.chapter}:${state.selectedVerseForComm || 1}`;   // livro, capítulo e versículo
+      const stillHere = cacheKey === `${state.ptVersion}:${state.bookId}:${state.chapter}:${state.selectedVerseForComm || 1}`;   // versão, livro, capítulo e versículo
       if (stillHere) {
         paintSideVersions(body, valid);
       }

@@ -55,7 +55,63 @@ async function getOfflineBibleChapter(slug, bookId, chapter) {
   }
 }
 
+// ---- NVI ----
+// A Bolls retirou o texto da NVI a pedido da Biblica (a API devolve uma mensagem de protesto no lugar dos versículos).
+// O texto de terceiros nunca entra no repositório do app: o botão "Baixar" busca o arquivo público do projeto bible-edge
+// (github.com/rribeiro1/bible-edge) e guarda só neste aparelho, no mesmo armazenamento offline das outras versões.
+const NVI_SOURCE_URL = "https://raw.githubusercontent.com/rribeiro1/bible-edge/main/seed/data.sql";
+const BLOCKED_TEXT_RE = /Biblica,? Inc\.? me prohib/i;
+function isBlockedVerseText(t) { return typeof t === "string" && BLOCKED_TEXT_RE.test(t); }
+
+// Lê o SQL de carga do bible-edge ("INSERT INTO public.verses (...) VALUES (id, 'nvi', cap, vers, 'texto', livro);").
+// O livro vem de 0 a 65; o app usa 1 a 66.
+function parseNviSql(sql) {
+  const re = /^INSERT INTO public\.verses \([^)]*\) VALUES \(\d+, '[^']*', (\d+), (\d+), '((?:[^']|'')*)', (\d+)\);\s*$/;
+  const chapters = {};
+  let count = 0;
+  String(sql || "").split("\n").forEach(line => {
+    const m = re.exec(line);
+    if (!m) return;
+    const key = `${parseInt(m[4], 10) + 1}:${parseInt(m[1], 10)}`;
+    (chapters[key] || (chapters[key] = [])).push({ verse: parseInt(m[2], 10), text: m[3].replace(/''/g, "'") });
+    count++;
+  });
+  return { chapters, count };
+}
+
+async function saveOfflineBible(slug, fullName, chapters, verseCount) {
+  const db = await openOfflineBibleDb();
+  try {
+    const tx = db.transaction(OFFLINE_STORE, "readwrite");
+    tx.objectStore(OFFLINE_STORE).put({ slug, fullName, downloadedAt: new Date().toISOString(), verseCount, chapters });
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("gravação cancelada (espaço insuficiente?)")); });
+  } finally { db.close(); }
+  offlineChaptersCache.delete(slug);
+  offlineInstalledSlugs.add(slug);
+}
+
+async function downloadNviFromRepo() {
+  const statusEl = document.getElementById("dl-status-NVI");
+  if (statusEl) statusEl.textContent = "Baixando a NVI (7 MB)...";
+  showToast("Baixando a NVI para este aparelho...");
+  try {
+    const res = await fetch(NVI_SOURCE_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const { chapters, count } = parseNviSql(await res.text());
+    if (count < 30000) throw new Error("arquivo da NVI incompleto (" + count + " versículos)");
+    await saveOfflineBible("NVI", "Nova Versão Internacional", chapters, count);
+    showToast(`NVI baixada (${count.toLocaleString("pt-BR")} versículos offline)!`);
+    renderOfflineBiblesModal();
+    if (state.ptVersion === "NVI" || state.parallelVersion === "NVI") loadChapter();
+  } catch (e) {
+    logWarn("baixar a NVI", e);
+    if (statusEl) statusEl.textContent = "Erro ao baixar";
+    showToast("Não foi possível baixar a NVI agora. Verifique sua conexão e tente de novo.");
+  }
+}
+
 async function downloadBibleVersionOffline(slug, fullName) {
+  if (slug === "NVI") return downloadNviFromRepo();
   const statusEl = document.getElementById(`dl-status-${slug}`);
   if (statusEl) statusEl.textContent = "Baixando Bíblia completa...";
   showToast(`Baixando ${slug} completa para uso offline...`);
@@ -72,13 +128,7 @@ async function downloadBibleVersionOffline(slug, fullName) {
       if (!chapters[k]) chapters[k] = [];
       chapters[k].push({ verse: v.verse, text: v.text });
     }
-    const db = await openOfflineBibleDb();
-    const tx = db.transaction(OFFLINE_STORE, "readwrite");
-    tx.objectStore(OFFLINE_STORE).put({ slug, fullName, downloadedAt: new Date().toISOString(), verseCount: verses.length, chapters });
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("gravação cancelada (espaço insuficiente?)")); });
-    db.close();
-    offlineChaptersCache.delete(slug);
-    offlineInstalledSlugs.add(slug);
+    await saveOfflineBible(slug, fullName, chapters, verses.length);
     showToast(`${slug} baixada (${verses.length.toLocaleString("pt-BR")} versículos offline)!`);
     renderOfflineBiblesModal();
     if (state.ptVersion === slug || state.parallelVersion === slug) loadChapter();
@@ -126,7 +176,7 @@ function renderOfflineBiblesModal() {
           <div class="p-2.5 rounded-xl border ${isDown ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20" : "border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60"} flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(v.short_name)} — ${esc(v.full_name)}</div>
-              <div id="dl-status-${esc(v.short_name)}" class="text-[10.5px] ${isDown ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-slate-500"}">${isDown ? "✓ Disponível offline neste aparelho" : "Online (toque em Baixar para salvar os 66 livros)"}</div>
+              <div id="dl-status-${esc(v.short_name)}" class="text-[10.5px] ${isDown ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-slate-500"}">${isDown ? "✓ Disponível offline neste aparelho" : (v.short_name === "NVI" ? "Fora do ar na fonte online: toque em Baixar para guardar neste aparelho" : "Online (toque em Baixar para salvar os 66 livros)")}</div>
             </div>
             <div class="shrink-0">
               ${isDown

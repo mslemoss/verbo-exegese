@@ -147,10 +147,9 @@ const USFM_BY_BOOK_ID = {
       state.crossRefPreviews[pKey] = { loading: true, text: "" };
       renderInductivePanel();
       try {
-        const res = await fetch(`https://bolls.life/get-verse/${encodeURIComponent(state.ptVersion)}/${bookId}/${chapter}/${verse}/`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const d = await res.json();
-        state.crossRefPreviews[pKey] = { loading: false, text: d && d.text ? stripHtml(d.text) : "Texto indisponível." };
+        const got = await veVerseTexts([state.ptVersion], bookId, chapter, verse);      // texto baixado no aparelho (NVI) ou da API, sem a mensagem de protesto
+        const txt = got[state.ptVersion];
+        state.crossRefPreviews[pKey] = { loading: false, text: txt ? stripHtml(txt) : "Texto indisponível." };
       } catch (e) {
         state.crossRefPreviews[pKey] = { loading: false, text: "Prévia online indisponível no momento." };
       }

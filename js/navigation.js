@@ -27,7 +27,10 @@ function toggleSidebar(open) {
 }
 
 function switchTab(tab) {
-  const sub = document.getElementById("active-page-subtitle");
+  if (!document.getElementById(`view-${tab}`)) tab = "bible";
+  navTab = tab;
+  saveNavState();
+  const sub =document.getElementById("active-page-subtitle");
   if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
   if (tab === "reformed") whenDataset("confessions", renderReformedTab);
   if (tab === "homiletics") renderHomileticsView();

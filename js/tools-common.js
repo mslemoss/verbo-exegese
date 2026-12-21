@@ -135,15 +135,24 @@ const veVerseCache = new Map();          // "slug:livro:cap:verso" -> texto (HTM
 async function veVerseTexts(slugs, bookId, chapter, verse) {
   const out = {}, missing = [];
   slugs.forEach(sl => { const k = `${sl}:${bookId}:${chapter}:${verse}`; if (veVerseCache.has(k)) out[sl] = veVerseCache.get(k); else missing.push(sl); });
+  // versões baixadas para este aparelho (ex.: a NVI) saem do armazenamento local, sem rede
+  if (typeof getOfflineBibleChapter === "function") {
+    for (const sl of missing.slice()) {
+      const ch = await getOfflineBibleChapter(sl, bookId, chapter);
+      const hit = Array.isArray(ch) && ch.find(v => v.verse === verse);
+      if (hit && hit.text) { veVerseCache.set(`${sl}:${bookId}:${chapter}:${verse}`, hit.text); out[sl] = hit.text; missing.splice(missing.indexOf(sl), 1); }
+    }
+  }
   if (!missing.length) return out;
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+  const okText = t => t && !(typeof isBlockedVerseText === "function" && isBlockedVerseText(t));
   try {
     const res = await fetch("https://bolls.life/get-parallel-verses/", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
       body: JSON.stringify({ translations: missing, verses: [verse], book: bookId, chapter }) });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     (Array.isArray(data) ? data : []).forEach(list => (list || []).forEach(v => {
-      if (v && v.translation && v.verse === verse && v.text) { veVerseCache.set(`${v.translation}:${bookId}:${chapter}:${verse}`, v.text); out[v.translation] = v.text; }
+      if (v && v.translation && v.verse === verse && okText(v.text)) { veVerseCache.set(`${v.translation}:${bookId}:${chapter}:${verse}`, v.text); out[v.translation] = v.text; }
     }));
   } catch (e) {
     logWarn("buscar versões em lote (usando uma a uma)", e);
@@ -152,7 +161,7 @@ async function veVerseTexts(slugs, bookId, chapter, verse) {
         const r = await fetch(`https://bolls.life/get-verse/${encodeURIComponent(sl)}/${bookId}/${chapter}/${verse}/`);
         if (!r.ok) return;
         const d = await r.json();
-        if (d && d.text) { veVerseCache.set(`${sl}:${bookId}:${chapter}:${verse}`, d.text); out[sl] = d.text; }
+        if (d && okText(d.text)) { veVerseCache.set(`${sl}:${bookId}:${chapter}:${verse}`, d.text); out[sl] = d.text; }
       } catch (err) { logWarn("buscar versão " + sl, err); }
     }));
   } finally { clearTimeout(timer); }

@@ -18,6 +18,9 @@ async function initApp() {
   if (typeof loadLectionaryProgress === "function") loadLectionaryProgress();
   if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
   loadSavedState();
+  const startTab = restoreNavState();       // volta para a aba, o livro e o capítulo de antes do recarregamento
+  const grid = document.getElementById("fold-versions-grid");
+  if (grid) grid.classList.toggle("versions-side-open", state.sideVersionsOpen);
   fetchCommunityPublicSermons();
   if (authState.token) { loadDriveFolderFiles(false); checkBackendVersion(); syncAllUserDataToSheets({ silent: true, withSermons: true }); }
   populateBookSelect();
@@ -28,6 +31,7 @@ async function initApp() {
   syncReadingUi();
   renderSermons();
   selectSermon(state.selectedSermonId);
+  if (startTab !== "bible") switchTab(startTab);
   await loadChapter();
   lucide.createIcons();
   fetchBollsLanguages();           // lista de versões da Bolls: em segundo plano, sem segurar a abertura do capítulo
@@ -104,6 +108,8 @@ function populateVersionSelects() {
   const curPt = state.ptVersion;
   const curPar = state.parallelVersion;
 
+  // A lista online da Bolls já não traz a NVI (retirada a pedido da Biblica); ela continua escolhível e fica disponível depois de baixada.
+  if (!state.ptVersions.some(v => v.short_name === "NVI")) state.ptVersions.push({ short_name: "NVI", full_name: "Nova Versão Internacional" });
   state.ptVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
   state.origVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
   ptSel.innerHTML = "";
@@ -140,6 +146,9 @@ function populateVersionSelects() {
     ptGrp.appendChild(o);
   });
   parSel.appendChild(ptGrp);
+  // uma versão guardada que ainda não está na lista (a lista completa chega depois) não pode ser trocada à força
+  if (curPt && ![...ptSel.options].some(o => o.value === curPt)) { const o = new Option(curPt, curPt); o.selected = true; ptSel.add(o); }
+  if (curPar && ![...parSel.options].some(o => o.value === curPar)) { const o = new Option(curPar, curPar); o.selected = true; parSel.add(o); }
 }
 
 function populateChurchFilter() {

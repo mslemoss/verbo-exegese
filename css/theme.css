@@ -72,6 +72,7 @@ button { cursor: pointer; }
 .ve-icon-btn-outline { border-color: var(--ve-line-strong); background: var(--ve-surface); }
 .ve-icon-btn-outline:hover { border-color: var(--ve-brand); }
 .dark .ve-icon-btn { color: #B7BDB7; }
+.ve-icon-btn[aria-pressed="true"], .dark .ve-icon-btn[aria-pressed="true"] { border-color: var(--ve-brand); color: var(--ve-brand); background: var(--ve-surface-2); }
 
 .ve-btn {
   align-items: center; justify-content: center; gap: .5rem;

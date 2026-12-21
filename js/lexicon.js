@@ -68,6 +68,66 @@ async function lexLookup(q, dict, ext) {
   renderLexHistory();
   renderLexResults();
 }
+// ---- Tradução das definições (EN -> PT-BR) ----
+// Os dicionários da Bolls são em inglês. O botão "Traduzir para o português" usa o mesmo serviço dos comentários (MyMemory),
+// só quando pedido (o serviço gratuito tem limite diário) e guarda o que traduziu neste aparelho.
+const LEX_PT_KEY = "ve_lex_pt";
+const LEX_PT_MAX_CHARS = 3500;
+const lexPt = {};                 // "DICT|topic" -> { loading, text, error, quota, show }
+function lexPtLoad() {
+  try {
+    const cur = JSON.parse(localStorage.getItem(LEX_PT_KEY) || "{}");
+    Object.keys(cur || {}).forEach(k => { if (!lexPt[k] && typeof cur[k] === "string" && !isBadTranslation(cur[k])) lexPt[k] = { loading: false, text: cur[k], show: true }; });
+  } catch (e) { logWarn("ler as traduções do léxico", e); }
+}
+function lexPtSave() {
+  try {
+    const out = {};
+    Object.keys(lexPt).filter(k => lexPt[k].text && !lexPt[k].partial).slice(-150).forEach(k => { out[k] = lexPt[k].text; });
+    localStorage.setItem(LEX_PT_KEY, JSON.stringify(out));
+  } catch (e) { warnStorage("as traduções do léxico", e); }
+}
+function lexPtSource(d) {
+  const short = String(d.short_definition || "").trim();
+  const body = (typeof htmlToPlainText === "function" ? htmlToPlainText(d.definition || "") : String(d.definition || "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return (short ? short + "\n\n" : "") + body.slice(0, LEX_PT_MAX_CHARS);
+}
+async function lexTranslate(dict, topic) {
+  const key = `${dict}|${topic}`;
+  const d = (lexState.results || []).find(x => String(x.topic || "") === topic);
+  if (!d || (lexPt[key] && lexPt[key].loading)) return;
+  lexPt[key] = { loading: true, text: "", show: true };
+  renderLexResults();
+  try {
+    const src = lexPtSource(d);
+    const outParas = [];
+    let failed = 0, total = 0;
+    for (const par of splitForTranslation(src)) {
+      const parts = [];
+      for (const chunk of par) {
+        total++;
+        try { parts.push(await translateChunkWithRetry(chunk)); }
+        catch (e) { if (e && e.quota) throw e; failed++; parts.push(chunk); }
+      }
+      outParas.push(parts.join(" "));
+    }
+    if (!total || failed >= total) throw new Error("nenhum trecho traduzido");
+    const truncated = String(d.definition || "").length > 0 && lexPtSource(d).length >= LEX_PT_MAX_CHARS;
+    lexPt[key] = { loading: false, text: outParas.join("\n\n").trim().replace(/(\d)\. (\d)/g, "$1.$2"), show: true, partial: failed > 0 || truncated, failed };
+    if (!lexPt[key].partial) lexPtSave();
+  } catch (e) {
+    lexPt[key] = { loading: false, text: "", error: true, quota: !!(e && e.quota), show: true };
+  }
+  renderLexResults();
+}
+function lexPtToggle(dict, topic) {
+  const t = lexPt[`${dict}|${topic}`];
+  if (t) { t.show = !t.show; renderLexResults(); }
+}
+function lexPtHtml(t) {
+  return lexRenderDef(String(t.text || "").split(/\n{2,}/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join(""));
+}
+
 function lexLookupGo() { const i = document.getElementById("lex-q"); if (i) lexLookup(i.value); }
 function lexSetDict(d) { lexState.dict = d; renderLexView(); if (lexState.query) lexLookup(lexState.query); }
 function lexToggleExt() { lexState.ext = !lexState.ext; const b = document.getElementById("lex-ext"); if (b) b.setAttribute("aria-pressed", String(lexState.ext)); if (lexState.query) lexLookup(lexState.query); }
@@ -128,6 +188,7 @@ function renderLexView() {
   const area = document.getElementById("lexicon-content-area");
   if (!area) return;
   if (!lexState.history.length) lexLoadHistory();
+  if (!Object.keys(lexPt).length) lexPtLoad();
   const prev = document.getElementById("lex-q"), keep = prev ? prev.value : lexState.query;
   area.innerHTML = `
     <div class="ve-card p-4 space-y-3">
@@ -141,7 +202,7 @@ function renderLexView() {
       </div>
       <div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] text-slate-500">Exemplos:</span>${LEX_EXAMPLES.map(([c, l]) => `<button data-click="${act([["lexLookup", c]])}" class="ve-chip" title="${esc(l)}">${esc(c)} · ${esc(l)}</button>`).join("")}</div>
       <div id="lex-history" class="flex flex-wrap items-center gap-1.5"></div>
-      <p class="text-[10px] text-slate-500">Aceita número de Strong (G = grego, H = hebraico), palavra em inglês ou a palavra no original. Para termos em português do seu dicionário teológico (ex.: “graça”), o app usa o original correspondente. Dicionários: BDB/Thayer, Strong’s e Gesenius via bolls.life.</p>
+      <p class="text-[10px] text-slate-500">Aceita número de Strong (G = grego, H = hebraico), palavra em inglês ou a palavra no original. Para termos em português do seu dicionário teológico (ex.: “graça”), o app usa o original correspondente. Dicionários: BDB/Thayer, Strong’s e Gesenius via bolls.life, em inglês; use “Traduzir para o português” em cada verbete.</p>
     </div>
     <div id="lex-results" class="space-y-3 mt-3"></div>`;
   renderLexHistory();
@@ -179,8 +240,19 @@ function renderLexResults() {
           </div>
           <button data-click="${act([["lexLookup", topic]])}" class="ve-chip" title="Consultar só este número">${esc(topic)}</button>
         </div>
-        ${d.short_definition ? `<div class="text-xs font-semibold text-amber-800 dark:text-amber-300">${esc(d.short_definition)}${esc(pct)}</div>` : ""}
-        <div class="text-xs leading-relaxed text-slate-800 dark:text-slate-200 space-y-1 max-h-72 overflow-y-auto pr-1">${lexRenderDef(d.definition || "")}</div>
+        ${(() => {
+          const t = lexPt[`${lexState.dict}|${topic}`];
+          const showPt = !!(t && t.text && t.show);
+          const head = showPt ? "" : (d.short_definition ? `<div class="text-xs font-semibold text-amber-800 dark:text-amber-300">${esc(d.short_definition)}${esc(pct)}</div>` : "");
+          const body = showPt
+            ? `<div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Tradução automática (PT-BR)${t.partial ? " — parcial" : ""}</div><div class="text-xs leading-relaxed text-slate-800 dark:text-slate-200 space-y-1 max-h-72 overflow-y-auto pr-1">${lexPtHtml(t)}</div>`
+            : `<div class="text-xs leading-relaxed text-slate-800 dark:text-slate-200 space-y-1 max-h-72 overflow-y-auto pr-1">${lexRenderDef(d.definition || "")}</div>`;
+          const msg = t && t.error ? `<p class="text-[11px] text-yellow-800 dark:text-yellow-300">${t.quota ? "O serviço gratuito de tradução atingiu o limite de hoje. Tente de novo mais tarde." : "Não consegui traduzir agora. Tente de novo."}</p>` : "";
+          const btn = t && t.loading ? `<span class="text-[11px] text-slate-500">Traduzindo...</span>`
+            : t && t.text ? `<button data-click="${act([["lexPtToggle", lexState.dict, topic]])}" class="ve-chip">${t.show ? "Ver original (EN)" : "Ver tradução (PT)"}</button>`
+            : `<button data-click="${act([["lexTranslate", lexState.dict, topic]])}" class="ve-btn text-[11px]">Traduzir para o português</button>`;
+          return head + body + msg + `<div class="flex flex-wrap items-center gap-1.5">${btn}</div>`;
+        })()}
         <div class="flex flex-wrap items-center gap-1.5 pt-1">
           <button data-click="${act([["lexUsesInOriginal", lexeme, topic]])}" class="ve-btn ve-btn-primary text-[11px]">Ver usos no texto original</button>
           ${otherDicts ? `<span class="text-[11px] text-slate-500 ml-1">Em outro dicionário:</span>${otherDicts}` : ""}
