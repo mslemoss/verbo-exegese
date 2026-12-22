@@ -137,3 +137,7 @@ Roda, sem instalar nada (inclui `tests/tools.test.js`, que valida os dados dos p
 - **Versões do versículo:** botão ao lado das setas de capítulo (telas a partir de 540 px, como o Z Fold aberto) oculta ou mostra a coluna lateral.
 - **NVI:** a Bolls retirou a NVI a pedido da Biblica. O texto **não** está neste repositório: em Versões offline, "Baixar" busca o arquivo público do projeto bible-edge e guarda só no aparelho (IndexedDB). O app recusa a mensagem de protesto que a Bolls devolve no lugar do texto.
 - **Léxico:** "Traduzir para o português" em cada verbete (MyMemory, com cache no aparelho).
+
+## Sermões do capítulo (v47)
+
+No leitor, um link abre os sermões do SermonAudio sobre o capítulo (`sermonaudio.com/sermons/scripture/<livro>/<capítulo>`) e outro os sermões em português. São só links: nada do site é copiado para o app.

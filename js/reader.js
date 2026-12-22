@@ -31,6 +31,19 @@ function stripHtml(html) {
   return doc.body.textContent || "";
 }
 
+// Endereço da página de sermões do SermonAudio para um capítulo (códigos de livro no padrão USFM, na ordem dos 66 livros).
+const SERMONAUDIO_BOOKS = ("gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jon mic nam hab zep hag zec mal " +
+  "mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev").split(" ");
+function sermonAudioUrl(bookId, chapter) {
+  const code = SERMONAUDIO_BOOKS[bookId - 1];
+  return code ? `https://www.sermonaudio.com/sermons/scripture/${code}/${chapter}` : "https://www.sermonaudio.com/sermons/scripture";
+}
+function updateSermonLink(book, chapter) {
+  const a = document.getElementById("link-sermonaudio"), label = document.getElementById("link-sermonaudio-label");
+  if (a) a.href = sermonAudioUrl(book.id, chapter);
+  if (label) label.textContent = `Sermões sobre ${book.name} ${chapter}`;
+}
+
 let loadChapterSeq = 0;      // só a carga mais recente pode desenhar (resposta lenta de um capítulo antigo não sobrescreve o atual)
 async function loadChapter() {
   const mySeq = ++loadChapterSeq;
@@ -52,6 +65,7 @@ async function loadChapter() {
   if (sumLbl) sumLbl.textContent = `${book.name} ${state.chapter} • ${state.ptVersion}${state.parallelVersion !== "NONE" ? " • " + state.parallelVersion : ""}`;
   document.getElementById("reader-subheading").textContent = `Gênero: ${book.genre} • ${book.test === "AT" ? "Antigo Testamento" : "Novo Testamento"}`;
   renderBookContextBanner(state.bookId);
+  updateSermonLink(book, state.chapter);
 
   const badge = document.getElementById("api-badge");
   badge.textContent = "Carregando...";
