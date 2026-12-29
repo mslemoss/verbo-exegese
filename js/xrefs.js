@@ -110,16 +110,20 @@ const USFM_BY_BOOK_ID = {
         });
         if (Object.keys(map).length) {
           state.crossRefCache[key] = map;
-          renderScripture();
-          if (state.inductiveTab === "xref") renderInductivePanel();
+          if (key === `${state.bookId}:${state.chapter}`) {
+            renderScripture();
+            if (state.inductiveTab === "xref") renderInductivePanel();
+          }
           return map;
         }
       } catch (e) { netFailed = true; logWarn("buscar referências cruzadas", e); }
 
       if (OFFLINE_XREFS[key]) {
         state.crossRefCache[key] = OFFLINE_XREFS[key];
-        renderScripture();
-        if (state.inductiveTab === "xref") renderInductivePanel();
+        if (key === `${state.bookId}:${state.chapter}`) {
+          renderScripture();
+          if (state.inductiveTab === "xref") renderInductivePanel();
+        }
         return OFFLINE_XREFS[key];
       }
       // Capítulo realmente sem dados: guarda o vazio. Falha de rede: não guarda (tenta de novo, no máximo a cada 30 s).

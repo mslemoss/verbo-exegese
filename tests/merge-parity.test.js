@@ -36,16 +36,31 @@ for (let i = 0; i < 600; i++) {
   assert.deepStrictEqual(norm(s.del), norm(c.del), "exclusões, caso " + i);
   n++;
 }
-// Preferências da conta (fonte): mesma regra no servidor e no navegador; valores inválidos são ignorados.
+// Preferências da conta (fonte): mesma regra exata (sem precisar strip) e comutativa.
 const fonts = ["default", "dyslexic", "comic", undefined];
 for (let i = 0; i < 300; i++) {
-  const mk = () => { const f = fonts[rnd(4)]; return rnd(5) === 0 ? null : { font: f, _ts: pickTs() }; };
+  const mk = () => { const f = fonts[rnd(4)]; return rnd(5) === 0 ? null : { font: f, _ts: pickTs(), extra: "ignorar" }; };
   const a = mk(), b = mk();
-  const srv = norm(server.cleanPrefs_(server.mergePrefs_(a, b)));
+  const srv = norm(server.mergePrefs_(a, b));
   const cli = norm(client.mergePrefsLocal(b, a));
-  const strip = (p) => p && { font: p.font, _ts: Number(p._ts) || 0 };
-  assert.deepStrictEqual(strip(srv), strip(cli), "preferências, caso " + i);
+  assert.deepStrictEqual(srv, cli, "preferências, caso " + i);
+  assert.deepStrictEqual(norm(server.mergePrefs_(a, b)), norm(server.mergePrefs_(b, a)), "preferências comutativas, caso " + i);
   if (srv) assert.ok(srv.font === "default" || srv.font === "dyslexic", "fonte inválida passou");
 }
 assert.strictEqual(server.mergePrefs_({ font: "dyslexic", _ts: 5 }, { font: "default", _ts: 9 }).font, "default");
-console.log(n + " casos aleatórios: servidor e navegador mesclam igual.");
+// Casos de borda (BE-07 / BE-14): comutatividade em empate de tamanho, del:true vencendo empate, dup de ilustração por _ts, tombstone 0 e toString.
+assert.deepStrictEqual(
+  norm(server.mergeMaps_({ k: { obs: "aaa", _ts: 10 } }, { k: { obs: "bbb", _ts: 10 } })),
+  norm(server.mergeMaps_({ k: { obs: "bbb", _ts: 10 } }, { k: { obs: "aaa", _ts: 10 } }))
+);
+assert.strictEqual(server.mergeMaps_({ w: { _ts: 10, del: false } }, { w: { _ts: 10, del: true } }).w.del, true);
+assert.strictEqual(client.mergeMapLocal({ w: { _ts: 10, del: false } }, { w: { _ts: 10, del: true } }).w.del, true);
+const dupSrv = norm(server.mergeIllus_([{ id: "ilus-1", title: "velha", _ts: 100 }], [{ id: "ilus-1", title: "nova", _ts: 200 }], {}, {}));
+const dupCli = norm(client.mergeIllusLocal([{ id: "ilus-1", title: "velha", _ts: 100 }], {}, [{ id: "ilus-1", title: "nova", _ts: 200 }], {}));
+assert.strictEqual(dupSrv.list[0].title, "nova");
+assert.strictEqual(dupCli.list[0].title, "nova");
+const zeroDel = norm(server.mergeIllus_([{ id: "toString", title: "proto", _ts: 10 }, { id: "ilus-2", title: "apagada", _ts: 10 }], [], { "ilus-2": 0 }, {}));
+assert.strictEqual(zeroDel.list.length, 1);
+assert.strictEqual(zeroDel.list[0].id, "toString");
+assert.strictEqual(vm.runInContext("EXPECTED_BACKEND_VERSION", client), vm.runInContext("BACKEND_VERSION", server), "EXPECTED_BACKEND_VERSION deve acompanhar BACKEND_VERSION do Code.gs");
+console.log(n + " casos aleatórios + casos de borda: servidor e navegador mesclam igual.");

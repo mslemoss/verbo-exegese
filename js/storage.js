@@ -4,7 +4,7 @@
 // Dados que já estavam no localStorage são movidos automaticamente na primeira abertura.
 // Se o IndexedDB não estiver disponível (navegação privada em alguns navegadores), tudo continua no localStorage como antes.
 
-const BIG_KEYS = ["ve_study_notes", "ve_verse_marks", "ve_custom_sermons", "ve_illustrations", "ve_hymn_lyrics", "ve_comm_pt_cache", "ve_lectionary_done", "ve_lectionary_notes", "ve_reading_plans"];
+const BIG_KEYS = ["ve_study_notes", "ve_verse_marks", "ve_custom_sermons", "ve_illustrations", "ve_hymn_lyrics", "ve_drive_library", "ve_systheo", "ve_lex_pt", "ve_comm_pt_cache", "ve_lectionary_done", "ve_lectionary_notes", "ve_reading_plans"];
 const IDB_NAME = "verbo-exegese-dados", IDB_STORE = "kv";
 const bigCache = {};                 // chave -> texto (JSON)
 let bigDb = null, bigPending = new Set(), bigTimer = null, bigFlushing = Promise.resolve();
@@ -39,7 +39,13 @@ function idbPutMany(entries) {                      // entries: [[chave, texto],
 
 // Carrega tudo para a memória e migra do localStorage. Chame (e espere) antes de ler qualquer dado.
 async function storageReady() {
-  try { bigDb = await idbOpenData(); } catch (e) { bigDb = null; logWarn("abrir o IndexedDB (usando localStorage)", e); }
+  try {
+    bigDb = await idbOpenData();
+    bigDb.onversionchange = () => {
+      try { bigDb.close(); } catch (e) { logWarn("fechar IndexedDB ao atualizar versão", e); }
+      bigDb = null;
+    };
+  } catch (e) { bigDb = null; logWarn("abrir o IndexedDB (usando localStorage)", e); }
   for (const key of BIG_KEYS) {
     let val = null, old = null;
     if (bigDb) { try { val = await idbGetData(key); } catch (e) { logWarn("ler " + key + " do IndexedDB", e); } }
@@ -66,7 +72,10 @@ function bigGet(key) { return Object.prototype.hasOwnProperty.call(bigCache, key
 // Guarda na memória na hora e no disco em segundos. Sem IndexedDB, grava direto no localStorage (pode lançar erro de cota).
 function bigSet(key, value) {
   bigCache[key] = value;
-  if (!bigDb) { localStorage.setItem(key, value); return; }
+  if (!bigDb) {
+    try { localStorage.setItem(key, value); } catch (e) { warnStorage("seus dados", e); }
+    return;
+  }
   bigPending.add(key);
   if (!bigTimer) bigTimer = setTimeout(flushBig, 300);
 }

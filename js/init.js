@@ -2,7 +2,13 @@
 // (Parte do antigo app.js. Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
 
 // ==================== 10. INITIALIZATION ====================
+let unhandledRejectionBound = false;
+
 async function initApp() {
+  if (!unhandledRejectionBound && typeof window !== "undefined" && window.addEventListener) {
+    unhandledRejectionBound = true;
+    window.addEventListener("unhandledrejection", ev => logWarn("operação assíncrona", ev && ev.reason));
+  }
   await storageReady();            // carrega notas, marcações e pregações do IndexedDB (e migra do localStorage)
   try { await loadAllAppData(); }
   catch (e) {                      // um arquivo de dados não carregou (sem rede na 1ª visita, ou arquivo ausente): avisa em vez de ficar em branco
@@ -56,7 +62,10 @@ async function fetchBollsLanguages() {
     groups.forEach(g => {
       const lang = (g.language || "").toLowerCase();
       if (lang.includes("portugu")) {
-        (g.translations || []).forEach(t => ptList.push({ short_name: t.short_name, full_name: t.full_name }));
+        (g.translations || []).forEach(t => {
+          if (String(t.short_name || "").toUpperCase() === "NVI") return;
+          ptList.push({ short_name: t.short_name, full_name: t.full_name });
+        });
       }
       if (lang.includes("hebrew") || lang.includes("greek") || lang.includes("ελλην") || lang.includes("עבר")) {
         const code = lang.includes("hebrew") || lang.includes("עבר") ? "he" : "el";
@@ -110,8 +119,6 @@ function populateVersionSelects() {
   const curPt = state.ptVersion;
   const curPar = state.parallelVersion;
 
-  // A lista online da Bolls já não traz a NVI (retirada a pedido da Biblica); ela continua escolhível e fica disponível depois de baixada.
-  if (!state.ptVersions.some(v => v.short_name === "NVI")) state.ptVersions.push({ short_name: "NVI", full_name: "Nova Versão Internacional" });
   state.ptVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
   state.origVersions.sort((a, b) => (a.short_name || "").localeCompare(b.short_name || "", "pt-BR"));
   ptSel.innerHTML = "";

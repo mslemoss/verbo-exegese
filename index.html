@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://raw.githubusercontent.com https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=47"></script>
+  <script src="./js/theme-boot.js?v=51"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=47" />
-  <script src="./js/vendor/lucide.min.js?v=47"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=51" />
+  <script src="./js/vendor/lucide.min.js?v=51"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=47" />
-  <link rel="stylesheet" href="./css/theme.css?v=47" />
+  <link rel="stylesheet" href="./css/styles.css?v=51" />
+  <link rel="stylesheet" href="./css/theme.css?v=51" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -55,7 +55,7 @@
   </header>
 
   <!-- Menu lateral -->
-  <div id="app-sidebar" class="fixed inset-0 z-50 hidden">
+  <div id="app-sidebar" role="dialog" aria-modal="true" aria-label="Menu de navegação" class="fixed inset-0 z-50 hidden">
     <div data-click="[[&quot;toggleSidebar&quot;,false]]" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
     <aside id="app-sidebar-panel" class="relative w-[19rem] max-w-[86vw] h-full bg-white dark:bg-slate-900 border-r border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between">
       <div class="overflow-y-auto">
@@ -370,11 +370,12 @@
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teologia Batista Reformada &amp; Biblioteca do Drive</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP e Biblioteca do Drive.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP, Teologia Sistemática e Biblioteca do Drive.</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;cfbl&quot;]]" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">5 Confissões Reformadas</button>
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;solas&quot;]]" id="ref-sub-solas" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">5 Solas, TULIP &amp; Pactos</button>
+          <button data-click="[[&quot;switchReformedSub&quot;,&quot;systheo&quot;]]" id="ref-sub-systheo" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Teologia Sistemática</button>
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;library&quot;]]" id="ref-sub-library" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Biblioteca do Drive</button>
         </div>
       </div>
@@ -500,22 +501,22 @@
   </main>
 
   <!-- Modal: Comparador Multi-Versões de um Versículo -->
-  <div id="compare-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full p-5 shadow-xl max-h-[88vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
         <h3 id="compare-modal-title" class="text-base font-bold">Comparação de Versões</h3>
-        <button data-click="[[&quot;closeCompareModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeCompareModal&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="compare-modal-body" class="space-y-2.5 text-sm"></div>
     </div>
   </div>
 
   <!-- Modal: Criar / Editar Pregação -->
-  <div id="sermon-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="sermon-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
         <h3 id="modal-title" class="text-base font-bold">Nova Pregação / Esboço</h3>
-        <button data-click="[[&quot;closeSermonModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeSermonModal&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div class="sm:col-span-2">
@@ -573,7 +574,7 @@
   </div>
 
   <!-- Modal: Leitor Embutido de Comentário (Drive PDF no App) -->
-  <div id="pdf-reader-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+  <div id="pdf-reader-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-reader-title" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/80">
         <div class="min-w-0">
@@ -581,8 +582,8 @@
           <h3 id="pdf-reader-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Leitor de Comentário</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="pdf-reader-ext" href="#" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">Nova aba ↗</a>
-          <button data-click="[[&quot;closePdfReaderModal&quot;]]" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <a id="pdf-reader-ext" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">Nova aba ↗</a>
+          <button data-click="[[&quot;closePdfReaderModal&quot;]]" aria-label="Fechar" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <div class="flex-1 bg-stone-100 dark:bg-slate-950 relative">
@@ -592,31 +593,31 @@
   </div>
 
   <!-- Modal: Conta, Login Google & Configurações Google Docs -->
-  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <h3 id="account-modal-title" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <i data-lucide="user-circle" class="w-4 h-4 text-amber-700"></i> Conta &amp; Google Docs
         </h3>
-        <button data-click="[[&quot;closeAccountModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-click="[[&quot;closeAccountModal&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="account-modal-body"></div>
     </div>
   </div>
 
   <!-- Modal: Baixar Versões da Bíblia Offline (IndexedDB) -->
-  <div id="offline-bibles-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="offline-bibles-modal" role="dialog" aria-modal="true" aria-labelledby="offline-bibles-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">📥 Baixar Versões da Bíblia (Offline)</h3>
-        <button data-click="[[&quot;closeOfflineBiblesModal&quot;]]" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 id="offline-bibles-title" class="text-base font-bold text-slate-900 dark:text-white">📥 Baixar Versões da Bíblia (Offline)</h3>
+        <button data-click="[[&quot;closeOfflineBiblesModal&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="offline-bibles-body" class="space-y-3"></div>
     </div>
   </div>
 
   <!-- Modal: Leitor Nativo de Texto (Google Docs & Artigos Reformados no App) -->
-  <div id="doc-text-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+  <div id="doc-text-modal" role="dialog" aria-modal="true" aria-labelledby="doc-text-modal-title" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/80">
         <div class="min-w-0">
@@ -626,7 +627,7 @@
         <div class="flex items-center gap-1.5 shrink-0">
           <a id="doc-text-modal-source" href="#" target="_blank" rel="noopener noreferrer" class="hidden ve-btn text-[11px]">Abrir a fonte ↗</a>
           <button id="doc-text-modal-import-btn" data-click="[[&quot;importCurrentDriveDocToSermons&quot;]]" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold">Importar p/ Pregações</button>
-          <button data-click="[[&quot;closeDocTextModal&quot;]]" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button data-click="[[&quot;closeDocTextModal&quot;]]" aria-label="Fechar" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <div id="doc-text-modal-body" class="flex-1 overflow-y-auto p-4 sm:p-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line"></div>
@@ -692,6 +693,32 @@
       <button data-click="[[&quot;toggleReadingSettings&quot;,false],[&quot;openOfflineBiblesModal&quot;]]" class="ve-btn w-full justify-start">
         <i data-lucide="download" class="w-4 h-4 text-amber-700 dark:text-amber-400"></i> Baixar Bíblias para ler offline
       </button>
+
+      <div class="ve-section-label">Comentários e Dicionários (JSON)</div>
+      <p id="drive-lib-status" class="text-[11px] text-slate-500 mb-2">Nenhum catálogo importado neste aparelho.</p>
+      <div class="flex items-center gap-2">
+        <label class="ve-btn flex-1 justify-start cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4 text-amber-700 dark:text-amber-400"></i>
+          <span>Importar JSON de comentários</span>
+          <input id="drive-lib-import" type="file" accept=".json,application/json" class="hidden" data-change="[[&quot;importDriveLibrary&quot;,&quot;$:this&quot;]]" />
+        </label>
+        <button id="btn-clear-drive-lib" data-click="[[&quot;clearDriveLibrary&quot;]]" class="ve-btn hidden shrink-0" title="Remover biblioteca importada" aria-label="Remover biblioteca importada">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="ve-section-label">Teologia Sistemática (JSON)</div>
+      <p id="systheo-status" class="text-[11px] text-slate-500 mb-2">Nenhum livro importado neste aparelho.</p>
+      <div class="flex items-center gap-2">
+        <label class="ve-btn flex-1 justify-start cursor-pointer">
+          <i data-lucide="book-open" class="w-4 h-4 text-amber-700 dark:text-amber-400"></i>
+          <span>Importar JSON de Teologia Sistemática</span>
+          <input id="systheo-import" type="file" accept=".json,application/json" class="hidden" data-change="[[&quot;importSysTheoJson&quot;,&quot;$:this&quot;]]" />
+        </label>
+        <button id="btn-clear-systheo" data-click="[[&quot;clearSysTheoBook&quot;,&quot;&quot;]]" class="ve-btn hidden shrink-0" title="Remover livros importados" aria-label="Remover livros importados">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -735,43 +762,44 @@
   </section>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=47"></script>
-  <script src="./js/storage.js?v=47"></script>
-  <script src="./js/events.js?v=47"></script>
-  <script src="./js/data-loader.js?v=47"></script>
-  <script src="./js/orig-lang.js?v=47"></script>
-  <script src="./js/xrefs.js?v=47"></script>
-  <script src="./js/versions.js?v=47"></script>
-  <script src="./js/homiletics.js?v=47"></script>
-  <script src="./js/measures.js?v=47"></script>
-  <script src="./js/confessions.js?v=47"></script>
-  <script src="./js/liturgy.js?v=47"></script>
-<script src="./js/hymns.js?v=47"></script>
-  <script src="./js/lectionary.js?v=47"></script>
-  <script src="./js/concilio.js?v=47"></script>
-  <script src="./js/auth-gdocs.js?v=47"></script>
-  <script src="./js/offline-bible.js?v=47"></script>
-  <script src="./js/state.js?v=47"></script>
-  <script src="./js/sync.js?v=47"></script>
-  <script src="./js/init.js?v=47"></script>
-  <script src="./js/reader.js?v=47"></script>
-  <script src="./js/commentary-format.js?v=47"></script>
-  <script src="./js/commentary.js?v=47"></script>
-  <script src="./js/wordstudy.js?v=47"></script>
-  <script src="./js/inductive-panel.js?v=47"></script>
-  <script src="./js/reformed.js?v=47"></script>
-  <script src="./js/sermons.js?v=47"></script>
-  <script src="./js/search.js?v=47"></script>
-  <script src="./js/tools-common.js?v=47"></script>
-  <script src="./js/guide.js?v=47"></script>
-  <script src="./js/plans.js?v=47"></script>
-  <script src="./js/topics.js?v=47"></script>
-  <script src="./js/atlas.js?v=47"></script>
-  <script src="./js/refs.js?v=47"></script>
-  <script src="./js/lexicon.js?v=47"></script>
-  <script src="./js/bottomnav.js?v=47"></script>
-  <script src="./js/navigation.js?v=47"></script>
+    <script src="./js/security.js?v=51"></script>
+  <script src="./js/storage.js?v=51"></script>
+  <script src="./js/events.js?v=51"></script>
+  <script src="./js/data-loader.js?v=51"></script>
+  <script src="./js/orig-lang.js?v=51"></script>
+  <script src="./js/xrefs.js?v=51"></script>
+  <script src="./js/versions.js?v=51"></script>
+  <script src="./js/homiletics.js?v=51"></script>
+  <script src="./js/measures.js?v=51"></script>
+  <script src="./js/confessions.js?v=51"></script>
+  <script src="./js/liturgy.js?v=51"></script>
+<script src="./js/hymns.js?v=51"></script>
+  <script src="./js/lectionary.js?v=51"></script>
+  <script src="./js/concilio.js?v=51"></script>
+  <script src="./js/auth-gdocs.js?v=51"></script>
+  <script src="./js/offline-bible.js?v=51"></script>
+  <script src="./js/state.js?v=51"></script>
+  <script src="./js/sync.js?v=51"></script>
+  <script src="./js/init.js?v=51"></script>
+  <script src="./js/reader.js?v=51"></script>
+  <script src="./js/commentary-format.js?v=51"></script>
+  <script src="./js/commentary.js?v=51"></script>
+  <script src="./js/wordstudy.js?v=51"></script>
+  <script src="./js/inductive-panel.js?v=51"></script>
+  <script src="./js/reformed.js?v=51"></script>
+  <script src="./js/systheo.js?v=51"></script>
+  <script src="./js/sermons.js?v=51"></script>
+  <script src="./js/search.js?v=51"></script>
+  <script src="./js/tools-common.js?v=51"></script>
+  <script src="./js/guide.js?v=51"></script>
+  <script src="./js/plans.js?v=51"></script>
+  <script src="./js/topics.js?v=51"></script>
+  <script src="./js/atlas.js?v=51"></script>
+  <script src="./js/refs.js?v=51"></script>
+  <script src="./js/lexicon.js?v=51"></script>
+  <script src="./js/bottomnav.js?v=51"></script>
+  <script src="./js/navigation.js?v=51"></script>
 </body>
 </html>

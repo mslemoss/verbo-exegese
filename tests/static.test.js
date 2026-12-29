@@ -110,4 +110,15 @@ t("theme.css carrega depois do tailwind.css e theme-boot.js roda no <head>", () 
   const head = html.slice(0, html.indexOf("</head>"));
   assert.ok(head.includes("js/theme-boot.js"), "theme-boot.js deve estar no <head>");
 });
+t("package.json, manifest.json e data/*.json são JSON válidos sem BOM UTF-8", () => {
+  const files = ["package.json", "manifest.json"].concat(
+    fs.readdirSync(path.join(root, "data")).filter(f => f.endsWith(".json")).map(f => "data/" + f)
+  );
+  files.forEach(f => {
+    const buf = fs.readFileSync(path.join(root, f));
+    assert.ok(!(buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF), f + " tem BOM UTF-8");
+    const txt = buf.toString("utf8");
+    try { JSON.parse(txt); } catch (e) { throw new Error(f + ": JSON inválido — " + e.message); }
+  });
+});
 console.log(`\n${passed} verificações passaram.`);

@@ -69,6 +69,17 @@ body { font-family: 'Inter', system-ui, sans-serif; }
       #fold-versions-grid.versions-side-open #reader-col { grid-column: span 6 / span 6 !important; }
       #fold-versions-grid.versions-side-open #side-versions-col { grid-column: span 6 / span 6 !important; }
     }
+    @media (min-width: 540px) and (max-width: 679px) {
+      html.font-dyslexic #fold-versions-grid.versions-side-open {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      html.font-dyslexic #fold-versions-grid.versions-side-open #reader-col,
+      html.font-dyslexic #fold-versions-grid.versions-side-open #side-versions-col {
+        grid-column: span 1 / span 1 !important;
+        position: static;
+        max-height: none;
+      }
+    }
     @media (horizontal-viewport-segments: 2) {
       #fold-versions-grid.versions-side-open {
         grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0) !important;

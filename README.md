@@ -1,19 +1,22 @@
 # Verbo & Exegese — Arquitetura Modular (GitHub Pages + PWA)
 
-Projeto estático organizado em pastas limpas (o site funciona sem build; o Node só é necessário se você mudar as classes do Tailwind):
+Projeto estático sem dependências em runtime e sem build obrigatório (o Node só é necessário para rodar `npm test` ou regenerar o CSS do Tailwind):
 
-- `index.html` — Estrutura limpa da interface
-- `css/styles.css` — Tema claro/escuro, marcação indutiva e layout Galaxy Z Fold
-- `css/tailwind.css` — CSS do Tailwind já compilado (gerado; não edite à mão). Entrada: `css/tailwind.input.css`; configuração: `tailwind.config.js`
-- `js/vendor/lucide.min.js` — ícones Lucide 0.460.0 servidos localmente (sem CDN)
-- `data/` — Bases em JSON (`books.json`, `cfbl1689.json`, `sermons.json`, `drive-library.json`, `word-theology.json`, `homiletics.json`)
-- `js/` — Módulos separados (`data-loader.js`, `orig-lang.js`, `xrefs.js`, `versions.js`, `homiletics.js` e os módulos do app: `state.js`, `init.js`, `reader.js`, `commentary.js`, `wordstudy.js`, `inductive-panel.js`, `reformed.js`, `sermons.js`, `search.js`, `navigation.js`)
-- `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` — Suporte completo a PWA instalável
+- `index.html` — Estrutura da interface e carga ordenada dos scripts
+- `css/tailwind.css` — CSS do Tailwind pré-compilado (gerado; não edite à mão). Entrada: `css/tailwind.input.css`; configuração: `tailwind.config.js`
+- `css/theme.css` — Variáveis de tema claro/escuro e componentes `.ve-*`
+- `css/styles.css` — Marcação indutiva e layout responsivo (incluindo Galaxy Z Fold)
+- `fonts/` — Fonte `OpenDyslexic` hospedada localmente (licença OFL incluída)
+- `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
+- `data/` — 19 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, atlas, tópicos, estruturas literárias etc.)
+- `js/` — 38 módulos separados em escopo global compartilhado
+- `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
+- `tests/` — 18 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
+- `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
-## Como subir no GitHub Pages
-1. Descompacte este ZIP no seu computador.
-2. Envie **todas as pastas e arquivos** (`index.html`, `css/`, `data/`, `js/`, `sw.js`, `manifest.json`, ícones e `.nojekyll`) para a raiz do seu repositório no GitHub.
-3. Aguarde 1–2 minutos e recarregue o site (`sw.js` v10 atualiza o cache automaticamente).
+## Publicação (GitHub Pages)
+O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
 
 ## Segurança (v22)
@@ -135,8 +138,17 @@ Roda, sem instalar nada (inclui `tests/tools.test.js`, que valida os dados dos p
 
 - **Onde você parou:** ao recarregar, o app volta para a mesma aba, livro, capítulo e versões (`ve_nav`, no aparelho).
 - **Versões do versículo:** botão ao lado das setas de capítulo (telas a partir de 540 px, como o Z Fold aberto) oculta ou mostra a coluna lateral.
-- **NVI:** a Bolls retirou a NVI a pedido da Biblica. O texto **não** está neste repositório: em Versões offline, "Baixar" busca o arquivo público do projeto bible-edge e guarda só no aparelho (IndexedDB). O app recusa a mensagem de protesto que a Bolls devolve no lugar do texto.
-- **Léxico:** "Traduzir para o português" em cada verbete (MyMemory, com cache no aparelho).
+- **Léxico:** "Traduzir para o português" em cada verbete (MyMemory, com cache no aparelho em IndexedDB).
+
+## Melhorias da v48–v51
+
+- **Biblioteca do Drive privada (JSON local):** os links para volumes de comentários e dicionários do Google Drive não ficam mais no repositório público (`data/drive-library.json` está vazio e os links fixos do *Colin Brown* saíram de `js/inductive-panel.js`). Em **Ajustes de leitura → Comentários e Dicionários (JSON)**, cada pessoa importa o seu próprio arquivo `.json`, guardado só no aparelho (IndexedDB).
+- **Teologia Sistemática (JSON local):** nova sub-aba dedicada em **Teologia & Biblioteca → Teologia Sistemática**, alimentada por importação local `.json` em **Ajustes de leitura** (`js/systheo.js`).
+- **NVI removida:** removida das listas de versões, do acervo embutido e do download externo (`bible-edge`). O filtro de segurança contra textos bloqueados devolvidos por APIs continua ativo.
+- **CI → GitHub Pages:** o workflow `.github/workflows/ci.yml` executa `npm test` antes de publicar o site (`build_type: workflow`).
+- **Backend v5 e sincronização:** allowlist do Drive reforçada (bloqueia pastas privadas/backup), erro explícito em blob corrompido (`CORRUPT`), leitura única da aba `Blobs` em `save_user_data`, `ping` e `fetch_ligonier` sem abrir a planilha, merge determinístico/comutativo (`mergeMaps_`, `mergeIllus_`, `mergePrefs_`), limpeza local ao trocar/encerrar conta e espera pela sincronização em andamento no logout. *(Requer colar o novo `Code.gs` e criar Nova versão no Apps Script.)*
+- **Frontend, offline e acessibilidade:** cache duplo no service worker (`verbo-exegese-v51` + `verbo-exegese-runtime-v1`, sem duplicar Bíblias grandes da Bolls), foco/teclado preservados nos filtros e no painel indutivo, escapes e `safeUrl()` unificados, `role="dialog"`/`aria-label`/fechamento por `Escape` nos 6 modais e pop-up de referência, contraste e alvos de toque melhorados, ajuste Z Fold com `OpenDyslexic`, debounce em Atlas/Tópicos, respeito a `saveData`, `onversionchange` no IndexedDB e `URL.revokeObjectURL` nos exports.
+- **Licenciamento e higiene:** adicionados `LICENSE` (MIT) e `THIRD_PARTY_NOTICES.md`; `package.json` corrigido sem BOM/mojibake e validado estritamente nos testes.
 
 ## Sermões do capítulo (v47)
 

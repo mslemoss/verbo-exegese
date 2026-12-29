@@ -15,12 +15,12 @@ async function fetchTranslationChapter(slug, bookId, chapter) {
     const res = await fetch(`https://bolls.life/get-text/${encodeURIComponent(slug)}/${bookId}/${chapter}/`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (Array.isArray(data) && data.length > 0 && !data.some(v => isBlockedVerseText(v && v.text))) return data;   // a NVI voltou como mensagem de protesto, não como texto
+    if (Array.isArray(data) && data.length > 0 && !data.some(v => isBlockedVerseText(v && v.text))) return data;   // recusa respostas bloqueadas devolvidas no lugar do texto bíblico
   } catch (e) { logWarn("buscar o capítulo na API (usando o texto offline)", e); }
   if (OFFLINE_CORPUS[key]) return OFFLINE_CORPUS[key];
-  if (OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`] && !isOriginalLang(slug)) {
-    // texto de OUTRA versão (NVI) no lugar da pedida: marcado em "fallback" para o leitor avisar e para ninguém citar/guardar como se fosse a versão pedida
-    return Object.assign(OFFLINE_CORPUS[`NVI:${bookId}:${chapter}`].slice(), { fallback: "NVI" });
+  if (OFFLINE_CORPUS[`ARA:${bookId}:${chapter}`] && !isOriginalLang(slug)) {
+    // texto de OUTRA versão (ARA) no lugar da pedida: marcado em "fallback" para o leitor avisar e para ninguém citar/guardar como se fosse a versão pedida
+    return Object.assign(OFFLINE_CORPUS[`ARA:${bookId}:${chapter}`].slice(), { fallback: "ARA" });
   }
   return null;
 }
@@ -87,10 +87,7 @@ async function loadChapter() {
 
   if (!primary) {
     badge.textContent = "Offline (sem cache)";
-    const nviHint = state.ptVersion === "NVI"
-      ? `<p class="mt-2">A NVI não está mais disponível na fonte online. Baixe-a uma vez para este aparelho e ela passa a abrir direto, mesmo sem internet.</p><button data-click="${act([["downloadNviFromRepo"]])}" class="ve-btn ve-btn-primary mt-2">Baixar a NVI</button>`
-      : "";
-    container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Salmos 90, Tiago 2, Filipenses 4).${nviHint}</div>`;
+    container.innerHTML = `<div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-900 dark:text-yellow-200">Não foi possível carregar este capítulo online no momento. Verifique sua conexão ou abra um capítulo do acervo offline (ex: Gênesis 1).</div>`;
   } else {
     badge.textContent = primary.fallback ? `${primary.fallback} (offline; ${state.ptVersion} indisponível)` : `${state.ptVersion}${state.parallelVersion !== "NONE" ? " + " + state.parallelVersion : ""}`;
     renderScripture();
@@ -263,14 +260,14 @@ function renderBookContextBanner(bookId) {
   if (banner) banner.classList.toggle("hidden", !ctx);          // sem dados do livro, a faixa some em vez de aparecer vazia
   if (!ctx) { box.innerHTML = ""; return; }
   if (state.bookContextCollapsed) {
-    box.innerHTML = `<div class="text-[11px] text-amber-900 dark:text-amber-300 font-medium"><strong>Contexto Histórico:</strong> ${ctx.author} • ${ctx.date}</div>`;
+    box.innerHTML = `<div class="text-[11px] text-amber-900 dark:text-amber-300 font-medium"><strong>Contexto Histórico:</strong> ${esc(ctx.author)} • ${esc(ctx.date)}</div>`;
   } else {
     box.innerHTML = `
       <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
-        <span><strong class="text-amber-900 dark:text-amber-300">Autor:</strong> <span class="text-slate-800 dark:text-slate-200">${ctx.author}</span></span>
-        <span><strong class="text-amber-900 dark:text-amber-300">Ano provável:</strong> <span class="text-slate-800 dark:text-slate-200">${ctx.date}</span></span>
+        <span><strong class="text-amber-900 dark:text-amber-300">Autor:</strong> <span class="text-slate-800 dark:text-slate-200">${esc(ctx.author)}</span></span>
+        <span><strong class="text-amber-900 dark:text-amber-300">Ano provável:</strong> <span class="text-slate-800 dark:text-slate-200">${esc(ctx.date)}</span></span>
       </div>
-      <p class="text-[11.5px] text-slate-700 dark:text-slate-300 leading-relaxed"><strong class="text-amber-900 dark:text-amber-300">Contexto da época:</strong> ${ctx.context}</p>
+      <p class="text-[11.5px] text-slate-700 dark:text-slate-300 leading-relaxed"><strong class="text-amber-900 dark:text-amber-300">Contexto da época:</strong> ${esc(ctx.context)}</p>
     `;
   }
 }
@@ -308,11 +305,13 @@ function extractDriveFileId(url) {
 }
 
 function openDriveDocInApp(title, series, url) {
-  const fid = extractDriveFileId(url);
-  if (!fid) { window.open(url, "_blank", "noopener"); return; }
+  const safe = safeUrl(url);
+  if (!safe) return;
+  const fid = extractDriveFileId(safe);
+  if (!fid) { window.open(safe, "_blank", "noopener,noreferrer"); return; }
   document.getElementById("pdf-reader-title").textContent = title;
   document.getElementById("pdf-reader-series").textContent = series || "Biblioteca do Drive";
-  document.getElementById("pdf-reader-ext").href = safeUrl(url) || "#";
+  document.getElementById("pdf-reader-ext").href = safe;
   document.getElementById("pdf-reader-frame").src = `https://drive.google.com/file/d/${fid}/preview`;
   document.getElementById("pdf-reader-modal").classList.remove("hidden");
   if (window.lucide) lucide.createIcons();
@@ -366,6 +365,8 @@ function renderScripture() {
 
   const parMap = new Map();
   state.versesParallel.forEach(v => parMap.set(v.verse, v.text));
+  const book = BOOKS.find(b => b.id === state.bookId);
+  const bookNameEsc = esc(book ? book.name : "");
 
   container.innerHTML = state.versesPrimary.map(v => {
     const cleanPt = stripHtml(v.text);
@@ -430,7 +431,7 @@ function renderScripture() {
 
     const symBadges = (mark.symbols || []).map(sid => {
       const s = INDUCTIVE_SYMBOLS.find(x => x.id === sid);
-      return s ? `<span title="${s.label}" class="text-xs px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">${s.icon}</span>` : "";
+      return s ? `<span title="${esc(s.label)}" class="text-xs px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">${esc(s.icon)}</span>` : "";
     }).join("");
 
     const notePreview = mark.note && !isOpen ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${esc(mark.note)}</div>` : "";
@@ -440,7 +441,7 @@ function renderScripture() {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1">
             <span class="text-[11px] font-semibold text-slate-500 mr-1">Cor:</span>
-            ${["yellow","green","blue","purple","rose"].map(c => `<button data-click="${act([["setVerseColor", v.verse, String(c)]])}" class="w-5 h-5 rounded-full border ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
+            ${["yellow","green","blue","purple","rose"].map(c => `<button data-click="${act([["setVerseColor", v.verse, String(c)]])}" aria-label="Cor ${esc(c)}" class="ve-color-dot ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
             ${mark.color ? `<button data-click="${act([["setVerseColor", v.verse, ""]])}" class="text-[10px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
           </div>
           <div class="flex items-center gap-1.5">
@@ -452,7 +453,7 @@ function renderScripture() {
         </div>
         <div class="flex flex-wrap items-center gap-1">
           <span class="text-[11px] font-semibold text-slate-500 mr-1">Símbolos:</span>
-          ${INDUCTIVE_SYMBOLS.map(s => `<button data-click="${act([["toggleVerseSymbol", v.verse, String(s.id)]])}" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${s.icon} ${s.label.split(' ')[0]}</button>`).join("")}
+          ${INDUCTIVE_SYMBOLS.map(s => `<button data-click="${act([["toggleVerseSymbol", v.verse, String(s.id)]])}" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${esc(s.icon)} ${esc(String(s.label || "").split(' ')[0])}</button>`).join("")}
         </div>
         <div>
           <textarea data-input="${act([["saveVerseNote", v.verse, "$:value"]])}" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
@@ -463,7 +464,7 @@ function renderScripture() {
     return `
       <div data-verse="${v.verse}" data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
         <div class="flex items-start gap-2.5">
-          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${BOOKS.find(b=>b.id===state.bookId).name} ${state.chapter}:${v.verse}" class="ve-vnum">${v.verse}</button>
+          <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${bookNameEsc} ${state.chapter}:${v.verse}" class="ve-vnum">${v.verse}</button>
           <div class="flex-1 min-w-0">
             <p class="scripture-text">${highlightedPt} ${symBadges ? `<span class="inline-flex gap-1 ml-1 align-middle">${symBadges}</span>` : ""}</p>
             ${footerLinksHtml}
@@ -477,7 +478,9 @@ function renderScripture() {
   }).join("");
 }
 
+let compareVerseSeq = 0;
 async function openCompareVerse(verseNum) {
+  const seq = ++compareVerseSeq;
   const book = BOOKS.find(b => b.id === state.bookId);
   document.getElementById("compare-modal-title").textContent = `Comparação de Versões — ${book.name} ${state.chapter}:${verseNum}`;
   const body = document.getElementById("compare-modal-body");
@@ -490,6 +493,7 @@ async function openCompareVerse(verseNum) {
 
   // uma única requisição (get-parallel-verses) traz todas as versões do versículo
   const texts = await veVerseTexts(versionsToFetch.map(v => v.slug), state.bookId, state.chapter, verseNum);
+  if (seq !== compareVerseSeq) return;
   const results = versionsToFetch.map(v => {
     const raw = texts[v.slug];
     return { ...v, text: raw ? stripHtml(raw.replace(/<S>[^<]+<\/S>|<m>[^<]+<\/m>/gi, "")).replace(/[֑-֯]/g, "") : null };

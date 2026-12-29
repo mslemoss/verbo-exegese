@@ -71,13 +71,13 @@ t("passagem → tema: textos de exemplo", () => {
   assert.ok(topTopics("Ide, portanto, e anunciai o evangelho a todas as nações; sereis testemunhas. A seara é grande e poucos os obreiros.", 44).includes("missoes"));
 });
 t("passagem → tema: capítulos do acervo offline", () => {
-  const txt = (key) => CORPUS[key].map(v => v.text).join(" ");
-  assert.strictEqual(T.scoreLiturgyTopics(CORPUS["NVI:1:1"], 1)[0].topic.id, "criacao");
-  assert.ok(Array.from(T.scoreLiturgyTopics(CORPUS["NVI:50:4"], 50).slice(0, 3), r => r.topic.id).some(id => ["consolo", "oracao", "gratidao"].includes(id)), "Filipenses 4");
-  assert.ok(txt("NVI:19:90").length > 100);
+  const fp4 = [{ verse: 4, text: "Alegrai-vos sempre no Senhor." }, { verse: 6, text: "Não andeis ansiosos de coisa alguma; em tudo, porém, sejam conhecidas diante de Deus as vossas petições, pela oração e pela súplica, com ações de graças." }, { verse: 7, text: "E a paz de Deus guardará o vosso coração e a vossa mente." }];
+  assert.strictEqual(T.scoreLiturgyTopics(CORPUS["ARA:1:1"], 1)[0].topic.id, "criacao");
+  assert.ok(Array.from(T.scoreLiturgyTopics(fp4, 50).slice(0, 3), r => r.topic.id).some(id => ["consolo", "oracao", "gratidao"].includes(id)), "Filipenses 4");
+  assert.ok(CORPUS["ARA:1:1"].map(v => v.text).join(" ").length > 100);
 });
 t("o boletim acompanha o tema escolhido e traz hinos dos dois hinários sem repetir", () => {
-  const mk = (themeId) => { ctx.state.versesPrimary = CORPUS["NVI:1:1"]; ctx.state.bookId = 1; ctx.state.chapter = 1; ctx.state.versesKey = "1:1"; ctx.state.selectedLiturgyTheme = themeId; return T.buildBulletinText(T.liturgyContext()); };
+  const mk = (themeId) => { ctx.state.versesPrimary = CORPUS["ARA:1:1"]; ctx.state.bookId = 1; ctx.state.chapter = 1; ctx.state.versesKey = "1:1"; ctx.state.selectedLiturgyTheme = themeId; return T.buildBulletinText(T.liturgyContext()); };
   const a = mk(""), b = mk("cruz"), c = mk("natal");
   assert.ok(a.includes("Gênesis 1") && a.includes("Salmos 19"), "Criação: chamado do Sl 19");
   assert.ok(b.includes("Gálatas 6:14") && c.includes("Lucas 2:10-14"));

@@ -49,9 +49,18 @@ function loadAuthSettings() {
 
 function saveSheetsConfig() {
   const url = (document.getElementById("cfg-sheets-url")?.value || "").trim();
-  authState.sheetsApiUrl = url;
-  try { localStorage.setItem("ve_sheets_cfg", JSON.stringify({ sheetsApiUrl: url })); } catch (e) { logWarn("guardar a URL da planilha", e); }
-  showToast("URL do Google Sheets (Apps Script) salva!");
+  if (url) {
+    const clean = safeUrl(url);
+    if (!clean || !clean.startsWith("https://")) {
+      showToast("Informe uma URL HTTPS válida do Apps Script (/exec).");
+      return;
+    }
+    authState.sheetsApiUrl = clean;
+  } else {
+    authState.sheetsApiUrl = "";
+  }
+  try { localStorage.setItem("ve_sheets_cfg", JSON.stringify({ sheetsApiUrl: authState.sheetsApiUrl })); } catch (e) { logWarn("guardar a URL da planilha", e); }
+  showToast(authState.sheetsApiUrl ? "URL do Google Sheets (Apps Script) salva!" : "URL do Google Sheets removida.");
   renderAccountModal();
 }
 
@@ -62,6 +71,7 @@ function startSession(resp) {
   try {
     localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
     localStorage.setItem("ve_auth_token", JSON.stringify({ token: authState.token, exp: authState.tokenExp }));
+    if (authState.user.email) localStorage.setItem("ve_last_owner_email", String(authState.user.email).trim().toLowerCase());
   } catch (e) { logWarn("guardar a sessão", e); }
 }
 
@@ -241,6 +251,10 @@ async function submitLogin() {
     showToast("Entrando na sua conta...");
     const resp = await callSheetsApi({ action: "login", email, pwKey, legacyHash });
     if (!resp.ok) { showToast(resp.error || "E-mail ou senha inválidos."); return; }
+    // Se outra pessoa usou este aparelho antes (ex.: sessão expirada), não mistura os dados dela com esta conta.
+    let prevOwner = "";
+    try { prevOwner = (localStorage.getItem("ve_last_owner_email") || "").trim().toLowerCase(); } catch (e) { logWarn("ler último usuário", e); }
+    if (prevOwner && prevOwner !== email) clearLocalUserData();
     startSession(resp);
     noteServerTime(resp.serverTime);
     if (resp.userData) applyCloudUserData(resp.userData);   // junta nuvem + este aparelho, sem apagar nada
@@ -255,8 +269,14 @@ async function submitLogin() {
       if (ok) { u.pwKey = pwKey; delete u.passwordHash; locals[email] = u; localStorage.setItem("ve_local_users", JSON.stringify(locals)); }
     }
     if (!ok) { showToast("Conta local não encontrada ou senha incorreta."); return; }
+    let prevOwner = "";
+    try { prevOwner = (localStorage.getItem("ve_last_owner_email") || "").trim().toLowerCase(); } catch (e) { logWarn("ler último usuário", e); }
+    if (prevOwner && prevOwner !== email) clearLocalUserData();
     authState.user = { email: u.email, name: u.name, driveFolderUrl: u.driveFolderUrl || "", mode: "local" };
-    localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+    try {
+      localStorage.setItem("ve_auth_user", JSON.stringify(authState.user));
+      localStorage.setItem("ve_last_owner_email", email);
+    } catch (e) { logWarn("guardar usuário local", e); }
   }
   renderAuthHeaderBadge();
   renderAccountModal();
@@ -281,7 +301,14 @@ function clearLocalUserData() {
   state.sermons = [...DRIVE_SERMONS];
   state.selectedSermonId = state.sermons.length ? state.sermons[0].id : null;
   persistNotes(); persistMarks(); persistIllustrations(); persistCustomKw(); persistSermons();
-  try { localStorage.removeItem("ve_user_drive_folder"); localStorage.removeItem("ve_custom_sermons_corrompido"); } catch (e) { logWarn("limpar a pasta do Drive", e); }
+  try {
+    if (typeof bigSet === "function") { bigSet("ve_comm_pt_cache", "{}"); bigSet("ve_lex_pt", "{}"); }
+    localStorage.removeItem("ve_user_drive_folder");
+    localStorage.removeItem("ve_custom_sermons_corrompido");
+    localStorage.removeItem("ve_lex_hist");
+    localStorage.removeItem("ve_nav");
+    localStorage.removeItem("ve_last_owner_email");
+  } catch (e) { logWarn("limpar dados locais da conta", e); }
   Object.assign(driveFolderState, { folderId: "", folderName: "", files: [], loading: false, error: "", currentDoc: null });
   clearTimeout(syncTimer); syncTimer = null;
   lastSyncAt = 0; lastSyncError = ""; syncFailures = 0;
@@ -289,9 +316,10 @@ function clearLocalUserData() {
 }
 
 async function logoutUser() {
-  // Antes de apagar, tenta enviar tudo à planilha; se não der, pergunta (os dados só existem neste aparelho).
+  // Antes de apagar, aguarda qualquer envio em andamento e tenta enviar o restante; se não der, pergunta.
   let safe = true;
   if (authState.token) {
+    if (typeof waitForIdleSync === "function") await waitForIdleSync();
     const ok = await syncAllUserDataToSheets({ silent: true });
     safe = ok && !state.sermons.some(s => s._dirty && !s._community && !s._drive);
     if (!safe && !confirm("Algumas alterações ainda não foram enviadas à sua conta (sem conexão ou erro no envio). Se sair agora, elas serão apagadas deste aparelho. Sair mesmo assim?")) return;
@@ -329,10 +357,12 @@ async function saveTextToGoogleDocs(title, bodyText) {
   // Fallback: instant .doc file compatible with Google Docs / Word
   const safeHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif;line-height:1.6;"><h1>${esc(title)}</h1><pre style="font-family:Georgia,serif;white-space:pre-wrap;">${esc(bodyText||"")}</pre></body></html>`;
   const blob = new Blob([safeHtml], { type: "application/msword;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = blobUrl;
   a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.doc`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   showToast("Arquivo .doc baixado (configure o Apps Script em Entrar para gravar direto no Google Docs).");
   return null;
 }
@@ -355,7 +385,11 @@ async function saveStudyNotesToGoogleDocs() {
     "",
     "=== PENSAMENTOS & ANOTAÇÕES ===", notes.free || "(vazio)"
   ].join("\n");
-  await saveTextToGoogleDocs(title, fullText);
+  const saved = await saveTextToGoogleDocs(title, fullText);
+  if (saved && saved.url) {
+    const url = safeUrl(saved.url);
+    if (url && confirm("Estudo gravado no Google Docs! Deseja abrir o documento agora?")) window.open(url, "_blank", "noopener,noreferrer");
+  }
   if (authState.user && authState.sheetsApiUrl) syncAllUserDataToSheets();
 }
 

@@ -42,8 +42,36 @@ function getGenreSpecificQuestions(genre) {
   return GENRE_QUESTIONS["Narrativa Histórica"];
 }
 
+let lastIndPanelKey = "";
+let inductivePanelDeferred = false;
+let inductivePanelFocusBound = false;
+
 function renderInductivePanel() {
   const body = document.getElementById("inductive-panel-body");
+  if (!body) return;
+  if (!inductivePanelFocusBound) {
+    inductivePanelFocusBound = true;
+    body.addEventListener("focusout", () => {
+      if (!inductivePanelDeferred) return;
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || !body.contains(active) || !/^(INPUT|TEXTAREA)$/.test(active.tagName)) {
+          if (inductivePanelDeferred) {
+            inductivePanelDeferred = false;
+            renderInductivePanel();
+          }
+        }
+      }, 0);
+    });
+  }
+  const panelKey = `${state.inductiveTab}:${state.bookId}:${state.chapter}:${state.selectedVerseForComm}`;
+  const activeEl = document.activeElement;
+  if (panelKey === lastIndPanelKey && activeEl && body.contains(activeEl) && /^(INPUT|TEXTAREA)$/.test(activeEl.tagName)) {
+    inductivePanelDeferred = true;
+    return;
+  }
+  lastIndPanelKey = panelKey;
+  inductivePanelDeferred = false;
   const book = BOOKS.find(b => b.id === state.bookId);
   const { topWords, uniqueConn } = analyzeCurrentChapter();
   const notes = getNoteData();
@@ -210,7 +238,13 @@ function renderInductivePanel() {
               ` : ""}
             </div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400">
-              Fonte: ${activeCommMeta.website ? `<a href="${esc(activeCommMeta.website)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">${esc(new URL(activeCommMeta.website).hostname.replace(/^www\./, ""))} ↗</a> · ` : ""}<a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">Free Use Bible API ↗</a>${activeCommMeta.licenseUrl ? ` · <a href="${esc(activeCommMeta.licenseUrl)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">licença ↗</a>` : ""}
+              Fonte: ${(() => {
+                const w = activeCommMeta.website && typeof safeUrl === "function" ? safeUrl(activeCommMeta.website) : "";
+                if (!w) return "";
+                let host = "";
+                try { host = new URL(w).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+                return `<a href="${esc(w)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">${esc(host)} ↗</a> · `;
+              })()}<a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">Free Use Bible API ↗</a>${activeCommMeta.licenseUrl ? ` · <a href="${esc(typeof safeUrl === "function" ? safeUrl(activeCommMeta.licenseUrl) || "" : activeCommMeta.licenseUrl)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">licença ↗</a>` : ""}
             </div>
 
             ${state.liveCommLoading && !liveData ? `<div class="py-4 text-center text-xs text-slate-500">Carregando comentário de ${activeCommMeta.name} para ${book.name} ${state.chapter}:${vNum}...</div>` : ""}
@@ -238,20 +272,25 @@ function renderInductivePanel() {
           </div>
         </div>
 
-        <!-- In-App Embedded Reader for Matheus's Drive Volumes (Files Only — No Folders) -->
+        <!-- In-App Embedded Reader for User's Imported Drive Volumes (Files Only — No Folders) -->
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ler Seus Volumes do Drive Aqui no App — ${book.name} (${bookDocs.length})</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Seus Volumes do Drive Aqui no App — ${esc(book.name)} (${bookDocs.length})</div>
+          ${DRIVE_LIBRARY.length ? `
           <div class="space-y-1.5">
             ${(bookDocs.length ? bookDocs : generalDocs.slice(0, 4)).map(d => `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800/70">
                 <div class="min-w-0">
-                  <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${d.title}</div>
-                  <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${d.series}</div>
+                  <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(d.title)}</div>
+                  <div class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">${esc(d.series)}</div>
                 </div>
                 <button data-click="${act([["openDriveDocInApp", String(d.title), String(d.series), String(d.url)]])}" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0">Ler no App</button>
               </div>
             `).join("")}
-          </div>
+          </div>` : `
+          <div class="p-3 rounded-lg border border-dashed border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <span>Importe seu catálogo JSON de comentários e dicionários nos Ajustes para abrir seus PDFs do Drive aqui.</span>
+            <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-chip shrink-0">Importar JSON</button>
+          </div>`}
         </div>
 
         <!-- 5 Reformed Confessions Cross-Reference for this Verse -->
@@ -477,8 +516,11 @@ function renderInductivePanel() {
             ` : ""}
 
             <div class="pt-2 border-t border-stone-200 dark:border-slate-700 flex flex-wrap gap-1.5">
-              <a href="https://drive.google.com/file/d/19QIJ_LM5TWNuqecNnSH5Sa4GgAJ-xvGk/view?usp=drivesdk" target="_blank" rel="noopener" class="text-[11px] px-2 py-1 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700">Dicionário Colin Brown Vol. I (Drive)</a>
-              <a href="https://drive.google.com/file/d/19qloIRbyHentdQNtAQrVGrOH-TazCYfA/view?usp=drivesdk" target="_blank" rel="noopener" class="text-[11px] px-2 py-1 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700">Dicionário Colin Brown Vol. II (Drive)</a>
+              ${(() => {
+                const dicts = (DRIVE_LIBRARY || []).filter(d => d && d.url && !d.url.includes("/folders/") && /dicion[aá]rio|l[eé]xico|interlinear/i.test(`${d.title || ""} ${d.series || ""}`));
+                if (!dicts.length) return `<button data-click="${act([["toggleReadingSettings", true]])}" class="text-[11px] px-2 py-1 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700">Importar dicionários JSON (Ajustes)</button>`;
+                return dicts.slice(0, 6).map(d => `<button data-click="${act([["openDriveDocInApp", String(d.title), String(d.series), String(d.url)]])}" class="text-[11px] px-2 py-1 rounded border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-700">${esc(d.title)}</button>`).join("");
+              })()}
             </div>
           </div>
         ` : `<p class="text-xs text-slate-500">Clique em <strong>qualquer palavra</strong> no texto em português, grego ou hebraico para ver seu significado, léxico original, quantas vezes aparece na Bíblia e momentos-chave.</p>`}

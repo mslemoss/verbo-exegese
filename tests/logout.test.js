@@ -21,6 +21,7 @@ function makeEnv({ syncOk = true, confirmAnswer = true } = {}) {
     driveFolderState: { folderId: "f", folderName: "n", files: [1], loading: true, error: "e", currentDoc: {} },
     syncTimer: 1, lastSyncAt: 5, lastSyncError: "e", syncFailures: 3,
     localStorage: { removeItem: k => { delete store[k]; calls.push("rm:" + k); } },
+    waitForIdleSync: async () => { calls.push("waitIdle"); },
     syncAllUserDataToSheets: async () => syncOk,
     confirm: () => { calls.push("confirm"); return confirmAnswer; },
     clearSession: () => { calls.push("clearSession"); },
@@ -63,6 +64,14 @@ function makeEnv({ syncOk = true, confirmAnswer = true } = {}) {
     e.ctx.state.sermons.push({ id: "usr-2", _dirty: true });
     await e.logoutUser();
     assert.ok(e.calls.includes("confirm") && !e.calls.includes("clearSession"));
+  });
+  await t("logout aguarda sincronização em andamento e limpa resíduos locais da conta (BE-13)", async () => {
+    const e = makeEnv();
+    await e.logoutUser();
+    assert.ok(e.calls.includes("waitIdle"));
+    assert.ok(e.calls.includes("rm:ve_lex_hist"));
+    assert.ok(e.calls.includes("rm:ve_last_owner_email"));
+    assert.ok(e.calls.includes("rm:ve_nav"));
   });
   console.log(passed + " verificações passaram.");
 })();

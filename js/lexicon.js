@@ -76,7 +76,8 @@ const LEX_PT_MAX_CHARS = 3500;
 const lexPt = {};                 // "DICT|topic" -> { loading, text, error, quota, show }
 function lexPtLoad() {
   try {
-    const cur = JSON.parse(localStorage.getItem(LEX_PT_KEY) || "{}");
+    const raw = typeof bigGet === "function" ? bigGet(LEX_PT_KEY) : localStorage.getItem(LEX_PT_KEY);
+    const cur = JSON.parse(raw || "{}");
     Object.keys(cur || {}).forEach(k => { if (!lexPt[k] && typeof cur[k] === "string" && !isBadTranslation(cur[k])) lexPt[k] = { loading: false, text: cur[k], show: true }; });
   } catch (e) { logWarn("ler as traduções do léxico", e); }
 }
@@ -84,7 +85,9 @@ function lexPtSave() {
   try {
     const out = {};
     Object.keys(lexPt).filter(k => lexPt[k].text && !lexPt[k].partial).slice(-150).forEach(k => { out[k] = lexPt[k].text; });
-    localStorage.setItem(LEX_PT_KEY, JSON.stringify(out));
+    const json = JSON.stringify(out);
+    if (typeof bigSet === "function") bigSet(LEX_PT_KEY, json);
+    else localStorage.setItem(LEX_PT_KEY, json);
   } catch (e) { warnStorage("as traduções do léxico", e); }
 }
 function lexPtSource(d) {
@@ -94,10 +97,11 @@ function lexPtSource(d) {
 }
 async function lexTranslate(dict, topic) {
   const key = `${dict}|${topic}`;
+  const myToken = lexState.token;
   const d = (lexState.results || []).find(x => String(x.topic || "") === topic);
   if (!d || (lexPt[key] && lexPt[key].loading)) return;
   lexPt[key] = { loading: true, text: "", show: true };
-  renderLexResults();
+  if (myToken === lexState.token) renderLexResults();
   try {
     const src = lexPtSource(d);
     const outParas = [];
@@ -118,7 +122,7 @@ async function lexTranslate(dict, topic) {
   } catch (e) {
     lexPt[key] = { loading: false, text: "", error: true, quota: !!(e && e.quota), show: true };
   }
-  renderLexResults();
+  if (myToken === lexState.token) renderLexResults();
 }
 function lexPtToggle(dict, topic) {
   const t = lexPt[`${dict}|${topic}`];

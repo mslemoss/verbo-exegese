@@ -69,26 +69,37 @@ function makeEnv() {
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: s => ({ text: s, setMimeType() { return this; } }) },
     MimeType: { GOOGLE_DOCS: "gdoc" },
     DriveApp: {
+      Access: { PRIVATE: "PRIVATE", ANYONE: "ANYONE", ANYONE_WITH_LINK: "ANYONE_WITH_LINK" },
       getRootFolder: () => ({ getName: () => "root" }),
       getFolderById: id => mkItem(id),
-      getFileById: id => mkItem(id)
+      getFileById: id => mkItem(id),
+      createFolder: name => { const id = "FOLDER_" + crypto.randomUUID().slice(0, 12); driveTree[id] = { parents: [], name, owner: "admin@x.com", access: "PRIVATE" }; return mkItem(id); }
     },
-    DocumentApp: { create: t => ({ getBody: () => ({ setText() {} }), saveAndClose() {}, getUrl: () => "https://docs.google.com/document/d/NEW", getId: () => "NEW" }) },
+    DocumentApp: { create: t => { createdDocs.push(t); const id = "DOC_" + crypto.randomUUID().slice(0, 12); driveTree[id] = { parents: [], name: t, owner: "admin@x.com", access: "PRIVATE" }; return { getBody: () => ({ setText() {} }), saveAndClose() {}, getUrl: () => "https://docs.google.com/document/d/" + id, getId: () => id }; } },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => "[]" }) }
   };
+  const createdDocs = [];
   function mkItem(id) {
     if (!driveTree[id]) throw new Error("not found " + id);
+    const meta = driveTree[id];
+    const userObj = (em) => ({ getEmail: () => em });
     return {
-      getId: () => id, getName: () => id, getUrl: () => "https://drive.google.com/x/" + id, getMimeType: () => "text/plain",
-      getFiles: () => { const kids = Object.keys(driveTree).filter(k => driveTree[k].parents.includes(id)); let i = 0; return { hasNext: () => i < kids.length, next: () => { const k = kids[i++]; const m = mkItem(k); m.isTrashed = () => false; m.getLastUpdated = () => new Date(); return m; } }; },
-      getParents: () => { const ps = driveTree[id].parents; let i = 0; return { hasNext: () => i < ps.length, next: () => mkItem(ps[i++]) }; },
-      getBlob: () => ({ getDataAsString: () => "texto do arquivo" })
+      getId: () => id, getName: () => meta.name || id, getUrl: () => "https://drive.google.com/x/" + id, getMimeType: () => meta.mime || "text/plain",
+      isTrashed: () => !!meta.trashed,
+      getSharingAccess: () => meta.access || "PRIVATE",
+      getOwner: () => meta.owner ? userObj(meta.owner) : null,
+      getEditors: () => (meta.editors || []).map(userObj),
+      getViewers: () => (meta.viewers || []).map(userObj),
+      moveTo: (folder) => { meta.parents = [folder.getId()]; },
+      getFiles: () => { const kids = Object.keys(driveTree).filter(k => driveTree[k].parents.includes(id)); let i = 0; return { hasNext: () => i < kids.length, next: () => { const k = kids[i++]; const m = mkItem(k); m.getLastUpdated = () => new Date(); return m; } }; },
+      getParents: () => { const ps = meta.parents; let i = 0; return { hasNext: () => i < ps.length, next: () => mkItem(ps[i++]) }; },
+      getBlob: () => ({ getDataAsString: () => meta.text !== undefined ? meta.text : "texto do arquivo" })
     };
   }
   vm.createContext(ctx);
   vm.runInContext(CODE, ctx);
   const call = (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
-  return { ctx, props, cache, sheets, textFormatted, driveTree, logs, call, ss };
+  return { ctx, props, cache, sheets, textFormatted, driveTree, createdDocs, logs, call, ss };
 }
 
 const hex = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -252,11 +263,30 @@ t("NÃO lista pasta fora das liberadas", () => {
 t("sem login, Drive é recusado", () => {
   assert.strictEqual(E.call({ action: "read_drive_doc", fileId: "DOCDENTRO000000000" }).code, "AUTH");
 });
-t("pasta própria salva pelo usuário passa a ser liberada", () => {
-  const r = E.call({ action: "save_drive_folder", token: tokB2, driveFolderUrl: "https://drive.google.com/drive/folders/ROOTFOLDER00000000?usp=sharing" });
-  assert.strictEqual(r.ok, true); assert.strictEqual(r.driveFolderUrl, "https://drive.google.com/drive/folders/ROOTFOLDER00000000");
-  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokB2, fileId: "DOCSECRETO00000000" }).ok, true);
-  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokA2, fileId: "DOCSECRETO00000000" }).ok, false);
+t("usuário NÃO consegue salvar pasta privada do admin nem pasta de backups (BE-01)", () => {
+  E.props.BACKUP_FOLDER_ID = "BACKUPFOLDER000000";
+  E.driveTree.BACKUPFOLDER000000 = { parents: [], owner: "admin@x.com", access: "ANYONE_WITH_LINK" };
+  E.driveTree.BACKUPFILE00000000 = { parents: ["BACKUPFOLDER000000"], owner: "admin@x.com" };
+  assert.strictEqual(E.call({ action: "save_drive_folder", token: tokB2, driveFolderUrl: "https://drive.google.com/drive/folders/ROOTFOLDER00000000?usp=sharing" }).ok, false);
+  assert.strictEqual(E.call({ action: "save_drive_folder", token: tokB2, driveFolderUrl: "https://drive.google.com/drive/folders/BACKUPFOLDER000000" }).ok, false);
+  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokB2, fileId: "DOCSECRETO00000000" }).ok, false);
+  assert.strictEqual(E.call({ action: "list_drive_folder", token: tokB2, folderId: "BACKUPFOLDER000000" }).ok, false);
+  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokB2, fileId: "BACKUPFILE00000000" }).ok, false);
+});
+t("pasta compartilhada com o usuário (ou com link público) pode ser salva e lida", () => {
+  E.driveTree.PASTA_BIA00000000 = { parents: [], viewers: ["bia@x.com"], access: "PRIVATE" };
+  E.driveTree.DOC_BIA0000000000 = { parents: ["PASTA_BIA00000000"], text: "ok bia" };
+  const r = E.call({ action: "save_drive_folder", token: tokB2, driveFolderUrl: "https://drive.google.com/drive/folders/PASTA_BIA00000000?usp=sharing" });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokB2, fileId: "DOC_BIA0000000000" }).ok, true);
+  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokA2, fileId: "DOC_BIA0000000000" }).ok, false);
+});
+t("read_drive_doc recusa arquivo na lixeira e avisa truncated acima de 28 mil chars (BE-11)", () => {
+  E.driveTree.DOC_LIXO000000000 = { parents: ["SUBPASTA0000000000"], trashed: true };
+  E.driveTree.DOC_LONGO00000000 = { parents: ["SUBPASTA0000000000"], text: "a".repeat(29000) };
+  assert.strictEqual(E.call({ action: "read_drive_doc", token: tokA2, fileId: "DOC_LIXO000000000" }).ok, false);
+  const bigDoc = E.call({ action: "read_drive_doc", token: tokA2, fileId: "DOC_LONGO00000000" });
+  assert.strictEqual(bigDoc.ok, true); assert.strictEqual(bigDoc.truncated, true); assert.strictEqual(bigDoc.text.length, 28000);
 });
 
 console.log("\n== Outros ==");
@@ -522,6 +552,90 @@ t("acrescentar linhas além das 1000 iniciais da aba não falha (a aba cresce)",
   for (let i = 0; i < 1105; i++) E.ctx.appendRow_(tab, ["linha", String(i)]);
   assert.strictEqual(tab.rows.length, 1105);
   assert.strictEqual(tab.rows[1104][1], "1104");
+});
+
+console.log("\n== Integridade (Onda 2A) ==");
+t("blob corrompido na aba Blobs bloqueia save_user_data com code CORRUPT sem apagar dados (BE-05)", () => {
+  const sh = E.sheets.Blobs;
+  const idx = sh.rows.findIndex(r => r[0] === "ana@x.com" && r[1] === "notes");
+  if (idx >= 0) {
+    const prev = sh.rows[idx][3];
+    sh.rows[idx][3] = "{json-quebrado";
+    const r = E.call({ action: "save_user_data", token: tokAna, studyNotes: { "1:1": { obs: "novo", _ts: 9999 } } });
+    assert.strictEqual(r.ok, false); assert.strictEqual(r.code, "CORRUPT");
+    assert.strictEqual(sh.rows[idx][3], "{json-quebrado");
+    sh.rows[idx][3] = prev;
+  } else {
+    sh.rows.push(["ana@x.com", "notes", "0", "{json-quebrado"]);
+    const r = E.call({ action: "save_user_data", token: tokAna, studyNotes: { "1:1": { obs: "novo", _ts: 9999 } } });
+    assert.strictEqual(r.ok, false); assert.strictEqual(r.code, "CORRUPT");
+    sh.rows.pop();
+  }
+});
+t("save_sermon recusa conteúdo acima de MAX_SERMON sem truncar (BE-12)", () => {
+  const r = E.call({ action: "save_sermon", token: tokAna, sermon: { id: "muito-grande", title: "Grande", content: "x".repeat(400001) } });
+  assert.strictEqual(r.ok, false); assert.match(r.error, /limite/i);
+});
+t("save_sermon em conflito com createGoogleDoc usa título '(cópia de conflito)' (BE-12)", () => {
+  const r1 = E.call({ action: "save_sermon", token: tokAna, sermon: { id: "conf-doc", title: "Original", content: "v1" } });
+  assert.strictEqual(r1.ok, true);
+  const r3 = E.call({ action: "save_sermon", token: tokAna, createGoogleDoc: true, baseUpdatedAt: "2020-01-01T00:00:00.000Z", sermon: { id: "conf-doc", title: "Original", content: "v3" } });
+  assert.strictEqual(r3.ok, true); assert.strictEqual(r3.conflict, true);
+  assert.ok(E.createdDocs.some(d => d.includes("cópia de conflito")));
+});
+t("MAX_USER_DATA também contabiliza illusDeleted (BE-08)", () => {
+  const bigDel = {};
+  for (let i = 0; i < 100000; i++) bigDel["ilus-" + (1000000000 + i)] = 9999999999999;
+  const r = E.call({ action: "save_user_data", token: tokAna, illusDeleted: bigDel });
+  assert.strictEqual(r.ok, false); assert.match(r.error, /limite/i);
+});
+
+console.log("\n== Onda 3 ==");
+t("ping responde sem chamar SpreadsheetApp.openById (BE-17)", () => {
+  const origOpen = E.ctx.SpreadsheetApp.openById;
+  E.ctx.SpreadsheetApp.openById = () => { throw new Error("não deveria abrir a planilha"); };
+  try {
+    const r = E.call({ action: "ping" });
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(r.version, 5);
+    assert.ok(r.serverTime > 0);
+  } finally {
+    E.ctx.SpreadsheetApp.openById = origOpen;
+  }
+});
+t("save_user_data lê a aba Blobs apenas 1 vez e reduz/atualiza chunks (BE-03)", () => {
+  const sh = E.sheets.Blobs;
+  const origGetDataRange = sh.getDataRange.bind(sh);
+  let reads = 0;
+  sh.getDataRange = () => { reads++; return origGetDataRange(); };
+  try {
+    const big = "b".repeat(110000);
+    const r1 = E.call({ action: "save_user_data", token: tokAna, studyNotes: { "99:1": { obs: big, _ts: 50000 } } });
+    assert.strictEqual(r1.ok, true);
+    assert.strictEqual(reads, 1, "esperado 1 leitura de Blobs, veio " + reads);
+    reads = 0;
+    const r2 = E.call({ action: "save_user_data", token: tokAna, studyNotes: { "99:1": { obs: "curto", _ts: 60000 } } });
+    assert.strictEqual(r2.ok, true);
+    assert.strictEqual(reads, 1, "esperado 1 leitura de Blobs ao encolher, veio " + reads);
+    assert.strictEqual(r2.userData.studyNotes["99:1"].obs, "curto");
+  } finally {
+    sh.getDataRange = origGetDataRange;
+  }
+});
+t("fetch_ligonier trata resposta não-JSON com mensagem amigável (BE-17)", () => {
+  const origFetch = E.ctx.UrlFetchApp.fetch;
+  const prevLig = E.cache.lig;
+  delete E.cache.lig;
+  E.ctx.UrlFetchApp.fetch = () => ({ getResponseCode: () => 200, getContentText: () => "<html>erro</html>" });
+  try {
+    const r = E.call({ action: "fetch_ligonier", query: "graca" });
+    assert.strictEqual(r.ok, false);
+    assert.match(r.error, /inválida/i);
+  } finally {
+    E.ctx.UrlFetchApp.fetch = origFetch;
+    if (prevLig !== undefined) E.cache.lig = prevLig;
+    else delete E.cache.lig;
+  }
 });
 
 console.log(`\n${passed} verificações passaram.`);

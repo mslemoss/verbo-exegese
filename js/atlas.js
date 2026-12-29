@@ -133,14 +133,15 @@ function drawAtlasJourney() {
   if (!j) { if (listEl) listEl.innerHTML = ""; return; }
   const stops = (j.stops || []).map(s => ({ s, p: atlasPlaceById(s.place) })).filter(x => x.p);
   const pts = stops.map(x => [x.p.lat, x.p.lon]);
-  if (pts.length > 1) L.polyline(pts, { color: j.color || "#425C3C", weight: 3, opacity: .85, dashArray: "6 6" }).addTo(atlasState.journeyLayer);
+  const jColor = /^#[0-9a-f]{3,8}$/i.test(String(j.color || "")) ? j.color : "#425C3C";
+  if (pts.length > 1) L.polyline(pts, { color: jColor, weight: 3, opacity: .85, dashArray: "6 6" }).addTo(atlasState.journeyLayer);
   stops.forEach((x, i) => {
-    L.marker([x.p.lat, x.p.lon], { icon: L.divIcon({ className: "ve-stop", html: `<span style="background:${j.color || "#425C3C"}">${i + 1}</span>`, iconSize: [22, 22] }) })
+    L.marker([x.p.lat, x.p.lon], { icon: L.divIcon({ className: "ve-stop", html: `<span style="background:${jColor}">${i + 1}</span>`, iconSize: [22, 22] }) })
       .bindTooltip(`${i + 1}. ${x.p.pt}`, { direction: "top" }).addTo(atlasState.journeyLayer);
   });
   if (pts.length) atlasState.map.fitBounds(pts, { padding: [30, 30] });
   if (listEl) listEl.innerHTML = `<div class="ve-card p-3 space-y-1.5"><div class="text-xs font-bold text-slate-900 dark:text-white">${esc(j.name)}</div>` +
-    `<ol class="text-xs space-y-1">${stops.map(x => `<li class="flex items-center gap-2"><span class="ve-stop-num" style="background:${esc(j.color || "#425C3C")}">${stops.indexOf(x) + 1}</span><button data-click="${act([["focusAtlasPlace", String(x.p.id)]])}" class="font-semibold hover:underline">${esc(x.p.pt)}</button>${x.s.ref ? veRefButton(x.s.ref) : ""}</li>`).join("")}</ol></div>`;
+    `<ol class="text-xs space-y-1">${stops.map(x => `<li class="flex items-center gap-2"><span class="ve-stop-num" style="background:${jColor}">${stops.indexOf(x) + 1}</span><button data-click="${act([["focusAtlasPlace", String(x.p.id)]])}" class="font-semibold hover:underline">${esc(x.p.pt)}</button>${x.s.ref ? veRefButton(x.s.ref) : ""}</li>`).join("")}</ol></div>`;
 }
 
 function renderAtlasList() {
@@ -159,7 +160,12 @@ function renderAtlasList() {
     : `<p class="text-xs text-slate-500 sm:col-span-2">Nenhum lugar encontrado.</p>`;
 }
 
-function setAtlasQuery(v) { atlasState.query = String(v || ""); drawAtlasMarkers(true); renderAtlasList(); }
+let atlasQueryTimer = null;
+function setAtlasQuery(v) {
+  atlasState.query = String(v || "");
+  clearTimeout(atlasQueryTimer);
+  atlasQueryTimer = setTimeout(() => { drawAtlasMarkers(true); renderAtlasList(); }, 180);
+}
 function setAtlasJourney(id) { atlasState.journey = id || ""; drawAtlasJourney(); }
 function toggleAtlasChapter() {
   atlasState.onlyChapter = !atlasState.onlyChapter;

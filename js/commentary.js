@@ -101,6 +101,7 @@ function selectLiveCommentary(commId) {
 
 // Só aceita links http(s) (os dados vêm de fora; nunca vira href sem passar por aqui).
 function safeHttpUrl(u) {
+  if (typeof safeUrl === "function") return safeUrl(u);
   if (typeof u !== "string") return "";
   try { const x = new URL(u.trim()); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (e) { return ""; }
 }
@@ -348,8 +349,13 @@ function openLiveCommentaryReader(tKey) {
   const orig = cache && ((cache.versesMap && cache.versesMap[verse]) || cache.intro) || "";
   const book = BOOKS.find(b => String(b.id) === String(bookId));
   const title = `${meta ? meta.name : commId} — ${book ? book.name : ""} ${chapter}:${verse}`;
-  const src = meta && meta.website ? { url: meta.website, label: "Fonte: " + (new URL(meta.website).hostname.replace(/^www\./, "")) }
-                                   : { url: "https://bible.helloao.org", label: "Fonte: bible.helloao.org" };
+  let metaHost = "";
+  const safeMetaUrl = meta && meta.website ? safeHttpUrl(meta.website) : "";
+  if (safeMetaUrl) {
+    try { metaHost = new URL(safeMetaUrl).hostname.replace(/^www\./, ""); } catch (e) { metaHost = ""; }
+  }
+  const src = safeMetaUrl && metaHost ? { url: safeMetaUrl, label: "Fonte: " + metaHost }
+                                      : { url: "https://bible.helloao.org", label: "Fonte: bible.helloao.org" };
   openDocTextModal(title, "Comentário clássico • Leitura no Sistema", (tr && tr.text) || orig, null, src);
 }
 

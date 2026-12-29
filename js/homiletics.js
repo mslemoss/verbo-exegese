@@ -15,6 +15,7 @@ function getEnBookName(bookId) { return EN_BOOK_NAMES[bookId] || "Genesis"; }
 // ==================== HOMILETICS, LITERARY STRUCTURE & ILLUSTRATIONS ====================
 function getBookLiteraryStructureUrl(bookId) {
   const slug = HOMILETICS.literaryStructureSlugs && HOMILETICS.literaryStructureSlugs[String(bookId)];
+  // Este domínio não oferece HTTPS com certificado válido; mantém HTTP para abrir o índice externo.
   return slug ? `http://www.bible.literarystructure.info/bible/${slug}` : "http://bible.literarystructure.info/bible/";
 }
 
@@ -97,9 +98,9 @@ function renderHomileticsTabHtml(bookId, chapter) {
         </div>
         ${leandroMatches.length ? `
           <div class="space-y-1.5">
-            ${leandroMatches.map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-semibold text-amber-900 dark:text-amber-300"><span>🎙️ ${s.title}</span><span class="text-[10px] shrink-0">Série ↗</span></a>`).join("")}
+            ${leandroMatches.map(s => `<a href="${esc(safeUrl(s.url) || "#")}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-semibold text-amber-900 dark:text-amber-300"><span>🎙️ ${esc(s.title)}</span><span class="text-[10px] shrink-0">Série ↗</span></a>`).join("")}
           </div>
-        ` : `<p class="text-[11px] text-slate-600 dark:text-slate-400">Use a busca acima para localizar mensagens do Pr. Leandro B. Peixoto sobre <strong>${book.name} ${chapter}</strong> direto no site da SIB Goiânia.</p>`}
+        ` : `<p class="text-[11px] text-slate-600 dark:text-slate-400">Use a busca acima para localizar mensagens do Pr. Leandro B. Peixoto sobre <strong>${esc(book.name)} ${chapter}</strong> direto no site da SIB Goiânia.</p>`}
       </div>
 
       <!-- Charles H. Spurgeon — Sermões por Passagem (spurgeon.org/sermons/scripture) -->
@@ -189,14 +190,47 @@ function deleteIllustration(id) {
   showToast("Ilustração removida.");
 }
 
+function onHomFilter(val) {
+  state.homFilter = val;
+  renderHomileticsFiltered();
+}
+
+function renderHomileticsFiltered() {
+  const q = (state.homFilter || "").toLowerCase();
+  const filteredIlus = (state.illustrations || []).filter(i => !q || [i.title, i.theme, i.body, i.ref].some(f => String(f || "").toLowerCase().includes(q)));
+  const filteredSeries = (HOMILETICS.leandroPeixotoSeries || []).filter(s => !q || String(s.title || "").toLowerCase().includes(q));
+  const sc = document.getElementById("hom-series-count");
+  if (sc) sc.textContent = String(filteredSeries.length);
+  const sl = document.getElementById("hom-series-list");
+  if (sl) {
+    sl.innerHTML = filteredSeries.map(s => `
+      <a href="${esc(safeUrl(s.url) || "#")}" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-medium text-slate-800 dark:text-slate-200 bg-stone-50/50 dark:bg-slate-800/50 transition">${esc(s.title)} ↗</a>
+    `).join("") || `<p class="text-xs text-slate-500">Nenhuma série encontrada.</p>`;
+  }
+  const ic = document.getElementById("hom-illus-count");
+  if (ic) ic.textContent = String(filteredIlus.length);
+  const il = document.getElementById("hom-illus-list");
+  if (il) {
+    il.innerHTML = filteredIlus.length ? filteredIlus.map(i => `
+      <div class="p-3 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-1">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(i.title)}</div>
+            <div class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">${esc(i.theme)} • ${esc(i.ref)} • ${esc(i.source)}</div>
+          </div>
+          <button data-click="${act([["deleteIllustration", String(i.id)]])}" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
+        </div>
+        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(i.body)}</p>
+      </div>
+    `).join("") : `<p class="text-xs text-slate-500">Nenhuma ilustração encontrada.</p>`;
+  }
+}
+
 function renderHomileticsView() {
   const area = document.getElementById("homiletics-content-area");
   if (!area) return;
-  const q = (state.homFilter || "").toLowerCase();
   const book = BOOKS.find(b => b.id === state.bookId) || { id: 19, name: "Salmos" };
   const litUrl = getBookLiteraryStructureUrl(book.id);
-  const filteredIlus = (state.illustrations || []).filter(i => !q || [i.title, i.theme, i.body, i.ref].some(f => String(f || "").toLowerCase().includes(q)));
-  const filteredSeries = (HOMILETICS.leandroPeixotoSeries || []).filter(s => !q || s.title.toLowerCase().includes(q));
 
   area.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -209,31 +243,27 @@ function renderHomileticsView() {
           </div>
           <div class="space-y-2">
             ${(HOMILETICS.sources || []).map(s => `
-              <a href="${s.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 bg-stone-50/70 dark:bg-slate-800/60 transition">
+              <a href="${esc(safeUrl(s.url) || "#")}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 bg-stone-50/70 dark:bg-slate-800/60 transition">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-slate-900 dark:text-white">${s.name}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.desc}</div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(s.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(s.desc)}</div>
                 </div>
-                <span class="text-[10px] px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold shrink-0">${s.type} ↗</span>
+                <span class="text-[10px] px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold shrink-0">${esc(s.type)} ↗</span>
               </a>
             `).join("")}
           </div>
           <div class="p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 flex items-center justify-between gap-2">
-            <div class="text-xs text-sky-950 dark:text-sky-200"><strong>Livro aberto agora:</strong> ${book.name} — quiasmos e perícopes no Bible Literary Structure.</div>
-            <a href="${litUrl}" target="_blank" rel="noopener" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-semibold shrink-0">Abrir ${book.name} ↗</a>
+            <div class="text-xs text-sky-950 dark:text-sky-200"><strong>Livro aberto agora:</strong> ${esc(book.name)} — quiasmos e perícopes no Bible Literary Structure.</div>
+            <a href="${esc(safeUrl(litUrl) || "#")}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-semibold shrink-0">Abrir ${esc(book.name)} ↗</a>
           </div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Séries Expositivas — Pr. Leandro B. Peixoto (${filteredSeries.length})</h3>
-            <a href="https://www.sibgoiania.org/pr-leandro-b-peixoto/" target="_blank" rel="noopener" class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold hover:underline">Ver todas ↗</a>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Séries Expositivas — Pr. Leandro B. Peixoto (<span id="hom-series-count">0</span>)</h3>
+            <a href="https://www.sibgoiania.org/pr-leandro-b-peixoto/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold hover:underline">Ver todas ↗</a>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
-            ${filteredSeries.map(s => `
-              <a href="${s.url}" target="_blank" rel="noopener" class="p-2.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-500 text-xs font-medium text-slate-800 dark:text-slate-200 bg-stone-50/50 dark:bg-slate-800/50 transition">${s.title} ↗</a>
-            `).join("")}
-          </div>
+          <div id="hom-series-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -252,25 +282,13 @@ function renderHomileticsView() {
 
         <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Meu Banco de Ilustrações (${filteredIlus.length})</h3>
-            <input type="text" value="${(state.homFilter || "").replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.homFilter&quot;,&quot;$:value&quot;],[&quot;renderHomileticsView&quot;]]" placeholder="Filtrar..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1 text-xs w-40 outline-none" />
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Meu Banco de Ilustrações (<span id="hom-illus-count">0</span>)</h3>
+            <input type="text" value="${esc(state.homFilter || "")}" data-input="[[&quot;onHomFilter&quot;,&quot;$:value&quot;]]" placeholder="Filtrar..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1 text-xs w-40 outline-none" />
           </div>
-          <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-            ${filteredIlus.length ? filteredIlus.map(i => `
-              <div class="p-3 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-1">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(i.title)}</div>
-                    <div class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">${esc(i.theme)} • ${esc(i.ref)} • ${esc(i.source)}</div>
-                  </div>
-                  <button data-click="${act([["deleteIllustration", String(i.id)]])}" class="text-[10px] text-rose-600 hover:underline shrink-0">Excluir</button>
-                </div>
-                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(i.body)}</p>
-              </div>
-            `).join("") : `<p class="text-xs text-slate-500">Nenhuma ilustração encontrada.</p>`}
-          </div>
+          <div id="hom-illus-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
   `;
+  renderHomileticsFiltered();
 }

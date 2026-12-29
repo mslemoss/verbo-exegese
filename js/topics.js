@@ -36,7 +36,13 @@ function renderTopicsGroups() {
     topicsGroups().map(g => `<button data-click="${act([["setTopicGroup", String(g)]])}" class="ve-pill" aria-pressed="${topicsState.group === g}">${esc(g)}</button>`).join("");
 }
 
-function setTopicQuery(v) { topicsState.query = String(v || ""); topicsState.open = null; renderTopicsBody(); }
+let topicQueryTimer = null;
+function setTopicQuery(v) {
+  topicsState.query = String(v || "");
+  topicsState.open = null;
+  clearTimeout(topicQueryTimer);
+  topicQueryTimer = setTimeout(renderTopicsBody, 150);
+}
 function setTopicGroup(g) { topicsState.group = g || ""; topicsState.open = null; renderTopicsGroups(); renderTopicsBody(); }
 function openTopic(id) { topicsState.open = id; topicsState.showText = false; renderTopicsBody(); window.scrollTo({ top: 0, behavior: "auto" }); }
 function closeTopic() { topicsState.open = null; renderTopicsBody(); }

@@ -145,8 +145,8 @@ function restoreNavState() {
     const ch = parseInt(nav.chapter, 10);
     state.chapter = ch >= 1 && ch <= book.chapters ? ch : 1;
   }
-  if (typeof nav.pt === "string" && /^[\w-]{1,20}$/.test(nav.pt)) state.ptVersion = nav.pt;
-  if (typeof nav.par === "string" && /^[\w-]{1,20}$/.test(nav.par)) state.parallelVersion = nav.par;
+  if (typeof nav.pt === "string" && /^[\w-]{1,20}$/.test(nav.pt) && nav.pt.toUpperCase() !== "NVI") state.ptVersion = nav.pt;
+  if (typeof nav.par === "string" && /^[\w-]{1,20}$/.test(nav.par)) state.parallelVersion = nav.par.toUpperCase() === "NVI" ? "NONE" : nav.par;
   if (typeof nav.side === "boolean") state.sideVersionsOpen = nav.side;
   return typeof nav.tab === "string" ? nav.tab : "bible";
 }

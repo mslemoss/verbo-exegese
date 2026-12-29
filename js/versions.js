@@ -71,7 +71,7 @@ function onTopVersionsClick() {
       `;
 
       // Priority Portuguese versions + remaining sorted versions (up to 8)
-      const priority = ["ARA", "NAA", "NVI", "NVT", "ACF", "ARC", "NTLH", "KJA"];
+      const priority = ["ARA", "NAA", "NVT", "ACF", "ARC", "NTLH", "KJA"];
       const availableSlugs = new Set(state.ptVersions.map(v => v.short_name));
       const picked = [];
       priority.forEach(s => { if (availableSlugs.has(s)) picked.push(state.ptVersions.find(v => v.short_name === s)); });

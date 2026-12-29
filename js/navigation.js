@@ -108,7 +108,7 @@ function toggleReadingSettings(open) {
   if (!el) return;
   const shouldOpen = typeof open === "boolean" ? open : !el.classList.contains("is-open");
   el.classList.toggle("is-open", shouldOpen);
-  if (shouldOpen) { updateFontUi(); renderBottomNavEditor(); if (window.lucide) lucide.createIcons(); }
+  if (shouldOpen) { updateFontUi(); renderBottomNavEditor(); if (typeof updateDriveLibrarySettingsUi === "function") updateDriveLibrarySettingsUi(); if (typeof updateSysTheoSettingsUi === "function") updateSysTheoSettingsUi(); if (window.lucide) lucide.createIcons(); }
 }
 
 // Fonte do app: "default" (a atual) ou "dyslexic" (OpenDyslexic). Fica salva neste aparelho e vai para a conta (sincroniza entre aparelhos).
@@ -136,9 +136,22 @@ function adjustFontSize(delta) {
   renderScripture();
 }
 
-// Esc fecha o que estiver aberto por cima da tela (ajustes, painel de estudo, menu lateral).
+// Esc fecha o que estiver aberto por cima da tela (pop-up de referência, modais, ajustes, menu lateral, painel de estudo).
 document.addEventListener("keydown", (ev) => {
   if (ev.key !== "Escape") return;
+  const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); };
+  if (isOpen("ve-ref-pop") && typeof closeRefPopup === "function") { closeRefPopup(); return; }
+  const modals = [
+    ["doc-text-modal", typeof closeDocTextModal === "function" ? closeDocTextModal : null],
+    ["pdf-reader-modal", typeof closePdfReaderModal === "function" ? closePdfReaderModal : null],
+    ["offline-bibles-modal", typeof closeOfflineBiblesModal === "function" ? closeOfflineBiblesModal : null],
+    ["account-modal", typeof closeAccountModal === "function" ? closeAccountModal : null],
+    ["sermon-modal", typeof closeSermonModal === "function" ? closeSermonModal : null],
+    ["compare-modal", typeof closeCompareModal === "function" ? closeCompareModal : null]
+  ];
+  for (const [id, fn] of modals) {
+    if (isOpen(id) && fn) { fn(); return; }
+  }
   const settings = document.getElementById("reading-settings");
   const sidebar = document.getElementById("app-sidebar");
   if (settings && settings.classList.contains("is-open")) toggleReadingSettings(false);

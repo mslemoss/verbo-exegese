@@ -14,7 +14,7 @@
   --ve-line: #E2E5E2;
   --ve-line-strong: #CDD2CD;
   --ve-ink: #202320;
-  --ve-muted: #6C746C;
+  --ve-muted: #545C54;
   --ve-ring: rgba(79, 107, 74, .5);
   --ve-scrim: rgba(10, 16, 10, .45);
 }
@@ -258,6 +258,10 @@ body:not([data-tab="bible"]) #panel-launcher { display: none; }
   color: var(--ve-brand-strong); background: var(--ve-brand-soft); border: 0; user-select: none;
 }
 .ve-vnum:hover { background: var(--ve-brand); color: #fff; }
+.ve-color-dot { width: 1.75rem; height: 1.75rem; border-radius: 9999px; border: 1px solid var(--ve-line-strong); flex: none; }
+@media (pointer: coarse) {
+  .ve-vnum { min-width: 2rem; height: 2rem; font-size: .75rem; }
+}
 .ve-vfoot { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .9rem; margin-top: .25rem; }
 .ve-vfoot button { font-size: .6875rem; font-weight: 600; color: var(--ve-muted); }
 .ve-vfoot button:hover { color: var(--ve-brand); text-decoration: underline; }

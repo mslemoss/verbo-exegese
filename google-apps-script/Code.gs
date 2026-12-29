@@ -32,10 +32,11 @@ const HEADERS = {
 const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
 const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
 const MAX_SERMON = 400000;         // teto de uma pregação
-const BACKEND_VERSION = 4;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
+const BACKEND_VERSION = 5;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
 const BACKUP_KEEP = 8;             // quantas cópias da planilha guardar (as mais antigas vão para a lixeira)
 const BACKUP_FOLDER_NAME = "Verbo & Exegese — Backups da planilha";
 const BACKUP_PREFIX = "Backup Verbo & Exegese — ";
+const DOCS_FOLDER_NAME = "Verbo & Exegese — Documentos exportados";
 
 // ============================================================================
 // Funções para rodar manualmente no editor do Apps Script
@@ -257,10 +258,60 @@ function isInsideRoots_(item, roots) {
   }
   return false;
 }
+function docsFolder_() {
+  const id = prop_("DOCS_FOLDER_ID");
+  if (id) {
+    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed || !f.isTrashed()) return f; }
+    catch (e) { Logger.log("Pasta de docs antiga indisponível, criando outra: " + e.message); }
+  }
+  const folder = DriveApp.createFolder(DOCS_FOLDER_NAME);
+  setProp_("DOCS_FOLDER_ID", folder.getId());
+  return folder;
+}
+
+function blockedDriveIds_() {
+  return [prop_("BACKUP_FOLDER_ID"), prop_("DOCS_FOLDER_ID"), SPREADSHEET_ID].filter(Boolean);
+}
+
+function isBlockedDriveItem_(item) {
+  const blocked = blockedDriveIds_();
+  return blocked.length > 0 && isInsideRoots_(item, blocked);
+}
+
+function driveEmailMatches_(u, email) {
+  try { return !!u && typeof u.getEmail === "function" && String(u.getEmail() || "").trim().toLowerCase() === email; }
+  catch (e) { return false; }
+}
+
+function userCanRegisterDriveFolder_(folder, userEmail) {
+  if (!folder || isBlockedDriveItem_(folder)) return false;
+  try { if (folder.isTrashed && folder.isTrashed()) return false; } catch (e) { return false; }
+  const id = folder.getId();
+  if (id === DEFAULT_FOLDER_ID) return true;
+  const extraRoots = String(prop_("ALLOWED_DRIVE_ROOTS") || "").split(/[\s,;]+/).filter(Boolean);
+  if (extraRoots.length && isInsideRoots_(folder, extraRoots)) return true;
+  try {
+    if (folder.getSharingAccess && typeof DriveApp !== "undefined" && DriveApp.Access) {
+      const acc = folder.getSharingAccess();
+      if (acc === DriveApp.Access.ANYONE || acc === DriveApp.Access.ANYONE_WITH_LINK) return true;
+    }
+  } catch (e) { Logger.log("getSharingAccess: " + e.message); }
+  const em = String(userEmail || "").trim().toLowerCase();
+  if (!em) return false;
+  if (folder.getOwner && driveEmailMatches_(folder.getOwner(), em)) return true;
+  try {
+    const editors = folder.getEditors ? folder.getEditors() : [];
+    for (let i = 0; i < editors.length; i++) if (driveEmailMatches_(editors[i], em)) return true;
+    const viewers = folder.getViewers ? folder.getViewers() : [];
+    for (let i = 0; i < viewers.length; i++) if (driveEmailMatches_(viewers[i], em)) return true;
+  } catch (e) { Logger.log("permissoes pasta: " + e.message); }
+  return false;
+}
+
 function allowedRoots_(user) {
   const roots = [DEFAULT_FOLDER_ID];
   const own = folderIdFromUrl_(user.driveFolderUrl);
-  if (own) roots.push(own);
+  if (own && blockedDriveIds_().indexOf(own) < 0) roots.push(own);
   return roots;
 }
 function validDriveId_(id) { return /^[A-Za-z0-9_-]{10,100}$/.test(String(id || "")); }
@@ -322,13 +373,16 @@ function fail_(err) {
 function handleAction_(body) {
   try {
     const action = String(body.action || "");
+
+    // ---- Sem login e sem abrir a planilha ----
+    if (action === "ping") return jsonOut({ ok: true, version: BACKEND_VERSION, serverTime: Date.now() });
+    if (action === "fetch_ligonier") return fetchLigonier_(body);
+
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
     // ---- Sem login ----
-    if (action === "ping") return jsonOut({ ok: true, version: BACKEND_VERSION, serverTime: Date.now() });
     if (action === "register") return withLock_(function () { return register_(body, ss); });
     if (action === "login") return withLock_(function () { return login_(body, ss); });
-    if (action === "fetch_ligonier") return fetchLigonier_(body);
 
     // ---- Exigem login (e-mail vem do token) ----
     const user = requireUser_(body, ss);
@@ -372,7 +426,13 @@ function register_(body, ss) {
 
   const salt = Utilities.getUuid();
   const folderId = folderIdFromUrl_(body.driveFolderUrl);
-  const folderUrl = folderId ? "https://drive.google.com/drive/folders/" + folderId : "";
+  let folderUrl = "";
+  if (folderId) {
+    let folder;
+    try { folder = DriveApp.getFolderById(folderId); } catch (e) { throw userError_("Pasta do Google Drive não encontrada."); }
+    if (!userCanRegisterDriveFolder_(folder, email)) throw userError_("Esta pasta do Drive não está compartilhada com a sua conta.");
+    folderUrl = "https://drive.google.com/drive/folders/" + folderId;
+  }
   appendRow_(usersSh, [email, name, hashV2_(pwKey, salt), folderUrl, new Date().toISOString(), salt, "v2"]);
   const t = makeToken_(email);
   return jsonOut({ ok: true, user: { email: email, name: name, driveFolderUrl: folderUrl }, token: t.token, expiresAt: t.expiresAt });
@@ -427,21 +487,27 @@ function login_(body, ss) {
 // ============================================================================
 
 function saveDriveFolder_(body, user, ss) {
+  const usersSh = getSheet_(ss, "Users");
+  const fresh = findUser_(usersSh, user.email);
+  if (!fresh) throw authError_();
   const raw = String(body.driveFolderUrl || "").trim();
   let url = "";
   if (raw) {
     const id = folderIdFromUrl_(raw);
     if (!id) throw userError_("Link de pasta do Google Drive inválido.");
+    let folder;
+    try { folder = DriveApp.getFolderById(id); } catch (e) { throw userError_("Pasta do Google Drive não encontrada."); }
+    if (!userCanRegisterDriveFolder_(folder, user.email)) throw userError_("Esta pasta não está compartilhada com a sua conta ou não é permitida.");
     url = "https://drive.google.com/drive/folders/" + id;
   }
-  writeCells_(getSheet_(ss, "Users"), user.row, 4, [url]);
+  writeCells_(usersSh, fresh.row, 4, [url]);
   return jsonOut({ ok: true, driveFolderUrl: url });
 }
 
 // ---------- Textos longos: divididos em pedaços de CHUNK caracteres na aba "Blobs" ----------
 
-function blobIndex_(ss, onlyEmail, keyPrefix) {
-  const rows = getSheet_(ss, "Blobs").getDataRange().getValues();
+function blobIndex_(ss, onlyEmail, keyPrefix, preloadedRows) {
+  const rows = preloadedRows || getSheet_(ss, "Blobs").getDataRange().getValues();
   const acc = {};
   for (let i = 1; i < rows.length; i++) {
     const e = String(rows[i][0]).trim().toLowerCase();
@@ -468,17 +534,40 @@ function blobRows_(sh, email, key) {
   return mine;
 }
 
-function blobSet_(ss, email, key, text) {
+function blobSetMany_(ss, email, entries, preloadedRows) {
   const sh = getSheet_(ss, "Blobs");
-  const mine = blobRows_(sh, email, key);
-  const chunks = [];
-  for (let i = 0; i < text.length; i += CHUNK) chunks.push(text.slice(i, i + CHUNK));
-  if (!chunks.length) chunks.push("");
-  for (let k = 0; k < chunks.length; k++) {
-    const vals = [email, key, String(k), chunks[k]];
-    if (k < mine.length) writeCells_(sh, mine[k], 1, vals); else appendRow_(sh, vals);   // reaproveita linhas antigas
+  const rows = preloadedRows || sh.getDataRange().getValues();
+  const byKey = Object.create(null);
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() !== email) continue;
+    const key = String(rows[i][1]);
+    if (!byKey[key]) byKey[key] = [];
+    byKey[key].push(i + 1);
   }
-  for (let k = mine.length - 1; k >= chunks.length; k--) sh.deleteRow(mine[k]);           // remove sobras (de baixo p/ cima)
+  const toDelete = [];
+  const toAppend = [];
+  Object.keys(entries).forEach(function (key) {
+    const text = String(entries[key] == null ? "" : entries[key]);
+    const mine = byKey[key] || [];
+    const chunks = [];
+    for (let i = 0; i < text.length; i += CHUNK) chunks.push(text.slice(i, i + CHUNK));
+    if (!chunks.length) chunks.push("");
+    for (let k = 0; k < chunks.length; k++) {
+      const vals = [email, key, String(k), chunks[k]];
+      if (k < mine.length) writeCells_(sh, mine[k], 1, vals);
+      else toAppend.push(vals);
+    }
+    for (let k = chunks.length; k < mine.length; k++) toDelete.push(mine[k]);
+  });
+  toDelete.sort(function (a, b) { return b - a; });
+  for (let i = 0; i < toDelete.length; i++) sh.deleteRow(toDelete[i]);
+  for (let i = 0; i < toAppend.length; i++) appendRow_(sh, toAppend[i]);
+}
+
+function blobSet_(ss, email, key, text) {
+  const entries = {};
+  entries[key] = text;
+  blobSetMany_(ss, email, entries);
 }
 
 function blobDelete_(ss, email, key) {
@@ -493,26 +582,42 @@ function blobDelete_(ss, email, key) {
 // Cada nota/marcação carrega "_ts" (milissegundos da última edição). Ao sincronizar, o servidor junta o que já
 // estava salvo com o que o aparelho enviou, item por item: vence a edição mais recente e nada some.
 
-const UNSAFE_KEYS_ = { "__proto__": 1, "constructor": 1, "prototype": 1 };
+const UNSAFE_KEYS_ = Object.assign(Object.create(null), { "__proto__": 1, "constructor": 1, "prototype": 1 });
 
 function isPlain_(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function entryTs_(v) { return (isPlain_(v) && Number(v._ts)) || 0; }
 
+function stableJson_(v) {
+  if (v === undefined) return "";
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(stableJson_).join(",") + "]";
+  const keys = Object.keys(v).filter(function (k) { return !UNSAFE_KEYS_[k] && v[k] !== undefined; }).sort();
+  return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + stableJson_(v[k]); }).join(",") + "}";
+}
+
 function mergeMaps_(server, client) {
   const s = isPlain_(server) ? server : {};
   const c = isPlain_(client) ? client : {};
-  const keys = {};
+  const has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined; };
+  const keys = Object.create(null);
   Object.keys(s).forEach(function (k) { keys[k] = 1; });
   Object.keys(c).forEach(function (k) { keys[k] = 1; });
   const out = {};
   Object.keys(keys).forEach(function (k) {
     if (UNSAFE_KEYS_[k]) return;
-    const hasS = Object.prototype.hasOwnProperty.call(s, k), hasC = Object.prototype.hasOwnProperty.call(c, k);
+    const hasS = has(s, k), hasC = has(c, k);
+    if (!hasS && !hasC) return;
     if (!hasS) { out[k] = c[k]; return; }
     if (!hasC) { out[k] = s[k]; return; }
     const ts = entryTs_(s[k]), tc = entryTs_(c[k]);
-    if (tc !== ts) out[k] = tc > ts ? c[k] : s[k];
-    else out[k] = JSON.stringify(c[k]).length >= JSON.stringify(s[k]).length ? c[k] : s[k];   // sem data: fica a versão mais completa
+    if (tc !== ts) { out[k] = tc > ts ? c[k] : s[k]; return; }
+    if (isPlain_(s[k]) && isPlain_(c[k]) && typeof s[k].del === "boolean" && typeof c[k].del === "boolean" && s[k].del !== c[k].del) {
+      out[k] = c[k].del ? c[k] : s[k];       // empate de data em palavra-chave: remoção vence (comutativo)
+      return;
+    }
+    const js = stableJson_(s[k]), jc = stableJson_(c[k]);
+    if (jc.length !== js.length) out[k] = jc.length > js.length ? c[k] : s[k];
+    else out[k] = jc >= js ? c[k] : s[k];
   });
   return out;
 }
@@ -524,26 +629,48 @@ function illusTs_(i) {
 }
 
 function mergeIllus_(sList, cList, sDel, cDel) {
-  const del = {};
+  const has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  const delNull = Object.create(null);
   [sDel, cDel].forEach(function (m) {
     if (!isPlain_(m)) return;
-    Object.keys(m).forEach(function (id) { if (!UNSAFE_KEYS_[id]) del[id] = Math.max(del[id] || 0, Number(m[id]) || 0); });
+    Object.keys(m).forEach(function (id) {
+      if (UNSAFE_KEYS_[id]) return;
+      const v = Number(m[id]) || 0;
+      delNull[id] = has(delNull, id) ? Math.max(delNull[id], v) : v;
+    });
   });
-  const seen = {}, list = [];
+  const byId = Object.create(null);
   (Array.isArray(cList) ? cList : []).concat(Array.isArray(sList) ? sList : []).forEach(function (i) {
-    if (!isPlain_(i) || typeof i.id !== "string" || seen[i.id] || del[i.id]) return;
-    seen[i.id] = 1; list.push(i);
+    if (!isPlain_(i) || typeof i.id !== "string" || UNSAFE_KEYS_[i.id] || has(delNull, i.id)) return;
+    if (!has(byId, i.id)) { byId[i.id] = i; return; }
+    const prev = byId[i.id];
+    const tp = illusTs_(prev), ti = illusTs_(i);
+    if (ti > tp) { byId[i.id] = i; return; }
+    if (ti === tp) {
+      const jp = stableJson_(prev), ji = stableJson_(i);
+      if (ji.length > jp.length || (ji.length === jp.length && ji > jp)) byId[i.id] = i;
+    }
   });
-  list.sort(function (a, b) { return illusTs_(b) - illusTs_(a); });   // mais novas primeiro; as sem data ficam no fim, na ordem original
+  const list = Object.keys(byId).map(function (id) { return byId[id]; });
+  list.sort(function (a, b) {
+    const dt = illusTs_(b) - illusTs_(a);
+    if (dt !== 0) return dt;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  });
+  const del = {};
+  Object.keys(delNull).forEach(function (id) { del[id] = delNull[id]; });
   return { list: list, del: del };
 }
 
-// Preferências da conta (fonte do app): vale a mais recente (_ts); valores fora da lista são ignorados.
+// Preferências da conta (fonte do app): vale a mais recente (_ts); empate favorece "dyslexic" (comutativo).
 function mergePrefs_(s, c) {
   const ok = function (p) { return isPlain_(p) && (p.font === "default" || p.font === "dyslexic"); };
   const a = ok(s) ? s : null, b = ok(c) ? c : null;
-  if (!a || !b) return a || b || null;
-  return (Number(b._ts) || 0) > (Number(a._ts) || 0) ? b : a;
+  if (!a || !b) return cleanPrefs_(a || b || null);
+  const ta = Number(a._ts) || 0, tb = Number(b._ts) || 0;
+  if (tb !== ta) return cleanPrefs_(tb > ta ? b : a);
+  if (a.font !== b.font) return cleanPrefs_(b.font === "dyslexic" ? b : a);
+  return cleanPrefs_(a);
 }
 function cleanPrefs_(p) { return p ? { font: p.font, _ts: Number(p._ts) || 0 } : null; }
 
@@ -563,7 +690,8 @@ function mergeUserData_(server, client) {
 // ---------- Dados do usuário ----------
 
 function saveUserData_(body, user, ss) {
-  const merged = mergeUserData_(loadUserData_(ss, user.email), {
+  const blobRows = getSheet_(ss, "Blobs").getDataRange().getValues();
+  const merged = mergeUserData_(loadUserData_(ss, user.email, blobRows), {
     studyNotes: body.studyNotes, verseMarks: body.verseMarks,
     illustrations: body.illustrations, illusDeleted: body.illusDeleted, kwMap: body.kwMap, prefs: body.prefs
   });
@@ -575,15 +703,11 @@ function saveUserData_(body, user, ss) {
     kw: JSON.stringify(merged.kwMap),
     prefs: JSON.stringify(merged.prefs || {})
   };
-  if (parts.notes.length + parts.marks.length + parts.illus.length + parts.kw.length > MAX_USER_DATA) {
+  if (parts.notes.length + parts.marks.length + parts.illus.length + parts.illusdel.length + parts.kw.length + parts.prefs.length > MAX_USER_DATA) {
     throw userError_("Seus dados passaram do limite de " + Math.round(MAX_USER_DATA / 1000000) + " milhões de caracteres. Exporte um backup e limpe estudos antigos antes de sincronizar.");
   }
-  blobSet_(ss, user.email, "notes", parts.notes);
-  blobSet_(ss, user.email, "marks", parts.marks);
-  blobSet_(ss, user.email, "illus", parts.illus);
-  blobSet_(ss, user.email, "illusdel", parts.illusdel);
-  blobSet_(ss, user.email, "kw", parts.kw);
-  blobSet_(ss, user.email, "prefs", parts.prefs);
+  blobSetMany_(ss, user.email, parts, blobRows);
+  if (typeof SpreadsheetApp !== "undefined" && SpreadsheetApp.flush) SpreadsheetApp.flush();
 
   // A linha da aba UserData guarda só a data da última sincronização (os dados ficam na aba Blobs).
   const sh = getSheet_(ss, "UserData");
@@ -597,18 +721,23 @@ function saveUserData_(body, user, ss) {
   return jsonOut({ ok: true, userData: merged, serverTime: Date.now() });
 }
 
-function loadUserData_(ss, email) {
+function loadUserData_(ss, email, preloadedBlobRows) {
   const rows = getSheet_(ss, "UserData").getDataRange().getValues();
   let legacy = null;
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]).trim().toLowerCase() === email) { legacy = rows[i]; break; }
   }
-  const blobs = blobIndex_(ss, email, "");
+  const blobs = blobIndex_(ss, email, "", preloadedBlobRows);
   if (!legacy && !Object.keys(blobs).length) return null;
   function pick(key, col, fallback) {
     const k = email + "|" + key;
     const raw = (k in blobs) ? blobs[k] : (legacy && col >= 0 ? legacy[col] : "");   // contas antigas: dados na própria linha
-    try { return JSON.parse(raw || fallback); } catch (e) { return JSON.parse(fallback); }
+    if (!raw) return JSON.parse(fallback);
+    try { return JSON.parse(raw); }
+    catch (e) {
+      Logger.log("Blob corrompido (" + k + "): " + e.message);
+      throw userError_("Dados corrompidos na nuvem (" + key + "). Sincronização pausada para evitar perda; verifique ou restaure o backup.", "CORRUPT");
+    }
   }
   return { studyNotes: pick("notes", 1, "{}"), verseMarks: pick("marks", 2, "{}"), illustrations: pick("illus", 3, "[]"), illusDeleted: pick("illusdel", -1, "{}"), kwMap: pick("kw", -1, "{}"), prefs: pick("prefs", -1, "{}") };
 }
@@ -680,14 +809,17 @@ function saveSermon_(body, user, ss) {
   if (conflict) { found = -1; prevLong = false; }
 
   let docUrl = safeDocUrl_(s.driveUrl);
-  const content = clip_(s.content, MAX_SERMON);
+  const rawContent = String(s.content == null ? "" : s.content);
+  if (rawContent.length > MAX_SERMON) throw userError_("A pregação passou do limite de " + MAX_SERMON + " caracteres.");
+  const content = rawContent;
   const head = content.slice(0, CHUNK);
   const tail = content.slice(CHUNK);
   if (body.createGoogleDoc) {
     if (!rateLimit_(digestKey_("doc:", user.email), 20, 21600)) throw userError_("Limite de documentos criados atingido. Tente mais tarde.");
-    const doc = DocumentApp.create(title);
+    const doc = DocumentApp.create(saveTitle);
     doc.getBody().setText((s.ref ? "Texto-Base: " + clip_(s.ref, 100) + "\n\n" : "") + content);
     doc.saveAndClose();
+    try { DriveApp.getFileById(doc.getId()).moveTo(docsFolder_()); } catch (e) { Logger.log("mover doc: " + e.message); }
     docUrl = doc.getUrl();
   }
 
@@ -717,6 +849,7 @@ function saveDoc_(body, user) {
   const doc = DocumentApp.create(cleanText_(body.title || "Estudo Bíblico — Verbo & Exegese", 200));
   doc.getBody().setText(clip_(body.text, 100000));
   doc.saveAndClose();
+  try { DriveApp.getFileById(doc.getId()).moveTo(docsFolder_()); } catch (e) { Logger.log("mover doc: " + e.message); }
   return jsonOut({ ok: true, docUrl: doc.getUrl(), docId: doc.getId() });
 }
 
@@ -729,7 +862,7 @@ function listDriveFolder_(body, user) {
   if (!validDriveId_(folderId)) throw userError_("ID da pasta inválido.");
   const roots = allowedRoots_(user);
   const folder = DriveApp.getFolderById(folderId);
-  if (!isInsideRoots_(folder, roots)) throw userError_("Esta pasta não está liberada para a sua conta.");
+  if (isBlockedDriveItem_(folder) || !isInsideRoots_(folder, roots)) throw userError_("Esta pasta não está liberada para a sua conta.");
   const it = folder.getFiles();
   const files = [];
   while (it.hasNext() && files.length < 80) {
@@ -745,13 +878,15 @@ function readDriveDoc_(body, user) {
   const fileId = String(body.fileId || "").trim();
   if (!validDriveId_(fileId)) throw userError_("ID do arquivo inválido.");
   const file = DriveApp.getFileById(fileId);
-  if (!isInsideRoots_(file, allowedRoots_(user))) throw userError_("Este arquivo não está liberado para a sua conta.");
+  if (file.isTrashed && file.isTrashed()) throw userError_("Este arquivo está na lixeira.");
+  if (isBlockedDriveItem_(file) || !isInsideRoots_(file, allowedRoots_(user))) throw userError_("Este arquivo não está liberado para a sua conta.");
   const mime = file.getMimeType();
   let text = "";
   if (mime === MimeType.GOOGLE_DOCS) text = DocumentApp.openById(fileId).getBody().getText() || "";
   else if (mime.indexOf("text/") === 0) text = file.getBlob().getDataAsString("UTF-8") || "";
   else return jsonOut({ ok: false, isBinary: true, mimeType: mime, url: file.getUrl(), title: file.getName(), error: "Arquivo binário (PDF/outro) — abra no leitor embutido." });
-  return jsonOut({ ok: true, title: file.getName(), url: file.getUrl(), text: text.slice(0, 28000) });
+  const truncated = text.length > 28000;
+  return jsonOut({ ok: true, title: file.getName(), url: file.getUrl(), text: text.slice(0, 28000), truncated: truncated });
 }
 
 function fetchLigonier_(body) {
@@ -761,7 +896,9 @@ function fetchLigonier_(body) {
   const apiUrl = "https://pt.ligonier.org/wp-json/wp/v2/posts?search=" + encodeURIComponent(query) + "&per_page=4&_fields=id,date,title,excerpt,content";
   const resp = UrlFetchApp.fetch(apiUrl, { muteHttpExceptions: true, followRedirects: true });
   if (resp.getResponseCode() !== 200) throw userError_("Ligonier PT indisponível no momento (HTTP " + resp.getResponseCode() + ").");
-  const posts = JSON.parse(resp.getContentText() || "[]");
+  let posts;
+  try { posts = JSON.parse(resp.getContentText() || "[]"); }
+  catch (e) { throw userError_("Resposta inválida do Ligonier PT."); }
   const articles = (Array.isArray(posts) ? posts : []).map(function (p) {
     return {
       id: p.id,

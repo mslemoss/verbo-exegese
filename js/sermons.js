@@ -323,19 +323,23 @@ function exportSermonMd(id) {
   if (!s) return;
   const md = `# ${s.title}\n**Texto-Base:** ${s.ref}\n**Data:** ${s.date} | **Local:** ${s.church}\n\n${s.content}`;
   const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.md`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function exportBackupJson() {
   const payload = { exportedAt: new Date().toISOString(), studyNotes: state.studyNotes, verseMarks: state.verseMarks, customKeywords: state.customKeywords, sermons: state.sermons, illustrations: state.illustrations };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `verbo_exegese_backup_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast("Backup JSON exportado.");
 }
 

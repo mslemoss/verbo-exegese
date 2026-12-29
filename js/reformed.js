@@ -4,7 +4,7 @@
 // ==================== 15. REFORMED BAPTIST THEOLOGY & DRIVE LIBRARY TAB ====================
 function switchReformedSub(sub) {
   state.reformedSub = sub;
-  ["cfbl", "solas", "library"].forEach(id => {
+  ["cfbl", "solas", "systheo", "library"].forEach(id => {
     const b = document.getElementById(`ref-sub-${id}`);
     b.className = id === sub
       ? "px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white"
@@ -13,68 +13,116 @@ function switchReformedSub(sub) {
   renderReformedTab();
 }
 
+function onCfblFilter(val) {
+  state.cfblFilter = val;
+  state.confPage = 1;
+  renderConfResults();
+}
+
+function renderConfResults() {
+  const wrapEl = document.getElementById("conf-results-wrap");
+  if (!wrapEl) return;
+  const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
+  const q = (state.cfblFilter || "").toLowerCase();
+  const allItems = activeConf ? (activeConf.items || []).filter(item =>
+    !q || String(item.title || "").toLowerCase().includes(q) || String(item.summary || "").toLowerCase().includes(q) || String(item.code || "").toLowerCase().includes(q)
+  ) : [];
+  const pageSize = 8;
+  const totalPages = Math.max(1, Math.ceil(allItems.length / pageSize));
+  const curPage = Math.min(Math.max(1, state.confPage || 1), totalPages);
+  state.confPage = curPage;
+  const startIdx = (curPage - 1) * pageSize;
+  const pageItems = allItems.slice(startIdx, startIdx + pageSize);
+
+  const countEl = document.getElementById("conf-subtitle-count");
+  if (countEl && activeConf) {
+    countEl.textContent = `${activeConf.tradition} • ${allItems.length} capítulos/artigos completos`;
+  }
+
+  const renderConfPager = () => {
+    if (totalPages <= 1) return "";
+    const btns = [];
+    for (let pg = 1; pg <= totalPages; pg++) {
+      btns.push(`<button data-click="${act([["$set", "state.confPage", pg], ["renderConfResults"], ["$scroll", "reformed-content-area"]])}" class="px-2.5 py-1 rounded-md text-xs font-semibold ${pg === curPage ? "bg-amber-700 text-white" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${pg}</button>`);
+    }
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-slate-800">
+        <span class="text-xs text-slate-500">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + pageSize, allItems.length)}</strong> de <strong>${allItems.length}</strong> capítulos/artigos</span>
+        <div class="flex flex-wrap items-center gap-1">
+          <button data-click="${act([["$set", "state.confPage", Math.max(1, curPage - 1)], ["renderConfResults"]])}" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">&lsaquo; Anterior</button>
+          ${btns.join("")}
+          <button data-click="${act([["$set", "state.confPage", Math.min(totalPages, curPage + 1)], ["renderConfResults"]])}" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">Próxima &rsaquo;</button>
+        </div>
+      </div>
+    `;
+  };
+
+  wrapEl.innerHTML = `
+    ${renderConfPager()}
+    <div class="space-y-3">
+      ${pageItems.map(item => `
+        <article class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
+          <div class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1.5">${esc(item.code)}</span> ${esc(item.title)}</div>
+          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${esc(item.summary)}</div>
+          <div class="flex flex-wrap gap-1 pt-1">
+            ${(item.refs || []).map(r => `<button data-click="${act([["openBibleAt", r.b, r.c]])}" class="text-[10.5px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${esc(r.label)}</button>`).join("")}
+          </div>
+        </article>
+      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">Nenhum artigo encontrado para este filtro.</p>`}
+    </div>
+    ${renderConfPager()}
+  `;
+}
+
+function onDriveLibFilter(val) {
+  state.libFilter = val;
+  renderDriveLibResults();
+}
+
+function renderDriveLibResults() {
+  const wrapEl = document.getElementById("drive-lib-results");
+  if (!wrapEl) return;
+  const q = (state.libFilter || "").toLowerCase();
+  const items = DRIVE_LIBRARY.filter(d => !q || (d.title || "").toLowerCase().includes(q) || (d.series || "").toLowerCase().includes(q));
+  wrapEl.innerHTML = `
+    <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">${items.length} de ${DRIVE_LIBRARY.length} item(ns)</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      ${items.map(d => `
+        <a href="${esc(safeUrl(d.url) || "#")}" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${esc(d.series)}</span>
+            <div class="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">${esc(d.title)}</div>
+          </div>
+          <span class="text-[11px] px-2 py-1 rounded bg-stone-100 dark:bg-slate-800 text-amber-800 dark:text-amber-300 font-semibold shrink-0">Abrir</span>
+        </a>
+      `).join("")}
+    </div>
+  `;
+}
+
 function renderReformedTab() {
   const wrap = document.getElementById("reformed-content-area");
   if (state.reformedSub === "cfbl" || state.reformedSub === "confessions") {
     const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
-    const q = state.cfblFilter.toLowerCase();
-    const allItems = activeConf ? (activeConf.items || []).filter(item =>
-      !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
-    ) : [];
-    const pageSize = 8;
-    const totalPages = Math.max(1, Math.ceil(allItems.length / pageSize));
-    const curPage = Math.min(Math.max(1, state.confPage || 1), totalPages);
-    state.confPage = curPage;
-    const startIdx = (curPage - 1) * pageSize;
-    const pageItems = allItems.slice(startIdx, startIdx + pageSize);
-
-    const renderConfPager = () => {
-      if (totalPages <= 1) return "";
-      const btns = [];
-      for (let pg = 1; pg <= totalPages; pg++) {
-        btns.push(`<button data-click="${act([["$set", "state.confPage", pg], ["renderReformedTab"], ["$scroll", "reformed-content-area"]])}" class="px-2.5 py-1 rounded-md text-xs font-semibold ${pg === curPage ? "bg-amber-700 text-white" : "border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${pg}</button>`);
-      }
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-slate-800">
-          <span class="text-xs text-slate-500">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + pageSize, allItems.length)}</strong> de <strong>${allItems.length}</strong> capítulos/artigos</span>
-          <div class="flex flex-wrap items-center gap-1">
-            <button data-click="${act([["$set", "state.confPage", Math.max(1,(curPage - 1))], ["renderReformedTab"]])}" ${curPage <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">&lsaquo; Anterior</button>
-            ${btns.join("")}
-            <button data-click="${act([["$set", "state.confPage", Math.min((totalPages),(curPage + 1))], ["renderReformedTab"]])}" ${curPage >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md text-xs font-semibold border border-stone-300 dark:border-slate-700 disabled:opacity-40">Próxima &rsaquo;</button>
-          </div>
-        </div>
-      `;
-    };
 
     wrap.innerHTML = `
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap gap-1.5">
           ${(CONFESSIONS || []).map(c => `
-            <button data-click="${act([["selectConfessionStandard", String(c.id)]])}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${c.short} (${c.year}) • ${(c.items || []).length}</button>
+            <button data-click="${act([["selectConfessionStandard", String(c.id)]])}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${activeConf && activeConf.id === c.id ? "bg-amber-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200"}">${esc(c.short)} (${esc(c.year)}) • ${(c.items || []).length}</button>
           `).join("")}
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-stone-200 dark:border-slate-800">
           <div>
-            <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? activeConf.name : "Confissões Reformadas"}</h3>
-            <p class="text-[11px] text-slate-500">${activeConf ? activeConf.tradition + " • " + allItems.length + " capítulos/artigos completos" : ""}</p>
+            <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${activeConf ? esc(activeConf.name) : "Confissões Reformadas"}</h3>
+            <p id="conf-subtitle-count" class="text-[11px] text-slate-500">${activeConf ? esc(activeConf.tradition) + " • " + (activeConf.items || []).length + " capítulos/artigos completos" : ""}</p>
           </div>
-          <input type="text" value="${state.cfblFilter.replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.cfblFilter&quot;,&quot;$:value&quot;],[&quot;$set&quot;,&quot;state.confPage&quot;,1],[&quot;renderReformedTab&quot;]]" placeholder="Filtrar capítulo, artigo ou doutrina..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-64 outline-none" />
+          <input type="text" value="${esc(state.cfblFilter || "")}" data-input="[[&quot;onCfblFilter&quot;,&quot;$:value&quot;]]" placeholder="Filtrar capítulo, artigo ou doutrina..." class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs w-full sm:w-64 outline-none" />
         </div>
-        ${renderConfPager()}
-        <div class="space-y-3">
-          ${pageItems.map(item => `
-            <article class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 space-y-2">
-              <div class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-amber-700 dark:text-amber-400 mr-1.5">${item.code}</span> ${item.title}</div>
-              <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${item.summary}</div>
-              <div class="flex flex-wrap gap-1 pt-1">
-                ${(item.refs || []).map(r => `<button data-click="${act([["openBibleAt", r.b, r.c]])}" class="text-[10.5px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-200">${r.label}</button>`).join("")}
-              </div>
-            </article>
-          `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">Nenhum artigo encontrado para este filtro.</p>`}
-        </div>
-        ${renderConfPager()}
+        <div id="conf-results-wrap" class="space-y-3"></div>
       </div>
     `;
+    renderConfResults();
   } else if (state.reformedSub === "solas") {
     wrap.innerHTML = `
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -109,24 +157,28 @@ function renderReformedTab() {
         </div>
       </div>
     `;
+  } else if (state.reformedSub === "systheo") {
+    renderSysTheoView();
   } else {
-    const q = state.libFilter.toLowerCase();
-    const items = DRIVE_LIBRARY.filter(d => !q || d.title.toLowerCase().includes(q) || d.series.toLowerCase().includes(q));
+    if (!DRIVE_LIBRARY.length) {
+      wrap.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 rounded-xl p-6 text-center space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Biblioteca do Drive vazia neste aparelho</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">Para não expor links pessoais ou comerciais no repositório público, os comentários e dicionários são importados por um arquivo <code>.json</code> que fica salvo só neste aparelho.</p>
+          <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-btn ve-btn-primary">Importar JSON nos Ajustes</button>
+        </div>
+      `;
+      return;
+    }
     wrap.innerHTML = `
       <div class="space-y-3">
-        <input type="text" value="${state.libFilter.replace(/"/g, "&quot;")}" data-input="[[&quot;$set&quot;,&quot;state.libFilter&quot;,&quot;$:value&quot;],[&quot;renderReformedTab&quot;]]" placeholder="Pesquisar na sua biblioteca do Drive (Hendriksen, Esperança, SCB, Keener, Walton, Colin Brown, Gorman...)..." class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          ${items.map(d => `
-            <a href="${d.url}" target="_blank" rel="noopener" class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-2 transition">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${d.series}</span>
-                <div class="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">${d.title}</div>
-              </div>
-              <span class="text-[11px] px-2 py-1 rounded bg-stone-100 dark:bg-slate-800 text-amber-800 dark:text-amber-300 font-semibold shrink-0">Abrir</span>
-            </a>
-          `).join("")}
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" value="${esc(state.libFilter || "")}" data-input="[[&quot;onDriveLibFilter&quot;,&quot;$:value&quot;]]" placeholder="Pesquisar na sua biblioteca importada (título ou série)..." class="flex-1 min-w-[200px] rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
+          <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-btn shrink-0">Atualizar JSON</button>
         </div>
+        <div id="drive-lib-results"></div>
       </div>
     `;
+    renderDriveLibResults();
   }
 }
