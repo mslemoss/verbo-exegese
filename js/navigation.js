@@ -6,8 +6,10 @@ const TAB_LABELS = {
   bible: "Estudo Bíblico",
   sermons: "Acervo de Pregações",
   reformed: "Teologia & Biblioteca",
+  systheo: "Teologia Sistemática",
   homiletics: "Estrutura & Homilética",
-  liturgy: "Liturgia & Hinários",
+  liturgy: "Gerador de Liturgia",
+  hymnals: "Hinários (HCC & CC)",
   lectionary: "Lecionário (IECLB)",
   concilio: "Concílio Batista",
   guide: "Guia da Passagem",
@@ -33,8 +35,10 @@ function switchTab(tab) {
   const sub =document.getElementById("active-page-subtitle");
   if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
   if (tab === "reformed") whenDataset("confessions", renderReformedTab);
+  if (tab === "systheo") renderSysTheoView();
   if (tab === "homiletics") renderHomileticsView();
   if (tab === "liturgy") renderLiturgyView();
+  if (tab === "hymnals") renderHymnalsView();
   if (tab === "lectionary") whenDataset("lectionary", () => whenDataset("kalendar", renderLectionaryView));
   if (tab === "concilio") whenDataset("concilio", renderConcilioView);
   if (tab === "guide") renderGuideView();
@@ -46,7 +50,7 @@ function switchTab(tab) {
   if (tab === "search") { searchLoadOpts(); searchSyncControls(); if (!searchState.q) renderVotd("votd-search"); }
   if (tab !== "bible" && state.panelExpanded) setPanelExpanded(false);
   document.body.setAttribute("data-tab", tab);
-  ["bible", "guide", "sermons", "reformed", "homiletics", "liturgy", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
+  ["bible", "guide", "sermons", "reformed", "systheo", "homiletics", "liturgy", "hymnals", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
     const btn = document.getElementById("tab-btn-" + t);
     if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
@@ -142,6 +146,7 @@ document.addEventListener("keydown", (ev) => {
   const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); };
   if (isOpen("ve-ref-pop") && typeof closeRefPopup === "function") { closeRefPopup(); return; }
   const modals = [
+    ["liturgy-hymn-modal", typeof closeLiturgyHymnPicker === "function" ? closeLiturgyHymnPicker : null],
     ["doc-text-modal", typeof closeDocTextModal === "function" ? closeDocTextModal : null],
     ["pdf-reader-modal", typeof closePdfReaderModal === "function" ? closePdfReaderModal : null],
     ["offline-bibles-modal", typeof closeOfflineBiblesModal === "function" ? closeOfflineBiblesModal : null],

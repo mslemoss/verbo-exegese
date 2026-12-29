@@ -1,13 +1,61 @@
-// ==================== LITURGIA, HINÁRIOS (HCC e Cantor Cristão) E BOLETIM ====================
-// A liturgia e os hinos sugeridos acompanham a passagem aberta no leitor: o texto do capítulo é lido em busca de
-// temas (data/liturgy.json -> topics) e cada tema traz os textos litúrgicos e as faixas de hinos dos dois hinários.
-// O índice dos hinários (número e título) fica em data/hymns.json e é carregado só quando a aba é aberta.
+// ==================== GERADOR DE LITURGIA & HINÁRIOS (HCC e Cantor Cristão) ====================
+// A liturgia acompanha a passagem aberta (ou escolhida aqui): o texto do capítulo é lido em busca de temas
+// (data/liturgy.json -> topics) e cada tema traz os textos litúrgicos e as faixas de hinos dos dois hinários.
+// O índice dos hinários (número e título) fica em data/hymns.json e é carregado sob demanda tanto no
+// Gerador de Liturgia quanto na tela separada de Hinários (HCC & CC).
 
 let HYMNS_DB = null;          // { HCC: [{h, n, t, norm, topics}], CC: [...] } depois de carregado
 let hymnsLoading = null;
 const HYMNAL_NAMES = { HCC: "Hinário para o Culto Cristão", CC: "Cantor Cristão" };
 const HYMN_PAGE = 60;
 const CLOSING_RANGES = { HCC: [[268, 274]], CC: [[178, 182]] };   // hinos de despedida/bênção
+const LITURGY_META_KEY = "ve_liturgy_meta";
+
+const LITURGY_SLOTS = [
+  { id: "adoracao", label: "Hino de Adoração", mode: "topic" },
+  { id: "resposta", label: "Hino de Resposta", mode: "topic" },
+  { id: "preparacao", label: "Hino de Preparação para a Palavra", mode: "topic" },
+  { id: "consagracao", label: "Hino de Consagração", mode: "topic" },
+  { id: "final", label: "Hino Final", mode: "closing" }
+];
+
+const liturgyPlan = {
+  verses: "",
+  church: "",
+  date: "",
+  preacher: "",
+  includeLyrics: false,
+  slots: { adoracao: null, resposta: null, preparacao: null, consagracao: null, final: null }
+};
+let liturgyMetaLoaded = false;
+const litPickerState = { slotId: "", q: "", num: "", hymnal: "ALL" };
+
+function loadLiturgyMeta() {
+  if (liturgyMetaLoaded) return;
+  liturgyMetaLoaded = true;
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.getItem) return;
+    const raw = localStorage.getItem(LITURGY_META_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d === "object") {
+      if (typeof d.church === "string") liturgyPlan.church = d.church.slice(0, 120);
+      if (typeof d.preacher === "string") liturgyPlan.preacher = d.preacher.slice(0, 120);
+    }
+  } catch (e) { logWarn("ler os dados do cabeçalho da liturgia", e); }
+}
+
+function saveLiturgyMeta() {
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.setItem) return;
+    localStorage.setItem(LITURGY_META_KEY, JSON.stringify({ church: liturgyPlan.church, preacher: liturgyPlan.preacher }));
+  } catch (e) { logWarn("guardar os dados do cabeçalho da liturgia", e); }
+}
+
+function liturgyPassageLabel(ctx) {
+  const v = String(liturgyPlan.verses || "").trim();
+  return `${ctx.book.name} ${state.chapter}${v ? ":" + v : ""}`;
+}
 
 function liturgyNorm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
@@ -118,50 +166,273 @@ function closingHymns(code, limit) {
 }
 
 // Um hino para cada lugar do culto, sem repetir. Devolve texto "HCC 72 / CC 126".
-function pickHymnLine(topicIds, ctx, used, mode) {
-  const parts = [];
+function pickHymnPair(topicIds, ctx, used, mode) {
+  const chosen = [];
   ["HCC", "CC"].forEach(code => {
     let found = null;
     if (mode === "closing") found = closingHymns(code, 6).find(h => !used.has(h.h + h.n));
     for (let i = 0; !found && i < topicIds.length; i++) found = hymnsForTopic(code, topicIds[i], ctx.words, 8, used)[0];
-    if (found) { used.add(found.h + found.n); parts.push(`${found.h} ${found.n} (${found.t})`); }
+    if (found) { used.add(found.h + found.n); chosen.push(found); }
   });
-  return parts.length ? parts.join(" / ") : "—";
+  return chosen;
+}
+
+function pickHymnLine(topicIds, ctx, used, mode) {
+  const list = pickHymnPair(topicIds, ctx, used, mode);
+  return list.length ? list.map(h => `${h.h} ${h.n} (${h.t})`).join(" / ") : "—";
+}
+
+function slotTopicIds(slotId, ctx) {
+  const t = ctx.active;
+  if (!t) return [];
+  const second = (ctx.top.find(x => x.id !== t.id) || t).id;
+  if (slotId === "adoracao") return ["adoracao", t.id];
+  if (slotId === "resposta") return [second, "gratidao"];
+  if (slotId === "preparacao") return [t.id, second];
+  if (slotId === "consagracao") return ["consagracao", t.id];
+  return [];
+}
+
+// Resolve cada um dos 5 momentos respeitando hinos escolhidos manualmente (sem repetir nos automáticos).
+function resolveLiturgySlots(ctx) {
+  const used = new Set();
+  const slots = liturgyPlan.slots || {};
+  LITURGY_SLOTS.forEach(def => {
+    const sel = slots[def.id];
+    if (sel && sel.kind === "hymn") used.add(sel.h + sel.n);
+  });
+  const resolved = {};
+  LITURGY_SLOTS.forEach(def => {
+    const sel = slots[def.id];
+    if (sel && sel.kind === "none") {
+      resolved[def.id] = { kind: "none", text: "", hymns: [] };
+    } else if (sel && sel.kind === "custom") {
+      resolved[def.id] = { kind: "custom", text: sel.text, hymns: [] };
+    } else if (sel && sel.kind === "hymn") {
+      const label = `${sel.h} ${sel.n} (${sel.t})`;
+      resolved[def.id] = { kind: "hymn", text: label, hymns: [sel] };
+    } else {
+      const autoList = pickHymnPair(slotTopicIds(def.id, ctx), ctx, used, def.mode);
+      resolved[def.id] = {
+        kind: "auto",
+        text: autoList.length ? autoList.map(h => `${h.h} ${h.n} (${h.t})`).join(" / ") : "—",
+        hymns: autoList
+      };
+    }
+  });
+  return resolved;
+}
+
+function formatHymnLyricsForBulletin(code, n, fallbackTitle) {
+  if (typeof ensureHymnLyrics === "function") ensureHymnLyrics();
+  if (typeof hasHymnLyrics !== "function" || !hasHymnLyrics(code, n)) return "";
+  const rec = typeof HYMN_LYRICS !== "undefined" && HYMN_LYRICS[code] && HYMN_LYRICS[code][n];
+  if (!rec || !Array.isArray(rec.e)) return "";
+  const title = (typeof hymnTitleFor === "function" ? hymnTitleFor(code, n) : "") || rec.t || fallbackTitle || "";
+  let num = 0;
+  const body = rec.e.map(b => {
+    if (b[0] === "v") return `${++num}. ` + b[1].join("\n");
+    if (b[0] === "c") return "Estribilho:\n" + b[1].join("\n");
+    return b[1].join("\n");
+  }).join("\n\n");
+  return `--- ${code} ${n}${title ? " — " + title : ""} ---\n${body}`;
 }
 
 function buildBulletinText(ctx) {
   const t = ctx.active; if (!t) return "";
-  const used = new Set();
-  const second = (ctx.top.find(x => x.id !== t.id) || t).id;
+  const resolved = resolveLiturgySlots(ctx);
+  const passage = liturgyPassageLabel(ctx);
+  const dateTxt = String(liturgyPlan.date || "").trim() || new Date().toLocaleDateString("pt-BR");
+  const churchTxt = String(liturgyPlan.church || "").trim();
+  const preacherTxt = String(liturgyPlan.preacher || "").trim();
   const line = "══════════════════════════════════════";
-  return [
-    line,
-    `BOLETIM DE CULTO — ${new Date().toLocaleDateString("pt-BR")}`,
-    `Tema: ${t.name}`,
-    `Texto da pregação: ${ctx.book.name} ${state.chapter} (${state.ptVersion})`,
-    line, "",
-    "1. PRELÚDIO E SILÊNCIO REVERENTE",
-    `2. CHAMADO À ADORAÇÃO: ${t.call}`,
-    `3. HINO DE ADORAÇÃO: ${pickHymnLine(["adoracao", t.id], ctx, used)}`,
-    "4. ORAÇÃO DE INVOCAÇÃO",
-    `5. CONFISSÃO DE PECADOS: ${t.confession}`,
-    `6. CERTEZA DO PERDÃO: ${t.assurance}`,
-    `7. HINO DE RESPOSTA: ${pickHymnLine([second, "gratidao"], ctx, used)}`,
-    "8. ORAÇÃO PASTORAL, DÍZIMOS E OFERTAS",
-    `9. LEITURA BÍBLICA: ${ctx.book.name} ${state.chapter}`,
-    `10. HINO DE PREPARAÇÃO PARA A PALAVRA: ${pickHymnLine([t.id, second], ctx, used)}`,
-    "11. EXPOSIÇÃO DA PALAVRA",
-    `12. HINO DE CONSAGRAÇÃO: ${pickHymnLine(["consagracao", t.id], ctx, used)}`,
-    `13. HINO FINAL: ${pickHymnLine([], ctx, used, "closing")}`,
-    `14. BÊNÇÃO: ${t.benediction}`,
-    "15. POSLÚDIO"
-  ].join("\n");
+  const header = [line];
+  if (churchTxt) header.push(churchTxt.toUpperCase());
+  header.push(`BOLETIM DE CULTO — ${dateTxt}`);
+  if (preacherTxt) header.push(`Pregador / Dirigente: ${preacherTxt}`);
+  header.push(`Tema: ${t.name}`);
+  header.push(`Texto da pregação: ${passage} (${state.ptVersion})`);
+  header.push(line, "");
+
+  const steps = [];
+  const add = (label) => steps.push(`${steps.length + 1}. ${label}`);
+  const addSlot = (slotId, title) => {
+    const r = resolved[slotId];
+    if (!r || r.kind === "none") return;
+    add(`${title}: ${r.text}`);
+  };
+
+  add("PRELÚDIO E SILÊNCIO REVERENTE");
+  add(`CHAMADO À ADORAÇÃO: ${t.call}`);
+  addSlot("adoracao", "HINO DE ADORAÇÃO");
+  add("ORAÇÃO DE INVOCAÇÃO");
+  add(`CONFISSÃO DE PECADOS: ${t.confession}`);
+  add(`CERTEZA DO PERDÃO: ${t.assurance}`);
+  addSlot("resposta", "HINO DE RESPOSTA");
+  add("ORAÇÃO PASTORAL, DÍZIMOS E OFERTAS");
+  add(`LEITURA BÍBLICA: ${passage}`);
+  addSlot("preparacao", "HINO DE PREPARAÇÃO PARA A PALAVRA");
+  add("EXPOSIÇÃO DA PALAVRA");
+  addSlot("consagracao", "HINO DE CONSAGRAÇÃO");
+  addSlot("final", "HINO FINAL");
+  add(`BÊNÇÃO: ${t.benediction}`);
+  add("POSLÚDIO");
+
+  const out = header.concat(steps);
+  if (liturgyPlan.includeLyrics) {
+    const lyricBlocks = [];
+    const seen = new Set();
+    LITURGY_SLOTS.forEach(def => {
+      const r = resolved[def.id];
+      if (!r || r.kind === "none" || r.kind === "custom") return;
+      const srcList = r.kind === "hymn" ? r.hymns : r.hymns.slice(0, 1);
+      srcList.forEach(h => {
+        const key = h.h + h.n;
+        if (seen.has(key)) return;
+        const blk = formatHymnLyricsForBulletin(h.h, h.n, h.t);
+        if (blk) { seen.add(key); lyricBlocks.push(blk); }
+      });
+    });
+    if (lyricBlocks.length) {
+      out.push("", line, "LETRAS DOS HINOS ESCOLHIDOS", line, "", lyricBlocks.join("\n\n"));
+    }
+  }
+  return out.join("\n");
 }
 
-// ---------- Ações ----------
+function updateLiturgyBulletinPreview() {
+  const el = document.getElementById("liturgy-bulletin-preview");
+  if (!el) return;
+  el.value = buildBulletinText(liturgyContext());
+}
+
+// ---------- Ações do Gerador ----------
 function selectLiturgyTheme(themeId) {
   state.selectedLiturgyTheme = state.selectedLiturgyTheme === themeId ? "" : themeId;   // clicar de novo volta ao tema sugerido
   renderLiturgyPassage();
+}
+
+function setLiturgyMeta(field, val) {
+  if (!["verses", "church", "date", "preacher"].includes(field)) return;
+  liturgyPlan[field] = String(val || "").slice(0, field === "verses" ? 40 : 120);
+  if (field === "church" || field === "preacher") saveLiturgyMeta();
+  const labelEl = document.getElementById("liturgy-passage-heading");
+  if (labelEl) labelEl.textContent = liturgyPassageLabel(liturgyContext());
+  updateLiturgyBulletinPreview();
+}
+
+function toggleLiturgyIncludeLyrics() {
+  liturgyPlan.includeLyrics = !liturgyPlan.includeLyrics;
+  const chk = document.getElementById("liturgy-include-lyrics");
+  if (chk) chk.checked = liturgyPlan.includeLyrics;
+  updateLiturgyBulletinPreview();
+}
+
+function pickLiturgySlotHymn(slotId, code, num) {
+  const def = LITURGY_SLOTS.find(s => s.id === slotId);
+  if (!def) return;
+  const n = parseInt(num, 10);
+  const found = HYMNS_DB && HYMNS_DB[code] && HYMNS_DB[code].find(h => h.n === n);
+  if (!found) { showToast("Hino não encontrado no índice."); return; }
+  liturgyPlan.slots[slotId] = { kind: "hymn", h: found.h, n: found.n, t: found.t };
+  closeLiturgyHymnPicker();
+  renderLiturgyPassage();
+  updateLiturgyBulletinPreview();
+}
+
+function setLiturgySlotMode(slotId, mode) {
+  if (!LITURGY_SLOTS.some(s => s.id === slotId)) return;
+  liturgyPlan.slots[slotId] = mode === "none" ? { kind: "none" } : null;
+  renderLiturgyPassage();
+  updateLiturgyBulletinPreview();
+}
+
+function resetLiturgySlots() {
+  LITURGY_SLOTS.forEach(s => { liturgyPlan.slots[s.id] = null; });
+  renderLiturgyPassage();
+  updateLiturgyBulletinPreview();
+  showToast("Todos os momentos voltaram para sugestão automática.");
+}
+
+function regenerateLiturgyBulletin() {
+  updateLiturgyBulletinPreview();
+  showToast("Boletim atualizado!");
+}
+
+// ---------- Seletor modal de hino para um momento ----------
+function openLiturgyHymnPicker(slotId) {
+  const def = LITURGY_SLOTS.find(s => s.id === slotId);
+  if (!def) return;
+  litPickerState.slotId = slotId;
+  litPickerState.q = "";
+  litPickerState.num = "";
+  litPickerState.hymnal = "ALL";
+  const modal = document.getElementById("liturgy-hymn-modal");
+  if (!modal) return;
+  const titleEl = document.getElementById("liturgy-hymn-modal-title");
+  if (titleEl) titleEl.textContent = def.label;
+  const subEl = document.getElementById("liturgy-hymn-modal-sub");
+  if (subEl) subEl.textContent = "Escolha um hino do HCC / Cantor Cristão ou informe um cântico livre.";
+  const nEl = document.getElementById("lit-pick-num");
+  const qEl = document.getElementById("lit-pick-q");
+  const hEl = document.getElementById("lit-pick-hymnal");
+  const cEl = document.getElementById("lit-pick-custom");
+  const cur = liturgyPlan.slots[slotId];
+  if (nEl) nEl.value = "";
+  if (qEl) qEl.value = "";
+  if (hEl) hEl.value = "ALL";
+  if (cEl) cEl.value = cur && cur.kind === "custom" ? cur.text : "";
+  modal.classList.remove("hidden");
+  renderLiturgyPickerResults();
+  if (!HYMNS_DB) loadHymnsDb().then(() => { if (!modal.classList.contains("hidden")) renderLiturgyPickerResults(); });
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeLiturgyHymnPicker() {
+  const modal = document.getElementById("liturgy-hymn-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function onLiturgyPickerQuery(field, val) {
+  if (field === "num") litPickerState.num = String(val || "").replace(/\D/g, "").slice(0, 4);
+  else litPickerState.q = String(val || "");
+  renderLiturgyPickerResults();
+}
+
+function onLiturgyPickerHymnal(val) {
+  litPickerState.hymnal = val || "ALL";
+  renderLiturgyPickerResults();
+}
+
+function applyLiturgyCustomSong() {
+  const slotId = litPickerState.slotId;
+  const cEl = document.getElementById("lit-pick-custom");
+  const txt = (cEl ? cEl.value : "").trim().slice(0, 160);
+  if (!slotId || !txt) { showToast("Digite o nome do cântico livre."); return; }
+  liturgyPlan.slots[slotId] = { kind: "custom", text: txt };
+  closeLiturgyHymnPicker();
+  renderLiturgyPassage();
+  updateLiturgyBulletinPreview();
+}
+
+function renderLiturgyPickerResults() {
+  const box = document.getElementById("lit-pick-results");
+  if (!box) return;
+  if (!HYMNS_DB) { box.innerHTML = `<p class="text-xs text-slate-500">Carregando os hinários…</p>`; return; }
+  const { rows } = searchHymns(litPickerState.q, litPickerState.num, litPickerState.hymnal);
+  const shown = rows.slice(0, 40);
+  const slotId = litPickerState.slotId;
+  box.innerHTML = shown.map(h => {
+    const hasLyr = typeof hasHymnLyrics === "function" && hasHymnLyrics(h.h, h.n);
+    return `<div class="flex items-center gap-1.5">
+      <button data-click="${act([["pickLiturgySlotHymn", slotId, h.h, h.n]])}" class="flex-1 min-w-0 text-left p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 hover:border-amber-500 flex items-start gap-2">
+        <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-bold">${esc(h.h)} ${h.n}</span>
+        <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(h.t)}</span>${h.p ? `<span class="block text-[10.5px] italic text-slate-500 truncate">${esc(h.p)}</span>` : ""}</span>
+      </button>
+      ${hasLyr ? `<button data-click="${act([["openHymnReader", h.h, h.n]])}" class="ve-chip shrink-0" title="Ver letra">Letra</button>` : ""}
+    </div>`;
+  }).join("") + (rows.length > shown.length ? `<p class="text-[11px] text-slate-500 text-center pt-1">Mostrando ${shown.length} de ${rows.length} — refine a busca.</p>` : "")
+    + (!rows.length ? `<p class="text-xs text-slate-500 text-center py-4">Nenhum hino encontrado. Você pode usar um cântico livre acima.</p>` : "");
 }
 
 function copyBulletinText() {
@@ -172,9 +443,9 @@ function copyBulletinText() {
 
 function saveBulletinToGDocs() {
   const el = document.getElementById("liturgy-bulletin-preview");
-  const book = BOOKS.find(b => b.id === state.bookId) || { name: "Gênesis" };
+  const ctx = liturgyContext();
   if (!el) return;
-  saveTextToGoogleDocs(`Boletim de Culto — ${book.name} ${state.chapter}`, el.value || el.textContent);
+  saveTextToGoogleDocs(`Boletim de Culto — ${liturgyPassageLabel(ctx)}`, el.value || el.textContent);
 }
 
 function copyHymnRef(text) {
@@ -186,11 +457,15 @@ async function setLiturgyBook(v) {
   const id = parseInt(v, 10), bk = BOOKS.find(b => b.id === id);
   if (!bk) return;
   state.selectedLiturgyTheme = "";
+  liturgyPlan.verses = "";
+  const vEl = document.getElementById("liturgy-verses"); if (vEl) vEl.value = "";
   await changeLiturgyPassage(id, 1);
 }
 async function setLiturgyChapter(v) {
   const bk = BOOKS.find(b => b.id === state.bookId); if (!bk) return;
   state.selectedLiturgyTheme = "";
+  liturgyPlan.verses = "";
+  const vEl = document.getElementById("liturgy-verses"); if (vEl) vEl.value = "";
   await changeLiturgyPassage(state.bookId, Math.min(bk.chapters, Math.max(1, parseInt(v, 10) || 1)));
 }
 async function changeLiturgyPassage(bookId, chapter) {
@@ -299,35 +574,102 @@ function suggestionsHtml(ctx) {
   }).join("");
 }
 
+function slotQuickSuggestions(slotId, ctx) {
+  if (!HYMNS_DB) return [];
+  const def = LITURGY_SLOTS.find(s => s.id === slotId);
+  const tIds = slotTopicIds(slotId, ctx);
+  const list = [];
+  ["HCC", "CC"].forEach(code => {
+    let picked = [];
+    if (def && def.mode === "closing") {
+      picked = closingHymns(code, 2);
+    } else {
+      const seen = new Set();
+      for (let i = 0; i < tIds.length && picked.length < 2; i++) {
+        hymnsForTopic(code, tIds[i], ctx.words, 4).forEach(h => {
+          if (picked.length < 2 && !seen.has(h.n)) { seen.add(h.n); picked.push(h); }
+        });
+      }
+    }
+    picked.forEach(h => list.push(h));
+  });
+  return list;
+}
+
+function renderLiturgySlotCard(def, res, ctx) {
+  const cur = liturgyPlan.slots[def.id];
+  const isManual = !!(cur && (cur.kind === "hymn" || cur.kind === "custom"));
+  const isNone = !!(cur && cur.kind === "none");
+  const isAuto = !cur;
+  const quicks = slotQuickSuggestions(def.id, ctx);
+  const activeLyrBtn = (cur && cur.kind === "hymn" && typeof hasHymnLyrics === "function" && hasHymnLyrics(cur.h, cur.n))
+    ? `<button data-click="${act([["openHymnReader", cur.h, cur.n]])}" class="ve-chip">Ver letra</button>`
+    : "";
+  const statusBadge = isNone
+    ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold">Omitido</span>`
+    : (isManual
+      ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold">Escolhido</span>`
+      : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-slate-500 font-semibold">Automático</span>`);
+  const summaryTxt = isNone ? "Este momento não entrará no boletim." : esc(res.text);
+  const chips = !HYMNS_DB
+    ? `<span class="text-[11px] text-slate-500">Carregando sugestões de hinos…</span>`
+    : quicks.map(h => {
+        const selected = cur && cur.kind === "hymn" && cur.h === h.h && cur.n === h.n;
+        return `<button data-click="${act([["pickLiturgySlotHymn", def.id, h.h, h.n]])}" class="px-2 py-1 rounded-md text-[11px] font-medium border transition ${selected ? "bg-amber-700 text-white border-amber-700" : "border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:border-amber-500"}"><strong>${esc(h.h)} ${h.n}</strong> · ${esc(h.t)}</button>`;
+      }).join("");
+  return `
+    <div class="p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800/40 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xs font-bold text-slate-900 dark:text-white">${esc(def.label)}</span>
+          ${statusBadge}
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <button data-click="${act([["openLiturgyHymnPicker", def.id]])}" class="ve-chip">Buscar HCC/CC</button>
+          ${activeLyrBtn}
+          ${!isAuto ? `<button data-click="${act([["setLiturgySlotMode", def.id, "auto"]])}" class="ve-chip">Auto</button>` : ""}
+          ${!isNone ? `<button data-click="${act([["setLiturgySlotMode", def.id, "none"]])}" class="ve-chip">Omitir</button>` : ""}
+        </div>
+      </div>
+      <div class="text-xs ${isNone ? "italic text-slate-500" : "text-slate-700 dark:text-slate-200"}">${summaryTxt}</div>
+      ${!isNone ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${chips}</div>` : ""}
+    </div>`;
+}
+
 function renderLiturgyPassage() {
   const left = document.getElementById("liturgy-left");
   if (!left) return;
   const ctx = liturgyContext(), t = ctx.active;
   const bk = ctx.book;
+  const chSel = document.getElementById("liturgy-chapter");
+  if (chSel && chSel.options.length !== (bk.chapters || 1)) {
+    chSel.innerHTML = Array.from({ length: bk.chapters || 1 }, (_, i) => `<option value="${i + 1}" ${i + 1 === state.chapter ? "selected" : ""}>Cap. ${i + 1}</option>`).join("");
+  } else if (chSel) {
+    chSel.value = String(state.chapter);
+  }
+  const bSel = document.getElementById("liturgy-book");
+  if (bSel) bSel.value = String(bk.id);
+  const heading = document.getElementById("liturgy-passage-heading");
+  if (heading) heading.textContent = liturgyPassageLabel(ctx);
+
   const topicBtns = liturgyTopics().map(x => {
     const isTop = ctx.top.some(y => y.id === x.id), on = t && t.id === x.id;
     return `<button data-click="${act([["selectLiturgyTheme", String(x.id)]])}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${on ? "bg-amber-700 text-white shadow-sm" : isTop ? "bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"}">${esc(x.name)}</button>`;
   }).join("");
+
+  const resolved = t ? resolveLiturgySlots(ctx) : {};
   left.innerHTML = `
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-end gap-2">
-        <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Passagem do culto</div>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">${esc(bk.name)} ${state.chapter}</h3>
-        </div>
-        <select id="liturgy-book" data-change="[[&quot;setLiturgyBook&quot;,&quot;$:value&quot;]]" aria-label="Livro" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs">
-          ${BOOKS.map(b => `<option value="${b.id}" ${b.id === bk.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
-        </select>
-        <select id="liturgy-chapter" data-change="[[&quot;setLiturgyChapter&quot;,&quot;$:value&quot;]]" aria-label="Capítulo" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs">
-          ${Array.from({ length: bk.chapters || 1 }, (_, i) => `<option value="${i + 1}" ${i + 1 === state.chapter ? "selected" : ""}>Cap. ${i + 1}</option>`).join("")}
-        </select>
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tema da liturgia</h3>
+        <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">${t ? esc(t.name) : ""}</span>
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">${ctx.textReady ? "Temas sugeridos a partir do texto deste capítulo (em destaque). Toque em outro tema para trocar; toque de novo para voltar ao sugerido." : "Lendo o texto do capítulo… por enquanto o tema vem só do livro."}</p>
       <div class="flex flex-wrap gap-1.5">${topicBtns}</div>
     </div>
     ${t ? `
     <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
-      <h3 class="text-sm font-bold text-slate-900 dark:text-white">Liturgia: ${esc(t.name)}</h3>
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">Textos litúrgicos — ${esc(t.name)}</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700"><strong>Chamado à adoração:</strong><br/>${esc(t.call)}</div>
         <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700"><strong>Confissão de pecados:</strong><br/>${esc(t.confession)}</div>
@@ -335,53 +677,110 @@ function renderLiturgyPassage() {
         <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700"><strong>Bênção:</strong><br/>${esc(t.benediction)}</div>
       </div>
     </div>
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
-      <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hinos ideais para ${esc(bk.name)} ${state.chapter}</h3>
-      ${suggestionsHtml(ctx)}
-    </div>
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-slate-900 dark:text-white">Boletim pronto (editável)</span>
-        <div class="flex gap-1.5">
-          <button data-click="[[&quot;copyBulletinText&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
-          <button data-click="[[&quot;saveBulletinToGDocs&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Salvar no Google Docs</button>
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Escolha os hinos de cada momento</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Toque em uma sugestão, busque em todo HCC/CC (ou cântico livre) ou omita o momento.</p>
         </div>
+        <button data-click="[[&quot;resetLiturgySlots&quot;]]" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 underline">Voltar tudo ao automático</button>
       </div>
-      <textarea id="liturgy-bulletin-preview" rows="16" class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-amber-500">${esc(buildBulletinText(ctx))}</textarea>
+      <div class="space-y-2.5">${LITURGY_SLOTS.map(def => renderLiturgySlotCard(def, resolved[def.id], ctx)).join("")}</div>
     </div>` : ""}`;
+  updateLiturgyBulletinPreview();
 }
 
-// Monta a tela uma vez: o campo de busca de hinos nunca é recriado enquanto se digita (senão o teclado do celular fecha).
+// Monta a tela do Gerador de Liturgia (inputs de cabeçalho e boletim ficam estáveis para nunca perder foco).
 function renderLiturgyView() {
   const area = document.getElementById("liturgy-content-area");
+  if (!area) return;
+  loadLiturgyMeta();
+  const ctx = liturgyContext(), bk = ctx.book;
+  const dateVal = liturgyPlan.date || new Date().toLocaleDateString("pt-BR");
+  area.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Passo 1 · Passagem e cabeçalho do culto</div>
+              <h3 id="liturgy-passage-heading" class="text-sm font-bold text-slate-900 dark:text-white">${esc(liturgyPassageLabel(ctx))}</h3>
+            </div>
+            <button data-click="[[&quot;switchTab&quot;,&quot;hymnals&quot;]]" class="ve-chip">Abrir Hinários ↗</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <select id="liturgy-book" data-change="[[&quot;setLiturgyBook&quot;,&quot;$:value&quot;]]" aria-label="Livro" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2">
+              ${BOOKS.map(b => `<option value="${b.id}" ${b.id === bk.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
+            </select>
+            <div class="flex gap-1.5">
+              <select id="liturgy-chapter" data-change="[[&quot;setLiturgyChapter&quot;,&quot;$:value&quot;]]" aria-label="Capítulo" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2">
+                ${Array.from({ length: bk.chapters || 1 }, (_, i) => `<option value="${i + 1}" ${i + 1 === state.chapter ? "selected" : ""}>Cap. ${i + 1}</option>`).join("")}
+              </select>
+              <input id="liturgy-verses" type="text" value="${esc(liturgyPlan.verses)}" data-input="${act([["setLiturgyMeta", "verses", "$:value"]])}" placeholder="Versículos (ex.: 1-12)" aria-label="Versículos" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <input id="liturgy-church" type="text" value="${esc(liturgyPlan.church)}" data-input="${act([["setLiturgyMeta", "church", "$:value"]])}" placeholder="Igreja (opcional)" aria-label="Igreja" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none focus:ring-2 focus:ring-amber-500" />
+            <div class="flex gap-1.5">
+              <input id="liturgy-date" type="text" value="${esc(dateVal)}" data-input="${act([["setLiturgyMeta", "date", "$:value"]])}" placeholder="Data" aria-label="Data" class="w-28 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none focus:ring-2 focus:ring-amber-500" />
+              <input id="liturgy-preacher" type="text" value="${esc(liturgyPlan.preacher)}" data-input="${act([["setLiturgyMeta", "preacher", "$:value"]])}" placeholder="Pregador / Dirigente (opcional)" aria-label="Pregador ou dirigente" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-2 outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+        </div>
+        <div id="liturgy-left" class="space-y-4"></div>
+      </div>
+
+      <div id="liturgy-bulletin-col" class="lg:col-span-5 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-2.5 self-start">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Boletim gerado</div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pronto para editar e usar</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-click="[[&quot;regenerateLiturgyBulletin&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Regerar</button>
+            <button data-click="[[&quot;copyBulletinText&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
+            <button data-click="[[&quot;saveBulletinToGDocs&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Google Docs</button>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input id="liturgy-include-lyrics" type="checkbox" ${liturgyPlan.includeLyrics ? "checked" : ""} data-change="[[&quot;toggleLiturgyIncludeLyrics&quot;]]" class="rounded border-stone-300 text-amber-700 focus:ring-amber-600" />
+          <span>Anexar letras dos hinos escolhidos (quando importadas)</span>
+        </label>
+        <textarea id="liturgy-bulletin-preview" rows="20" class="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+      </div>
+    </div>`;
+  renderLiturgyPassage();
+  if (!HYMNS_DB) loadHymnsDb().then(() => { if (document.getElementById("liturgy-left")) renderLiturgyPassage(); if (document.getElementById("hymn-results")) renderHymnResults(); });
+}
+
+// Tela separada de Hinários (HCC & Cantor Cristão): busca rápida nunca recria os inputs.
+function renderHymnalsView() {
+  const area = document.getElementById("hymnals-content-area");
   if (!area) return;
   const hFilter = state.hymnalFilter || "ALL";
   state.hymnShown = state.hymnShown || HYMN_PAGE;
   area.innerHTML = `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div id="liturgy-left" class="lg:col-span-7 space-y-4"></div>
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3 self-start">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300">${HYMNAL_NAMES.HCC} (HCC) &amp; ${HYMNAL_NAMES.CC} (CC)</h3>
           <p class="text-[11px] text-slate-500">Digite o número (ex.: 72) ou o nome. “hcc 72” e “cc 126” também funcionam. Toque num hino para abrir a letra (se importada) ou copiar. <span id="hymn-count"></span></p>
         </div>
-        <div class="flex gap-1.5">
-          <input id="hymn-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${esc(state.hymnNum || "")}" data-input="${act([["onHymnQuery", "num", "$:value"]])}" placeholder="Nº" aria-label="Número do hino" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs text-center outline-none focus:ring-2 focus:ring-amber-500" />
-          <input id="hymn-q" type="search" autocomplete="off" value="${esc(state.hymnFilter || "")}" data-input="${act([["onHymnQuery", "text", "$:value"]])}" placeholder="Título, assunto ou “hcc 72”" aria-label="Buscar hino" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
-          <select data-change="${act([["onHymnHymnal", "$:value"]])}" aria-label="Hinário" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs">
-            <option value="ALL" ${hFilter === "ALL" ? "selected" : ""}>HCC + CC</option>
-            <option value="HCC" ${hFilter === "HCC" ? "selected" : ""}>Só HCC</option>
-            <option value="CC" ${hFilter === "CC" ? "selected" : ""}>Só CC</option>
-          </select>
-        </div>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button data-click="[[&quot;clearHymnSearch&quot;]]" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 underline">Limpar busca</button>
-          ${lyricsBarHtml()}
-        </div>
-        <div id="hymn-results" class="space-y-1.5 max-h-[64vh] overflow-y-auto pr-1"></div>
+        <button data-click="[[&quot;switchTab&quot;,&quot;liturgy&quot;]]" class="ve-chip shrink-0">Montar liturgia ↗</button>
       </div>
+      <div class="flex gap-1.5">
+        <input id="hymn-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${esc(state.hymnNum || "")}" data-input="${act([["onHymnQuery", "num", "$:value"]])}" placeholder="Nº" aria-label="Número do hino" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs text-center outline-none focus:ring-2 focus:ring-amber-500" />
+        <input id="hymn-q" type="search" autocomplete="off" value="${esc(state.hymnFilter || "")}" data-input="${act([["onHymnQuery", "text", "$:value"]])}" placeholder="Título, assunto ou “hcc 72”" aria-label="Buscar hino" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+        <select data-change="${act([["onHymnHymnal", "$:value"]])}" aria-label="Hinário" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs">
+          <option value="ALL" ${hFilter === "ALL" ? "selected" : ""}>HCC + CC</option>
+          <option value="HCC" ${hFilter === "HCC" ? "selected" : ""}>Só HCC</option>
+          <option value="CC" ${hFilter === "CC" ? "selected" : ""}>Só CC</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button data-click="[[&quot;clearHymnSearch&quot;]]" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300 underline">Limpar busca</button>
+        ${lyricsBarHtml()}
+      </div>
+      <div id="hymn-results" class="space-y-1.5 max-h-[64vh] overflow-y-auto pr-1"></div>
     </div>`;
-  renderLiturgyPassage();
   renderHymnResults();
-  if (!HYMNS_DB) loadHymnsDb().then(() => { if (document.getElementById("liturgy-left")) { renderLiturgyPassage(); renderHymnResults(); } });
+  if (!HYMNS_DB) loadHymnsDb().then(() => { if (document.getElementById("hymn-results")) renderHymnResults(); if (document.getElementById("liturgy-left")) renderLiturgyPassage(); });
 }

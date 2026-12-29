@@ -140,6 +140,11 @@ Roda, sem instalar nada (inclui `tests/tools.test.js`, que valida os dados dos p
 - **Versões do versículo:** botão ao lado das setas de capítulo (telas a partir de 540 px, como o Z Fold aberto) oculta ou mostra a coluna lateral.
 - **Léxico:** "Traduzir para o português" em cada verbete (MyMemory, com cache no aparelho em IndexedDB).
 
+## Melhorias da v52
+
+- **Telas próprias no menu lateral (e na barra inferior do celular):** **Teologia Sistemática** e **Hinários (HCC & CC)** saíram de dentro de outras telas e agora têm acesso direto no menu lateral (`#view-systheo` e `#view-hymnals`).
+- **Gerador de Liturgia interativo (`js/liturgy.js`):** 5 momentos fixos do culto (Adoração, Resposta, Preparação para a Palavra, Consagração e Hino Final), cada um com sugestões rápidas da passagem, seletor modal em todo HCC/CC, opção de cântico livre ou omitir o momento (com numeração contínua no boletim), campos de versículos e cabeçalho opcional (igreja, data e pregador/dirigente) e opção para anexar as letras dos hinos escolhidos (quando importadas em JSON).
+
 ## Melhorias da v48–v51
 
 - **Biblioteca do Drive privada (JSON local):** os links para volumes de comentários e dicionários do Google Drive não ficam mais no repositório público (`data/drive-library.json` está vazio e os links fixos do *Colin Brown* saíram de `js/inductive-panel.js`). Em **Ajustes de leitura → Comentários e Dicionários (JSON)**, cada pessoa importa o seu próprio arquivo `.json`, guardado só no aparelho (IndexedDB).

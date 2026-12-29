@@ -86,12 +86,12 @@ function makeSw({ online = true, failUrls = [], existingCaches = ["verbo-exegese
     assert.strictEqual(sw.fetched[0][2], undefined);
   });
   await t("activate preserva o cache runtime e apaga caches antigos", async () => {
-    const sw = makeSw({ existingCaches: ["verbo-exegese-v50", "verbo-exegese-v51", "verbo-exegese-runtime-v1", "outro"] });
+    const sw = makeSw({ existingCaches: ["verbo-exegese-v51", "verbo-exegese-v52", "verbo-exegese-runtime-v1", "outro"] });
     let done; sw.handlers.activate({ waitUntil: (p) => { done = p; } });
     await done;
-    assert.ok(sw.deleted.includes("verbo-exegese-v50"));
+    assert.ok(sw.deleted.includes("verbo-exegese-v51"));
     assert.ok(sw.deleted.includes("outro"));
-    assert.ok(!sw.deleted.includes("verbo-exegese-v51"));
+    assert.ok(!sw.deleted.includes("verbo-exegese-v52"));
     assert.ok(!sw.deleted.includes("verbo-exegese-runtime-v1"));
   });
   await t("bolls.life/static/translations/*.json não é gravado no cache do service worker", async () => {
@@ -104,10 +104,10 @@ function makeSw({ online = true, failUrls = [], existingCaches = ["verbo-exegese
   });
   await t("sameOrigin é gravado no CACHE_NAME sem a query ?v=", async () => {
     const sw = makeSw();
-    await sw.respond("https://site.test/js/state.js?v=51");
+    await sw.respond("https://site.test/js/state.js?v=52");
     await new Promise(r2 => setTimeout(r2, 10));
     assert.ok(sw.store["https://site.test/js/state.js"]);
-    assert.strictEqual(sw.store["https://site.test/js/state.js?v=51"], undefined);
+    assert.strictEqual(sw.store["https://site.test/js/state.js?v=52"], undefined);
   });
   console.log(`\n${passed} verificações passaram.`);
 })();

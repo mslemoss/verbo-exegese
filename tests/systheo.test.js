@@ -28,6 +28,7 @@ const ctx = vm.createContext({
   confirm: () => true,
   document: {
     getElementById: (id) => ({
+      "systheo-content-area": wrapEl,
       "reformed-content-area": wrapEl,
       "systheo-body": bodyEl,
       "systheo-status": statusEl,

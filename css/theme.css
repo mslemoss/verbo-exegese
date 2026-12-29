@@ -307,3 +307,8 @@ html.font-dyslexic :where(body, button, input, select, textarea, .font-serif, .f
 html.font-dyslexic .scripture-text { line-height: 1.95; letter-spacing: .01em; }
 html.font-dyslexic .hebrew-text { font-family: 'Noto Sans Hebrew', 'Arial Hebrew', 'Times New Roman', sans-serif; }   /* a OpenDyslexic não tem hebraico nem grego */
 html.font-dyslexic .greek-text { font-family: 'Times New Roman', 'SBL Greek', serif; }
+
+/* ---------- Gerador de Liturgia ---------- */
+@media (min-width: 1024px) {
+  #liturgy-bulletin-col { position: sticky; top: 4.5rem; }
+}

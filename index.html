@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=51"></script>
+  <script src="./js/theme-boot.js?v=52"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=51" />
-  <script src="./js/vendor/lucide.min.js?v=51"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=52" />
+  <script src="./js/vendor/lucide.min.js?v=52"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=51" />
-  <link rel="stylesheet" href="./css/theme.css?v=51" />
+  <link rel="stylesheet" href="./css/styles.css?v=52" />
+  <link rel="stylesheet" href="./css/theme.css?v=52" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -88,13 +88,21 @@
             <i data-lucide="scroll-text" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Teologia &amp; Biblioteca</span>
           </button>
+          <button id="tab-btn-systheo" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;systheo&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="book-open" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Teologia Sistemática</span>
+          </button>
           <button id="tab-btn-homiletics" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;homiletics&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="sparkles" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Estrutura &amp; Homilética</span>
           </button>
           <button id="tab-btn-liturgy" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;liturgy&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="file-text" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Gerador de Liturgia</span>
+          </button>
+          <button id="tab-btn-hymnals" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;hymnals&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="music" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Liturgia &amp; Hinários</span>
+            <span>Hinários (HCC &amp; CC)</span>
           </button>
           <button id="tab-btn-lectionary" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;lectionary&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="calendar-heart" class="w-[18px] h-[18px] shrink-0"></i>
@@ -370,17 +378,25 @@
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teologia Batista Reformada &amp; Biblioteca do Drive</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP, Teologia Sistemática e Biblioteca do Drive.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Confissão Belga, Catecismo de Heidelberg, Cânones de Dort, 2ª Confissão Batista de Londres (1689), 2ª Confissão Helvética, 5 Solas, TULIP e Biblioteca do Drive.</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;cfbl&quot;]]" id="ref-sub-cfbl" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white">5 Confissões Reformadas</button>
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;solas&quot;]]" id="ref-sub-solas" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">5 Solas, TULIP &amp; Pactos</button>
-          <button data-click="[[&quot;switchReformedSub&quot;,&quot;systheo&quot;]]" id="ref-sub-systheo" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Teologia Sistemática</button>
           <button data-click="[[&quot;switchReformedSub&quot;,&quot;library&quot;]]" id="ref-sub-library" class="px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700">Biblioteca do Drive</button>
         </div>
       </div>
 
       <div id="reformed-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: TEOLOGIA SISTEMÁTICA (JSON LOCAL) ==================== -->
+    <section id="view-systheo" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teologia Sistemática</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Leitura, busca sem acento e referências bíblicas clicáveis das obras importadas em JSON neste aparelho (IndexedDB).</p>
+      </div>
+      <div id="systheo-content-area"></div>
     </section>
 
     <!-- ==================== TAB: ESTRUTURA LITERÁRIA & HOMILÉTICA ==================== -->
@@ -392,13 +408,22 @@
       <div id="homiletics-content-area"></div>
     </section>
 
-    <!-- ==================== TAB: LITURGIA & HINÁRIOS ==================== -->
+    <!-- ==================== TAB: GERADOR DE LITURGIA ==================== -->
     <section id="view-liturgy" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Liturgia, Hinários (HCC &amp; Cantor Cristão) &amp; Boletim</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Sugestões litúrgicas por tema conectadas à passagem aberta, hinos do HCC e Cantor Cristão e modelo de boletim pronto para copiar ou gravar no Google Docs.</p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Gerador de Liturgia</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Escolha a passagem, os versículos e o tema do culto; selecione cada hino do HCC/Cantor Cristão (ou cântico livre) e gere o boletim pronto para copiar ou salvar no Google Docs.</p>
       </div>
       <div id="liturgy-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: HINÁRIOS (HCC & CANTOR CRISTÃO) ==================== -->
+    <section id="view-hymnals" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Hinários — HCC &amp; Cantor Cristão</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Busca rápida por número, título, assunto ou trecho da letra (quando importada em JSON neste aparelho). Toque em qualquer hino para abrir a letra ou copiar.</p>
+      </div>
+      <div id="hymnals-content-area"></div>
     </section>
 
     <!-- ==================== TAB: LECIONÁRIO DEVOCIONAL TRIENAL ==================== -->
@@ -761,45 +786,72 @@
     </div>
   </section>
 
+  <!-- Modal: Seletor de Hino para o Gerador de Liturgia -->
+  <div id="liturgy-hymn-modal" role="dialog" aria-modal="true" aria-labelledby="liturgy-hymn-modal-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[88vh] flex flex-col space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5 shrink-0">
+        <div class="min-w-0">
+          <h3 id="liturgy-hymn-modal-title" class="text-base font-bold text-slate-900 dark:text-white truncate">Escolher hino</h3>
+          <p id="liturgy-hymn-modal-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Busque no HCC / Cantor Cristão ou informe um cântico livre.</p>
+        </div>
+        <button data-click="[[&quot;closeLiturgyHymnPicker&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex gap-1.5 shrink-0">
+        <input id="lit-pick-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-input="[[&quot;onLiturgyPickerQuery&quot;,&quot;num&quot;,&quot;$:value&quot;]]" placeholder="Nº" aria-label="Número do hino" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs text-center outline-none focus:ring-2 focus:ring-amber-500" />
+        <input id="lit-pick-q" type="search" autocomplete="off" data-input="[[&quot;onLiturgyPickerQuery&quot;,&quot;text&quot;,&quot;$:value&quot;]]" placeholder="Título, assunto ou “hcc 72”" aria-label="Buscar hino" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+        <select id="lit-pick-hymnal" data-change="[[&quot;onLiturgyPickerHymnal&quot;,&quot;$:value&quot;]]" aria-label="Hinário" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-2 text-xs">
+          <option value="ALL">HCC + CC</option>
+          <option value="HCC">Só HCC</option>
+          <option value="CC">Só CC</option>
+        </select>
+      </div>
+      <div class="flex gap-1.5 shrink-0">
+        <input id="lit-pick-custom" type="text" placeholder="Ou digite um cântico livre..." aria-label="Cântico livre" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+        <button data-click="[[&quot;applyLiturgyCustomSong&quot;]]" class="px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0">Usar cântico</button>
+      </div>
+      <div id="lit-pick-results" class="flex-1 space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=51"></script>
-  <script src="./js/storage.js?v=51"></script>
-  <script src="./js/events.js?v=51"></script>
-  <script src="./js/data-loader.js?v=51"></script>
-  <script src="./js/orig-lang.js?v=51"></script>
-  <script src="./js/xrefs.js?v=51"></script>
-  <script src="./js/versions.js?v=51"></script>
-  <script src="./js/homiletics.js?v=51"></script>
-  <script src="./js/measures.js?v=51"></script>
-  <script src="./js/confessions.js?v=51"></script>
-  <script src="./js/liturgy.js?v=51"></script>
-<script src="./js/hymns.js?v=51"></script>
-  <script src="./js/lectionary.js?v=51"></script>
-  <script src="./js/concilio.js?v=51"></script>
-  <script src="./js/auth-gdocs.js?v=51"></script>
-  <script src="./js/offline-bible.js?v=51"></script>
-  <script src="./js/state.js?v=51"></script>
-  <script src="./js/sync.js?v=51"></script>
-  <script src="./js/init.js?v=51"></script>
-  <script src="./js/reader.js?v=51"></script>
-  <script src="./js/commentary-format.js?v=51"></script>
-  <script src="./js/commentary.js?v=51"></script>
-  <script src="./js/wordstudy.js?v=51"></script>
-  <script src="./js/inductive-panel.js?v=51"></script>
-  <script src="./js/reformed.js?v=51"></script>
-  <script src="./js/systheo.js?v=51"></script>
-  <script src="./js/sermons.js?v=51"></script>
-  <script src="./js/search.js?v=51"></script>
-  <script src="./js/tools-common.js?v=51"></script>
-  <script src="./js/guide.js?v=51"></script>
-  <script src="./js/plans.js?v=51"></script>
-  <script src="./js/topics.js?v=51"></script>
-  <script src="./js/atlas.js?v=51"></script>
-  <script src="./js/refs.js?v=51"></script>
-  <script src="./js/lexicon.js?v=51"></script>
-  <script src="./js/bottomnav.js?v=51"></script>
-  <script src="./js/navigation.js?v=51"></script>
+    <script src="./js/security.js?v=52"></script>
+  <script src="./js/storage.js?v=52"></script>
+  <script src="./js/events.js?v=52"></script>
+  <script src="./js/data-loader.js?v=52"></script>
+  <script src="./js/orig-lang.js?v=52"></script>
+  <script src="./js/xrefs.js?v=52"></script>
+  <script src="./js/versions.js?v=52"></script>
+  <script src="./js/homiletics.js?v=52"></script>
+  <script src="./js/measures.js?v=52"></script>
+  <script src="./js/confessions.js?v=52"></script>
+  <script src="./js/liturgy.js?v=52"></script>
+<script src="./js/hymns.js?v=52"></script>
+  <script src="./js/lectionary.js?v=52"></script>
+  <script src="./js/concilio.js?v=52"></script>
+  <script src="./js/auth-gdocs.js?v=52"></script>
+  <script src="./js/offline-bible.js?v=52"></script>
+  <script src="./js/state.js?v=52"></script>
+  <script src="./js/sync.js?v=52"></script>
+  <script src="./js/init.js?v=52"></script>
+  <script src="./js/reader.js?v=52"></script>
+  <script src="./js/commentary-format.js?v=52"></script>
+  <script src="./js/commentary.js?v=52"></script>
+  <script src="./js/wordstudy.js?v=52"></script>
+  <script src="./js/inductive-panel.js?v=52"></script>
+  <script src="./js/reformed.js?v=52"></script>
+  <script src="./js/systheo.js?v=52"></script>
+  <script src="./js/sermons.js?v=52"></script>
+  <script src="./js/search.js?v=52"></script>
+  <script src="./js/tools-common.js?v=52"></script>
+  <script src="./js/guide.js?v=52"></script>
+  <script src="./js/plans.js?v=52"></script>
+  <script src="./js/topics.js?v=52"></script>
+  <script src="./js/atlas.js?v=52"></script>
+  <script src="./js/refs.js?v=52"></script>
+  <script src="./js/lexicon.js?v=52"></script>
+  <script src="./js/bottomnav.js?v=52"></script>
+  <script src="./js/navigation.js?v=52"></script>
 </body>
 </html>

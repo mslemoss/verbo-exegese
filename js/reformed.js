@@ -3,10 +3,11 @@
 
 // ==================== 15. REFORMED BAPTIST THEOLOGY & DRIVE LIBRARY TAB ====================
 function switchReformedSub(sub) {
-  state.reformedSub = sub;
-  ["cfbl", "solas", "systheo", "library"].forEach(id => {
+  state.reformedSub = sub === "systheo" ? "cfbl" : sub;
+  ["cfbl", "solas", "library"].forEach(id => {
     const b = document.getElementById(`ref-sub-${id}`);
-    b.className = id === sub
+    if (!b) return;
+    b.className = id === state.reformedSub
       ? "px-3 py-1.5 rounded-lg font-semibold bg-amber-700 text-white"
       : "px-3 py-1.5 rounded-lg font-medium border border-stone-300 dark:border-slate-700";
   });
@@ -102,6 +103,8 @@ function renderDriveLibResults() {
 
 function renderReformedTab() {
   const wrap = document.getElementById("reformed-content-area");
+  if (!wrap) return;
+  if (state.reformedSub === "systheo") state.reformedSub = "cfbl";
   if (state.reformedSub === "cfbl" || state.reformedSub === "confessions") {
     const activeConf = (CONFESSIONS || []).find(c => c.id === state.selectedConfessionId) || (CONFESSIONS && CONFESSIONS[0]);
 
@@ -157,8 +160,6 @@ function renderReformedTab() {
         </div>
       </div>
     `;
-  } else if (state.reformedSub === "systheo") {
-    renderSysTheoView();
   } else {
     if (!DRIVE_LIBRARY.length) {
       wrap.innerHTML = `

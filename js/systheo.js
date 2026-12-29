@@ -113,6 +113,10 @@ function activeSysTheoBook() {
   return SYSTHEO_BOOKS[sysTheoState.bookId];
 }
 
+function sysTheoContainer() {
+  return document.getElementById("systheo-content-area") || document.getElementById("reformed-content-area");
+}
+
 function updateSysTheoSettingsUi() {
   const ids = sysTheoBookIds();
   const statusEl = document.getElementById("systheo-status");
@@ -156,8 +160,7 @@ function importSysTheoJson(input) {
     }
     showToast(`“${book.obra.titulo}” importado (${book.capitulos.length} capítulos)!`);
     updateSysTheoSettingsUi();
-    const wrap = document.getElementById("reformed-content-area");
-    if (wrap && typeof state !== "undefined" && state.reformedSub === "systheo") renderSysTheoView();
+    if (sysTheoContainer()) renderSysTheoView();
   }).catch(e => {
     logWarn("importar Teologia Sistemática", e);
     showToast("Não consegui ler o arquivo.");
@@ -182,8 +185,7 @@ function clearSysTheoBook(id) {
   try { saveSysTheoBooks(); } catch (e) { warnStorage("a Teologia Sistemática", e); }
   updateSysTheoSettingsUi();
   showToast("Teologia Sistemática removida deste aparelho.");
-  const wrap = document.getElementById("reformed-content-area");
-  if (wrap && typeof state !== "undefined" && state.reformedSub === "systheo") renderSysTheoView();
+  if (sysTheoContainer()) renderSysTheoView();
 }
 
 function selectSysTheoBook(id) {
@@ -372,7 +374,7 @@ function renderSysTheoBody() {
 }
 
 function renderSysTheoView() {
-  const wrap = document.getElementById("reformed-content-area");
+  const wrap = sysTheoContainer();
   if (!wrap) return;
   const ids = sysTheoBookIds();
   if (!ids.length) {

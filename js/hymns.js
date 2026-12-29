@@ -72,7 +72,8 @@ function importHymnLyrics(input) {
     try { bigSet(HYMN_LYRICS_KEY, JSON.stringify(HYMN_LYRICS)); }
     catch (e) { warnStorage("as letras dos hinos", e); return; }
     showToast(`${ok} letras de ${code} importadas.`);
-    if (typeof renderLiturgyView === "function" && document.getElementById("liturgy-left")) renderLiturgyView();
+    if (typeof renderHymnalsView === "function" && document.getElementById("hymn-results")) renderHymnalsView();
+    if (typeof renderLiturgyPassage === "function" && document.getElementById("liturgy-left")) renderLiturgyPassage();
   }).catch(e => { logWarn("importar as letras", e); showToast("Não consegui ler o arquivo."); }).finally(() => { input.value = ""; });
 }
 
@@ -82,7 +83,8 @@ function clearHymnLyrics() {
   try { bigSet(HYMN_LYRICS_KEY, JSON.stringify(HYMN_LYRICS)); } catch (e) { warnStorage("as letras dos hinos", e); }
   closeHymnReader();
   showToast("Letras removidas deste aparelho.");
-  if (typeof renderLiturgyView === "function" && document.getElementById("liturgy-left")) renderLiturgyView();
+  if (typeof renderHymnalsView === "function" && document.getElementById("hymn-results")) renderHymnalsView();
+  if (typeof renderLiturgyPassage === "function" && document.getElementById("liturgy-left")) renderLiturgyPassage();
 }
 
 // ---------- Leitor ----------

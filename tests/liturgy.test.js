@@ -16,9 +16,14 @@ const HYMNS = JSON.parse(read("data/hymns.json"));
 const ctx = vm.createContext({
   console, BOOKS, LITURGY_DB, Map, Set, Date, Math, Array, Object, String, Number, RegExp, parseInt,
   state: { bookId: 19, chapter: 90, ptVersion: "ARA", versesPrimary: [], versesKey: "", selectedLiturgyTheme: "", hymnFilter: "", hymnNum: "", hymnalFilter: "ALL", hymnShown: 60 },
-  stripHtml: (s) => String(s).replace(/<[^>]+>/g, ""), esc: (s) => String(s), act: (a) => JSON.stringify(a), logWarn() {}
+  stripHtml: (s) => String(s).replace(/<[^>]+>/g, ""), esc: (s) => String(s), act: (a) => JSON.stringify(a), logWarn() {}, showToast() {},
+  document: { getElementById: () => null },
+  hasHymnLyrics: (code, n) => code === "HCC" && n === 72,
+  ensureHymnLyrics() {},
+  hymnTitleFor: (code, n) => (code === "HCC" && n === 72 ? "Oh, mil línguas para louvar" : ""),
+  HYMN_LYRICS: { HCC: { 72: { t: "Oh, mil línguas para louvar", e: [["v", ["Mil línguas quero eu possuir"]], ["c", ["Glória ao meu Salvador"]]] } }, CC: {} }
 });
-vm.runInContext(read("js/liturgy.js") + "\n;this.__t = { scoreLiturgyTopics, buildHymnIndex, searchHymns, hymnsForTopic, buildBulletinText, liturgyContext, topicRegex, liturgyTopics, setDb: (d) => { HYMNS_DB = buildHymnIndex(d); } };", ctx);
+vm.runInContext(read("js/liturgy.js") + "\n;this.__t = { scoreLiturgyTopics, buildHymnIndex, searchHymns, hymnsForTopic, buildBulletinText, liturgyContext, topicRegex, liturgyTopics, pickLiturgySlotHymn, setLiturgySlotMode, resetLiturgySlots, setLiturgyMeta, liturgyPlan, setDb: (d) => { HYMNS_DB = buildHymnIndex(d); } };", ctx);
 const T = ctx.__t;
 T.setDb(HYMNS);
 
@@ -98,6 +103,43 @@ t("o campo de busca de hinos não é recriado a cada tecla (teclado do celular)"
   const fn = src.slice(src.indexOf("function onHymnQuery"), src.indexOf("function onHymnHymnal"));
   assert.ok(fn.includes("renderHymnResults()") && !fn.includes("renderLiturgyView") && !fn.includes("renderLiturgyPassage"));
   assert.ok(src.includes('inputmode="numeric"'));
+});
+
+t("gerador de liturgia: hino escolhido não se repete nos automáticos", () => {
+  ctx.state.versesPrimary = CORPUS["ARA:1:1"]; ctx.state.bookId = 1; ctx.state.chapter = 1; ctx.state.versesKey = "1:1"; ctx.state.selectedLiturgyTheme = "adoracao";
+  T.resetLiturgySlots();
+  T.pickLiturgySlotHymn("adoracao", "HCC", 72);
+  const txt = T.buildBulletinText(T.liturgyContext());
+  const matches = txt.match(/HCC 72\b/g) || [];
+  assert.strictEqual(matches.length, 1, "HCC 72 deveria aparecer só no momento escolhido");
+  assert.ok(/HINO DE ADORAÇÃO: HCC 72/.test(txt));
+});
+
+t("gerador de liturgia: omitir momento mantém numeração contínua; cabeçalho, versículos, cântico livre e letras", () => {
+  ctx.state.bookId = 1; ctx.state.chapter = 1; ctx.state.versesKey = "1:1"; ctx.state.selectedLiturgyTheme = "adoracao";
+  T.resetLiturgySlots();
+  T.setLiturgyMeta("verses", "1-12");
+  T.setLiturgyMeta("church", "IB do Paiva");
+  T.setLiturgyMeta("date", "29/12/2026");
+  T.setLiturgyMeta("preacher", "Pr. Matheus");
+  T.pickLiturgySlotHymn("adoracao", "HCC", 72);
+  T.liturgyPlan.slots.resposta = { kind: "custom", text: "Salmo 121 (Cântico)" };
+  T.setLiturgySlotMode("consagracao", "none");
+  T.liturgyPlan.includeLyrics = true;
+  const txt = T.buildBulletinText(T.liturgyContext());
+  assert.ok(txt.includes("IB DO PAIVA"));
+  assert.ok(txt.includes("BOLETIM DE CULTO — 29/12/2026"));
+  assert.ok(txt.includes("Pregador / Dirigente: Pr. Matheus"));
+  assert.ok(txt.includes("Gênesis 1:1-12 (ARA)"));
+  assert.ok(txt.includes("LEITURA BÍBLICA: Gênesis 1:1-12"));
+  assert.ok(txt.includes("HINO DE RESPOSTA: Salmo 121 (Cântico)"));
+  assert.ok(!txt.includes("HINO DE CONSAGRAÇÃO"));
+  const orderPart = txt.split("LETRAS DOS HINOS ESCOLHIDOS")[0];
+  const nums = [...orderPart.matchAll(/^(\d+)\.\s/gm)].map(m => Number(m[1]));
+  assert.ok(nums.length === 14 && nums.every((n, i) => n === i + 1), "numeração deveria ir de 1 a 14 sem buracos: " + nums.join(","));
+  assert.ok(txt.includes("LETRAS DOS HINOS ESCOLHIDOS") && txt.includes("Mil línguas quero eu possuir") && txt.includes("Glória ao meu Salvador"));
+  T.liturgyPlan.includeLyrics = false;
+  T.resetLiturgySlots();
 });
 
 console.log(passed + " verificações passaram.");
