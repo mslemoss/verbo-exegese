@@ -537,3 +537,24 @@ body.panel-open #floating-verse-bar { display: none !important; }
   background: var(--ve-brand-soft);
   color: var(--ve-brand-strong);
 }
+
+/* Modais sempre acima do painel de estudo (55) e ajustes de leitura (60), abaixo do toast (80) */
+#pdf-reader-modal,
+#doc-text-modal,
+#compare-modal,
+#sermon-modal,
+#account-modal,
+#offline-bibles-modal,
+#data-center-modal,
+#liturgy-hymn-modal,
+#cmd-palette-modal,
+#share-card-modal,
+#pulpit-modal,
+#prayer-moment-modal,
+#sermon-review-modal,
+#projector-modal {
+  z-index: 65;
+}
+#ve-ref-pop {
+  z-index: 70;
+}

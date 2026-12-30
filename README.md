@@ -18,6 +18,9 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v62
+- **Correção de empilhamento (`z-index`) dos modais** (`css/theme.css`): `#pdf-reader-modal`, `#doc-text-modal` e demais modais agora usam `z-index: 65` (e `#ve-ref-pop` usa `70`), garantindo que o leitor de comentários/PDFs e artigos abram **por cima** do Painel de estudo (`55`) e dos Ajustes de leitura (`60`), permanecendo abaixo do `#toast` (`80`).
+
 ## Melhorias da v61 (Onda 3 — Harmonia dos Evangelhos, Estúdio de EBD & Projeção de Culto)
 - **Harmonia dos Evangelhos & Paralelos AT → NT** (`data/harmonies.json`, `js/harmony.js`): comparação lado a lado dos 16 principais episódios sinóticos, da paixão e de citações AT → NT usando `veRefText()` e destaque automático de diferenças textuais (`computeDiffHighlight`).
 - **Estúdio de EBD & Pequeno Grupo** (`js/group-study.js`): editor de roteiros com modo **Líder** vs. **Participante**, importação direta do capítulo estudado, geração opcional de perguntas via Gemini BYOK, cópia para WhatsApp, impressão limpa e **link portátil `#study=`** em Base64 URL-safe (carregado automaticamente ao abrir).

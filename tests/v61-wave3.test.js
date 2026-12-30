@@ -112,4 +112,12 @@ t("v61 index.html e sw.js: views, modal, dados e scripts da Onda 3 registrados",
   assert.ok(/verbo-exegese-v\d+/.test(sw));
 });
 
+t("v62 CSS: modais (#pdf-reader-modal, #doc-text-modal) ficam acima de #panel-col (55) e abaixo de #toast (80)", () => {
+  const css = read("css/theme.css");
+  const m = /#pdf-reader-modal[\s\S]*?#doc-text-modal[\s\S]*?\{[^}]*z-index\s*:\s*(\d+)/.exec(css);
+  assert.ok(m, "regra de z-index para #pdf-reader-modal e #doc-text-modal não encontrada em css/theme.css");
+  const z = parseInt(m[1], 10);
+  assert.ok(z > 55 && z < 80, `z-index esperado entre 56 e 79, encontrado ${z}`);
+});
+
 console.log(`\n${passed} verificações passaram.`);
