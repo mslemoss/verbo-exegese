@@ -158,4 +158,27 @@ t("v64 legenda indutiva: index.html tem spans emoji/glyph e theme.css sincroniza
   assert.ok(css.includes("#bible-legend-panel .ve-chip.kw-deity"));
 });
 
+t("v65 cleanLocalCommText e parseLocalCommBlocks: limpa ||, hifens e reflui blocos", () => {
+  const ctx = makeCtx();
+  const cleaned = ctx.cleanLocalCommText("toda a ―glória‖ de Jesus e —principiar|| com signi\u00AD\nficado e dou-\ntrina.");
+  assert.ok(!cleaned.includes("―") && !cleaned.includes("‖") && !cleaned.includes("||") && !cleaned.includes("\u00AD"));
+  assert.ok(cleaned.includes("“glória”"));
+  assert.ok(cleaned.includes("“principiar”"));
+  assert.ok(cleaned.includes("significado"));
+  assert.ok(cleaned.includes("doutrina"));
+
+  const blocks = ctx.parseLocalCommBlocks(
+    "294 | JOÃO 1.1-5\n" +
+    "COMENTÁRIO\n" +
+    "2 – Ele estava no princípio\ncom Deus.\n" +
+    "– Todas as coisas foram feitas.\n" +
+    "1/2 João deixa de lado tudo o que Mateus e Lucas\ninformam sobre o nascimento.\n" +
+    "3.\nA tradução parece literal."
+  );
+  assert.ok(blocks.some(b => b.kind === "heading" && b.text === "COMENTÁRIO"));
+  assert.ok(blocks.some(b => b.kind === "scripture" && b.lines.length === 2));
+  assert.ok(blocks.some(b => b.kind === "verse_note" && b.badge === "v. 1/2" && b.text.includes("nascimento")));
+  assert.ok(blocks.some(b => b.kind === "verse_note" && b.badge === "v. 3" && b.text.includes("tradução")));
+});
+
 console.log(`\n${passed} verificações passaram.`);

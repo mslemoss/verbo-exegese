@@ -421,6 +421,213 @@ function extractPassageSliceFromVolume(volume, book, chapter, verse) {
   };
 }
 
+// ---------- Limpeza e Formatação Editorial de Páginas de PDF ----------
+function cleanLocalCommText(raw) {
+  let s = String(raw || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  // Une hifenizações suaves (soft hyphen) e quebras de palavra no fim da linha
+  s = s.replace(/\u00AD\s*\n\s*/g, "").replace(/\u00AD/g, "");
+  s = s.replace(/([A-Za-zÀ-ÿ])-\s*\n\s*([a-zà-ÿ])/g, "$1$2");
+  // Corrige aspas quebradas do Comentário Esperança / OCR (―...‖, —...||)
+  s = s.replace(/[\u2015\u2014]\s*([^\u2015\u2016\n]{1,220}?)\s*\u2016/g, "“$1”");
+  s = s.replace(/[\u2015\u2014]\s*([^\u2015|\n]{1,220}?)\s*\|\|/g, "“$1”");
+  s = s.replace(/\u2015(?=\S)/g, "“").replace(/\u2016/g, "”").replace(/\|\|/g, "”");
+  s = s.replace(/“\s+/g, "“").replace(/\s+”/g, "”");
+  s = s.replace(/[ \t]{2,}/g, " ");
+  return s.trim();
+}
+
+function lcIsHeadingLine(ln) {
+  if (!ln || ln.length < 3 || ln.length > 92) return false;
+  if (/^\d{1,3}\.\s+[A-ZÀ-Ÿ].*\?$/.test(ln)) return true; // Ex.: "2. Quando Atos foi escrito?"
+  if (/^(?:COMENT[ÁA]RIO|INTRODU[ÇC][ÃA]O|AN[ÁA]LISE|ESBO[ÇC]O|CONCLUS[ÃA]O)\b/i.test(ln) && ln.length <= 40 && ln === ln.toUpperCase()) return true;
+  if (/[–—-]\s*[1-3]?\s*[A-Za-zÀ-ÿ]+\.?\s+\d{1,3}[.,:]\d{1,3}/.test(ln)) {
+    const before = ln.split(/[–—-]/)[0] || "";
+    const letters = before.replace(/[^A-Za-zÀ-ÿ]/g, "");
+    if (letters.length >= 4 && letters === letters.toUpperCase()) return true;
+  }
+  const lettersOnly = ln.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  if (lettersOnly.length >= 4 && lettersOnly === lettersOnly.toUpperCase() && !/[.;,]$/.test(ln) && ln.length <= 60) return true;
+  return false;
+}
+
+function lcIsRunningHeaderOrPageNum(ln, idx) {
+  if (/^\d{1,4}$/.test(ln)) return true;
+  if (idx > 2) return false;
+  if (/^\d{1,4}\s*[|I]\s*[A-ZÀ-Ÿ0-9\s.,\-–—]{3,42}$/.test(ln)) return true;
+  if (/^[A-ZÀ-Ÿ0-9\s.,\-–—]{3,36}\s*[|I]\s*\d{1,4}$/.test(ln)) return true;
+  if (/^(?:[1-3]\s*)?[A-ZÀ-Ÿ]{3,14}\.?\s+\d{1,3}[.,:]\d{1,3}(?:\s*[-–—,]\s*\d{1,3})?$/.test(ln)) return true;
+  return false;
+}
+
+function parseLocalCommBlocks(raw) {
+  const cleaned = cleanLocalCommText(raw);
+  if (!cleaned) return [];
+  const rawLines = cleaned.split("\n").map(l => l.trim());
+  const lines = [];
+  rawLines.forEach((ln, i) => {
+    if (!ln) {
+      if (lines.length && lines[lines.length - 1] !== "") lines.push("");
+      return;
+    }
+    if (lcIsRunningHeaderOrPageNum(ln, lines.filter(Boolean).length)) return;
+    lines.push(ln);
+  });
+
+  const nonEmptyLens = lines.filter(Boolean).map(l => l.length).sort((a, b) => a - b);
+  const medLen = nonEmptyLens.length
+    ? Math.max(45, Math.min(95, nonEmptyLens[Math.floor(nonEmptyLens.length / 2)]))
+    : 65;
+
+  const blocks = [];
+  let cur = null;
+  let prevLineLen = 0;
+  let prevLineEnded = false;
+  let pendingVerseBadge = "";
+
+  const flush = () => {
+    if (!cur) return;
+    if (cur.kind === "scripture") {
+      cur.lines = cur.lines.map(x => x.trim()).filter(Boolean);
+      if (cur.lines.length) blocks.push(cur);
+    } else if (cur.text && cur.text.trim()) {
+      cur.text = cur.text.trim();
+      blocks.push(cur);
+    }
+    cur = null;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (!ln) {
+      if (cur && cur.kind !== "scripture") flush();
+      prevLineEnded = true;
+      prevLineLen = 0;
+      continue;
+    }
+
+    // Linha isolada "3." (estilo SCB) -> vira selo do próximo parágrafo
+    if (/^\d{1,3}\.$/.test(ln)) {
+      flush();
+      pendingVerseBadge = "v. " + ln.slice(0, -1);
+      continue;
+    }
+
+    if (lcIsHeadingLine(ln)) {
+      flush();
+      pendingVerseBadge = "";
+      blocks.push({ kind: "heading", text: ln });
+      prevLineEnded = true;
+      prevLineLen = 0;
+      continue;
+    }
+
+    // Citação bíblica no estilo Esperança ("2 – Ele estava..." ou "– Todas as coisas...")
+    if (/^(?:\d{1,3}\s+)?[–—]\s+\S/.test(ln)) {
+      pendingVerseBadge = "";
+      if (!cur || cur.kind !== "scripture") {
+        flush();
+        cur = { kind: "scripture", lines: [ln] };
+      } else {
+        cur.lines.push(ln);
+      }
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+
+    // Continuação de linha quebrada dentro de uma citação bíblica
+    if (cur && cur.kind === "scripture" && !prevLineEnded && ln.length > 0 && !/^(?:\d{1,3}\/\d{1,3}|\d{1,3}[.:]\d{1,3}\.?|[•▪◦])\s/.test(ln) && !/^[A-ZÀ-Ÿ]/.test(ln)) {
+      cur.lines[cur.lines.length - 1] += " " + ln;
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+
+    // Marcador de lista ("• ...")
+    if (/^[•▪◦]\s+/.test(ln)) {
+      flush();
+      pendingVerseBadge = "";
+      cur = { kind: "bullet", text: ln.replace(/^[•▪◦]\s+/, "") };
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+
+    // Comentário de versículo: "1/2 ...", "1.3. ...", "3. A tradução..."
+    let vm = /^(\d{1,3}\/\d{1,3})\s+(.+)/.exec(ln);
+    if (vm) {
+      flush();
+      pendingVerseBadge = "";
+      cur = { kind: "verse_note", badge: "v. " + vm[1], text: vm[2] };
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+    vm = /^(\d{1,3}[.:]\d{1,3}(?:\s*[-–—,]\s*\d{1,3})?)\.\s+(.+)/.exec(ln);
+    if (vm) {
+      flush();
+      pendingVerseBadge = "";
+      cur = { kind: "verse_note", badge: vm[1], text: vm[2] };
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+    vm = /^(\d{1,3})\.\s+([A-ZÀ-Ÿ“‘].+)/.exec(ln);
+    if (vm && parseInt(vm[1], 10) <= 176) {
+      flush();
+      pendingVerseBadge = "";
+      cur = { kind: "verse_note", badge: "v. " + vm[1], text: vm[2] };
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+
+    if (pendingVerseBadge) {
+      flush();
+      cur = { kind: "verse_note", badge: pendingVerseBadge, text: ln };
+      pendingVerseBadge = "";
+      prevLineEnded = /[.!?:”»)]$/.test(ln);
+      prevLineLen = ln.length;
+      continue;
+    }
+
+    // Decide se começa novo parágrafo ou reflui a linha no parágrafo atual
+    const startsSentence = /^[A-ZÀ-Ÿ“‘(]/.test(ln);
+    const shouldBreak = !cur || cur.kind === "scripture" || (prevLineEnded && prevLineLen > 0 && prevLineLen < medLen * 0.84 && startsSentence);
+    if (shouldBreak) {
+      flush();
+      cur = { kind: "para", text: ln };
+    } else {
+      cur.text += " " + ln;
+    }
+    prevLineEnded = /[.!?:”»)]$/.test(ln);
+    prevLineLen = ln.length;
+  }
+  flush();
+  return blocks;
+}
+
+function renderLocalCommBlocksHtml(raw, maxBlocks) {
+  const blocks = parseLocalCommBlocks(raw);
+  const shown = Number.isInteger(maxBlocks) && maxBlocks > 0 ? blocks.slice(0, maxBlocks) : blocks;
+  const link = (t) => (typeof veLinkRefs === "function" ? veLinkRefs(t) : esc(t));
+  return shown.map(b => {
+    if (b.kind === "heading") {
+      return `<h4 class="font-serif font-bold text-sm sm:text-base text-amber-900 dark:text-amber-300 pt-2 pb-1 border-b border-stone-200/80 dark:border-slate-800">${link(b.text)}</h4>`;
+    }
+    if (b.kind === "scripture") {
+      return `<blockquote class="pl-3 pr-2 py-2 my-1 rounded-r-lg border-l-2 border-amber-600/70 bg-amber-50/50 dark:bg-amber-950/20 text-slate-700 dark:text-slate-300 italic space-y-1">${b.lines.map(l => `<p>${link(l)}</p>`).join("")}</blockquote>`;
+    }
+    if (b.kind === "bullet") {
+      return `<p class="pl-3 text-slate-800 dark:text-slate-200 leading-relaxed">• ${link(b.text)}</p>`;
+    }
+    if (b.kind === "verse_note") {
+      return `<p class="text-slate-800 dark:text-slate-200 leading-relaxed"><span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-sans text-[11px] font-bold align-baseline">${esc(b.badge)}</span>${link(b.text)}</p>`;
+    }
+    return `<p class="text-slate-800 dark:text-slate-200 leading-relaxed">${link(b.text)}</p>`;
+  }).join("");
+}
+
 function searchLocalCommVolumePages(volume, query, limit) {
   const maxHits = Number.isInteger(limit) && limit > 0 ? limit : 40;
   const qn = localCommNorm(query).trim();
@@ -707,7 +914,7 @@ function renderLocalCommPanelSection(book, chapter, verse) {
       </div>`;
   } else {
     const firstPg = slice.pages[0];
-    const previewParas = String(firstPg.text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean).slice(0, 6);
+    const previewHtml = renderLocalCommBlocksHtml(firstPg.text, 8);
     const pgLbl = slice.firstPageNum === slice.lastPageNum
       ? `pág. ${slice.firstPageNum}`
       : `págs. ${slice.firstPageNum}–${slice.lastPageNum}`;
@@ -718,8 +925,8 @@ function renderLocalCommPanelSection(book, chapter, verse) {
           <span>${esc(qualityTag)} · ${esc(pgLbl)} (de ${slice.totalPages})</span>
           <span class="truncate">${esc(active.title)}</span>
         </div>
-        <div class="max-h-56 overflow-y-auto space-y-2 text-xs leading-relaxed text-slate-800 dark:text-slate-200 pr-1">
-          ${previewParas.map(p => `<p class="whitespace-pre-line">${typeof veLinkRefs === "function" ? veLinkRefs(p) : esc(p)}</p>`).join("")}
+        <div class="max-h-60 overflow-y-auto space-y-2.5 text-xs sm:text-[13px] leading-relaxed text-slate-800 dark:text-slate-200 pr-1">
+          ${previewHtml}
         </div>
         <div class="flex flex-wrap gap-1.5 pt-1 border-t border-stone-100 dark:border-slate-800">
           <button type="button" data-click="${act([["openLocalCommPassage", String(active.id), book.id, chapter, vNum]])}" class="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">Ler trecho completo (${slice.pages.length} pág.)</button>
@@ -808,11 +1015,7 @@ function renderLocalCommModalBody() {
        </div>`
     : "";
 
-  const paras = String(pg.text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-  const parasHtml = paras.map(p => {
-    const inner = typeof veLinkRefs === "function" ? veLinkRefs(p) : esc(p);
-    return `<p class="leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line">${inner}</p>`;
-  }).join("");
+  const parasHtml = renderLocalCommBlocksHtml(pg.text);
 
   body.innerHTML = `
     <div class="space-y-3">
@@ -827,7 +1030,7 @@ function renderLocalCommModalBody() {
       </div>
       ${!range ? `<input type="search" value="${esc(localCommReaderState.searchQuery)}" data-input="${act([["onLocalCommVolSearch", "$:value"]])}" placeholder="Buscar dentro deste volume…" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-600" />` : ""}
       ${hitsHtml}
-      <div class="p-4 rounded-xl bg-stone-50/70 dark:bg-slate-950/60 border border-stone-200 dark:border-slate-800 space-y-3 scripture-text text-sm sm:text-base max-h-[56vh] overflow-y-auto">${parasHtml}</div>
+      <div class="p-4 sm:p-5 rounded-xl bg-stone-50/70 dark:bg-slate-950/60 border border-stone-200 dark:border-slate-800 space-y-3 scripture-text text-[15px] sm:text-base max-h-[66vh] overflow-y-auto">${parasHtml}</div>
     </div>`;
 }
 
@@ -961,7 +1164,13 @@ function copyLocalCommPage() {
   const vol = localCommReaderState.volume;
   if (!vol || !vol.pages[localCommReaderState.pageIdx]) return;
   const pg = vol.pages[localCommReaderState.pageIdx];
-  const txt = `${vol.title} (p. ${pg.p})\n\n${pg.text}`;
+  const formatted = parseLocalCommBlocks(pg.text).map(b => {
+    if (b.kind === "scripture") return b.lines.join("\n");
+    if (b.kind === "bullet") return "• " + b.text;
+    if (b.kind === "verse_note") return `[${b.badge}] ${b.text}`;
+    return b.text;
+  }).join("\n\n");
+  const txt = `${vol.title} (p. ${pg.p})\n\n${formatted}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(() => showToast("Página copiada!"), () => showToast("Não consegui copiar."));
   }

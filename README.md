@@ -18,6 +18,9 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v65
+- **Formatação editorial dos comentários offline** (`js/local-commentaries.js`): limpeza automática de aspas quebradas de PDF/OCR (`―...‖`, `—...||` → `“...”`), hifenizações de fim de linha (`\u00AD`, `dou-\ntrina`), números de página soltos e cabeçalhos correntes, com reflow fluido em blocos (títulos, citações bíblicas em blockquote, selos `v. X` e parágrafos corridos) tanto no painel quanto no leitor em tela cheia e na cópia de página — sem precisar reimportar os JSONs.
+
 ## Melhorias da v64
 - **Legendas indutivas sincronizadas** (`index.html`, `css/theme.css`, `js/reader.js`): os chips de `#bible-legend-panel` agora exibem exatamente os mesmos símbolos/micro-glífos (`.ve-kw-emoji` / `.ve-kw-glyph`) e estilos de sublinhado do modo ativo (**Sutil**, **Micro-glífos** ou **Clássico**) e respeitam o interruptor **Símbolos nas palavras**.
 - **Comentários offline sincronizados com a passagem** (`js/local-commentaries.js`, `js/inductive-panel.js`): ao abrir **Painel de estudo → Comentários**, o app detecta automaticamente apenas o trecho referente ao capítulo e versículo selecionados (ignorando páginas de sumário/índice), exibe o recorte inline com seletor de volumes (incluindo obras multi-livro Histórico-Culturais como Walton AT e Keener NT) e permite abrir **só o trecho** ou expandir para o **livro inteiro** com um toque.
