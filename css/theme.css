@@ -541,6 +541,7 @@ body.panel-open #floating-verse-bar { display: none !important; }
 /* Modais sempre acima do painel de estudo (55) e ajustes de leitura (60), abaixo do toast (80) */
 #pdf-reader-modal,
 #doc-text-modal,
+#comm-text-modal,
 #compare-modal,
 #sermon-modal,
 #account-modal,

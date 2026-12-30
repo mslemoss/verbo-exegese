@@ -315,6 +315,9 @@ function renderInductivePanel(force) {
           </div>
         </div>
 
+        <!-- Local Full-Text Offline Commentaries (IndexedDB) -->
+        <div class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">${typeof renderLocalCommPanelSection === "function" ? renderLocalCommPanelSection(book, state.chapter) : ""}</div>
+
         <!-- In-App Embedded Reader for User's Imported Drive Volumes (Files Only — No Folders) -->
         <div class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Seus Volumes do Drive Aqui no App — ${esc(book.name)} (${bookDocs.length})</div>
@@ -332,7 +335,7 @@ function renderInductivePanel(force) {
           </div>` : `
           <div class="p-3 rounded-lg border border-dashed border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">
             <span>Importe seu catálogo JSON de comentários e dicionários nos Ajustes para abrir seus PDFs do Drive aqui.</span>
-            <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-chip shrink-0">Importar JSON</button>
+            <button data-click="${act([["openDataCenterModal"]])}" class="ve-chip shrink-0">Importar JSON</button>
           </div>`}
         </div>
 

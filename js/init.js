@@ -22,6 +22,7 @@ async function initApp() {
   loadIllustrationsState();
   loadAuthSettings();
   if (typeof loadLectionaryProgress === "function") loadLectionaryProgress();
+  if (typeof ensureLocalCommMeta === "function") ensureLocalCommMeta();
   if (typeof refreshOfflineInstalledList === 'function') await refreshOfflineInstalledList();
   loadSavedState();
   const startTab = restoreNavState();       // volta para a aba, o livro e o capítulo de antes do recarregamento

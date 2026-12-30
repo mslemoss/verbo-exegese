@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=62"></script>
+  <script src="./js/theme-boot.js?v=63"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=62" />
-  <script src="./js/vendor/lucide.min.js?v=62"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=63" />
+  <script src="./js/vendor/lucide.min.js?v=63"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=62" />
-  <link rel="stylesheet" href="./css/theme.css?v=62" />
+  <link rel="stylesheet" href="./css/styles.css?v=63" />
+  <link rel="stylesheet" href="./css/theme.css?v=63" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -903,6 +903,19 @@
         </button>
       </div>
 
+      <div class="ve-section-label">Comentários em Texto Completo (JSON offline)</div>
+      <p id="comm-text-status" class="text-[11px] text-slate-500 mb-2">Nenhum volume em texto completo importado neste aparelho.</p>
+      <div class="flex items-center gap-2">
+        <label class="ve-btn flex-1 justify-start cursor-pointer">
+          <i data-lucide="book-open-text" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
+          <span>Importar pacotes JSON/GZ</span>
+          <input id="comm-text-import" type="file" multiple accept=".json,.gz,application/json,application/gzip" class="hidden" data-change="[[&quot;importFullTextCommentaries&quot;,&quot;$:this&quot;]]" />
+        </label>
+        <button id="btn-clear-comm-text" data-click="[[&quot;clearFullTextCommentaries&quot;]]" class="ve-btn hidden shrink-0" title="Remover comentários em texto completo" aria-label="Remover comentários em texto completo">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
       <div class="ve-section-label">Teologia Sistemática (JSON)</div>
       <p id="systheo-status" class="text-[11px] text-slate-500 mb-2">Nenhum livro importado neste aparelho.</p>
       <div class="flex items-center gap-2">
@@ -1162,60 +1175,75 @@
     </div>
   </div>
 
+  <!-- Modal: Leitor Nativo de Comentários em Texto Completo (Offline) -->
+  <div id="comm-text-modal" role="dialog" aria-modal="true" aria-labelledby="comm-text-modal-title" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/80">
+        <div class="min-w-0">
+          <div id="comm-text-modal-series" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">Comentário Offline</div>
+          <h3 id="comm-text-modal-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Leitor de Comentário</h3>
+        </div>
+        <button data-click="[[&quot;closeLocalCommReader&quot;]]" aria-label="Fechar" class="ve-icon-btn shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="comm-text-modal-body" class="p-4 overflow-y-auto flex-1 min-h-0"></div>
+    </div>
+  </div>
+
   <!-- Barra Flutuante Contextual do Versículo (Zero Layout Shift) -->
   <div id="floating-verse-bar" class="hidden" role="region" aria-label="Ações do versículo selecionado"></div>
 
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=62"></script>
-  <script src="./js/storage.js?v=62"></script>
-  <script src="./js/events.js?v=62"></script>
-  <script src="./js/data-loader.js?v=62"></script>
-  <script src="./js/orig-lang.js?v=62"></script>
-  <script src="./js/xrefs.js?v=62"></script>
-  <script src="./js/versions.js?v=62"></script>
-  <script src="./js/homiletics.js?v=62"></script>
-  <script src="./js/measures.js?v=62"></script>
-  <script src="./js/confessions.js?v=62"></script>
-  <script src="./js/liturgy.js?v=62"></script>
-<script src="./js/hymns.js?v=62"></script>
-  <script src="./js/lectionary.js?v=62"></script>
-  <script src="./js/concilio.js?v=62"></script>
-  <script src="./js/auth-gdocs.js?v=62"></script>
-  <script src="./js/offline-bible.js?v=62"></script>
-  <script src="./js/state.js?v=62"></script>
-  <script src="./js/sync.js?v=62"></script>
-  <script src="./js/init.js?v=62"></script>
-  <script src="./js/reader.js?v=62"></script>
-  <script src="./js/commentary-format.js?v=62"></script>
-  <script src="./js/commentary.js?v=62"></script>
-  <script src="./js/wordstudy.js?v=62"></script>
-  <script src="./js/inductive-panel.js?v=62"></script>
-  <script src="./js/reformed.js?v=62"></script>
-  <script src="./js/systheo.js?v=62"></script>
-  <script src="./js/sermons.js?v=62"></script>
-  <script src="./js/search.js?v=62"></script>
-  <script src="./js/tools-common.js?v=62"></script>
-  <script src="./js/guide.js?v=62"></script>
-  <script src="./js/plans.js?v=62"></script>
-  <script src="./js/topics.js?v=62"></script>
-  <script src="./js/atlas.js?v=62"></script>
-  <script src="./js/refs.js?v=62"></script>
-  <script src="./js/lexicon.js?v=62"></script>
-  <script src="./js/command-palette.js?v=62"></script>
-  <script src="./js/home.js?v=62"></script>
-  <script src="./js/share.js?v=62"></script>
-  <script src="./js/phrasing.js?v=62"></script>
-  <script src="./js/pulpit.js?v=62"></script>
-  <script src="./js/memory.js?v=62"></script>
-  <script src="./js/prayer.js?v=62"></script>
-  <script src="./js/sermon-review.js?v=62"></script>
-  <script src="./js/harmony.js?v=62"></script>
-  <script src="./js/group-study.js?v=62"></script>
-  <script src="./js/projector.js?v=62"></script>
-  <script src="./js/notebook.js?v=62"></script>
-  <script src="./js/bottomnav.js?v=62"></script>
-  <script src="./js/navigation.js?v=62"></script>
+    <script src="./js/security.js?v=63"></script>
+  <script src="./js/storage.js?v=63"></script>
+  <script src="./js/events.js?v=63"></script>
+  <script src="./js/data-loader.js?v=63"></script>
+  <script src="./js/orig-lang.js?v=63"></script>
+  <script src="./js/xrefs.js?v=63"></script>
+  <script src="./js/versions.js?v=63"></script>
+  <script src="./js/homiletics.js?v=63"></script>
+  <script src="./js/measures.js?v=63"></script>
+  <script src="./js/confessions.js?v=63"></script>
+  <script src="./js/liturgy.js?v=63"></script>
+<script src="./js/hymns.js?v=63"></script>
+  <script src="./js/lectionary.js?v=63"></script>
+  <script src="./js/concilio.js?v=63"></script>
+  <script src="./js/auth-gdocs.js?v=63"></script>
+  <script src="./js/offline-bible.js?v=63"></script>
+  <script src="./js/state.js?v=63"></script>
+  <script src="./js/sync.js?v=63"></script>
+  <script src="./js/init.js?v=63"></script>
+  <script src="./js/reader.js?v=63"></script>
+  <script src="./js/commentary-format.js?v=63"></script>
+  <script src="./js/commentary.js?v=63"></script>
+  <script src="./js/local-commentaries.js?v=63"></script>
+  <script src="./js/wordstudy.js?v=63"></script>
+  <script src="./js/inductive-panel.js?v=63"></script>
+  <script src="./js/reformed.js?v=63"></script>
+  <script src="./js/systheo.js?v=63"></script>
+  <script src="./js/sermons.js?v=63"></script>
+  <script src="./js/search.js?v=63"></script>
+  <script src="./js/tools-common.js?v=63"></script>
+  <script src="./js/guide.js?v=63"></script>
+  <script src="./js/plans.js?v=63"></script>
+  <script src="./js/topics.js?v=63"></script>
+  <script src="./js/atlas.js?v=63"></script>
+  <script src="./js/refs.js?v=63"></script>
+  <script src="./js/lexicon.js?v=63"></script>
+  <script src="./js/command-palette.js?v=63"></script>
+  <script src="./js/home.js?v=63"></script>
+  <script src="./js/share.js?v=63"></script>
+  <script src="./js/phrasing.js?v=63"></script>
+  <script src="./js/pulpit.js?v=63"></script>
+  <script src="./js/memory.js?v=63"></script>
+  <script src="./js/prayer.js?v=63"></script>
+  <script src="./js/sermon-review.js?v=63"></script>
+  <script src="./js/harmony.js?v=63"></script>
+  <script src="./js/group-study.js?v=63"></script>
+  <script src="./js/projector.js?v=63"></script>
+  <script src="./js/notebook.js?v=63"></script>
+  <script src="./js/bottomnav.js?v=63"></script>
+  <script src="./js/navigation.js?v=63"></script>
 </body>
 </html>

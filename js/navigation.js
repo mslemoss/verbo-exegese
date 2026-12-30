@@ -232,6 +232,7 @@ function openDataCenterModal() {
   if (!modal) return;
   modal.classList.remove("hidden");
   if (typeof updateDriveLibrarySettingsUi === "function") updateDriveLibrarySettingsUi();
+  if (typeof updateLocalCommSettingsUi === "function") updateLocalCommSettingsUi();
   if (typeof updateSysTheoSettingsUi === "function") updateSysTheoSettingsUi();
   if (typeof updateGeminiSettingsUi === "function") updateGeminiSettingsUi();
   if (window.lucide) lucide.createIcons();
@@ -283,6 +284,7 @@ document.addEventListener("keydown", (ev) => {
     ["liturgy-hymn-modal", typeof closeLiturgyHymnPicker === "function" ? closeLiturgyHymnPicker : null],
     ["doc-text-modal", typeof closeDocTextModal === "function" ? closeDocTextModal : null],
     ["pdf-reader-modal", typeof closePdfReaderModal === "function" ? closePdfReaderModal : null],
+    ["comm-text-modal", typeof closeLocalCommReader === "function" ? closeLocalCommReader : null],
     ["offline-bibles-modal", typeof closeOfflineBiblesModal === "function" ? closeOfflineBiblesModal : null],
     ["account-modal", typeof closeAccountModal === "function" ? closeAccountModal : null],
     ["sermon-modal", typeof closeSermonModal === "function" ? closeSermonModal : null],

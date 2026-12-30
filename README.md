@@ -9,14 +9,17 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `fonts/` — Fonte `OpenDyslexic` hospedada localmente (licença OFL incluída)
 - `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
 - `data/` — 20 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, harmonias, atlas, tópicos, estruturas literárias etc.)
-- `js/` — 50 módulos separados em escopo global compartilhado
+- `js/` — 51 módulos separados em escopo global compartilhado
 - `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
-- `tests/` — 22 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `tests/` — 23 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v63
+- **Biblioteca offline de comentários em texto completo (JSON/GZ no IndexedDB)** (`js/local-commentaries.js`, `index.html`, `js/inductive-panel.js`, `js/reformed.js`): novo banco IndexedDB dedicado (`verbo-exegese-comentarios-texto`, separado da RAM inicial), importação múltipla de pacotes `.json` ou `.json.gz` no **Centro de Dados**, leitor nativo com tema/fonte do app, salto direto para o capítulo da passagem aberta, referências bíblicas clicáveis e busca sem acento dentro de um volume ou em todos os volumes importados.
 
 ## Melhorias da v62
 - **Correção de empilhamento (`z-index`) dos modais** (`css/theme.css`): `#pdf-reader-modal`, `#doc-text-modal` e demais modais agora usam `z-index: 65` (e `#ve-ref-pop` usa `70`), garantindo que o leitor de comentários/PDFs e artigos abram **por cima** do Painel de estudo (`55`) e dos Ajustes de leitura (`60`), permanecendo abaixo do `#toast` (`80`).

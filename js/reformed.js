@@ -161,25 +161,53 @@ function renderReformedTab() {
       </div>
     `;
   } else {
-    if (!DRIVE_LIBRARY.length) {
+    if (typeof ensureLocalCommMeta === "function" && !localCommMetaLoaded) {
+      ensureLocalCommMeta().then(() => {
+        if ((document.body && document.body.getAttribute("data-tab") === "reformed") && state.reformedSub === "library") renderReformedTab();
+      });
+    }
+    const localCount = typeof localCommMeta !== "undefined" && Array.isArray(localCommMeta) ? localCommMeta.length : 0;
+    const localBanner = localCount ? `
+      <div class="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-xl p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Comentários em Texto Completo Offline (${localCount})</h3>
+            <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">Salvos no IndexedDB deste aparelho para leitura rápida e busca interna.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-click="${act([["openLocalCommGlobalSearch"]])}" class="ve-btn ve-btn-primary ve-btn-sm">Buscar em todos</button>
+            <button type="button" data-click="${act([["openDataCenterModal"]])}" class="ve-btn ve-btn-sm">Gerenciar</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
+          ${localCommMeta.map(m => `
+            <button type="button" data-click="${act([["openLocalCommReader", String(m.id), 0, -1]])}" class="text-left p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900 hover:border-emerald-500 transition">
+              <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(m.title)}</div>
+              <div class="text-[10px] text-emerald-800 dark:text-emerald-300">${esc(m.series)} · ${m.pageCount} pág.</div>
+            </button>`).join("")}
+        </div>
+      </div>` : "";
+    if (!DRIVE_LIBRARY.length && !localCount) {
       wrap.innerHTML = `
         <div class="bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 rounded-xl p-6 text-center space-y-2.5">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Biblioteca do Drive vazia neste aparelho</h3>
           <p class="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">Para não expor links pessoais ou comerciais no repositório público, os comentários e dicionários são importados por um arquivo <code>.json</code> que fica salvo só neste aparelho.</p>
-          <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-btn ve-btn-primary">Importar JSON nos Ajustes</button>
+          <button data-click="${act([["openDataCenterModal"]])}" class="ve-btn ve-btn-primary">Importar JSON no Centro de Dados</button>
         </div>
       `;
       return;
     }
     wrap.innerHTML = `
       <div class="space-y-3">
+        ${localBanner}
+        ${DRIVE_LIBRARY.length ? `
         <div class="flex flex-wrap items-center gap-2">
-          <input type="text" value="${esc(state.libFilter || "")}" data-input="[[&quot;onDriveLibFilter&quot;,&quot;$:value&quot;]]" placeholder="Pesquisar na sua biblioteca importada (título ou série)..." class="flex-1 min-w-[200px] rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
-          <button data-click="${act([["toggleReadingSettings", true]])}" class="ve-btn shrink-0">Atualizar JSON</button>
+          <input type="text" value="${esc(state.libFilter || "")}" data-input="[[&quot;onDriveLibFilter&quot;,&quot;$:value&quot;]]" placeholder="Pesquisar no catálogo de PDFs do Drive (título ou série)..." class="flex-1 min-w-[200px] rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-600" />
+          <button data-click="${act([["openDataCenterModal"]])}" class="ve-btn shrink-0">Atualizar JSON</button>
         </div>
-        <div id="drive-lib-results"></div>
+        <div id="drive-lib-results"></div>` : ""}
       </div>
     `;
-    renderDriveLibResults();
+    if (DRIVE_LIBRARY.length) renderDriveLibResults();
   }
 }
