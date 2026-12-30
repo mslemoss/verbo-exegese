@@ -67,6 +67,8 @@ function buildCommandItems(rawQuery) {
     });
     const quickTabs = [
       ["home", "Mesa de Hoje", "Retomada, plano diário e Heidelberg"],
+      ["memory", "Memorização Ativa", "Revisão espaçada (SM-2), lacunas e iniciais"],
+      ["prayer", "Diário de Oração", "Motivos ligados à Bíblia e Momento de Oração"],
       ["notebook", "Caderno de Estudos", "Notas, marcações e mapa dos 66 livros"],
       ["liturgy", "Gerador de Liturgia", "Montar boletim e escolher hinos"],
       ["hymnals", "Hinários (HCC & CC)", "Busca rápida e leitor de letras"],
@@ -161,6 +163,8 @@ function buildCommandItems(rawQuery) {
 
   // 5) Comandos especiais
   const commands = [
+    { keys: "memorizar srs sm2 decorar versiculo", badge: "Ação", title: "Abrir Memorização Ativa", sub: "Revisão espaçada de versículos", run: () => switchTab("memory") },
+    { keys: "oracao diario interceder motivos", badge: "Ação", title: "Abrir Diário de Oração", sub: "Motivos diários e Momento de Oração", run: () => switchTab("prayer") },
     { keys: "pulpito pregar sermao ao vivo", badge: "Ação", title: "Abrir Modo Púlpito", sub: "Pregação atual em tela cheia com cronômetro", run: () => openPulpitMode(state.selectedSermonId) },
     { keys: "foco leitura limpa sem marcacoes", badge: "Ação", title: "Alternar Leitura Limpa (Foco)", sub: "Esconde ruído visual no leitor bíblico", run: () => { switchTab("bible"); if (typeof toggleReaderFocus === "function") toggleReaderFocus(); } },
     { keys: "phrasing diagramar fluxo clausulas", badge: "Ação", title: "Abrir Diagramação (Phrasing)", sub: "Fluxo lógico da passagem no painel de estudo", run: () => { switchTab("bible"); setPanelExpanded(true, true); switchInductiveTab("phrasing"); } },

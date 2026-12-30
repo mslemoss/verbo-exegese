@@ -4,6 +4,8 @@
 // ==================== 18. NAVIGATION & THEME ====================
 const TAB_LABELS = {
   home: "Mesa de Hoje",
+  memory: "Memorização Ativa",
+  prayer: "Diário de Oração",
   bible: "Estudo Bíblico",
   notebook: "Caderno de Estudos",
   sermons: "Acervo de Pregações",
@@ -31,7 +33,7 @@ function toggleSidebar(open) {
 }
 
 const PILLAR_GROUPS = {
-  hoje: ["home", "plans", "lectionary"],
+  hoje: ["home", "memory", "prayer", "plans", "lectionary"],
   estudar: ["bible", "guide", "notebook", "search"],
   pregar: ["sermons", "liturgy", "hymnals", "homiletics"],
   biblioteca: ["reformed", "systheo", "concilio", "topics", "lexicon", "atlas"]
@@ -106,6 +108,8 @@ function switchTab(tab) {
     if (fvb) fvb.classList.add("hidden");
   }
   if (tab === "home") renderHomeView();
+  if (tab === "memory" && typeof renderMemoryView === "function") renderMemoryView();
+  if (tab === "prayer" && typeof renderPrayerView === "function") renderPrayerView();
   if (tab === "notebook") renderNotebookView();
   if (tab === "reformed") whenDataset("confessions", renderReformedTab);
   if (tab === "systheo") renderSysTheoView();
@@ -123,7 +127,7 @@ function switchTab(tab) {
   if (tab === "search") { searchLoadOpts(); searchSyncControls(); if (!searchState.q) renderVotd("votd-search"); }
   if (tab !== "bible" && state.panelExpanded) setPanelExpanded(false);
   document.body.setAttribute("data-tab", tab);
-  ["home", "bible", "guide", "notebook", "sermons", "reformed", "systheo", "homiletics", "liturgy", "hymnals", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
+  ["home", "memory", "prayer", "bible", "guide", "notebook", "sermons", "reformed", "systheo", "homiletics", "liturgy", "hymnals", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
     const btn = document.getElementById("tab-btn-" + t);
     if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
@@ -265,6 +269,8 @@ document.addEventListener("keydown", (ev) => {
   const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); };
   if (isOpen("ve-ref-pop") && typeof closeRefPopup === "function") { closeRefPopup(); return; }
   const modals = [
+    ["sermon-review-modal", typeof closeSermonReviewModal === "function" ? closeSermonReviewModal : null],
+    ["prayer-moment-modal", typeof closePrayerMoment === "function" ? closePrayerMoment : null],
     ["data-center-modal", closeDataCenterModal],
     ["cmd-palette-modal", typeof closeCommandPalette === "function" ? closeCommandPalette : null],
     ["pulpit-modal", typeof closePulpitMode === "function" ? closePulpitMode : null],

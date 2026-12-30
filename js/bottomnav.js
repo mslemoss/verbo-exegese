@@ -4,6 +4,8 @@
 
 const BNAV_ITEMS = {
   home: ["Hoje", "home"],
+  memory: ["Memorizar", "brain"],
+  prayer: ["Oração", "heart-handshake"],
   bible: ["Bíblia", "book-open-check"],
   notebook: ["Caderno", "notebook-pen"],
   guide: ["Guia", "compass"],

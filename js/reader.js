@@ -428,6 +428,8 @@ function renderFloatingVerseBar(verseNum) {
         <button data-click="${act([["openShareModal", v]])}" class="ve-chip">Cartão / Zap</button>
         <button data-click="${act([["copyVerseWithRef", v]])}" class="ve-chip">Copiar</button>
         <button data-click="${act([["sendVerseToSermon", v]])}" class="ve-chip">Pregação</button>
+        <button data-click="${act([["addVerseToMemory", v]])}" class="ve-chip">Memorizar</button>
+        <button data-click="${act([["addVerseToPrayer", v]])}" class="ve-chip">Orar</button>
         <button data-click="${act([["openCompareVerse", v]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Versões</button>
       </div>
       ${noteDrawer}${symDrawer}

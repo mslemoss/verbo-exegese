@@ -188,6 +188,23 @@ function renderHomeView() {
         </div>
       </div>
 
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-click="${act([["switchTab", "memory"]])}" class="ve-card p-3.5 text-left flex items-center justify-between gap-3 hover:border-amber-400 transition">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Memorização Ativa</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${typeof memoryDueCount === "function" ? memoryDueCount() : 0} versículo(s) para revisar</div>
+          </div>
+          <i data-lucide="brain" class="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0"></i>
+        </button>
+        <button type="button" data-click="${act([["switchTab", "prayer"]])}" class="ve-card p-3.5 text-left flex items-center justify-between gap-3 hover:border-amber-400 transition">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Diário de Oração · ${esc(typeof prayerTodayCategory === "function" ? prayerTodayCategory() : "Pessoal")}</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${typeof prayerActiveCount === "function" ? prayerActiveCount() : 0} motivo(s) em aberto</div>
+          </div>
+          <i data-lucide="heart-handshake" class="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0"></i>
+        </button>
+      </div>
+
       <div id="home-heidelberg-slot"></div>
     </div>`;
 

@@ -9,14 +9,20 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `fonts/` — Fonte `OpenDyslexic` hospedada localmente (licença OFL incluída)
 - `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
 - `data/` — 19 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, atlas, tópicos, estruturas literárias etc.)
-- `js/` — 44 módulos separados em escopo global compartilhado
+- `js/` — 47 módulos separados em escopo global compartilhado
 - `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
-- `tests/` — 20 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `tests/` — 21 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v60 (Onda 2 — Memorização Ativa SRS, Diário de Oração Escriturístico & Revisor Homilético)
+- **Memorização Ativa (SRS / SM-2)** (`js/memory.js`): baralho salvo offline (`ve_memory_deck` via `bigGet`/`bigSet`), três modos de treino (**Lacunas**, **Iniciais** e **Recitação livre**), agendamento espaçado SM-2 (*De novo / Difícil / Bom / Fácil*), exportação/importação JSON e botão **Memorizar** direto na barra flutuante do versículo.
+- **Diário de Oração Escriturístico** (`js/prayer.js`): motivos vinculados às Escrituras (`ve_prayers` via `bigGet`/`bigSet`), rodízio diário em 5 categorias (*Pessoal, Família, Igreja, Amigos, Missões*), **Momento de Oração** em tela cheia, registro de respostas e cópia segura para WhatsApp (motivos privados e respondidos nunca entram).
+- **Revisor Homilético** (`js/sermon-review.js`): contagem de palavras e tempo estimado (ppm configurável), validação de referências bíblicas contra `BOOKS` (sinalizando capítulos fora do intervalo como `Rm 17:1`), checklist homilético e revisão opcional via Gemini BYOK (`callGeminiWithFallback`).
+- **Integração**: novos atalhos na **Mesa de Hoje**, menu lateral, barra `Hoje`, `Ctrl+K`, editor da barra inferior (sem alterar `BNAV_DEFAULT`) e ação **Revisar Sermão** no acervo de pregações.
 
 ## Melhorias da v59 (Onda 1 — Design Editorial, Organização & Dossiê do Domingo)
 - **4 superfícies editoriais + entrelinha + indutivo sutil** (`js/theme-boot.js`, `css/theme.css`, `index.html`): **Papel**, **Pergaminho (Sépia)**, **Noite (Ardósia)** e **OLED Púlpito** (`#000000`), entrelinha ajustável (`1.62` / `1.82` / `2.02`), medida tipográfica de `64ch` e estilo indutivo **Sutil** (padrão), **Micro-glífos** (`✦ → ▸ ◇ ◷ ⌖ !`) ou **Clássico**.
