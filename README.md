@@ -18,6 +18,9 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v58
+- **Correção de paginação / overflow horizontal no celular** (`js/reader.js`, `index.html`, `css/theme.css`, `css/tailwind.css`): barra de ações do versículo agora usa `flex-wrap`, modal **Compartilhar & Cartão Visual** recebeu grade `2×2` no celular, `break-words` e `overflow-x-hidden`, `html, body` receberam `overflow-x: clip` (preservando cabeçalhos `sticky`), `#share-card-canvas` ganhou `max-width: 100%`, e `css/tailwind.css` foi regenerado para incluir as classes das versões `v53`–`v58`.
+
 ## Melhorias da v57
 - **Síntese editável por cláusula no Fluxo e no Esboço gerado** (`js/phrasing.js`): as sínteses do Gemini (ex.: *"Afirmação central sobre o bem divino"*) agora são campos editáveis em cada bloco (sem fechar o teclado no celular), são preservadas ao mudar rótulo ou recuo, e entram automaticamente no **Esboço gerado** e no envio para pregação (enquanto placeholders automáticos como `Conectivo "mas"` não poluem o esboço).
 - **5 novos rótulos de análise do discurso**: `Progressão / Série`, `Explicação / Síntese`, `Promessa / Garantia`, `Comparação` e `Tempo` (além dos 10 originais).

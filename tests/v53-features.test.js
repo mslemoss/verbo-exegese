@@ -600,5 +600,21 @@ function load(ctx, rel) {
     assert.deepStrictEqual([...saved], added);
   });
 
+  await tAsync("v58 mobile: menu do versículo quebra linha, overflow-x:clip e Tailwind atualizado", () => {
+    const readerJs = fs.readFileSync(path.join(root, "js/reader.js"), "utf8");
+    const openIdx = readerJs.indexOf("openVerseCommentary");
+    assert.ok(readerJs.includes('<div class="flex flex-wrap items-center gap-1.5">\n            <button data-click="${act([["openVerseCommentary"') || /flex flex-wrap items-center gap-1\.5">\s*<button[^>]*openVerseCommentary/.test(readerJs), "barra de ações do versículo precisa de flex-wrap");
+    assert.ok(openIdx > 0);
+
+    const themeCss = fs.readFileSync(path.join(root, "css/theme.css"), "utf8");
+    assert.ok(/html,\s*body\s*\{\s*overflow-x:\s*clip/.test(themeCss), "css/theme.css precisa de overflow-x: clip em html, body");
+    assert.ok(/#share-card-canvas\s*\{[^}]*max-width:\s*100%/.test(themeCss), "#share-card-canvas precisa de max-width: 100%");
+
+    const tw = fs.readFileSync(path.join(root, "css/tailwind.css"), "utf8");
+    assert.ok(tw.includes(".max-w-full{"), "tailwind.css sem .max-w-full");
+    assert.ok(tw.includes(".break-words{"), "tailwind.css sem .break-words");
+    assert.ok(tw.includes(".overflow-x-hidden{"), "tailwind.css sem .overflow-x-hidden");
+  });
+
   console.log(`\n${passed} verificações passaram.`);
 })();

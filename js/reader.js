@@ -459,7 +459,7 @@ function renderScripture() {
             ${["yellow","green","blue","purple","rose"].map(c => `<button data-click="${act([["setVerseColor", v.verse, String(c)]])}" aria-label="Cor ${esc(c)}" class="ve-color-dot ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
             ${mark.color ? `<button data-click="${act([["setVerseColor", v.verse, ""]])}" class="text-[10px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button data-click="${act([["openVerseCommentary", v.verse]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
             <button data-click="${act([["toggleVerseMultiSelect", v.verse]])}" class="ve-chip" title="Selecionar faixa de versículos">${(typeof shareState !== "undefined" && shareState.verses.includes(v.verse)) ? "Na faixa ✓" : "+ Faixa"}</button>
             <button data-click="${act([["openShareModal", v.verse]])}" class="ve-chip" title="Gerar cartão PNG ou texto para WhatsApp">Cartão / Zap</button>

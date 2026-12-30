@@ -316,6 +316,10 @@ html.font-dyslexic .greek-text { font-family: 'Times New Roman', 'SBL Greek', se
 /* ---------- Toast acima de gavetas e ajustes ---------- */
 #toast { z-index: 80; }
 
+/* ---------- Proteção contra overflow horizontal no celular (mantendo position: sticky) ---------- */
+html, body { overflow-x: clip; }
+#share-card-canvas { max-width: 100%; height: auto; display: block; }
+
 /* ---------- v53: Foco, Áudio TTS, Multi-seleção, Morfologia, Mapa 66 e Púlpito ---------- */
 .ve-reader-focus #link-sermonaudio,
 .ve-reader-focus #book-context-banner,
