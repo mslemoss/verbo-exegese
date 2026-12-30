@@ -46,7 +46,7 @@ let lastIndPanelKey = "";
 let inductivePanelDeferred = false;
 let inductivePanelFocusBound = false;
 
-function renderInductivePanel() {
+function renderInductivePanel(force) {
   const body = document.getElementById("inductive-panel-body");
   if (!body) return;
   if (!inductivePanelFocusBound) {
@@ -66,7 +66,7 @@ function renderInductivePanel() {
   }
   const panelKey = `${state.inductiveTab}:${state.bookId}:${state.chapter}:${state.selectedVerseForComm}`;
   const activeEl = document.activeElement;
-  if (panelKey === lastIndPanelKey && activeEl && body.contains(activeEl) && /^(INPUT|TEXTAREA)$/.test(activeEl.tagName)) {
+  if (!force && panelKey === lastIndPanelKey && activeEl && body.contains(activeEl) && /^(INPUT|TEXTAREA)$/.test(activeEl.tagName)) {
     inductivePanelDeferred = true;
     return;
   }

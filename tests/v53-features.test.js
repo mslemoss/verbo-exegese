@@ -356,5 +356,94 @@ function load(ctx, rel) {
     assert.ok(connectSrc.includes("https://generativelanguage.googleapis.com"), "connect-src sem generativelanguage.googleapis.com");
   });
 
+  await tAsync("v55 phrasing: quebra João 1:1–4 e 1:7 com Modo e Propósito", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const jn1 = "No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus. Ele estava no princípio com Deus. Todas as coisas foram feitas por intermédio dele, e, sem ele, nada do que foi feito se fez. Este veio para testemunho, a fim de todos virem a crer por intermédio dele.";
+    const clauses = ctx.autoSplitPhrasingClauses(jn1);
+    assert.ok(clauses.length >= 6, `esperava >=6 cláusulas em João 1, veio ${clauses.length}`);
+    assert.ok(clauses.some(c => /No princípio era o Verbo$/i.test(c.text)));
+    assert.ok(clauses.some(c => /por intermédio dele/i.test(c.text) && c.label === "Modo"));
+    assert.ok(clauses.some(c => /a fim de todos virem a crer/i.test(c.text) && c.label === "Propósito"));
+  });
+
+  await tAsync("v55 phrasing: parsePhrasingAiResponse aceita chave em português", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const raw = JSON.stringify({
+      clausulas: [
+        { index: 0, label: "Ideia Principal", level: 0, reason: "Abertura" },
+        { index: 1, label: "Modo", level: 1, reason: "Meio instrumental" }
+      ]
+    });
+    const out = ctx.parsePhrasingAiResponse(raw, 2);
+    assert.strictEqual(out.length, 2);
+    assert.strictEqual(out[1].label, "Modo");
+  });
+
+  await tAsync("v55 phrasing: Gemini envia responseSchema, ignora thought:true e mostra status inline em erro/sucesso", async () => {
+    let sentBody = null;
+    const ctx = makePhrasingCtx({
+      fetch: async (_url, opts) => {
+        sentBody = JSON.parse(opts.body);
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [
+                  { thought: true, text: "pensando..." },
+                  { text: JSON.stringify([{ index: 0, label: "Ideia Principal", level: 0, reason: "Declaração central" }]) }
+                ]
+              }
+            }]
+          })
+        };
+      }
+    });
+    load(ctx, "js/phrasing.js");
+    ctx.setGeminiApiKey("AIzaSyTESTKEY1234567890");
+    const note = ctx.getNoteData();
+    note.phrasing = { from: 1, to: 1, clauses: [{ text: "No princípio era o Verbo", level: 0, label: "Conteúdo", source: "auto" }] };
+    await ctx.classifyPhrasingWithGemini();
+    assert.ok(sentBody.generationConfig.responseSchema, "deveria enviar responseSchema");
+    assert.strictEqual(note.phrasing.clauses[0].source, "ai");
+    assert.strictEqual(note.phrasing.clauses[0].label, "Ideia Principal");
+    let st = vm.runInContext("phrasingUi.status", ctx);
+    assert.strictEqual(st.tone, "ok");
+
+    // Agora simula erro HTTP 403
+    ctx.fetch = async () => ({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: { message: "API key not valid." } })
+    });
+    await ctx.classifyPhrasingWithGemini();
+    st = vm.runInContext("phrasingUi.status", ctx);
+    assert.strictEqual(st.tone, "err");
+    assert.ok(st.text.includes("403"));
+  });
+
+  await tAsync("v55 phrasing: resetPhrasingEdits destrava cláusulas editadas", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const note = ctx.getNoteData();
+    note.phrasing = {
+      from: 1,
+      to: 1,
+      clauses: [{ text: "Cláusula", level: 0, label: "Exortação", source: "user", reason: "Ajustado por você" }]
+    };
+    ctx.resetPhrasingEdits();
+    assert.strictEqual(note.phrasing.clauses[0].source, "auto");
+  });
+
+  await tAsync("v55 CSS: #toast fica acima de #panel-col (55) e #reading-settings (60)", () => {
+    const css = fs.readFileSync(path.join(root, "css/theme.css"), "utf8");
+    const m = /#toast\s*\{[^}]*z-index\s*:\s*(\d+)/.exec(css);
+    assert.ok(m, "regra #toast z-index ausente em css/theme.css");
+    assert.ok(parseInt(m[1], 10) > 60, `z-index do #toast (${m[1]}) deveria ser > 60`);
+  });
+
   console.log(`\n${passed} verificações passaram.`);
 })();

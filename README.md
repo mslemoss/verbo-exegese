@@ -18,6 +18,9 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v55
+- **Feedback visível e correções no Fluxo / Gemini** (`css/theme.css`, `js/inductive-panel.js`, `js/phrasing.js`, `index.html`): `#toast` acima das gavetas (`z-index: 80`), re-renderização forçada mesmo com campo numérico focado, faixa de status/erro inline no Fluxo, botão **Destravar editados**, botão **Testar** chave Gemini nos Ajustes de leitura, `responseSchema` estrito (ignorando blocos `thought: true`), quebra refinada para passagens como João 1 (`por intermédio de`, `a fim de`, `, e `) e leitura de JSON embrulhado em chaves em português.
+
 ## Melhorias da v54
 - **Fluxo / Phrasing com motor linguístico offline aprimorado** (`js/phrasing.js`): detecta os 10 rótulos lógicos em português — incluindo **Modo** (expressões modais e gerúndio inicial), **Resultado** (`de modo que`, `de sorte que`), **Exortação** (imperativos como `rogo-vos`, `não vos conformeis`), **Propósito** (`para que`, `a fim de que`, `para + verbo`), **Base / Motivo**, **Contraste**, **Conclusão** e **Condição** — com pista textual (`Auto`) de cada detecção.
 - **Proteção de edições manuais**: qualquer ajuste no rótulo ou recuo marca a cláusula como `Editado`, e o botão **Reclassificar (offline)** (ou o Gemini) só atualiza cláusulas não editadas manualmente.

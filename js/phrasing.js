@@ -2,7 +2,11 @@
 // Quebra uma perícope em cláusulas nos conectivos lógicos, classifica com motor linguístico
 // offline em português, protege edições manuais do usuário e oferece classificação opcional
 // via Gemini com a chave própria da pessoa (BYOK, salva só no aparelho) + cópia de prompt.
-const phrasingUi = { from: 1, to: 4, aiBusy: false };
+const phrasingUi = { from: 1, to: 4, aiBusy: false, status: null };
+
+function setPhrasingStatus(tone, text) {
+  phrasingUi.status = text ? { tone: tone || "info", text: String(text) } : null;
+}
 const PHRASING_LABELS = [
   "Ideia Principal",
   "Exortação",
@@ -42,7 +46,7 @@ function guessPhrasingMeta(text, idx, prevLevel) {
   if (m) return { level: Math.min(3, prev === 0 ? 1 : prev + 1), label: "Resultado", reason: `Conectivo "${m[1]}"`, source: "auto" };
 
   // 4) Propósito
-  m = /^(para\s+que|a\s+fim\s+de\s+que|com\s+o\s+fim\s+de|para\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir|or))\b/i.exec(t);
+  m = /^(para\s+que|a\s+fim\s+de\s+que|a\s+fim\s+de|com\s+o\s+fim\s+de|para\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir|or))\b/i.exec(t);
   if (m) return { level: Math.min(3, prev === 0 ? 1 : Math.max(1, prev)), label: "Propósito", reason: `Conectivo "${m[1]}"`, source: "auto" };
 
   // 5) Base / Motivo
@@ -54,7 +58,7 @@ function guessPhrasingMeta(text, idx, prevLevel) {
   if (m) return { level: 1, label: "Condição", reason: `Conectivo "${m[1]}"`, source: "auto" };
 
   // 7) Modo (locuções modais ou gerúndio inicial)
-  m = /^(por\s+meio\s+de|mediante|atrav[ée]s\s+de|pela|pelo|com\s+tod[ao]|sem\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir))\b/i.exec(t);
+  m = /^(?:e,?\s+)?(por\s+interm[ée]dio\s+(?:d(?:e|ele|ela|eles|elas)|d[ao]s?)|por\s+meio\s+de|mediante|atrav[ée]s\s+de|sem\s+(?:el[ea]|o\s+qual)|pela|pelo|com\s+tod[ao]|sem\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir))\b/i.exec(t);
   if (m) return { level: Math.min(3, Math.max(1, prev)), label: "Modo", reason: `Expressão "${m[1]}"`, source: "auto" };
   m = /^([a-z\u00C0-\u017F]{2,}(?:ando|endo|indo)(?:-(?:se|vos|lhe|lhes|o|a|os|as|me|te|nos))?)\b/i.exec(t);
   if (m) return { level: Math.min(3, Math.max(1, prev)), label: "Modo", reason: `Gerúndio "${m[1]}"`, source: "auto" };
@@ -67,23 +71,40 @@ function guessPhrasingMeta(text, idx, prevLevel) {
   return { level: 1, label: "Conteúdo", reason: /^que\b/i.test(t) ? 'Conectivo "que"' : "Complemento", source: "auto" };
 }
 
+function splitLongCoordinated(chunk) {
+  if (chunk.length <= 55 || !/,\s+e\s+/i.test(chunk)) return [chunk];
+  const segments = chunk.split(/,\s+(?=e\s+)/i).map(s => s.trim()).filter(Boolean);
+  if (segments.length <= 1) return [chunk];
+  const merged = [];
+  segments.forEach(seg => {
+    if (!merged.length) {
+      merged.push(seg);
+    } else if (merged[merged.length - 1].length < 15 || seg.length < 15) {
+      merged[merged.length - 1] = `${merged[merged.length - 1]}, ${seg}`;
+    } else {
+      merged.push(seg);
+    }
+  });
+  return merged;
+}
+
 function autoSplitPhrasingClauses(rawText) {
   const text = String(rawText || "").replace(/\s+/g, " ").trim();
   if (!text) return [];
-  const splitRe = /(?<=;|:)\s+|(?=[,;]?\s+(?:de modo que|de maneira que|de sorte que|a fim de que|por causa de|por meio de|atrav[ée]s de|j[áa] que|uma vez que|antes que|ainda que|mesmo que|visto que|para que|mediante|portanto|porque|pois|porquanto|mas|por[ée]m|todavia|contudo|entretanto|embora|assim|logo)\b)/gi;
+  const splitRe = /(?<=;|:)\s+|(?=[,;]?\s+(?:de modo que|de maneira que|de sorte que|a fim de que|a fim de|por interm[ée]dio (?:d(?:e|ele|ela|eles|elas)|d[ao]s?)|por causa de|por meio de|atrav[ée]s de|j[áa] que|uma vez que|antes que|ainda que|mesmo que|visto que|para que|mediante|portanto|porque|pois|porquanto|mas|por[ée]m|todavia|contudo|entretanto|embora|assim|logo)\b)|(?<=,)\s+(?=e,?\s+sem\s+(?:el[ea]|o\s+qual)\b)/gi;
   const parts = [];
   const rawParts = text.split(splitRe);
   rawParts.forEach(p => {
     const clean = p.replace(/^[,;\s]+/, "").trim();
     if (!clean) return;
-    if (clean.length > 140) {
-      clean.split(/(?<=[.!?])\s+/).forEach(sub => {
-        const s = sub.trim();
-        if (s) parts.push(s);
+    const subParts = clean.length > 140
+      ? clean.split(/(?<=[.!?])\s+/).map(sub => sub.trim()).filter(Boolean)
+      : [clean];
+    subParts.forEach(sub => {
+      splitLongCoordinated(sub).forEach(piece => {
+        if (piece) parts.push(piece);
       });
-    } else {
-      parts.push(clean);
-    }
+    });
   });
   let prevLevel = 0;
   return parts.map((p, i) => {
@@ -162,15 +183,22 @@ function runPhrasingAutoBreak() {
   if (!raw.trim()) { showToast("Carregue um capítulo antes de diagramar."); return; }
   const clauses = autoSplitPhrasingClauses(raw);
   savePhrasingData({ from, to, clauses });
-  renderInductivePanel();
+  setPhrasingStatus("ok", `${clauses.length} cláusula(s) gerada(s) e rotulada(s) para v.${from}${to > from ? `–${to}` : ""}.`);
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
   showToast(`${clauses.length} cláusula(s) gerada(s) e rotulada(s)!`);
 }
 
 function reclassifyPhrasingAuto() {
   const cur = getPhrasingData();
-  if (!cur.clauses.length) { showToast("Clique em Auto-quebrar primeiro."); return; }
+  if (!cur.clauses.length) {
+    setPhrasingStatus("info", "Clique em Auto-quebrar primeiro.");
+    if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+    showToast("Clique em Auto-quebrar primeiro.");
+    return;
+  }
   let prevLevel = 0;
   let updated = 0;
+  let changed = 0;
   let preserved = 0;
   cur.clauses.forEach((c, i) => {
     if (c.source === "user") {
@@ -179,6 +207,7 @@ function reclassifyPhrasingAuto() {
       return;
     }
     const meta = guessPhrasingMeta(c.text, i, prevLevel);
+    if (c.label !== meta.label || (parseInt(c.level, 10) || 0) !== meta.level) changed++;
     prevLevel = meta.level;
     c.level = meta.level;
     c.label = meta.label;
@@ -187,12 +216,41 @@ function reclassifyPhrasingAuto() {
     updated++;
   });
   savePhrasingData(cur);
-  renderInductivePanel();
-  if (preserved > 0) {
-    showToast(`${updated} cláusula(s) reclassificada(s) offline (${preserved} editada(s) preservada(s)).`);
+  let msg = "";
+  let tone = "ok";
+  if (updated === 0 && preserved > 0) {
+    tone = "info";
+    msg = `Todas as cláusulas estão marcadas como Editado. Toque em "Destravar editados" se quiser reclassificar tudo.`;
+  } else if (changed === 0) {
+    tone = "info";
+    msg = `Motor offline conferido: nenhuma mudança nos rótulos atuais (já estavam classificados). Use "Classificar com Gemini" para análise contextual.${preserved > 0 ? ` (${preserved} editada(s) preservada(s).)` : ""}`;
   } else {
-    showToast(`${updated} cláusula(s) reclassificada(s) offline!`);
+    tone = "ok";
+    msg = `${changed} de ${updated} cláusula(s) atualizada(s) pelo motor offline.${preserved > 0 ? ` (${preserved} editada(s) preservada(s).)` : ""}`;
   }
+  setPhrasingStatus(tone, msg);
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+  showToast(msg);
+}
+
+function resetPhrasingEdits() {
+  const cur = getPhrasingData();
+  if (!cur.clauses.length) return;
+  let unlocked = 0;
+  cur.clauses.forEach(c => {
+    if (c.source === "user") {
+      c.source = "auto";
+      if (c.reason === "Ajustado por você") c.reason = "Destravado";
+      unlocked++;
+    }
+  });
+  savePhrasingData(cur);
+  const msg = unlocked
+    ? `${unlocked} edição(ões) manual(is) destravada(s) — agora você pode reclassificar tudo.`
+    : "Nenhuma cláusula estava travada como Editado.";
+  setPhrasingStatus("info", msg);
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+  showToast(msg);
 }
 
 function stepPhrasingIndent(idx, delta) {
@@ -203,7 +261,7 @@ function stepPhrasingIndent(idx, delta) {
   cur.clauses[i].source = "user";
   cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
-  renderInductivePanel();
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 }
 
 function setPhrasingLabel(idx, label) {
@@ -214,7 +272,7 @@ function setPhrasingLabel(idx, label) {
   cur.clauses[i].source = "user";
   cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
-  renderInductivePanel();
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 }
 
 function mergePhrasingClause(idx) {
@@ -224,7 +282,7 @@ function mergePhrasingClause(idx) {
   cur.clauses[i - 1].text = `${cur.clauses[i - 1].text} ${cur.clauses[i].text}`.trim();
   cur.clauses.splice(i, 1);
   savePhrasingData(cur);
-  renderInductivePanel();
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 }
 
 // ---------- BYOK Gemini (chave pessoal, só no localStorage deste aparelho) ----------
@@ -309,7 +367,7 @@ function saveGeminiKeyFromSettings() {
   if (inp) inp.value = "";
   updateGeminiSettingsUi();
   if (typeof state !== "undefined" && state.inductiveTab === "phrasing" && typeof renderInductivePanel === "function") {
-    renderInductivePanel();
+    renderInductivePanel(true);
   }
   showToast("Chave Gemini salva só neste aparelho!");
 }
@@ -318,9 +376,62 @@ function removeGeminiKeyFromSettings() {
   clearGeminiApiKey();
   updateGeminiSettingsUi();
   if (typeof state !== "undefined" && state.inductiveTab === "phrasing" && typeof renderInductivePanel === "function") {
-    renderInductivePanel();
+    renderInductivePanel(true);
   }
   showToast("Chave Gemini removida deste aparelho.");
+}
+
+async function testGeminiKeyFromSettings() {
+  const inp = document.getElementById("gemini-api-key-input");
+  const statusEl = document.getElementById("gemini-key-status");
+  const typed = inp ? String(inp.value || "").trim() : "";
+  if (typed.length >= 15) {
+    setGeminiApiKey(typed);
+    if (inp) inp.value = "";
+    updateGeminiSettingsUi();
+  }
+  const key = getGeminiApiKey();
+  if (!key) {
+    const msg = "Cole e salve sua chave do Google AI Studio antes de testar.";
+    if (statusEl) statusEl.textContent = msg;
+    showToast(msg);
+    return;
+  }
+  const model = getGeminiModel();
+  if (statusEl) statusEl.textContent = `Testando chave com ${model}…`;
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Responda apenas OK." }] }],
+        generationConfig: { maxOutputTokens: 8, temperature: 0 }
+      })
+    });
+    if (!resp.ok) {
+      let detail = "";
+      try {
+        const errBody = await resp.json();
+        if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
+      } catch (e2) {
+        logWarn("ler erro HTTP do teste Gemini", e2 && e2.message ? e2.message : "falha");
+      }
+      const msg = `✕ Erro HTTP ${resp.status}${detail ? ": " + detail : ""}`;
+      if (statusEl) statusEl.textContent = msg;
+      showToast(msg);
+      return;
+    }
+    const okMsg = `✓ Chave funcionando com ${model}! (${maskGeminiKey(key)})`;
+    if (statusEl) statusEl.textContent = okMsg;
+    showToast(okMsg);
+  } catch (e) {
+    const detail = e && e.message ? String(e.message).slice(0, 120) : "Falha de rede";
+    const errMsg = `✕ Falha ao testar Gemini: ${detail}`;
+    if (statusEl) statusEl.textContent = errMsg;
+    logWarn("testar chave Gemini", detail);
+    showToast(errMsg);
+  }
 }
 
 function buildPhrasingAiPrompt(bookName, chapter, fromV, toV, clauses) {
@@ -352,7 +463,11 @@ function parsePhrasingAiResponse(rawText, count) {
     if (start >= 0 && end > start) parsed = JSON.parse(s.slice(start, end + 1));
     else throw new Error("Não foi possível ler o JSON retornado pelo Gemini.");
   }
-  const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clauses) ? parsed.clauses : null);
+  const arr = Array.isArray(parsed)
+    ? parsed
+    : (parsed && Array.isArray(parsed.clauses)
+      ? parsed.clauses
+      : (parsed && typeof parsed === "object" ? Object.values(parsed).find(v => Array.isArray(v)) : null));
   if (!arr || !arr.length) throw new Error("O Gemini não retornou cláusulas válidas.");
   const labelByNorm = new Map(PHRASING_LABELS.map(lb => [phrasingNormLabel(lb), lb]));
   const out = [];
@@ -390,16 +505,27 @@ function copyPhrasingAiPrompt() {
 async function classifyPhrasingWithGemini() {
   if (phrasingUi.aiBusy) return;
   const cur = getPhrasingData();
-  if (!cur.clauses.length) { showToast("Clique em Auto-quebrar primeiro."); return; }
+  if (!cur.clauses.length) {
+    setPhrasingStatus("info", "Clique em Auto-quebrar primeiro.");
+    if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+    showToast("Clique em Auto-quebrar primeiro.");
+    return;
+  }
   const key = getGeminiApiKey();
   if (!key) {
-    showToast("Cadastre sua chave gratuita do Google AI Studio em Ajustes de leitura (usa só a sua cota).");
+    const msg = "Cadastre sua chave gratuita do Google AI Studio em Ajustes de leitura (usa só a sua cota).";
+    setPhrasingStatus("info", msg);
+    if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+    showToast(msg);
     if (typeof toggleReadingSettings === "function") toggleReadingSettings(true);
     return;
   }
   const hasAutoOrAi = cur.clauses.some(c => c.source !== "user");
   if (!hasAutoOrAi) {
-    showToast("Todas as cláusulas já foram ajustadas manualmente.");
+    const msg = `Todas as cláusulas estão marcadas como Editado. Toque em "Destravar editados" para classificar com Gemini.`;
+    setPhrasingStatus("info", msg);
+    if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+    showToast(msg);
     return;
   }
   const bk = BOOKS.find(b => b.id === state.bookId) || { name: "" };
@@ -408,7 +534,8 @@ async function classifyPhrasingWithGemini() {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   phrasingUi.aiBusy = true;
-  if (typeof renderInductivePanel === "function") renderInductivePanel();
+  setPhrasingStatus("info", `Consultando ${model}…`);
+  if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 
   try {
     const resp = await fetch(endpoint, {
@@ -416,29 +543,61 @@ async function classifyPhrasingWithGemini() {
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                index: { type: "INTEGER" },
+                label: { type: "STRING", enum: PHRASING_LABELS },
+                level: { type: "INTEGER" },
+                reason: { type: "STRING" }
+              },
+              required: ["index", "label", "level", "reason"]
+            }
+          },
+          temperature: 0.2
+        }
       })
     });
     if (!resp.ok) {
-      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
-        showToast("Chave Gemini inválida ou sem permissão. Confira em Ajustes de leitura.");
-      } else if (resp.status === 429) {
-        showToast("Limite da sua cota gratuita do Gemini atingido. Tente novamente em instantes.");
-      } else {
-        showToast(`Erro ao consultar seu Gemini (HTTP ${resp.status}).`);
+      let detail = "";
+      try {
+        const errBody = await resp.json();
+        if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
+      } catch (e2) {
+        logWarn("ler erro HTTP do Gemini", e2 && e2.message ? e2.message : "falha");
       }
+      let msg = "";
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        msg = `Chave Gemini inválida ou sem permissão (HTTP ${resp.status})${detail ? ": " + detail : "."}`;
+      } else if (resp.status === 404) {
+        msg = `Modelo ${model} indisponível (HTTP 404)${detail ? ": " + detail : "."}`;
+      } else if (resp.status === 429) {
+        msg = `Limite da sua cota gratuita do Gemini atingido (HTTP 429). Tente em instantes.`;
+      } else {
+        msg = `Erro ao consultar seu Gemini (HTTP ${resp.status})${detail ? ": " + detail : "."}`;
+      }
+      setPhrasingStatus("err", msg);
+      showToast(msg);
       return;
     }
     const payload = await resp.json();
     const parts = payload && payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts;
-    const rawText = Array.isArray(parts) ? parts.map(p => p && p.text ? p.text : "").join("\n") : "";
+    const rawText = Array.isArray(parts)
+      ? parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n")
+      : "";
     const updates = parsePhrasingAiResponse(rawText, cur.clauses.length);
     let applied = 0;
+    let changed = 0;
     let preserved = 0;
     updates.forEach(u => {
       const target = cur.clauses[u.index];
       if (!target) return;
       if (target.source === "user") { preserved++; return; }
+      if (target.label !== u.label || (parseInt(target.level, 10) || 0) !== u.level) changed++;
       target.label = u.label;
       target.level = u.level;
       target.source = "ai";
@@ -446,17 +605,17 @@ async function classifyPhrasingWithGemini() {
       applied++;
     });
     savePhrasingData(cur);
-    if (preserved > 0) {
-      showToast(`${applied} cláusula(s) classificada(s) com seu Gemini (${preserved} editada(s) preservada(s)).`);
-    } else {
-      showToast(`${applied} cláusula(s) classificada(s) com seu Gemini! Você pode corrigir qualquer rótulo.`);
-    }
+    const okMsg = `${applied} cláusula(s) classificada(s) com ${model} (${changed} ajustada(s))${preserved ? `; ${preserved} editada(s) preservada(s)` : ""}.`;
+    setPhrasingStatus("ok", okMsg);
+    showToast(okMsg);
   } catch (e) {
-    logWarn("classificar phrasing com Gemini", e && e.message ? e.message : "falha");
-    showToast("Não foi possível classificar com o Gemini agora. Confira sua conexão e chave.");
+    const safeMsg = e && e.message ? String(e.message).slice(0, 120) : "Falha de rede ao consultar o Gemini.";
+    logWarn("classificar phrasing com Gemini", safeMsg);
+    setPhrasingStatus("err", safeMsg);
+    showToast(safeMsg);
   } finally {
     phrasingUi.aiBusy = false;
-    if (typeof renderInductivePanel === "function") renderInductivePanel();
+    if (typeof renderInductivePanel === "function") renderInductivePanel(true);
   }
 }
 
@@ -499,6 +658,19 @@ function renderPhrasingTabHtml() {
   phrasingUi.from = from;
   phrasingUi.to = to;
   const hasGeminiKey = !!getGeminiApiKey();
+  const hasUserEdits = data.clauses.some(c => c.source === "user");
+  const rangeBadge = data.clauses.length ? `<span class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-slate-700 text-[10px] font-mono font-semibold text-slate-700 dark:text-slate-200">v.${from}${to > from ? `–${to}` : ""}</span>` : "";
+
+  const statusToneCls = phrasingUi.status
+    ? (phrasingUi.status.tone === "ok"
+      ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+      : phrasingUi.status.tone === "err"
+      ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
+      : "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200")
+    : "";
+  const statusBannerHtml = phrasingUi.status
+    ? `<div id="phrasing-status-banner" role="status" class="p-2 rounded-lg border text-[11px] leading-snug ${statusToneCls}">${esc(phrasingUi.status.text)}</div>`
+    : "";
 
   const clausesHtml = data.clauses.length
     ? data.clauses.map((c, i) => `
@@ -523,6 +695,7 @@ function renderPhrasingTabHtml() {
         <button data-click="${act([["reclassifyPhrasingAuto"]])}" class="ve-btn ve-btn-sm" title="Reaplica o classificador offline mantendo o que você editou">Reclassificar (offline)</button>
         <button data-click="${act([["classifyPhrasingWithGemini"]])}" class="ve-btn ve-btn-primary ve-btn-sm" ${phrasingUi.aiBusy ? "disabled" : ""} title="Usa a sua própria chave gratuita do Google AI Studio">${phrasingUi.aiBusy ? "Classificando…" : "Classificar com Gemini"}</button>
         <button data-click="${act([["copyPhrasingAiPrompt"]])}" class="ve-btn ve-btn-sm" title="Copia o prompt pronto para colar no seu Gemini ou ChatGPT">Copiar prompt</button>
+        ${hasUserEdits ? `<button data-click="${act([["resetPhrasingEdits"]])}" class="ve-chip" title="Remove o cadeado Editado para permitir reclassificar todas as cláusulas">Destravar editados</button>` : ""}
       </div>`
     : "";
 
@@ -543,13 +716,17 @@ function renderPhrasingTabHtml() {
   return `
     <div class="space-y-3">
       <div class="p-3 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-2">
-        <div class="text-xs font-bold text-slate-900 dark:text-white">Fluxo de Pensamento — ${esc(bk.name)} ${state.chapter}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Fluxo de Pensamento — ${esc(bk.name)} ${state.chapter}</div>
+          ${rangeBadge}
+        </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <label class="inline-flex items-center gap-1">Do v.<input id="phrasing-from" type="number" min="1" max="${maxV}" value="${from}" data-change="${act([["setPhrasingRange", "from", "$:value"]])}" class="w-16 rounded border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-center" /></label>
           <label class="inline-flex items-center gap-1">até v.<input id="phrasing-to" type="number" min="1" max="${maxV}" value="${to}" data-change="${act([["setPhrasingRange", "to", "$:value"]])}" class="w-16 rounded border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-center" /></label>
           <button data-click="${act([["runPhrasingAutoBreak"]])}" class="ve-btn ve-btn-primary ve-btn-sm">Auto-quebrar</button>
         </div>
         ${aiControlsHtml}
+        ${statusBannerHtml}
         ${geminiHintHtml}
       </div>
       <div class="space-y-1.5">${clausesHtml}</div>

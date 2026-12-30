@@ -313,6 +313,9 @@ html.font-dyslexic .greek-text { font-family: 'Times New Roman', 'SBL Greek', se
   #liturgy-bulletin-col { position: sticky; top: 4.5rem; }
 }
 
+/* ---------- Toast acima de gavetas e ajustes ---------- */
+#toast { z-index: 80; }
+
 /* ---------- v53: Foco, Áudio TTS, Multi-seleção, Morfologia, Mapa 66 e Púlpito ---------- */
 .ve-reader-focus #link-sermonaudio,
 .ve-reader-focus #book-context-banner,
