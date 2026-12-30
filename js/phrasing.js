@@ -17,8 +17,19 @@ const PHRASING_LABELS = [
   "Condição",
   "Modo",
   "Conteúdo",
-  "Resultado"
+  "Resultado",
+  "Progressão / Série",
+  "Explicação / Síntese",
+  "Promessa / Garantia",
+  "Comparação",
+  "Tempo"
 ];
+
+function isMeaningfulPhrasingReason(reason) {
+  const s = String(reason || "").trim();
+  if (!s) return false;
+  return !/^(?:in[íi]cio da per[íi]cope|complemento|ajustado por voc[êe]|destravado|sugerido pelo gemini|(?:conectivo|express[ãa]o|ger[úu]ndio|imperativo)\s+")/i.test(s);
+}
 const PHRASING_SOURCES = ["auto", "ai", "user"];
 const GEMINI_KEY_STORAGE = "ve_gemini_key";
 const GEMINI_MODEL_STORAGE = "ve_gemini_model";
@@ -54,8 +65,16 @@ function guessPhrasingMeta(text, idx, prevLevel) {
   m = /^(porque|pois|porquanto|visto\s+que|j[áa]\s+que|uma\s+vez\s+que|por\s+causa\s+de|pelas?\s+miseric[óo]rdias|em\s+raz[ãa]o\s+de)\b/i.exec(t);
   if (m) return { level: 1, label: "Base / Motivo", reason: `Conectivo "${m[1]}"`, source: "auto" };
 
-  // 6) Condição
-  m = /^(se|caso|embora|ainda\s+que|mesmo\s+que|quando|enquanto|antes\s+que|at[ée]\s+que|desde\s+que|conquanto)\b/i.exec(t);
+  // 6) Tempo
+  m = /^(enquanto|antes\s+que|at[ée]\s+que|depois\s+que)\b/i.exec(t);
+  if (m) return { level: 1, label: "Tempo", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 6b) Comparação
+  m = /^(assim\s+como|tal\s+como|como\s+tamb[ée]m)\b/i.exec(t);
+  if (m) return { level: 1, label: "Comparação", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 6c) Condição
+  m = /^(se|caso|embora|ainda\s+que|mesmo\s+que|quando|desde\s+que|conquanto)\b/i.exec(t);
   if (m) return { level: 1, label: "Condição", reason: `Conectivo "${m[1]}"`, source: "auto" };
 
   // 7) Modo (locuções modais ou gerúndio inicial)
@@ -120,15 +139,24 @@ function buildPhrasingOutline(bookName, chapter, fromV, toV, clauses) {
   const lines = [`# Esboço — ${bookName} ${chapter}:${range}`, ""];
   let mainNo = 0;
   (clauses || []).forEach(c => {
-    const lvl = Number(c.level) || 0;
+    const lvl = Math.max(0, Math.min(3, Number(c.level) || 0));
     const lbl = c.label || "Ideia Principal";
+    const note = isMeaningfulPhrasingReason(c.reason) ? String(c.reason).trim() : "";
     if (lvl === 0) {
       mainNo++;
-      lines.push(`${mainNo}. [${lbl}] ${c.text}`);
+      if (note) {
+        lines.push(`${mainNo}. [${lbl}] ${note}`);
+        lines.push(`   “${c.text}”`);
+      } else {
+        lines.push(`${mainNo}. [${lbl}] ${c.text}`);
+      }
     } else if (lvl === 1) {
-      lines.push(`   - (${lbl}) ${c.text}`);
+      if (note) lines.push(`   - (${lbl}) ${note} — “${c.text}”`);
+      else lines.push(`   - (${lbl}) ${c.text}`);
     } else {
-      lines.push(`     • ${c.text}`);
+      const pad = "  ".repeat(lvl) + " ";
+      if (note) lines.push(`${pad}• (${lbl}) ${note} — “${c.text}”`);
+      else lines.push(`${pad}• (${lbl}) ${c.text}`);
     }
   });
   return lines.join("\n");
@@ -153,7 +181,7 @@ function savePhrasingData(data) {
         label: PHRASING_LABELS.includes(c.label) ? c.label : PHRASING_LABELS[0]
       };
       if (PHRASING_SOURCES.includes(c.source)) item.source = c.source;
-      if (c.reason) item.reason = String(c.reason).slice(0, 100);
+      if (c.reason) item.reason = String(c.reason).slice(0, 140);
       return item;
     })
   };
@@ -260,7 +288,6 @@ function stepPhrasingIndent(idx, delta) {
   if (!cur.clauses[i]) return;
   cur.clauses[i].level = Math.max(0, Math.min(3, (Number(cur.clauses[i].level) || 0) + (parseInt(delta, 10) || 0)));
   cur.clauses[i].source = "user";
-  cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
   if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 }
@@ -271,9 +298,27 @@ function setPhrasingLabel(idx, label) {
   if (!cur.clauses[i]) return;
   cur.clauses[i].label = label;
   cur.clauses[i].source = "user";
-  cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
   if (typeof renderInductivePanel === "function") renderInductivePanel(true);
+}
+
+function setPhrasingReason(idx, val, _commit) {
+  const cur = getPhrasingData();
+  const i = parseInt(idx, 10);
+  if (!cur.clauses[i]) return;
+  cur.clauses[i].reason = String(val || "").slice(0, 140);
+  cur.clauses[i].source = "user";
+  savePhrasingData(cur);
+  const badge = document.getElementById(`phrasing-badge-${i}`);
+  if (badge) {
+    badge.textContent = "Editado";
+    badge.className = "px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200";
+  }
+  const pre = document.getElementById("phrasing-outline-pre");
+  if (pre) {
+    const bk = (typeof BOOKS !== "undefined" ? BOOKS.find(b => b.id === state.bookId) : null) || { name: "" };
+    pre.textContent = buildPhrasingOutline(bk.name, state.chapter, cur.from, cur.to, cur.clauses);
+  }
 }
 
 function mergePhrasingClause(idx) {
@@ -573,7 +618,7 @@ function buildPhrasingAiPrompt(bookName, chapter, fromV, toV, clauses) {
     `Use SOMENTE um destes rótulos exatos: ${PHRASING_LABELS.join(", ")}.`,
     `Níveis de recuo (level): 0 = ideia/exortação/conclusão/contraste principal; 1 = subordinada direta; 2 ou 3 = subordinada aninhada.`,
     `Responda APENAS com um array JSON válido no formato:`,
-    `[{"index":0,"label":"Exortação","level":0,"reason":"motivo curto em até 6 palavras"}]`,
+    `[{"index":0,"label":"Exortação","level":0,"reason":"síntese/título curto do ponto em até 8 palavras para o esboço"}]`,
     ``,
     `Cláusulas:`,
     lines
@@ -610,7 +655,7 @@ function parsePhrasingAiResponse(rawText, count) {
     if (!matchedLabel) return;
     const lvlRaw = parseInt(item.level, 10);
     const level = Number.isInteger(lvlRaw) ? Math.max(0, Math.min(3, lvlRaw)) : 0;
-    const reason = item.reason ? String(item.reason).trim().slice(0, 80) : "Sugerido pelo Gemini";
+    const reason = item.reason ? String(item.reason).trim().slice(0, 140) : "Sugerido pelo Gemini";
     out.push({ index: idx, label: matchedLabel, level, reason });
   });
   if (!out.length) throw new Error("Nenhum rótulo compatível encontrado na resposta.");
@@ -766,7 +811,7 @@ function sendPhrasingToSermon() {
   });
 }
 
-function phrasingSourceBadgeHtml(clause) {
+function phrasingSourceBadgeHtml(clause, idx) {
   const src = clause && clause.source ? clause.source : "auto";
   const reason = clause && clause.reason ? String(clause.reason) : "";
   const cfg = src === "user"
@@ -774,9 +819,9 @@ function phrasingSourceBadgeHtml(clause) {
     : src === "ai"
     ? { label: "Gemini", cls: "bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200" }
     : { label: "Auto", cls: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200" };
-  return `<div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
-    <span class="px-1.5 py-0.5 rounded font-semibold ${cfg.cls}">${cfg.label}</span>
-    ${reason ? `<span class="truncate">${esc(reason)}</span>` : ""}
+  return `<div class="flex items-center gap-1.5">
+    <span id="phrasing-badge-${idx}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${cfg.cls}">${cfg.label}</span>
+    <input type="text" value="${esc(reason)}" placeholder="Síntese / título no esboço (opcional)…" aria-label="Síntese da cláusula" data-input="${act([["setPhrasingReason", idx, "$:value", false]])}" data-change="${act([["setPhrasingReason", idx, "$:value", true]])}" class="flex-1 min-w-0 rounded border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-200 outline-none focus:ring-1 focus:ring-amber-500" />
   </div>`;
 }
 
@@ -816,7 +861,7 @@ function renderPhrasingTabHtml() {
             ${i > 0 ? `<button data-click="${act([["mergePhrasingClause", i]])}" class="ve-chip" title="Unir com a linha acima">↑ Unir</button>` : ""}
           </div>
         </div>
-        ${phrasingSourceBadgeHtml(c)}
+        ${phrasingSourceBadgeHtml(c, i)}
         <p class="text-xs leading-relaxed text-slate-800 dark:text-slate-200">${Number(c.level) > 0 ? `<span class="text-slate-400 mr-1">↳</span>` : ""}${esc(c.text)}</p>
       </div>`).join("")
     : `<p class="text-xs text-slate-500 p-3 rounded-lg border border-dashed border-stone-300 dark:border-slate-700">Escolha uma faixa de versículos acima e toque em <strong>Auto-quebrar</strong> para separar e rotular a passagem com o motor offline (estilo BibleArc). Você pode corrigir qualquer rótulo — suas edições ficam protegidas.</p>`;
@@ -840,7 +885,7 @@ function renderPhrasingTabHtml() {
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Esboço gerado</span>
           <button data-click="${act([["sendPhrasingToSermon"]])}" class="ve-btn ve-btn-primary ve-btn-sm">Levar para Pregação</button>
         </div>
-        <pre class="font-mono text-[11px] whitespace-pre-wrap text-slate-700 dark:text-slate-300 leading-relaxed">${esc(buildPhrasingOutline(bk.name, state.chapter, from, to, data.clauses))}</pre>
+        <pre id="phrasing-outline-pre" class="font-mono text-[11px] whitespace-pre-wrap text-slate-700 dark:text-slate-300 leading-relaxed">${esc(buildPhrasingOutline(bk.name, state.chapter, from, to, data.clauses))}</pre>
       </div>`
     : "";
 

@@ -18,6 +18,10 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v57
+- **Síntese editável por cláusula no Fluxo e no Esboço gerado** (`js/phrasing.js`): as sínteses do Gemini (ex.: *"Afirmação central sobre o bem divino"*) agora são campos editáveis em cada bloco (sem fechar o teclado no celular), são preservadas ao mudar rótulo ou recuo, e entram automaticamente no **Esboço gerado** e no envio para pregação (enquanto placeholders automáticos como `Conectivo "mas"` não poluem o esboço).
+- **5 novos rótulos de análise do discurso**: `Progressão / Série`, `Explicação / Síntese`, `Promessa / Garantia`, `Comparação` e `Tempo` (além dos 10 originais).
+
 ## Melhorias da v56
 - **Autodetecção de modelo Gemini + fallback contra HTTP 404** (`js/phrasing.js`, `index.html`): remove IDs fixos legados (`gemini-2.5-*`, bloqueados pelo Google para chaves novas), consulta automaticamente `/v1beta/models` com a chave do usuário, escolhe o modelo Flash estável mais recente (ou Flash-Lite no modo econômico), migra escolhas antigas salvas no aparelho e faz fallback automático em caso de `HTTP 404`.
 

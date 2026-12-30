@@ -538,5 +538,67 @@ function load(ctx, rel) {
     assert.strictEqual(note.phrasing.clauses[0].source, "ai");
   });
 
+  await tAsync("v57 phrasing: sínteses do Gemini entram no esboço e placeholders automáticos não", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const outline = ctx.buildPhrasingOutline("Romanos", 8, 28, 30, [
+      { level: 0, label: "Ideia Principal", text: "Todas as coisas cooperam para o bem.", reason: "Afirmação central sobre o bem divino" },
+      { level: 1, label: "Base / Motivo", text: "Porque os que dantes conheceu, também os predestinou.", reason: "Base da cooperação para o bem" },
+      { level: 2, label: "Propósito", text: "a fim de que ele seja o primogênito.", reason: "Propósito da predestinação em Cristo" },
+      { level: 1, label: "Contraste", text: "mas não vos conformeis.", reason: 'Conectivo "mas"' }
+    ]);
+    assert.ok(outline.includes("1. [Ideia Principal] Afirmação central sobre o bem divino"));
+    assert.ok(outline.includes("   “Todas as coisas cooperam para o bem.”"));
+    assert.ok(outline.includes("   - (Base / Motivo) Base da cooperação para o bem — “Porque os que dantes conheceu, também os predestinou.”"));
+    assert.ok(outline.includes("     • (Propósito) Propósito da predestinação em Cristo — “a fim de que ele seja o primogênito.”"));
+    assert.ok(outline.includes("   - (Contraste) mas não vos conformeis."));
+    assert.ok(!outline.includes('Conectivo "mas"'));
+  });
+
+  await tAsync("v57 phrasing: trocar rótulo/recuo preserva síntese do Gemini; setPhrasingReason atualiza esboço ao vivo", () => {
+    const preEl = { textContent: "" };
+    const badgeEl = { textContent: "Gemini", className: "" };
+    const ctx = makePhrasingCtx({
+      document: {
+        getElementById: (id) => id === "phrasing-outline-pre" ? preEl : (id === "phrasing-badge-0" ? badgeEl : null),
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: () => {}
+      }
+    });
+    load(ctx, "js/phrasing.js");
+    const note = ctx.getNoteData();
+    note.phrasing = {
+      from: 28,
+      to: 29,
+      clauses: [{ text: "E sabemos que todas as coisas concorrem para o bem.", level: 0, label: "Ideia Principal", source: "ai", reason: "Afirmação central sobre o bem divino" }]
+    };
+    ctx.setPhrasingLabel(0, "Promessa / Garantia");
+    assert.strictEqual(note.phrasing.clauses[0].source, "user");
+    assert.strictEqual(note.phrasing.clauses[0].label, "Promessa / Garantia");
+    assert.strictEqual(note.phrasing.clauses[0].reason, "Afirmação central sobre o bem divino");
+
+    ctx.stepPhrasingIndent(0, 1);
+    assert.strictEqual(note.phrasing.clauses[0].level, 1);
+    assert.strictEqual(note.phrasing.clauses[0].reason, "Afirmação central sobre o bem divino");
+
+    ctx.setPhrasingReason(0, "Promessa soberana aos chamados", false);
+    assert.strictEqual(note.phrasing.clauses[0].reason, "Promessa soberana aos chamados");
+    assert.strictEqual(badgeEl.textContent, "Editado");
+    assert.ok(preEl.textContent.includes("Promessa soberana aos chamados"));
+  });
+
+  await tAsync("v57 phrasing: aceita os 5 novos rótulos bíblicos no parser e no salvamento", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const added = ["Progressão / Série", "Explicação / Síntese", "Promessa / Garantia", "Comparação", "Tempo"];
+    const raw = JSON.stringify(added.map((lb, i) => ({ index: i, label: lb, level: i === 0 ? 0 : 1, reason: "Teste " + lb })));
+    const parsed = ctx.parsePhrasingAiResponse(raw, added.length);
+    assert.strictEqual(parsed.length, 5);
+    ctx.savePhrasingData({ from: 1, to: 5, clauses: parsed.map(p => ({ text: "Texto", level: p.level, label: p.label, source: "ai", reason: p.reason })) });
+    const saved = ctx.getNoteData().phrasing.clauses.map(c => c.label);
+    assert.deepStrictEqual([...saved], added);
+  });
+
   console.log(`\n${passed} verificações passaram.`);
 })();
