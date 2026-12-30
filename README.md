@@ -18,6 +18,9 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v56
+- **Autodetecção de modelo Gemini + fallback contra HTTP 404** (`js/phrasing.js`, `index.html`): remove IDs fixos legados (`gemini-2.5-*`, bloqueados pelo Google para chaves novas), consulta automaticamente `/v1beta/models` com a chave do usuário, escolhe o modelo Flash estável mais recente (ou Flash-Lite no modo econômico), migra escolhas antigas salvas no aparelho e faz fallback automático em caso de `HTTP 404`.
+
 ## Melhorias da v55
 - **Feedback visível e correções no Fluxo / Gemini** (`css/theme.css`, `js/inductive-panel.js`, `js/phrasing.js`, `index.html`): `#toast` acima das gavetas (`z-index: 80`), re-renderização forçada mesmo com campo numérico focado, faixa de status/erro inline no Fluxo, botão **Destravar editados**, botão **Testar** chave Gemini nos Ajustes de leitura, `responseSchema` estrito (ignorando blocos `thought: true`), quebra refinada para passagens como João 1 (`por intermédio de`, `a fim de`, `, e `) e leitura de JSON embrulhado em chaves em português.
 

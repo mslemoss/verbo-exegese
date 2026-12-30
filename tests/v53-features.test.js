@@ -306,6 +306,18 @@ function load(ctx, rel) {
     const ctx = makePhrasingCtx({
       showToast: (m) => toasts.push(m),
       fetch: async (url, opts) => {
+        if (url.includes("/v1beta/models?")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              models: [
+                { name: "models/gemini-3.5-flash", supportedGenerationMethods: ["generateContent"] },
+                { name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] }
+              ]
+            })
+          };
+        }
         capturedUrl = url;
         capturedKey = opts && opts.headers && opts.headers["x-goog-api-key"];
         return {
@@ -339,7 +351,7 @@ function load(ctx, rel) {
     };
 
     await ctx.classifyPhrasingWithGemini();
-    assert.ok(capturedUrl.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"));
+    assert.ok(capturedUrl.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"));
     assert.strictEqual(capturedKey, "AIzaSyTESTKEY1234567890");
     assert.strictEqual(note.phrasing.clauses[0].source, "ai");
     assert.strictEqual(note.phrasing.clauses[0].label, "Exortação");
@@ -384,7 +396,16 @@ function load(ctx, rel) {
   await tAsync("v55 phrasing: Gemini envia responseSchema, ignora thought:true e mostra status inline em erro/sucesso", async () => {
     let sentBody = null;
     const ctx = makePhrasingCtx({
-      fetch: async (_url, opts) => {
+      fetch: async (url, opts) => {
+        if (url.includes("/v1beta/models?")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              models: [{ name: "models/gemini-3.5-flash", supportedGenerationMethods: ["generateContent"] }]
+            })
+          };
+        }
         sentBody = JSON.parse(opts.body);
         return {
           ok: true,
@@ -443,6 +464,78 @@ function load(ctx, rel) {
     const m = /#toast\s*\{[^}]*z-index\s*:\s*(\d+)/.exec(css);
     assert.ok(m, "regra #toast z-index ausente em css/theme.css");
     assert.ok(parseInt(m[1], 10) > 60, `z-index do #toast (${m[1]}) deveria ser > 60`);
+  });
+
+  await tAsync("v56 Gemini: rankGeminiModels prioriza Flash estável mais novo e ignora modelos de imagem/áudio", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const list = [
+      { name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-3.5-flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-3.5-flash-lite", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-3.5-flash-image", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-2.5-flash-preview-tts", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/text-embedding-004", supportedGenerationMethods: ["embedContent"] }
+    ];
+    const ranked = ctx.rankGeminiModels(list, false);
+    assert.strictEqual(ranked[0], "gemini-3.8-flash");
+    assert.ok(!ranked.some(id => /image|tts|embedding/i.test(id)));
+
+    const rankedLite = ctx.rankGeminiModels(list, true);
+    assert.strictEqual(rankedLite[0], "gemini-3.5-flash-lite");
+  });
+
+  await tAsync("v56 Gemini: migra gemini-2.5-* salvo e faz fallback automático após HTTP 404", async () => {
+    const calls = [];
+    const ctx = makePhrasingCtx({
+      fetch: async (url) => {
+        calls.push(url);
+        if (url.includes("/v1beta/models?")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              models: [
+                { name: "models/gemini-3.5-flash-lite", supportedGenerationMethods: ["generateContent"] },
+                { name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] }
+              ]
+            })
+          };
+        }
+        if (url.includes("gemini-2.5-flash-lite")) {
+          return { ok: false, status: 404, json: async () => ({ error: { message: "no longer available to new users" } }) };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [{ text: JSON.stringify([{ index: 0, label: "Ideia Principal", level: 0, reason: "Abertura" }]) }]
+              }
+            }]
+          })
+        };
+      }
+    });
+    load(ctx, "js/phrasing.js");
+    ctx.localStorage.setItem("ve_gemini_model", "gemini-2.5-flash-lite");
+    assert.strictEqual(ctx.getGeminiModel(), "auto-lite");
+    ctx.localStorage.setItem("ve_gemini_model", "gemini-2.5-flash");
+    assert.strictEqual(ctx.getGeminiModel(), "auto");
+
+    ctx.setGeminiApiKey("AIzaSyTESTKEY1234567890");
+    // Simula um modelo antigo em cache retornando 404
+    ctx.localStorage.setItem("ve_gemini_resolved_model", "gemini-2.5-flash-lite");
+    const note = ctx.getNoteData();
+    note.phrasing = { from: 1, to: 1, clauses: [{ text: "No princípio era o Verbo", level: 0, label: "Conteúdo", source: "auto" }] };
+
+    await ctx.classifyPhrasingWithGemini();
+    assert.ok(calls.some(u => u.includes("gemini-2.5-flash-lite")), "deveria tentar o modelo cacheado primeiro");
+    assert.ok(calls.some(u => u.includes("/v1beta/models?")), "deveria descobrir modelos ativos após 404");
+    assert.strictEqual(ctx.localStorage.getItem("ve_gemini_resolved_model"), "gemini-3.8-flash");
+    assert.strictEqual(note.phrasing.clauses[0].source, "ai");
   });
 
   console.log(`\n${passed} verificações passaram.`);

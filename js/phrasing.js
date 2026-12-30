@@ -22,8 +22,9 @@ const PHRASING_LABELS = [
 const PHRASING_SOURCES = ["auto", "ai", "user"];
 const GEMINI_KEY_STORAGE = "ve_gemini_key";
 const GEMINI_MODEL_STORAGE = "ve_gemini_model";
-const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
-const GEMINI_ALLOWED_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const GEMINI_RESOLVED_STORAGE = "ve_gemini_resolved_model";
+const GEMINI_DEFAULT_MODEL = "auto";
+const GEMINI_ALLOWED_MODELS = ["auto", "auto-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
 
 function phrasingNormLabel(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -296,6 +297,35 @@ function getGeminiApiKey() {
   }
 }
 
+function clearResolvedGeminiModel() {
+  try {
+    if (typeof localStorage !== "undefined" && localStorage.removeItem) localStorage.removeItem(GEMINI_RESOLVED_STORAGE);
+  } catch (e) {
+    logWarn("limpar modelo Gemini resolvido", e);
+  }
+}
+
+function getResolvedGeminiModel() {
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.getItem) return "";
+    return String(localStorage.getItem(GEMINI_RESOLVED_STORAGE) || "").trim();
+  } catch (e) {
+    logWarn("ler modelo Gemini resolvido", e);
+    return "";
+  }
+}
+
+function setResolvedGeminiModel(id) {
+  const clean = String(id || "").replace(/^models\//, "").trim();
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.setItem) return;
+    if (clean) localStorage.setItem(GEMINI_RESOLVED_STORAGE, clean);
+    else if (localStorage.removeItem) localStorage.removeItem(GEMINI_RESOLVED_STORAGE);
+  } catch (e) {
+    logWarn("salvar modelo Gemini resolvido", e);
+  }
+}
+
 function setGeminiApiKey(key) {
   const clean = String(key || "").trim();
   try {
@@ -305,6 +335,7 @@ function setGeminiApiKey(key) {
   } catch (e) {
     logWarn("salvar chave Gemini local", e);
   }
+  clearResolvedGeminiModel();
 }
 
 function clearGeminiApiKey() {
@@ -313,13 +344,16 @@ function clearGeminiApiKey() {
   } catch (e) {
     logWarn("remover chave Gemini local", e);
   }
+  clearResolvedGeminiModel();
 }
 
 function getGeminiModel() {
   try {
     if (typeof localStorage === "undefined" || !localStorage.getItem) return GEMINI_DEFAULT_MODEL;
     const m = String(localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim();
-    return GEMINI_ALLOWED_MODELS.includes(m) ? m : GEMINI_DEFAULT_MODEL;
+    if (GEMINI_ALLOWED_MODELS.includes(m)) return m;
+    if (/lite/i.test(m)) return "auto-lite";
+    return GEMINI_DEFAULT_MODEL;
   } catch (e) {
     logWarn("ler modelo Gemini local", e);
     return GEMINI_DEFAULT_MODEL;
@@ -327,13 +361,108 @@ function getGeminiModel() {
 }
 
 function setGeminiModel(model) {
-  const m = GEMINI_ALLOWED_MODELS.includes(model) ? model : GEMINI_DEFAULT_MODEL;
+  const m = GEMINI_ALLOWED_MODELS.includes(model) ? model : (/lite/i.test(String(model || "")) ? "auto-lite" : GEMINI_DEFAULT_MODEL);
   try {
     if (typeof localStorage !== "undefined" && localStorage.setItem) localStorage.setItem(GEMINI_MODEL_STORAGE, m);
   } catch (e) {
     logWarn("salvar modelo Gemini local", e);
   }
+  clearResolvedGeminiModel();
   updateGeminiSettingsUi();
+}
+
+function rankGeminiModels(rawModels, preferLite) {
+  const excludeRe = /(image|audio|tts|embed|aqa|imagen|veo|robotics|computer-use|live|deep-research|learnlm|vision|gemma|bison|gecko|thinking-exp|pro-vision)/i;
+  const seen = new Set();
+  const scored = [];
+  (Array.isArray(rawModels) ? rawModels : []).forEach(item => {
+    if (!item || typeof item !== "object") return;
+    const methods = Array.isArray(item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
+    if (methods.length && !methods.includes("generateContent")) return;
+    const id = String(item.name || "").replace(/^models\//, "").trim();
+    if (!id || !/^gemini-/i.test(id) || excludeRe.test(id) || seen.has(id)) return;
+    seen.add(id);
+
+    const isFlash = /flash/i.test(id);
+    const isLite = /lite/i.test(id);
+    const isLatestAlias = /latest/i.test(id);
+    const isPreviewOrExp = /(preview|exp|-\d{3,4}$)/i.test(id);
+    const isPro = /-pro\b/i.test(id);
+    const vm = /^gemini-(\d+)(?:\.(\d+))?/i.exec(id);
+    const verScore = vm ? (parseInt(vm[1], 10) * 100 + (vm[2] ? parseInt(vm[2], 10) * 10 : 0)) : (isLatestAlias ? 320 : 100);
+
+    let score = verScore;
+    if (isFlash) score += 200;
+    if (isLite) score += preferLite ? 40 : -25;
+    if (isLatestAlias && ((preferLite && isLite) || (!preferLite && !isLite && isFlash))) score += 30;
+    if (isPreviewOrExp) score -= 35;
+    if (isPro) score -= 10;
+
+    scored.push({ id, score });
+  });
+  scored.sort((a, b) => b.score - a.score || b.id.localeCompare(a.id));
+  const out = scored.slice(0, 6).map(x => x.id);
+  return out.length ? out : [preferLite ? "gemini-flash-lite-latest" : "gemini-flash-latest"];
+}
+
+async function discoverGeminiCandidates(key, mode) {
+  const preferLite = /lite/i.test(String(mode || ""));
+  const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", {
+    headers: { "x-goog-api-key": key }
+  });
+  if (!resp.ok) return { errorResp: resp, candidates: [] };
+  const data = await resp.json();
+  const ranked = rankGeminiModels(data && data.models, preferLite);
+  return { errorResp: null, candidates: ranked };
+}
+
+async function postGeminiGenerate(key, modelId, bodyObj) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+  return fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify(bodyObj)
+  });
+}
+
+async function callGeminiWithFallback(key, bodyObj) {
+  const mode = getGeminiModel();
+  const isAuto = mode === "auto" || mode === "auto-lite";
+  const tried = new Set();
+
+  // 1) Caminho rápido: usa modelo já resolvido no modo automático ou alias explícito.
+  const firstModel = isAuto ? getResolvedGeminiModel() : mode;
+  if (firstModel) {
+    tried.add(firstModel);
+    const resp = await postGeminiGenerate(key, firstModel, bodyObj);
+    if (resp.ok || resp.status !== 404) {
+      if (resp.ok) setResolvedGeminiModel(firstModel);
+      return { resp, model: firstModel };
+    }
+    if (isAuto) clearResolvedGeminiModel();
+  }
+
+  // 2) Descoberta automática dos modelos ativos na própria chave do usuário.
+  const disc = await discoverGeminiCandidates(key, mode);
+  if (disc.errorResp) return { resp: disc.errorResp, model: firstModel || mode };
+
+  let lastResp = null;
+  let lastModel = firstModel || mode;
+  for (const cand of disc.candidates) {
+    if (tried.has(cand)) continue;
+    tried.add(cand);
+    const resp = await postGeminiGenerate(key, cand, bodyObj);
+    lastResp = resp;
+    lastModel = cand;
+    if (resp.ok) {
+      setResolvedGeminiModel(cand);
+      return { resp, model: cand };
+    }
+    if (resp.status !== 404) {
+      return { resp, model: cand };
+    }
+  }
+  return { resp: lastResp, model: lastModel };
 }
 
 function maskGeminiKey(key) {
@@ -347,10 +476,11 @@ function updateGeminiSettingsUi() {
   const clearBtn = document.getElementById("btn-clear-gemini-key");
   const modelSel = document.getElementById("gemini-model-select");
   const key = getGeminiApiKey();
+  const resolved = getResolvedGeminiModel();
   if (modelSel) modelSel.value = getGeminiModel();
   if (statusEl) {
     statusEl.textContent = key
-      ? `Chave pessoal salva neste aparelho (${maskGeminiKey(key)}). O uso consome apenas a sua cota do Google AI Studio.`
+      ? `Chave pessoal salva neste aparelho (${maskGeminiKey(key)}).${resolved ? ` Modelo ativo: ${resolved}.` : ""} O uso consome apenas a sua cota do Google AI Studio.`
       : "Nenhuma chave salva. O Fluxo usa o motor offline; cadastre sua chave gratuita do Google AI Studio para classificar com IA usando sua própria cota.";
   }
   if (clearBtn) clearBtn.classList.toggle("hidden", !key);
@@ -397,27 +527,27 @@ async function testGeminiKeyFromSettings() {
     showToast(msg);
     return;
   }
-  const model = getGeminiModel();
-  if (statusEl) statusEl.textContent = `Testando chave com ${model}…`;
+  const mode = getGeminiModel();
+  if (statusEl) statusEl.textContent = `Detectando modelo ativo (${mode === "auto-lite" ? "Flash-Lite" : mode}) e testando chave…`;
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "Responda apenas OK." }] }],
-        generationConfig: { maxOutputTokens: 8, temperature: 0 }
-      })
+    const result = await callGeminiWithFallback(key, {
+      contents: [{ parts: [{ text: "Responda apenas OK." }] }],
+      generationConfig: { maxOutputTokens: 32, temperature: 0 }
     });
-    if (!resp.ok) {
+    const resp = result.resp;
+    const model = result.model;
+    if (!resp || !resp.ok) {
       let detail = "";
-      try {
-        const errBody = await resp.json();
-        if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
-      } catch (e2) {
-        logWarn("ler erro HTTP do teste Gemini", e2 && e2.message ? e2.message : "falha");
+      if (resp) {
+        try {
+          const errBody = await resp.json();
+          if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
+        } catch (e2) {
+          logWarn("ler erro HTTP do teste Gemini", e2 && e2.message ? e2.message : "falha");
+        }
       }
-      const msg = `✕ Erro HTTP ${resp.status}${detail ? ": " + detail : ""}`;
+      const code = resp ? `HTTP ${resp.status}` : "sem resposta";
+      const msg = `✕ Erro ${code} (${model})${detail ? ": " + detail : ""}`;
       if (statusEl) statusEl.textContent = msg;
       showToast(msg);
       return;
@@ -530,51 +660,52 @@ async function classifyPhrasingWithGemini() {
   }
   const bk = BOOKS.find(b => b.id === state.bookId) || { name: "" };
   const prompt = buildPhrasingAiPrompt(bk.name, state.chapter, cur.from, cur.to, cur.clauses);
-  const model = getGeminiModel();
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const mode = getGeminiModel();
 
   phrasingUi.aiBusy = true;
-  setPhrasingStatus("info", `Consultando ${model}…`);
+  setPhrasingStatus("info", `Consultando seu Gemini (${mode === "auto" ? "automático" : mode})…`);
   if (typeof renderInductivePanel === "function") renderInductivePanel(true);
 
   try {
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                index: { type: "INTEGER" },
-                label: { type: "STRING", enum: PHRASING_LABELS },
-                level: { type: "INTEGER" },
-                reason: { type: "STRING" }
-              },
-              required: ["index", "label", "level", "reason"]
-            }
-          },
-          temperature: 0.2
-        }
-      })
+    const result = await callGeminiWithFallback(key, {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              index: { type: "INTEGER" },
+              label: { type: "STRING", enum: PHRASING_LABELS },
+              level: { type: "INTEGER" },
+              reason: { type: "STRING" }
+            },
+            required: ["index", "label", "level", "reason"]
+          }
+        },
+        temperature: 0.2
+      }
     });
-    if (!resp.ok) {
+    const resp = result.resp;
+    const model = result.model;
+    if (!resp || !resp.ok) {
       let detail = "";
-      try {
-        const errBody = await resp.json();
-        if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
-      } catch (e2) {
-        logWarn("ler erro HTTP do Gemini", e2 && e2.message ? e2.message : "falha");
+      if (resp) {
+        try {
+          const errBody = await resp.json();
+          if (errBody && errBody.error && errBody.error.message) detail = String(errBody.error.message).slice(0, 120);
+        } catch (e2) {
+          logWarn("ler erro HTTP do Gemini", e2 && e2.message ? e2.message : "falha");
+        }
       }
       let msg = "";
-      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+      if (!resp) {
+        msg = "Nenhum modelo Gemini disponível respondeu para esta chave.";
+      } else if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
         msg = `Chave Gemini inválida ou sem permissão (HTTP ${resp.status})${detail ? ": " + detail : "."}`;
       } else if (resp.status === 404) {
-        msg = `Modelo ${model} indisponível (HTTP 404)${detail ? ": " + detail : "."}`;
+        msg = `Nenhum modelo ativo encontrado (${model}, HTTP 404)${detail ? ": " + detail : "."}`;
       } else if (resp.status === 429) {
         msg = `Limite da sua cota gratuita do Gemini atingido (HTTP 429). Tente em instantes.`;
       } else {
