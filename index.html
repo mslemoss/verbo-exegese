@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=60"></script>
+  <script src="./js/theme-boot.js?v=61"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=60" />
-  <script src="./js/vendor/lucide.min.js?v=60"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=61" />
+  <script src="./js/vendor/lucide.min.js?v=61"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=60" />
-  <link rel="stylesheet" href="./css/theme.css?v=60" />
+  <link rel="stylesheet" href="./css/styles.css?v=61" />
+  <link rel="stylesheet" href="./css/theme.css?v=61" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -139,6 +139,10 @@
             <i data-lucide="sparkles" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Estrutura &amp; Homilética</span>
           </button>
+          <button id="tab-btn-groupstudy" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;groupstudy&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Estúdio de EBD &amp; Grupo</span>
+          </button>
           <button id="tab-btn-lectionary" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;lectionary&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="calendar-heart" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Lecionário (IECLB)</span>
@@ -152,6 +156,10 @@
           <button id="tab-btn-systheo" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;systheo&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="book-open" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Teologia Sistemática</span>
+          </button>
+          <button id="tab-btn-harmony" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;harmony&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="columns" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Harmonia dos Evangelhos</span>
           </button>
           <button id="tab-btn-concilio" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;concilio&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="graduation-cap" class="w-[18px] h-[18px] shrink-0"></i>
@@ -511,6 +519,24 @@
         <p class="text-xs text-slate-500 dark:text-slate-400">Bible Literary Structure (quiasmos), séries expositivas do Pr. Leandro B. Peixoto (SIB Goiânia), Site do Pastor e seu banco pessoal de ilustrações.</p>
       </div>
       <div id="homiletics-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: HARMONIA DOS EVANGELHOS & AT → NT ==================== -->
+    <section id="view-harmony" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Harmonia dos Evangelhos &amp; Paralelos AT → NT</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Comparação lado a lado de relatos sinóticos, paixão e citações do Antigo Testamento no Novo, com destaque automático de diferenças textuais.</p>
+      </div>
+      <div id="harmony-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: ESTÚDIO DE EBD & PEQUENO GRUPO ==================== -->
+    <section id="view-groupstudy" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Estúdio de EBD &amp; Pequeno Grupo</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Monte roteiros de estudo com modo Líder vs. Participante, impressão limpa, WhatsApp, perguntas opcionais via Gemini e link portátil offline (<code>#study=</code>).</p>
+      </div>
+      <div id="groupstudy-content-area"></div>
     </section>
 
     <!-- ==================== TAB: GERADOR DE LITURGIA ==================== -->
@@ -1064,6 +1090,7 @@
           <button data-click="[[&quot;pulpitAdjustFont&quot;,-2]]" class="ve-chip" aria-label="Diminuir fonte">A−</button>
           <button data-click="[[&quot;pulpitAdjustFont&quot;,2]]" class="ve-chip" aria-label="Aumentar fonte">A+</button>
           <button data-click="[[&quot;pulpitToggleStage&quot;]]" class="ve-chip">Palco</button>
+          <button data-click="[[&quot;openProjectorModal&quot;]]" class="ve-chip">Projetar</button>
           <button data-click="[[&quot;closePulpitMode&quot;]]" aria-label="Fechar" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
@@ -1121,57 +1148,74 @@
     </div>
   </div>
 
+  <!-- Modal: Projeção de Culto em Tela Dupla -->
+  <div id="projector-modal" role="dialog" aria-modal="true" aria-labelledby="projector-modal-title" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
+        <div>
+          <h3 id="projector-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Projeção de Culto (Tela Dupla)</h3>
+          <p class="text-[11px] text-slate-500">Envie versículos, hinos e pontos do sermão para uma janela secundária limpa.</p>
+        </div>
+        <button data-click="[[&quot;closeProjectorModal&quot;]]" aria-label="Fechar" class="ve-icon-btn"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="projector-control-body"></div>
+    </div>
+  </div>
+
   <!-- Barra Flutuante Contextual do Versículo (Zero Layout Shift) -->
   <div id="floating-verse-bar" class="hidden" role="region" aria-label="Ações do versículo selecionado"></div>
 
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=60"></script>
-  <script src="./js/storage.js?v=60"></script>
-  <script src="./js/events.js?v=60"></script>
-  <script src="./js/data-loader.js?v=60"></script>
-  <script src="./js/orig-lang.js?v=60"></script>
-  <script src="./js/xrefs.js?v=60"></script>
-  <script src="./js/versions.js?v=60"></script>
-  <script src="./js/homiletics.js?v=60"></script>
-  <script src="./js/measures.js?v=60"></script>
-  <script src="./js/confessions.js?v=60"></script>
-  <script src="./js/liturgy.js?v=60"></script>
-<script src="./js/hymns.js?v=60"></script>
-  <script src="./js/lectionary.js?v=60"></script>
-  <script src="./js/concilio.js?v=60"></script>
-  <script src="./js/auth-gdocs.js?v=60"></script>
-  <script src="./js/offline-bible.js?v=60"></script>
-  <script src="./js/state.js?v=60"></script>
-  <script src="./js/sync.js?v=60"></script>
-  <script src="./js/init.js?v=60"></script>
-  <script src="./js/reader.js?v=60"></script>
-  <script src="./js/commentary-format.js?v=60"></script>
-  <script src="./js/commentary.js?v=60"></script>
-  <script src="./js/wordstudy.js?v=60"></script>
-  <script src="./js/inductive-panel.js?v=60"></script>
-  <script src="./js/reformed.js?v=60"></script>
-  <script src="./js/systheo.js?v=60"></script>
-  <script src="./js/sermons.js?v=60"></script>
-  <script src="./js/search.js?v=60"></script>
-  <script src="./js/tools-common.js?v=60"></script>
-  <script src="./js/guide.js?v=60"></script>
-  <script src="./js/plans.js?v=60"></script>
-  <script src="./js/topics.js?v=60"></script>
-  <script src="./js/atlas.js?v=60"></script>
-  <script src="./js/refs.js?v=60"></script>
-  <script src="./js/lexicon.js?v=60"></script>
-  <script src="./js/command-palette.js?v=60"></script>
-  <script src="./js/home.js?v=60"></script>
-  <script src="./js/share.js?v=60"></script>
-  <script src="./js/phrasing.js?v=60"></script>
-  <script src="./js/pulpit.js?v=60"></script>
-  <script src="./js/memory.js?v=60"></script>
-  <script src="./js/prayer.js?v=60"></script>
-  <script src="./js/sermon-review.js?v=60"></script>
-  <script src="./js/notebook.js?v=60"></script>
-  <script src="./js/bottomnav.js?v=60"></script>
-  <script src="./js/navigation.js?v=60"></script>
+    <script src="./js/security.js?v=61"></script>
+  <script src="./js/storage.js?v=61"></script>
+  <script src="./js/events.js?v=61"></script>
+  <script src="./js/data-loader.js?v=61"></script>
+  <script src="./js/orig-lang.js?v=61"></script>
+  <script src="./js/xrefs.js?v=61"></script>
+  <script src="./js/versions.js?v=61"></script>
+  <script src="./js/homiletics.js?v=61"></script>
+  <script src="./js/measures.js?v=61"></script>
+  <script src="./js/confessions.js?v=61"></script>
+  <script src="./js/liturgy.js?v=61"></script>
+<script src="./js/hymns.js?v=61"></script>
+  <script src="./js/lectionary.js?v=61"></script>
+  <script src="./js/concilio.js?v=61"></script>
+  <script src="./js/auth-gdocs.js?v=61"></script>
+  <script src="./js/offline-bible.js?v=61"></script>
+  <script src="./js/state.js?v=61"></script>
+  <script src="./js/sync.js?v=61"></script>
+  <script src="./js/init.js?v=61"></script>
+  <script src="./js/reader.js?v=61"></script>
+  <script src="./js/commentary-format.js?v=61"></script>
+  <script src="./js/commentary.js?v=61"></script>
+  <script src="./js/wordstudy.js?v=61"></script>
+  <script src="./js/inductive-panel.js?v=61"></script>
+  <script src="./js/reformed.js?v=61"></script>
+  <script src="./js/systheo.js?v=61"></script>
+  <script src="./js/sermons.js?v=61"></script>
+  <script src="./js/search.js?v=61"></script>
+  <script src="./js/tools-common.js?v=61"></script>
+  <script src="./js/guide.js?v=61"></script>
+  <script src="./js/plans.js?v=61"></script>
+  <script src="./js/topics.js?v=61"></script>
+  <script src="./js/atlas.js?v=61"></script>
+  <script src="./js/refs.js?v=61"></script>
+  <script src="./js/lexicon.js?v=61"></script>
+  <script src="./js/command-palette.js?v=61"></script>
+  <script src="./js/home.js?v=61"></script>
+  <script src="./js/share.js?v=61"></script>
+  <script src="./js/phrasing.js?v=61"></script>
+  <script src="./js/pulpit.js?v=61"></script>
+  <script src="./js/memory.js?v=61"></script>
+  <script src="./js/prayer.js?v=61"></script>
+  <script src="./js/sermon-review.js?v=61"></script>
+  <script src="./js/harmony.js?v=61"></script>
+  <script src="./js/group-study.js?v=61"></script>
+  <script src="./js/projector.js?v=61"></script>
+  <script src="./js/notebook.js?v=61"></script>
+  <script src="./js/bottomnav.js?v=61"></script>
+  <script src="./js/navigation.js?v=61"></script>
 </body>
 </html>

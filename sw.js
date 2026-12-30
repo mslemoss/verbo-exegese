@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v60";
+const CACHE_NAME = "verbo-exegese-v61";
 const RUNTIME_CACHE = "verbo-exegese-runtime-v1";
 const MAX_RUNTIME_ENTRIES = 160;
 const APP_SHELL = [
@@ -26,6 +26,7 @@ const APP_SHELL = [
   "./data/literary-structures.json",
   "./data/liturgy.json",
   "./data/lectionary.json",
+  "./data/harmonies.json",
   "./data/concilio.json",
   "./data/bible-measures.json",
   "./data/sermons.json",
@@ -76,6 +77,9 @@ const APP_SHELL = [
   "./js/memory.js",
   "./js/prayer.js",
   "./js/sermon-review.js",
+  "./js/harmony.js",
+  "./js/group-study.js",
+  "./js/projector.js",
   "./js/notebook.js",
   "./js/bottomnav.js",
   "./js/navigation.js"

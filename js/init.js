@@ -44,6 +44,7 @@ async function initApp() {
   setTimeout(maybeOfferOfflineBible, 4000);      // convite para baixar a Bíblia (uma vez), depois que a tela já abriu
   fetchBollsLanguages();           // lista de versões da Bolls: em segundo plano, sem segurar a abertura do capítulo
   preloadLazyDatasets();           // confissões, Concílio e lecionário
+  if (typeof checkPortableStudyHash === "function") checkPortableStudyHash();
 }
 
 async function fetchBollsLanguages() {

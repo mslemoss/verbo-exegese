@@ -760,6 +760,7 @@ function renderLiturgyView() {
             <button data-click="[[&quot;regenerateLiturgyBulletin&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Regerar</button>
             <button data-click="[[&quot;copyBulletinText&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
             <button data-click="[[&quot;saveLiturgyToSermon&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Salvar na Pregação</button>
+            <button data-click="[[&quot;openProjectorModal&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-slate-400 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Projetar Culto</button>
             <button data-click="[[&quot;saveBulletinToGDocs&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Google Docs</button>
           </div>
         </div>

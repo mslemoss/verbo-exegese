@@ -64,7 +64,8 @@ const LAZY_DATASETS = {
   confessions: { url: "./data/confessions.json", empty: () => [], apply(d) { CONFESSIONS = Array.isArray(d) ? d : []; }, refresh: ["reformed", "guide"] },
   concilio: { url: "./data/concilio.json", empty: () => ({ driveSources: [], categories: [] }), apply(d) { CONCILIO_DB = d && typeof d === "object" ? d : this.empty(); }, refresh: ["concilio"] },
   kalendar: { url: "./data/kalendar.json", empty: () => ({ meta: {}, dias: {} }), apply(d) { KALENDAR_DB = d && typeof d === "object" && d.dias ? d : this.empty(); }, refresh: ["lectionary"] },
-  lectionary: { url: "./data/lectionary.json", empty: () => ({ seasons: [], entries: [] }), apply(d) { LECTIONARY_DB = d && typeof d === "object" ? d : this.empty(); }, refresh: ["lectionary"] }
+  lectionary: { url: "./data/lectionary.json", empty: () => ({ seasons: [], entries: [] }), apply(d) { LECTIONARY_DB = d && typeof d === "object" ? d : this.empty(); }, refresh: ["lectionary"] },
+  harmonies: { url: "./data/harmonies.json", empty: () => ({ items: [] }), apply(d) { HARMONIES_DB = d && Array.isArray(d.items) ? d.items : []; }, refresh: ["harmony"] }
 };
 const lazyState = {};   // nome -> { ready, promise }
 
@@ -101,6 +102,7 @@ function lazyRefreshViews(tabs) {
     else if (tab === "guide") renderGuideView();
     else if (tab === "concilio") renderConcilioView();
     else if (tab === "lectionary") renderLectionaryView();
+    else if (tab === "harmony" && typeof renderHarmonyView === "function") renderHarmonyView();
   }
   if ((tabs || []).includes("reformed") && typeof renderInductivePanel === "function") renderInductivePanel();   // o painel mostra as confissões do versículo
 }

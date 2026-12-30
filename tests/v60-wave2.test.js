@@ -100,10 +100,10 @@ t("v60 index.html e sw.js: views, modais e scripts da Onda 2 registrados", () =>
     assert.ok(html.includes(`id="${id}"`), `falta #${id} no index.html`);
   });
   ["memory.js", "prayer.js", "sermon-review.js"].forEach(f => {
-    assert.ok(html.includes(`./js/${f}?v=60`), `falta ${f}?v=60 no index.html`);
+    assert.ok(new RegExp(`\\./js/${f.replace(".", "\\.")}\\?v=\\d+`).test(html), `falta ${f} no index.html`);
     assert.ok(sw.includes(`./js/${f}`), `falta ${f} no sw.js`);
   });
-  assert.ok(sw.includes('verbo-exegese-v60'));
+  assert.ok(/verbo-exegese-v\d+/.test(sw));
 });
 
 console.log(`\n${passed} verificações passaram.`);

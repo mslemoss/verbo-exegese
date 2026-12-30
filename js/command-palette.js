@@ -67,6 +67,8 @@ function buildCommandItems(rawQuery) {
     });
     const quickTabs = [
       ["home", "Mesa de Hoje", "Retomada, plano diário e Heidelberg"],
+      ["harmony", "Harmonia dos Evangelhos", "Sinóticos e paralelos AT → NT lado a lado"],
+      ["groupstudy", "Estúdio de EBD & Grupo", "Roteiro Líder/Participante e link portátil"],
       ["memory", "Memorização Ativa", "Revisão espaçada (SM-2), lacunas e iniciais"],
       ["prayer", "Diário de Oração", "Motivos ligados à Bíblia e Momento de Oração"],
       ["notebook", "Caderno de Estudos", "Notas, marcações e mapa dos 66 livros"],
@@ -163,6 +165,9 @@ function buildCommandItems(rawQuery) {
 
   // 5) Comandos especiais
   const commands = [
+    { keys: "projetar projecao culto telao tela dupla", badge: "Ação", title: "Abrir Projeção de Culto (Tela Dupla)", sub: "Enviar slides, hinos e versículos para segunda tela", run: () => { if (typeof openProjectorModal === "function") openProjectorModal(); } },
+    { keys: "harmonia sinoticos paralelos evangelhos", badge: "Ação", title: "Abrir Harmonia dos Evangelhos", sub: "Comparar relatos paralelos lado a lado", run: () => switchTab("harmony") },
+    { keys: "ebd pequeno grupo celula estudo link portatil", badge: "Ação", title: "Abrir Estúdio de EBD & Grupo", sub: "Montar folha de estudo e gerar link #study=", run: () => switchTab("groupstudy") },
     { keys: "memorizar srs sm2 decorar versiculo", badge: "Ação", title: "Abrir Memorização Ativa", sub: "Revisão espaçada de versículos", run: () => switchTab("memory") },
     { keys: "oracao diario interceder motivos", badge: "Ação", title: "Abrir Diário de Oração", sub: "Motivos diários e Momento de Oração", run: () => switchTab("prayer") },
     { keys: "pulpito pregar sermao ao vivo", badge: "Ação", title: "Abrir Modo Púlpito", sub: "Pregação atual em tela cheia com cronômetro", run: () => openPulpitMode(state.selectedSermonId) },

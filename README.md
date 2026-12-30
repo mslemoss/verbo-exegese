@@ -8,15 +8,20 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `css/styles.css` — Marcação indutiva e layout responsivo (incluindo Galaxy Z Fold)
 - `fonts/` — Fonte `OpenDyslexic` hospedada localmente (licença OFL incluída)
 - `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
-- `data/` — 19 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, atlas, tópicos, estruturas literárias etc.)
-- `js/` — 47 módulos separados em escopo global compartilhado
+- `data/` — 20 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, harmonias, atlas, tópicos, estruturas literárias etc.)
+- `js/` — 50 módulos separados em escopo global compartilhado
 - `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
-- `tests/` — 21 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `tests/` — 22 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v61 (Onda 3 — Harmonia dos Evangelhos, Estúdio de EBD & Projeção de Culto)
+- **Harmonia dos Evangelhos & Paralelos AT → NT** (`data/harmonies.json`, `js/harmony.js`): comparação lado a lado dos 16 principais episódios sinóticos, da paixão e de citações AT → NT usando `veRefText()` e destaque automático de diferenças textuais (`computeDiffHighlight`).
+- **Estúdio de EBD & Pequeno Grupo** (`js/group-study.js`): editor de roteiros com modo **Líder** vs. **Participante**, importação direta do capítulo estudado, geração opcional de perguntas via Gemini BYOK, cópia para WhatsApp, impressão limpa e **link portátil `#study=`** em Base64 URL-safe (carregado automaticamente ao abrir).
+- **Projeção de Culto em Tela Dupla** (`js/projector.js`): controle de slides (boas-vindas, leitura bíblica, estrofes de hinos importadas e pontos do sermão) com **Blackout**, ajuste de fonte, projeção de versículo ao vivo e janela secundária limpa via DOM direto + `BroadcastChannel("ve-projector")` (100% compatível com CSP `script-src 'self'`).
 
 ## Melhorias da v60 (Onda 2 — Memorização Ativa SRS, Diário de Oração Escriturístico & Revisor Homilético)
 - **Memorização Ativa (SRS / SM-2)** (`js/memory.js`): baralho salvo offline (`ve_memory_deck` via `bigGet`/`bigSet`), três modos de treino (**Lacunas**, **Iniciais** e **Recitação livre**), agendamento espaçado SM-2 (*De novo / Difícil / Bom / Fácil*), exportação/importação JSON e botão **Memorizar** direto na barra flutuante do versículo.
