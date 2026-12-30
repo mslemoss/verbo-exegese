@@ -131,7 +131,7 @@ function load(ctx, rel) {
     const text = "Sede firmes, pois o Senhor é fiel, mas vigiai sempre, para que não caiais.";
     const clauses = ctx.autoSplitPhrasingClauses(text);
     assert.ok(clauses.length >= 4, `esperava >=4 cláusulas, veio ${clauses.length}`);
-    assert.strictEqual(clauses[0].label, "Ideia Principal");
+    assert.strictEqual(clauses[0].label, "Exortação");
     assert.ok(clauses.some(c => c.label === "Base / Motivo" && /^pois\b/i.test(c.text)));
     assert.ok(clauses.some(c => c.label === "Contraste" && /^mas\b/i.test(c.text)));
     assert.ok(clauses.some(c => c.label === "Propósito" && /^para que\b/i.test(c.text)));
@@ -208,4 +208,153 @@ function load(ctx, rel) {
   });
 }
 
-console.log(`\n${passed} verificações passaram.`);
+// 7. v54 — Fluxo linguístico offline + proteção de edições + BYOK Gemini
+(async () => {
+  const tAsync = async (name, fn) => {
+    try {
+      await fn();
+      console.log("  ok  " + name);
+      passed++;
+    } catch (e) {
+      console.log("FALHOU " + name + "\n      " + e.message);
+      process.exitCode = 1;
+    }
+  };
+
+  const makePhrasingCtx = (extra = {}) => {
+    const note = { phrasing: { from: 1, to: 2, clauses: [] } };
+    return makeCtx({
+      getNoteData: () => note,
+      nowTs: () => 123456,
+      persistNotes() {},
+      scheduleCloudSync() {},
+      renderInductivePanel() {},
+      showToast() {},
+      ...extra
+    });
+  };
+
+  await tAsync("v54 phrasing: guessPhrasingMeta detecta todos os rótulos e gerúndio", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const cases = [
+      ["Rogo-vos que apresenteis os vossos corpos.", 0, 0, "Exortação"],
+      ["Não vos conformeis com este século.", 1, 0, "Exortação"],
+      ["por causa de seu grande amor.", 1, 0, "Base / Motivo"],
+      ["para que experimenteis a boa vontade de Deus.", 1, 0, "Propósito"],
+      ["para produzir fruto digno.", 1, 0, "Propósito"],
+      ["mas transformai-vos pela renovação da mente.", 1, 0, "Contraste"],
+      ["portanto agora nenhuma condenação há.", 1, 0, "Conclusão"],
+      ["embora o homem exterior se corrompa.", 1, 0, "Condição"],
+      ["por meio de sua graça.", 1, 0, "Modo"],
+      ["orando em todo o tempo no Espírito.", 1, 0, "Modo"],
+      ["de modo que não tendes desculpa.", 1, 0, "Resultado"]
+    ];
+    cases.forEach(([txt, idx, prev, expected]) => {
+      const m = ctx.guessPhrasingMeta(txt, idx, prev);
+      assert.strictEqual(m.label, expected, `"${txt}" -> esperava ${expected}, veio ${m.label}`);
+      assert.strictEqual(m.source, "auto");
+      assert.ok(m.reason && m.reason.length > 0, `reason vazio para "${txt}"`);
+    });
+  });
+
+  await tAsync("v54 phrasing: reclassifyPhrasingAuto preserva edições manuais", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const note = ctx.getNoteData();
+    note.phrasing = {
+      from: 1,
+      to: 2,
+      clauses: [
+        { text: "Rogo-vos que andeis em amor.", level: 0, label: "Ideia Principal", source: "auto", reason: "antigo" },
+        { text: "para que permaneçais firmes.", level: 1, label: "Conclusão", source: "auto", reason: "antigo" }
+      ]
+    };
+    ctx.setPhrasingLabel(1, "Exortação");
+    assert.strictEqual(note.phrasing.clauses[1].source, "user");
+    assert.strictEqual(note.phrasing.clauses[1].label, "Exortação");
+
+    ctx.reclassifyPhrasingAuto();
+    assert.strictEqual(note.phrasing.clauses[0].label, "Exortação", "cláusula auto deveria ser atualizada");
+    assert.strictEqual(note.phrasing.clauses[0].source, "auto");
+    assert.strictEqual(note.phrasing.clauses[1].label, "Exortação", "cláusula editada deveria ser preservada");
+    assert.strictEqual(note.phrasing.clauses[1].source, "user", "source user deveria ser preservado");
+  });
+
+  await tAsync("v54 phrasing: parsePhrasingAiResponse lê JSON puro e fenced e rejeita inválido", () => {
+    const ctx = makePhrasingCtx();
+    load(ctx, "js/phrasing.js");
+    const raw = JSON.stringify([
+      { index: 0, label: "Exortação", level: 0, reason: "Verbo imperativo" },
+      { index: 1, label: "proposito", level: 9, reason: "Finalidade" }
+    ]);
+    const parsed = ctx.parsePhrasingAiResponse(raw, 2);
+    assert.strictEqual(parsed.length, 2);
+    assert.strictEqual(parsed[1].label, "Propósito");
+    assert.strictEqual(parsed[1].level, 3);
+
+    const fenced = "```json\n" + raw + "\n```";
+    assert.strictEqual(ctx.parsePhrasingAiResponse(fenced, 2).length, 2);
+
+    assert.throws(() => ctx.parsePhrasingAiResponse("texto sem json", 2));
+  });
+
+  await tAsync("v54 phrasing: classifyPhrasingWithGemini usa chave local e protege cláusulas editadas", async () => {
+    let capturedUrl = "";
+    let capturedKey = "";
+    const toasts = [];
+    const ctx = makePhrasingCtx({
+      showToast: (m) => toasts.push(m),
+      fetch: async (url, opts) => {
+        capturedUrl = url;
+        capturedKey = opts && opts.headers && opts.headers["x-goog-api-key"];
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [{
+                  text: JSON.stringify([
+                    { index: 0, label: "Exortação", level: 0, reason: "Apelo pastoral" },
+                    { index: 1, label: "Base / Motivo", level: 1, reason: "Fundamento da exortação" }
+                  ])
+                }]
+              }
+            }]
+          })
+        };
+      }
+    });
+    load(ctx, "js/phrasing.js");
+    ctx.setGeminiApiKey("AIzaSyTESTKEY1234567890");
+    const note = ctx.getNoteData();
+    note.phrasing = {
+      from: 1,
+      to: 2,
+      clauses: [
+        { text: "Cláusula 1", level: 1, label: "Conteúdo", source: "auto" },
+        { text: "Cláusula 2", level: 2, label: "Propósito", source: "user", reason: "Ajustado por você" }
+      ]
+    };
+
+    await ctx.classifyPhrasingWithGemini();
+    assert.ok(capturedUrl.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"));
+    assert.strictEqual(capturedKey, "AIzaSyTESTKEY1234567890");
+    assert.strictEqual(note.phrasing.clauses[0].source, "ai");
+    assert.strictEqual(note.phrasing.clauses[0].label, "Exortação");
+    assert.strictEqual(note.phrasing.clauses[0].reason, "Apelo pastoral");
+    assert.strictEqual(note.phrasing.clauses[1].source, "user");
+    assert.strictEqual(note.phrasing.clauses[1].label, "Propósito");
+    assert.ok(toasts.some(m => m.includes("preservada")));
+  });
+
+  await tAsync("v54 CSP: index.html autoriza https://generativelanguage.googleapis.com em connect-src", () => {
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || "";
+    const connectSrc = (csp.match(/connect-src([^;]*)/) || [])[1] || "";
+    assert.ok(connectSrc.includes("https://generativelanguage.googleapis.com"), "connect-src sem generativelanguage.googleapis.com");
+  });
+
+  console.log(`\n${passed} verificações passaram.`);
+})();

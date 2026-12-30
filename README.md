@@ -18,6 +18,11 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v54
+- **Fluxo / Phrasing com motor linguístico offline aprimorado** (`js/phrasing.js`): detecta os 10 rótulos lógicos em português — incluindo **Modo** (expressões modais e gerúndio inicial), **Resultado** (`de modo que`, `de sorte que`), **Exortação** (imperativos como `rogo-vos`, `não vos conformeis`), **Propósito** (`para que`, `a fim de que`, `para + verbo`), **Base / Motivo**, **Contraste**, **Conclusão** e **Condição** — com pista textual (`Auto`) de cada detecção.
+- **Proteção de edições manuais**: qualquer ajuste no rótulo ou recuo marca a cláusula como `Editado`, e o botão **Reclassificar (offline)** (ou o Gemini) só atualiza cláusulas não editadas manualmente.
+- **IA opcional por usuário (BYOK — Gemini)** (`js/phrasing.js`, `index.html`, `sw.js`): cada pessoa pode cadastrar sua própria chave gratuita do Google AI Studio em **Ajustes de leitura → IA pessoal (Gemini — opcional)**. A chave fica salva **apenas** no `localStorage` do aparelho (nunca vai para a planilha nem gasta tokens do dono do site). Também há o botão **Copiar prompt** para usar sem chave no Gemini/ChatGPT web.
+
 ## Melhorias da v53
 - **Mesa de Hoje** (`js/home.js`): painel inicial reunindo retomada de estudo, plano de leitura / Kalendar, pregação em destaque (atalho para Modo Púlpito), Versículo do Dia e cartão semanal do Catecismo de Heidelberg.
 - **Paleta Rápida `Ctrl+K` / `Cmd+K`** (`js/command-palette.js`): navegação instantânea por passagens (tolerante a abreviações), histórico recente (`ve_recent_refs`), Strong (`G26`), hinários (`hcc 72`), confissões (`1689`), pregações e ações.

@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v53";
+const CACHE_NAME = "verbo-exegese-v54";
 const RUNTIME_CACHE = "verbo-exegese-runtime-v1";
 const MAX_RUNTIME_ENTRIES = 160;
 const APP_SHELL = [
@@ -93,8 +93,8 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   const sameOrigin = url.origin === self.location.origin;
-  // O Apps Script (login, sincronização, relógio, versão) nunca vem do cache: uma resposta velha estragaria o relógio e a checagem de versão.
-  if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
+  // O Apps Script (login, sincronização, relógio, versão) e a API pessoal do Gemini nunca vêm do cache.
+  if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname) || url.hostname === "generativelanguage.googleapis.com") return;
   // Traduções completas da Bolls já ficam no IndexedDB; não duplicar no Cache Storage.
   const skipCache = /bolls\.life$/i.test(url.hostname) && url.pathname.indexOf("/static/translations/") !== -1;
   const useRuntime = !sameOrigin || url.pathname.indexOf("/fonts/") !== -1;

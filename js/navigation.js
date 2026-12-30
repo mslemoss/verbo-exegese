@@ -116,7 +116,7 @@ function toggleReadingSettings(open) {
   if (!el) return;
   const shouldOpen = typeof open === "boolean" ? open : !el.classList.contains("is-open");
   el.classList.toggle("is-open", shouldOpen);
-  if (shouldOpen) { updateFontUi(); renderBottomNavEditor(); if (typeof updateDriveLibrarySettingsUi === "function") updateDriveLibrarySettingsUi(); if (typeof updateSysTheoSettingsUi === "function") updateSysTheoSettingsUi(); if (window.lucide) lucide.createIcons(); }
+  if (shouldOpen) { updateFontUi(); renderBottomNavEditor(); if (typeof updateDriveLibrarySettingsUi === "function") updateDriveLibrarySettingsUi(); if (typeof updateSysTheoSettingsUi === "function") updateSysTheoSettingsUi(); if (typeof updateGeminiSettingsUi === "function") updateGeminiSettingsUi(); if (window.lucide) lucide.createIcons(); }
 }
 
 // Fonte do app: "default" (a atual) ou "dyslexic" (OpenDyslexic). Fica salva neste aparelho e vai para a conta (sincroniza entre aparelhos).

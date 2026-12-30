@@ -70,10 +70,11 @@ function makeSw({ online = true, failUrls = [], existingCaches = ["verbo-exegese
     const r = await sw.respond("https://site.test/data/x.json");
     assert.ok(r && r.error, "deveria falhar em vez de devolver HTML");
   });
-  await t("Apps Script (login, sincronização, relógio) nunca passa pelo cache", async () => {
+  await t("Apps Script e API Gemini nunca passam pelo cache", async () => {
     const sw = makeSw();
     assert.strictEqual(await sw.respond("https://script.google.com/macros/s/ABC/exec?action=ping"), null);
     assert.strictEqual(await sw.respond("https://script.googleusercontent.com/macros/echo?x=1"), null);
+    assert.strictEqual(await sw.respond("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"), null);
     assert.strictEqual(sw.fetched.length, 0);
   });
   await t("requisições que não são GET passam direto", async () => {
@@ -86,12 +87,12 @@ function makeSw({ online = true, failUrls = [], existingCaches = ["verbo-exegese
     assert.strictEqual(sw.fetched[0][2], undefined);
   });
   await t("activate preserva o cache runtime e apaga caches antigos", async () => {
-    const sw = makeSw({ existingCaches: ["verbo-exegese-v52", "verbo-exegese-v53", "verbo-exegese-runtime-v1", "outro"] });
+    const sw = makeSw({ existingCaches: ["verbo-exegese-v53", "verbo-exegese-v54", "verbo-exegese-runtime-v1", "outro"] });
     let done; sw.handlers.activate({ waitUntil: (p) => { done = p; } });
     await done;
-    assert.ok(sw.deleted.includes("verbo-exegese-v52"));
+    assert.ok(sw.deleted.includes("verbo-exegese-v53"));
     assert.ok(sw.deleted.includes("outro"));
-    assert.ok(!sw.deleted.includes("verbo-exegese-v53"));
+    assert.ok(!sw.deleted.includes("verbo-exegese-v54"));
     assert.ok(!sw.deleted.includes("verbo-exegese-runtime-v1"));
   });
   await t("bolls.life/static/translations/*.json não é gravado no cache do service worker", async () => {
@@ -104,10 +105,10 @@ function makeSw({ online = true, failUrls = [], existingCaches = ["verbo-exegese
   });
   await t("sameOrigin é gravado no CACHE_NAME sem a query ?v=", async () => {
     const sw = makeSw();
-    await sw.respond("https://site.test/js/state.js?v=53");
+    await sw.respond("https://site.test/js/state.js?v=54");
     await new Promise(r2 => setTimeout(r2, 10));
     assert.ok(sw.store["https://site.test/js/state.js"]);
-    assert.strictEqual(sw.store["https://site.test/js/state.js?v=53"], undefined);
+    assert.strictEqual(sw.store["https://site.test/js/state.js?v=54"], undefined);
   });
   console.log(`\n${passed} verificações passaram.`);
 })();

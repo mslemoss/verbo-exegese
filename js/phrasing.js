@@ -1,7 +1,8 @@
 // ==================== DIAGRAMAÇÃO VISUAL / PHRASING (ESTILO BIBLEARC) ====================
-// Quebra uma perícope em cláusulas nos conectivos lógicos, permite indentar (níveis 0–3),
-// rotular a função lógica e enviar a estrutura direto para um esboço de pregação.
-const phrasingUi = { from: 1, to: 4 };
+// Quebra uma perícope em cláusulas nos conectivos lógicos, classifica com motor linguístico
+// offline em português, protege edições manuais do usuário e oferece classificação opcional
+// via Gemini com a chave própria da pessoa (BYOK, salva só no aparelho) + cópia de prompt.
+const phrasingUi = { from: 1, to: 4, aiBusy: false };
 const PHRASING_LABELS = [
   "Ideia Principal",
   "Exortação",
@@ -14,25 +15,64 @@ const PHRASING_LABELS = [
   "Conteúdo",
   "Resultado"
 ];
+const PHRASING_SOURCES = ["auto", "ai", "user"];
+const GEMINI_KEY_STORAGE = "ve_gemini_key";
+const GEMINI_MODEL_STORAGE = "ve_gemini_model";
+const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
+const GEMINI_ALLOWED_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
-function guessPhrasingMeta(text, idx) {
-  const t = String(text || "").trim().toLowerCase();
-  if (idx === 0) return { level: 0, label: "Ideia Principal" };
-  if (/^(mas|porém|todavia|contudo|entretanto)\b/.test(t)) return { level: 0, label: "Contraste" };
-  if (/^(portanto|logo|assim|por isso)\b/.test(t)) return { level: 0, label: "Conclusão" };
-  if (/^(porque|pois|porquanto|visto que)\b/.test(t)) return { level: 1, label: "Base / Motivo" };
-  if (/^(para que|a fim de que)\b/.test(t)) return { level: 1, label: "Propósito" };
-  if (/^(se|caso|embora|ainda que|quando)\b/.test(t)) return { level: 1, label: "Condição" };
-  if (/^(e\s+n[ãa]o|n[ãa]o\b)/.test(t)) return { level: 1, label: "Exortação" };
-  return { level: 1, label: "Conteúdo" };
+function phrasingNormLabel(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function guessPhrasingMeta(text, idx, prevLevel) {
+  const t = String(text || "").trim();
+  const prev = Number.isInteger(prevLevel) ? Math.max(0, Math.min(3, prevLevel)) : 0;
+
+  // 1) Contraste
+  let m = /^(?:e\s+)?(mas|por[ée]m|todavia|contudo|entretanto|antes(?:\s+pelo\s+contr[áa]rio)?|em\s+vez\s+de|n[ãa]o\s+obstante|sen[ãa]o)\b/i.exec(t);
+  if (m) return { level: 0, label: "Contraste", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 2) Conclusão
+  m = /^(portanto|logo|assim(?:\s+pois)?|por\s+isso|pelo\s+que|deste\s+modo|em\s+vista\s+disso|ora,\s*pois)\b/i.exec(t);
+  if (m) return { level: 0, label: "Conclusão", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 3) Resultado
+  m = /^(de\s+modo\s+que|de\s+maneira\s+que|de\s+sorte\s+que|tanto\s+que|a\s+ponto\s+de)\b/i.exec(t);
+  if (m) return { level: Math.min(3, prev === 0 ? 1 : prev + 1), label: "Resultado", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 4) Propósito
+  m = /^(para\s+que|a\s+fim\s+de\s+que|com\s+o\s+fim\s+de|para\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir|or))\b/i.exec(t);
+  if (m) return { level: Math.min(3, prev === 0 ? 1 : Math.max(1, prev)), label: "Propósito", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 5) Base / Motivo
+  m = /^(porque|pois|porquanto|visto\s+que|j[áa]\s+que|uma\s+vez\s+que|por\s+causa\s+de|pelas?\s+miseric[óo]rdias|em\s+raz[ãa]o\s+de)\b/i.exec(t);
+  if (m) return { level: 1, label: "Base / Motivo", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 6) Condição
+  m = /^(se|caso|embora|ainda\s+que|mesmo\s+que|quando|enquanto|antes\s+que|at[ée]\s+que|desde\s+que|conquanto)\b/i.exec(t);
+  if (m) return { level: 1, label: "Condição", reason: `Conectivo "${m[1]}"`, source: "auto" };
+
+  // 7) Modo (locuções modais ou gerúndio inicial)
+  m = /^(por\s+meio\s+de|mediante|atrav[ée]s\s+de|pela|pelo|com\s+tod[ao]|sem\s+[a-z\u00C0-\u017F]{2,}(?:ar|er|ir))\b/i.exec(t);
+  if (m) return { level: Math.min(3, Math.max(1, prev)), label: "Modo", reason: `Expressão "${m[1]}"`, source: "auto" };
+  m = /^([a-z\u00C0-\u017F]{2,}(?:ando|endo|indo)(?:-(?:se|vos|lhe|lhes|o|a|os|as|me|te|nos))?)\b/i.exec(t);
+  if (m) return { level: Math.min(3, Math.max(1, prev)), label: "Modo", reason: `Gerúndio "${m[1]}"`, source: "auto" };
+
+  // 8) Exortação / Imperativo
+  m = /^(?:e\s+)?(rogo-vos|exorto(?:-vos)?|pe[çc]o-vos|suplico-vos|lembrai-vos|olhai|ouvi|vede|vinde|ide|sede|amai|guardai|orai|vigiai|apresentai|transformai-vos|sujeitai-vos|revesti-vos|alegrai-vos|regozijai-vos|dai|fazei|andai|andemos|corramos|cheguemo-nos|buscai|cantai|louvai|bendizei|temei|confiai|esperai|n[ãa]o\s+(?:vos\s+|te\s+|se\s+)?(?:conformeis|temas|temais|andeis|deis|fa[çc]ais|sejais|julgueis|murmureis|rejeiteis|apagueis|entriste[çc]ais)|n[ãa]o)\b/i.exec(t);
+  if (m) return { level: idx === 0 ? 0 : 1, label: "Exortação", reason: `Imperativo "${m[1]}"`, source: "auto" };
+
+  if (idx === 0) return { level: 0, label: "Ideia Principal", reason: "Início da perícope", source: "auto" };
+  return { level: 1, label: "Conteúdo", reason: /^que\b/i.test(t) ? 'Conectivo "que"' : "Complemento", source: "auto" };
 }
 
 function autoSplitPhrasingClauses(rawText) {
   const text = String(rawText || "").replace(/\s+/g, " ").trim();
   if (!text) return [];
-  const splitRe = /(?<=;|:)\s+|(?=[,;]?\s+(?:portanto|porque|pois|porquanto|mas|porém|todavia|contudo|entretanto|para que|a fim de que|embora|visto que|assim|logo)\b)/gi;
+  const splitRe = /(?<=;|:)\s+|(?=[,;]?\s+(?:de modo que|de maneira que|de sorte que|a fim de que|por causa de|por meio de|atrav[ée]s de|j[áa] que|uma vez que|antes que|ainda que|mesmo que|visto que|para que|mediante|portanto|porque|pois|porquanto|mas|por[ée]m|todavia|contudo|entretanto|embora|assim|logo)\b)/gi;
   const parts = [];
-  let rawParts = text.split(splitRe);
+  const rawParts = text.split(splitRe);
   rawParts.forEach(p => {
     const clean = p.replace(/^[,;\s]+/, "").trim();
     if (!clean) return;
@@ -45,9 +85,11 @@ function autoSplitPhrasingClauses(rawText) {
       parts.push(clean);
     }
   });
+  let prevLevel = 0;
   return parts.map((p, i) => {
-    const meta = guessPhrasingMeta(p, i);
-    return { text: p, level: meta.level, label: meta.label };
+    const meta = guessPhrasingMeta(p, i, prevLevel);
+    prevLevel = meta.level;
+    return { text: p, level: meta.level, label: meta.label, source: meta.source, reason: meta.reason };
   });
 }
 
@@ -82,11 +124,16 @@ function savePhrasingData(data) {
   note.phrasing = {
     from: Math.max(1, parseInt(data.from, 10) || 1),
     to: Math.max(1, parseInt(data.to, 10) || 1),
-    clauses: (data.clauses || []).map(c => ({
-      text: String(c.text || "").slice(0, 600),
-      level: Math.max(0, Math.min(3, parseInt(c.level, 10) || 0)),
-      label: PHRASING_LABELS.includes(c.label) ? c.label : PHRASING_LABELS[0]
-    }))
+    clauses: (data.clauses || []).map(c => {
+      const item = {
+        text: String(c.text || "").slice(0, 600),
+        level: Math.max(0, Math.min(3, parseInt(c.level, 10) || 0)),
+        label: PHRASING_LABELS.includes(c.label) ? c.label : PHRASING_LABELS[0]
+      };
+      if (PHRASING_SOURCES.includes(c.source)) item.source = c.source;
+      if (c.reason) item.reason = String(c.reason).slice(0, 100);
+      return item;
+    })
   };
   note._ts = nowTs();
   persistNotes();
@@ -116,7 +163,36 @@ function runPhrasingAutoBreak() {
   const clauses = autoSplitPhrasingClauses(raw);
   savePhrasingData({ from, to, clauses });
   renderInductivePanel();
-  showToast(`${clauses.length} cláusula(s) gerada(s)!`);
+  showToast(`${clauses.length} cláusula(s) gerada(s) e rotulada(s)!`);
+}
+
+function reclassifyPhrasingAuto() {
+  const cur = getPhrasingData();
+  if (!cur.clauses.length) { showToast("Clique em Auto-quebrar primeiro."); return; }
+  let prevLevel = 0;
+  let updated = 0;
+  let preserved = 0;
+  cur.clauses.forEach((c, i) => {
+    if (c.source === "user") {
+      prevLevel = Math.max(0, Math.min(3, parseInt(c.level, 10) || 0));
+      preserved++;
+      return;
+    }
+    const meta = guessPhrasingMeta(c.text, i, prevLevel);
+    prevLevel = meta.level;
+    c.level = meta.level;
+    c.label = meta.label;
+    c.source = "auto";
+    c.reason = meta.reason;
+    updated++;
+  });
+  savePhrasingData(cur);
+  renderInductivePanel();
+  if (preserved > 0) {
+    showToast(`${updated} cláusula(s) reclassificada(s) offline (${preserved} editada(s) preservada(s)).`);
+  } else {
+    showToast(`${updated} cláusula(s) reclassificada(s) offline!`);
+  }
 }
 
 function stepPhrasingIndent(idx, delta) {
@@ -124,6 +200,8 @@ function stepPhrasingIndent(idx, delta) {
   const i = parseInt(idx, 10);
   if (!cur.clauses[i]) return;
   cur.clauses[i].level = Math.max(0, Math.min(3, (Number(cur.clauses[i].level) || 0) + (parseInt(delta, 10) || 0)));
+  cur.clauses[i].source = "user";
+  cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
   renderInductivePanel();
 }
@@ -133,6 +211,8 @@ function setPhrasingLabel(idx, label) {
   const i = parseInt(idx, 10);
   if (!cur.clauses[i]) return;
   cur.clauses[i].label = label;
+  cur.clauses[i].source = "user";
+  cur.clauses[i].reason = "Ajustado por você";
   savePhrasingData(cur);
   renderInductivePanel();
 }
@@ -145,6 +225,239 @@ function mergePhrasingClause(idx) {
   cur.clauses.splice(i, 1);
   savePhrasingData(cur);
   renderInductivePanel();
+}
+
+// ---------- BYOK Gemini (chave pessoal, só no localStorage deste aparelho) ----------
+function getGeminiApiKey() {
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.getItem) return "";
+    return String(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+  } catch (e) {
+    logWarn("ler chave Gemini local", e);
+    return "";
+  }
+}
+
+function setGeminiApiKey(key) {
+  const clean = String(key || "").trim();
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.setItem) return;
+    if (clean) localStorage.setItem(GEMINI_KEY_STORAGE, clean);
+    else if (localStorage.removeItem) localStorage.removeItem(GEMINI_KEY_STORAGE);
+  } catch (e) {
+    logWarn("salvar chave Gemini local", e);
+  }
+}
+
+function clearGeminiApiKey() {
+  try {
+    if (typeof localStorage !== "undefined" && localStorage.removeItem) localStorage.removeItem(GEMINI_KEY_STORAGE);
+  } catch (e) {
+    logWarn("remover chave Gemini local", e);
+  }
+}
+
+function getGeminiModel() {
+  try {
+    if (typeof localStorage === "undefined" || !localStorage.getItem) return GEMINI_DEFAULT_MODEL;
+    const m = String(localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim();
+    return GEMINI_ALLOWED_MODELS.includes(m) ? m : GEMINI_DEFAULT_MODEL;
+  } catch (e) {
+    logWarn("ler modelo Gemini local", e);
+    return GEMINI_DEFAULT_MODEL;
+  }
+}
+
+function setGeminiModel(model) {
+  const m = GEMINI_ALLOWED_MODELS.includes(model) ? model : GEMINI_DEFAULT_MODEL;
+  try {
+    if (typeof localStorage !== "undefined" && localStorage.setItem) localStorage.setItem(GEMINI_MODEL_STORAGE, m);
+  } catch (e) {
+    logWarn("salvar modelo Gemini local", e);
+  }
+  updateGeminiSettingsUi();
+}
+
+function maskGeminiKey(key) {
+  const k = String(key || "").trim();
+  if (k.length <= 10) return "••••••••";
+  return `${k.slice(0, 4)}…${k.slice(-4)}`;
+}
+
+function updateGeminiSettingsUi() {
+  const statusEl = document.getElementById("gemini-key-status");
+  const clearBtn = document.getElementById("btn-clear-gemini-key");
+  const modelSel = document.getElementById("gemini-model-select");
+  const key = getGeminiApiKey();
+  if (modelSel) modelSel.value = getGeminiModel();
+  if (statusEl) {
+    statusEl.textContent = key
+      ? `Chave pessoal salva neste aparelho (${maskGeminiKey(key)}). O uso consome apenas a sua cota do Google AI Studio.`
+      : "Nenhuma chave salva. O Fluxo usa o motor offline; cadastre sua chave gratuita do Google AI Studio para classificar com IA usando sua própria cota.";
+  }
+  if (clearBtn) clearBtn.classList.toggle("hidden", !key);
+}
+
+function saveGeminiKeyFromSettings() {
+  const inp = document.getElementById("gemini-api-key-input");
+  const val = inp ? String(inp.value || "").trim() : "";
+  if (val.length < 15) {
+    showToast("Cole uma chave válida do Google AI Studio (mínimo 15 caracteres).");
+    return;
+  }
+  setGeminiApiKey(val);
+  if (inp) inp.value = "";
+  updateGeminiSettingsUi();
+  if (typeof state !== "undefined" && state.inductiveTab === "phrasing" && typeof renderInductivePanel === "function") {
+    renderInductivePanel();
+  }
+  showToast("Chave Gemini salva só neste aparelho!");
+}
+
+function removeGeminiKeyFromSettings() {
+  clearGeminiApiKey();
+  updateGeminiSettingsUi();
+  if (typeof state !== "undefined" && state.inductiveTab === "phrasing" && typeof renderInductivePanel === "function") {
+    renderInductivePanel();
+  }
+  showToast("Chave Gemini removida deste aparelho.");
+}
+
+function buildPhrasingAiPrompt(bookName, chapter, fromV, toV, clauses) {
+  const range = toV > fromV ? `${fromV}–${toV}` : String(fromV);
+  const lines = (clauses || []).map((c, i) => `${i}: ${c.text}`).join("\n");
+  return [
+    `Você é um especialista em exegese e análise do discurso bíblico (phrasing / arc) em português.`,
+    `Classifique as cláusulas de ${bookName} ${chapter}:${range} abaixo.`,
+    `Use SOMENTE um destes rótulos exatos: ${PHRASING_LABELS.join(", ")}.`,
+    `Níveis de recuo (level): 0 = ideia/exortação/conclusão/contraste principal; 1 = subordinada direta; 2 ou 3 = subordinada aninhada.`,
+    `Responda APENAS com um array JSON válido no formato:`,
+    `[{"index":0,"label":"Exortação","level":0,"reason":"motivo curto em até 6 palavras"}]`,
+    ``,
+    `Cláusulas:`,
+    lines
+  ].join("\n");
+}
+
+function parsePhrasingAiResponse(rawText, count) {
+  let s = String(rawText || "").trim();
+  if (!s) throw new Error("Resposta vazia do Gemini.");
+  s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  let parsed;
+  try {
+    parsed = JSON.parse(s);
+  } catch (e) {
+    const start = s.indexOf("[");
+    const end = s.lastIndexOf("]");
+    if (start >= 0 && end > start) parsed = JSON.parse(s.slice(start, end + 1));
+    else throw new Error("Não foi possível ler o JSON retornado pelo Gemini.");
+  }
+  const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clauses) ? parsed.clauses : null);
+  if (!arr || !arr.length) throw new Error("O Gemini não retornou cláusulas válidas.");
+  const labelByNorm = new Map(PHRASING_LABELS.map(lb => [phrasingNormLabel(lb), lb]));
+  const out = [];
+  arr.forEach(item => {
+    if (!item || typeof item !== "object") return;
+    const idx = parseInt(item.index, 10);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= count) return;
+    const rawLabel = String(item.label || "").trim();
+    const matchedLabel = PHRASING_LABELS.includes(rawLabel) ? rawLabel : labelByNorm.get(phrasingNormLabel(rawLabel));
+    if (!matchedLabel) return;
+    const lvlRaw = parseInt(item.level, 10);
+    const level = Number.isInteger(lvlRaw) ? Math.max(0, Math.min(3, lvlRaw)) : 0;
+    const reason = item.reason ? String(item.reason).trim().slice(0, 80) : "Sugerido pelo Gemini";
+    out.push({ index: idx, label: matchedLabel, level, reason });
+  });
+  if (!out.length) throw new Error("Nenhum rótulo compatível encontrado na resposta.");
+  return out;
+}
+
+function copyPhrasingAiPrompt() {
+  const bk = BOOKS.find(b => b.id === state.bookId) || { name: "" };
+  const cur = getPhrasingData();
+  if (!cur.clauses.length) { showToast("Clique em Auto-quebrar primeiro."); return; }
+  const prompt = buildPhrasingAiPrompt(bk.name, state.chapter, cur.from, cur.to, cur.clauses);
+  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(
+      () => showToast("Prompt copiado! Cole no seu Gemini ou ChatGPT."),
+      (err) => { logWarn("copiar prompt de phrasing", err); showToast("Não foi possível copiar o prompt automaticamente."); }
+    );
+  } else {
+    showToast("Cópia automática indisponível neste navegador.");
+  }
+}
+
+async function classifyPhrasingWithGemini() {
+  if (phrasingUi.aiBusy) return;
+  const cur = getPhrasingData();
+  if (!cur.clauses.length) { showToast("Clique em Auto-quebrar primeiro."); return; }
+  const key = getGeminiApiKey();
+  if (!key) {
+    showToast("Cadastre sua chave gratuita do Google AI Studio em Ajustes de leitura (usa só a sua cota).");
+    if (typeof toggleReadingSettings === "function") toggleReadingSettings(true);
+    return;
+  }
+  const hasAutoOrAi = cur.clauses.some(c => c.source !== "user");
+  if (!hasAutoOrAi) {
+    showToast("Todas as cláusulas já foram ajustadas manualmente.");
+    return;
+  }
+  const bk = BOOKS.find(b => b.id === state.bookId) || { name: "" };
+  const prompt = buildPhrasingAiPrompt(bk.name, state.chapter, cur.from, cur.to, cur.clauses);
+  const model = getGeminiModel();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  phrasingUi.aiBusy = true;
+  if (typeof renderInductivePanel === "function") renderInductivePanel();
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+      })
+    });
+    if (!resp.ok) {
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        showToast("Chave Gemini inválida ou sem permissão. Confira em Ajustes de leitura.");
+      } else if (resp.status === 429) {
+        showToast("Limite da sua cota gratuita do Gemini atingido. Tente novamente em instantes.");
+      } else {
+        showToast(`Erro ao consultar seu Gemini (HTTP ${resp.status}).`);
+      }
+      return;
+    }
+    const payload = await resp.json();
+    const parts = payload && payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts;
+    const rawText = Array.isArray(parts) ? parts.map(p => p && p.text ? p.text : "").join("\n") : "";
+    const updates = parsePhrasingAiResponse(rawText, cur.clauses.length);
+    let applied = 0;
+    let preserved = 0;
+    updates.forEach(u => {
+      const target = cur.clauses[u.index];
+      if (!target) return;
+      if (target.source === "user") { preserved++; return; }
+      target.label = u.label;
+      target.level = u.level;
+      target.source = "ai";
+      target.reason = u.reason || "Sugerido pelo Gemini";
+      applied++;
+    });
+    savePhrasingData(cur);
+    if (preserved > 0) {
+      showToast(`${applied} cláusula(s) classificada(s) com seu Gemini (${preserved} editada(s) preservada(s)).`);
+    } else {
+      showToast(`${applied} cláusula(s) classificada(s) com seu Gemini! Você pode corrigir qualquer rótulo.`);
+    }
+  } catch (e) {
+    logWarn("classificar phrasing com Gemini", e && e.message ? e.message : "falha");
+    showToast("Não foi possível classificar com o Gemini agora. Confira sua conexão e chave.");
+  } finally {
+    phrasingUi.aiBusy = false;
+    if (typeof renderInductivePanel === "function") renderInductivePanel();
+  }
 }
 
 function sendPhrasingToSermon() {
@@ -163,6 +476,20 @@ function sendPhrasingToSermon() {
   });
 }
 
+function phrasingSourceBadgeHtml(clause) {
+  const src = clause && clause.source ? clause.source : "auto";
+  const reason = clause && clause.reason ? String(clause.reason) : "";
+  const cfg = src === "user"
+    ? { label: "Editado", cls: "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200" }
+    : src === "ai"
+    ? { label: "Gemini", cls: "bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200" }
+    : { label: "Auto", cls: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200" };
+  return `<div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+    <span class="px-1.5 py-0.5 rounded font-semibold ${cfg.cls}">${cfg.label}</span>
+    ${reason ? `<span class="truncate">${esc(reason)}</span>` : ""}
+  </div>`;
+}
+
 function renderPhrasingTabHtml() {
   const bk = BOOKS.find(b => b.id === state.bookId) || { name: "" };
   const maxV = Math.max(1, (state.versesPrimary || []).length || 1);
@@ -171,6 +498,7 @@ function renderPhrasingTabHtml() {
   const to = Math.max(from, Math.min(maxV, data.to || phrasingUi.to || Math.min(4, maxV)));
   phrasingUi.from = from;
   phrasingUi.to = to;
+  const hasGeminiKey = !!getGeminiApiKey();
 
   const clausesHtml = data.clauses.length
     ? data.clauses.map((c, i) => `
@@ -185,9 +513,22 @@ function renderPhrasingTabHtml() {
             ${i > 0 ? `<button data-click="${act([["mergePhrasingClause", i]])}" class="ve-chip" title="Unir com a linha acima">↑ Unir</button>` : ""}
           </div>
         </div>
+        ${phrasingSourceBadgeHtml(c)}
         <p class="text-xs leading-relaxed text-slate-800 dark:text-slate-200">${Number(c.level) > 0 ? `<span class="text-slate-400 mr-1">↳</span>` : ""}${esc(c.text)}</p>
       </div>`).join("")
-    : `<p class="text-xs text-slate-500 p-3 rounded-lg border border-dashed border-stone-300 dark:border-slate-700">Escolha uma faixa de versículos acima e toque em <strong>Auto-quebrar</strong> para separar a passagem em cláusulas lógicas (estilo BibleArc). Tudo fica salvo e sincronizado com suas notas.</p>`;
+    : `<p class="text-xs text-slate-500 p-3 rounded-lg border border-dashed border-stone-300 dark:border-slate-700">Escolha uma faixa de versículos acima e toque em <strong>Auto-quebrar</strong> para separar e rotular a passagem com o motor offline (estilo BibleArc). Você pode corrigir qualquer rótulo — suas edições ficam protegidas.</p>`;
+
+  const aiControlsHtml = data.clauses.length
+    ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+        <button data-click="${act([["reclassifyPhrasingAuto"]])}" class="ve-btn ve-btn-sm" title="Reaplica o classificador offline mantendo o que você editou">Reclassificar (offline)</button>
+        <button data-click="${act([["classifyPhrasingWithGemini"]])}" class="ve-btn ve-btn-primary ve-btn-sm" ${phrasingUi.aiBusy ? "disabled" : ""} title="Usa a sua própria chave gratuita do Google AI Studio">${phrasingUi.aiBusy ? "Classificando…" : "Classificar com Gemini"}</button>
+        <button data-click="${act([["copyPhrasingAiPrompt"]])}" class="ve-btn ve-btn-sm" title="Copia o prompt pronto para colar no seu Gemini ou ChatGPT">Copiar prompt</button>
+      </div>`
+    : "";
+
+  const geminiHintHtml = !hasGeminiKey
+    ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">Para usar IA direto aqui com a sua própria cota gratuita (sem gastar tokens de terceiros), <button type="button" data-click="${act([["toggleReadingSettings", true]])}" class="underline font-semibold text-amber-800 dark:text-amber-300">configure sua chave Gemini</button> nos Ajustes de leitura ou use <strong>Copiar prompt</strong>.</p>`
+    : "";
 
   const outlineHtml = data.clauses.length
     ? `<div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 space-y-2">
@@ -208,6 +549,8 @@ function renderPhrasingTabHtml() {
           <label class="inline-flex items-center gap-1">até v.<input id="phrasing-to" type="number" min="1" max="${maxV}" value="${to}" data-change="${act([["setPhrasingRange", "to", "$:value"]])}" class="w-16 rounded border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-center" /></label>
           <button data-click="${act([["runPhrasingAutoBreak"]])}" class="ve-btn ve-btn-primary ve-btn-sm">Auto-quebrar</button>
         </div>
+        ${aiControlsHtml}
+        ${geminiHintHtml}
       </div>
       <div class="space-y-1.5">${clausesHtml}</div>
       ${outlineHtml}
