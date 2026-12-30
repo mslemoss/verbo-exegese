@@ -316,7 +316,7 @@ function renderInductivePanel(force) {
         </div>
 
         <!-- Local Full-Text Offline Commentaries (IndexedDB) -->
-        <div class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">${typeof renderLocalCommPanelSection === "function" ? renderLocalCommPanelSection(book, state.chapter) : ""}</div>
+        <div id="local-comm-inline-slot" class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">${typeof renderLocalCommPanelSection === "function" ? renderLocalCommPanelSection(book, state.chapter, vNum) : ""}</div>
 
         <!-- In-App Embedded Reader for User's Imported Drive Volumes (Files Only — No Folders) -->
         <div class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">

@@ -94,4 +94,68 @@ t("v63 index.html, sw.js e theme.css: leitor, importador e z-index registrados",
   assert.ok(css.includes("#comm-text-modal"));
 });
 
+t("v64 isTocLikePage e extractPassageSliceFromVolume: ignora sumário e recorta só a passagem", () => {
+  const ctx = makeCtx();
+  assert.strictEqual(ctx.isTocLikePage("SUMÁRIO\nCapítulo 1 ........ 102\nCapítulo 2 ........ 155\nCapítulo 3 ........ 190"), true);
+  assert.strictEqual(ctx.isTocLikePage("JOAO 1.1-5\nNo princípio era o Verbo e o Verbo estava com Deus."), false);
+
+  const joao = { id: 43, name: "João", abbr: "Jo", chapters: 21, test: "NT" };
+
+  // Hendriksen style
+  const hSlice = ctx.extractPassageSliceFromVolume({
+    books: [43],
+    chapterMap: { "1": 0 },
+    pages: [
+      { p: 8, text: "SUMÁRIO\nCapítulo 1 .......... 102\nCapítulo 2 .......... 154" },
+      { p: 102, text: "C a pít u l o 1\nJOAO 1.1-5\n1 No princípio era a Palavra..." },
+      { p: 103, text: "Continuação da explicação sobre o Logos em João 1." },
+      { p: 109, text: "JOAO 1.6-8\nHouve um homem enviado por Deus..." }
+    ]
+  }, joao, 1, 1);
+  assert.strictEqual(hSlice.found, true);
+  assert.strictEqual(hSlice.quality, 1);
+  assert.strictEqual(hSlice.firstPageNum, 102);
+  assert.strictEqual(hSlice.lastPageNum, 103);
+
+  // SCB style (specific verse 3)
+  const scbSlice = ctx.extractPassageSliceFromVolume({
+    books: [43],
+    pages: [
+      { p: 5, text: "ANÁLISE\nPrólogo (1.1-18)\nA. Início (1.19-2.12)\nB. Sinais (2.13-4.54)\nC. Festa (5.1-47)" },
+      { p: 37, text: "JOÃO 1.3\nTodas as coisas foram feitas por meio dele." },
+      { p: 38, text: "JOÃO 1.4,5\nA vida estava nele." }
+    ]
+  }, joao, 1, 3);
+  assert.strictEqual(scbSlice.found, true);
+  assert.strictEqual(scbSlice.firstPageNum, 37);
+  assert.strictEqual(scbSlice.lastPageNum, 37);
+
+  // Keener multi-book style
+  const kSlice = ctx.extractPassageSliceFromVolume({
+    books: [],
+    scope: "NT",
+    series: "Histórico-Cultural",
+    pages: [
+      { p: 47, text: "46 I MATEUS 1.1-17\nGenealogia de Jesus." },
+      { p: 295, text: "294 I JOÃO 1.1-18\nNo princípio a sabedoria..." },
+      { p: 296, text: "Continuação do comentário do Prólogo." },
+      { p: 298, text: "297 I JOÃO 1.19-28\nTestemunho de João Batista." }
+    ]
+  }, joao, 1, 1);
+  assert.strictEqual(kSlice.found, true);
+  assert.strictEqual(kSlice.firstPageNum, 295);
+  assert.strictEqual(kSlice.lastPageNum, 296);
+});
+
+t("v64 legenda indutiva: index.html tem spans emoji/glyph e theme.css sincroniza estilos", () => {
+  const html = read("index.html");
+  const css = read("css/theme.css");
+  ["btn-kw-deity", "btn-kw-connective", "btn-kw-action", "btn-kw-promise", "btn-kw-time", "btn-kw-place", "btn-kw-warning"].forEach(id => {
+    assert.ok(new RegExp(`id="${id}"[^>]*>\\s*<span class="ve-kw-emoji">`).test(html), `falta .ve-kw-emoji em #${id}`);
+    assert.ok(new RegExp(`id="${id}"[^>]*>\\s*<span class="ve-kw-emoji">[^<]+</span><span class="ve-kw-glyph">`).test(html), `falta .ve-kw-glyph em #${id}`);
+  });
+  assert.ok(css.includes("ve-no-word-symbols"));
+  assert.ok(css.includes("#bible-legend-panel .ve-chip.kw-deity"));
+});
+
 console.log(`\n${passed} verificações passaram.`);

@@ -238,6 +238,9 @@ function syncLegendPanel() {
 function toggleWordSymbols() {
   state.showWordSymbols = !state.showWordSymbols;
   setSwitch("btn-word-symbols", state.showWordSymbols);
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.classList.toggle("ve-no-word-symbols", !state.showWordSymbols);
+  }
   renderScripture();
 }
 
@@ -250,6 +253,9 @@ function setSwitch(id, on) {
 // Deixa a tela igual ao estado guardado (rodado ao abrir o app).
 function syncReadingUi() {
   setSwitch("btn-word-symbols", state.showWordSymbols);
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.classList.toggle("ve-no-word-symbols", !state.showWordSymbols);
+  }
   setSwitch("btn-toggle-side-ver", state.sideVersionsOpen);
   if (typeof syncSideVersionsButton === "function") syncSideVersionsButton();
   setSwitch("btn-toggle-all-orig", state.showOriginalAll);

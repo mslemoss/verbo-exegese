@@ -479,6 +479,27 @@ html.ve-ind-subtle .kw-warning, html.ve-ind-glyph .kw-warning { background: rgba
 html.ve-ind-subtle .kw-time, html.ve-ind-glyph .kw-time { background: transparent; border-bottom: 1.5px dotted #0E7490; }
 html.ve-ind-subtle .kw-place, html.ve-ind-glyph .kw-place { background: transparent; border-bottom: 1.5px dotted #7E4EAC; }
 
+/* Legenda sincronizada com o estilo ativo e com "Símbolos nas palavras" */
+html.ve-no-word-symbols .ve-kw-emoji,
+html.ve-no-word-symbols .ve-kw-glyph { display: none !important; }
+#bible-legend-panel .ve-chip .ve-kw-glyph { vertical-align: baseline; font-size: 0.85em; margin-right: 0.15rem; }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-deity,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-deity { background: rgba(180, 122, 32, .10); border-color: transparent; border-bottom: 1.5px solid #B47A20; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-connective,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-connective { background: rgba(43, 108, 176, .08); border-color: transparent; border-bottom: 1.5px dashed #2B6CB0; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-action,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-action { background: rgba(45, 122, 82, .09); border-color: transparent; border-bottom: 1.5px solid #2D7A52; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-promise,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-promise { background: rgba(109, 68, 176, .08); border-color: transparent; border-bottom: 2px double #6D44B0; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-warning,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-warning { background: rgba(185, 56, 72, .09); border-color: transparent; border-bottom: 1.5px wavy #B93848; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-time,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-time { background: transparent; border-color: transparent; border-bottom: 1.5px dotted #0E7490; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-place,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-place { background: transparent; border-color: transparent; border-bottom: 1.5px dotted #7E4EAC; border-radius: .35rem !important; color: var(--ve-ink); }
+html.ve-ind-subtle #bible-legend-panel .ve-chip.kw-verb,
+html.ve-ind-glyph #bible-legend-panel .ve-chip.kw-verb { background: transparent; border-color: transparent; border-radius: .35rem !important; color: var(--ve-ink); }
+
 /* Barra Flutuante Contextual do Versículo (Zero Layout Shift) */
 #floating-verse-bar {
   position: fixed;

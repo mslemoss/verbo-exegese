@@ -18,6 +18,10 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
 
+## Melhorias da v64
+- **Legendas indutivas sincronizadas** (`index.html`, `css/theme.css`, `js/reader.js`): os chips de `#bible-legend-panel` agora exibem exatamente os mesmos símbolos/micro-glífos (`.ve-kw-emoji` / `.ve-kw-glyph`) e estilos de sublinhado do modo ativo (**Sutil**, **Micro-glífos** ou **Clássico**) e respeitam o interruptor **Símbolos nas palavras**.
+- **Comentários offline sincronizados com a passagem** (`js/local-commentaries.js`, `js/inductive-panel.js`): ao abrir **Painel de estudo → Comentários**, o app detecta automaticamente apenas o trecho referente ao capítulo e versículo selecionados (ignorando páginas de sumário/índice), exibe o recorte inline com seletor de volumes (incluindo obras multi-livro Histórico-Culturais como Walton AT e Keener NT) e permite abrir **só o trecho** ou expandir para o **livro inteiro** com um toque.
+
 ## Melhorias da v63
 - **Biblioteca offline de comentários em texto completo (JSON/GZ no IndexedDB)** (`js/local-commentaries.js`, `index.html`, `js/inductive-panel.js`, `js/reformed.js`): novo banco IndexedDB dedicado (`verbo-exegese-comentarios-texto`, separado da RAM inicial), importação múltipla de pacotes `.json` ou `.json.gz` no **Centro de Dados**, leitor nativo com tema/fonte do app, salto direto para o capítulo da passagem aberta, referências bíblicas clicáveis e busca sem acento dentro de um volume ou em todos os volumes importados.
 

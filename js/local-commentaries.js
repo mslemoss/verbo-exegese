@@ -2,6 +2,8 @@
 // Usa um banco IndexedDB dedicado (verbo-exegese-comentarios-texto) separado de BIG_KEYS/bigCache
 // para que o carregamento inicial continue instantâneo mesmo com dezenas de livros importados.
 // Duas object stores: "meta" (índice leve por livro/série) e "volumes" (texto página a página).
+// Na aba Comentários, sincroniza automaticamente com o livro/capítulo/versículo aberto,
+// extraindo SOMENTE o trecho correspondente (ignorando sumários/índices).
 
 const LOCAL_COMM_DB_NAME = "verbo-exegese-comentarios-texto";
 const LOCAL_COMM_DB_VER = 1;
@@ -9,16 +11,26 @@ const LOCAL_COMM_META_STORE = "meta";
 const LOCAL_COMM_VOL_STORE = "volumes";
 const LOCAL_COMM_MAX_VOL_PAGES = 4000;
 const LOCAL_COMM_MAX_PAGE_CHARS = 16000;
+const LOCAL_COMM_SLICE_MAX_PAGES = 6;
+const LOCAL_COMM_CACHE_MAX = 16;
 
 let localCommDb = null;
 let localCommMeta = [];
 let localCommMetaLoaded = false;
 let localCommMetaPromise = null;
 
+const localCommInlineState = {
+  selectedVolId: "",
+  cache: {},
+  cacheOrder: [],
+  loadingKey: ""
+};
+
 const localCommReaderState = {
   volId: "",
   volume: null,
   pageIdx: 0,
+  sliceRange: null, // { startIdx, endIdx, label } | null (livro inteiro)
   searchQuery: "",
   searchHits: [],
   globalMode: false,
@@ -33,6 +45,10 @@ function localCommNorm(s) {
 
 function localCommSlug(s) {
   return localCommNorm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+}
+
+function localCommEscapeRe(s) {
+  return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function sanitizeLocalCommVolume(raw) {
@@ -115,6 +131,296 @@ function parseLocalCommPayload(data) {
   return out;
 }
 
+// ---------- Detecção de Sumário & Extração Precisa de Trecho por Passagem ----------
+function isTocLikePage(text) {
+  const s = String(text || "");
+  if (!s.trim()) return true;
+  const dotLeaders = (s.match(/\.{4,}/g) || []).length;
+  if (dotLeaders >= 2) return true;
+  const head = localCommNorm(s.slice(0, 320));
+  const isTocHead = /(?:^|\n)\s*(?:sumario|indice|conteudo|analise|esboco(?:\s+dos|\s+do|\s+geral)?|ficha\s+catalografica|isbn|1[ªa]\s+edicao\s+brasileira)\b/.test(head);
+  const refsCount = (s.match(/\b\d{1,3}[.:]\d{1,3}(?:\s*[-–—]\s*\d{1,3})?/g) || []).length;
+  if (isTocHead && refsCount >= 3) return true;
+  const chLines = (s.match(/^\s*cap[ií]tulo\s+\d{1,3}\b.*(?:\.{2,}|\s\d{1,4})\s*$/gim) || []).length;
+  if (chLines >= 3) return true;
+  // Linhas de esboço no estilo Esperança: "TÍTULO – João 1.1-5" repetidas
+  const dashBookRefs = (s.match(/[–—-]\s*[1-3]?\s*[A-Za-zÀ-ÿ]+\s+\d{1,3}[.,:]\d{1,3}/g) || []).length;
+  if (dashBookRefs >= 4 && s.length < 4500) return true;
+  if (isTocHead && dashBookRefs >= 2) return true;
+  return false;
+}
+
+function localCommBookAliases(book) {
+  const bk = book && typeof book === "object" ? book : { name: String(book || ""), abbr: "" };
+  const set = new Set();
+  const add = (raw) => {
+    const clean = localCommNorm(raw).replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    set.add(clean);
+    const m = /^([1-3])\s+(.+)$/.exec(clean);
+    if (m) {
+      set.add(m[1] + m[2]);
+      set.add((m[1] === "1" ? "i" : m[1] === "2" ? "ii" : "iii") + " " + m[2]);
+    }
+  };
+  add(bk.name);
+  add(bk.abbr);
+  if (bk.id === 19) add("salmo");
+  if (bk.id === 22) { add("cantares"); add("cantico"); }
+  if (bk.id === 44) add("atos");
+  return [...set].sort((a, b) => b.length - a.length);
+}
+
+function lcParseHeaderRefRanges(lineNorm, aliasReStr) {
+  const re = new RegExp(`(?:^|[|\\s–—\\-\\(])(?:${aliasReStr})\\.?\\s+(\\d{1,3})\\s*[:.,]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3})|\\s*,\\s*(\\d{1,3}))?`, "gi");
+  const out = [];
+  let m;
+  while ((m = re.exec(lineNorm))) {
+    const ch = parseInt(m[1], 10);
+    const v1 = parseInt(m[2], 10);
+    const v2 = m[3] ? parseInt(m[3], 10) : (m[4] ? parseInt(m[4], 10) : v1);
+    if (ch >= 1 && ch <= 150 && v1 >= 1 && v1 <= 200) {
+      out.push({ ch, v1, v2: Math.max(v1, v2) });
+    }
+  }
+  return out;
+}
+
+function lcIsLineBoundaryHeader(rawLine, aliasReStr, strictTopHeader) {
+  const trimmed = String(rawLine || "").trim();
+  const ln = localCommNorm(trimmed);
+  if (!ln || ln.length > 96) return null;
+  if (/[""“”][^""“”]{20,}/.test(trimmed)) return null;
+  // Rejeita notas de rodapé / referências cruzadas em prosa
+  if (/(?:veja|ver|cf\.|nota\s+sobre|citad[oa]|como\s+em|segundo|disse|escreveu|lembra)\b/.test(ln)) return null;
+  if (/^\d{1,3}\.\s+[a-zà-ÿ]/.test(trimmed)) return null;
+  if (/[.;?!]$/.test(trimmed) && !strictTopHeader) return null;
+
+  const refs = lcParseHeaderRefRanges(ln, aliasReStr);
+  if (!refs.length) return null;
+
+  // Padrão 1: Cabeçalho corrente de página ("JOÃO 1.3", "294 I JOÃO 1.1-18", "ROMANOS 8.28-30 | 535", "JOAO 1.1-5")
+  const runningRe = new RegExp(`^(?:\\d{1,4}\\s*[|ilI1]\\s*)?(?:${aliasReStr})\\.?\\s+\\d{1,3}\\s*[:.,]\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3}|\\s*,\\s*\\d{1,3})?(?:\\s*[|ilI1]\\s*\\d{1,4})?$`, "i");
+  if (runningRe.test(ln)) {
+    return { ch: refs[0].ch, v1: refs[0].v1, v2: refs[0].v2, kind: "running" };
+  }
+
+  // Padrão 2: Título de seção em maiúsculas estilo Esperança ("O MISTÉRIO DA PESSOA DE JESUS – João 1.1-5")
+  const dashMatch = new RegExp(`[–—-]\\s*(?:${aliasReStr})\\.?\\s+\\d{1,3}\\s*[:.,]\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3}|\\s*,\\s*\\d{1,3})?$`, "i").test(ln);
+  if (dashMatch) {
+    const beforeDash = trimmed.split(/[–—-]/)[0] || "";
+    const letters = beforeDash.replace(/[^A-Za-zÀ-ÿ]/g, "");
+    if (letters.length >= 4 && letters === letters.toUpperCase()) {
+      return { ch: refs[0].ch, v1: refs[0].v1, v2: refs[0].v2, kind: "section" };
+    }
+  }
+  return null;
+}
+
+function lcParseSingleBookLineHeader(rawLine) {
+  const t = String(rawLine || "").trim();
+  if (!t || t.length > 48) return null;
+  const m = /^(?:cap[ií]tulo\s+)?(\d{1,3})\s*[.:]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3})|\s*,\s*(\d{1,3}))?(?:\s*\.|\s*$)/i.exec(t);
+  if (m) {
+    const ch = parseInt(m[1], 10);
+    const v1 = parseInt(m[2], 10);
+    const v2 = m[3] ? parseInt(m[3], 10) : (m[4] ? parseInt(m[4], 10) : v1);
+    if (ch >= 1 && ch <= 150 && v1 >= 1 && v1 <= 200) {
+      return { ch, v1, v2: Math.max(v1, v2), kind: "single" };
+    }
+  }
+  return null;
+}
+
+function lcMatchesSpacedChapter(text, ch) {
+  const head = String(text || "").split("\n").slice(0, 5).join("\n");
+  const collapsed = head.replace(/\b([A-Za-zÀ-ÿ])\s+(?=[A-Za-zÀ-ÿ]\b)/g, "$1").replace(/\s{2,}/g, " ");
+  const normHead = localCommNorm(collapsed);
+  const re = new RegExp(`(?:^|\\n)\\s*c\\s*a\\s*p\\s*i\\s*t\\s*u\\s*l\\s*o\\s+${ch}\\b`);
+  return re.test(normHead);
+}
+
+function lcMatchesAliasChapter(text, ch, aliasReStr) {
+  const lines = String(text || "").split("\n").slice(0, 4);
+  for (const ln of lines) {
+    const n = localCommNorm(ln).trim();
+    if (!n || n.length > 60) continue;
+    const re = new RegExp(`^(?:\\d{1,4}\\s*[|il1]\\s*)?(?:${aliasReStr})\\.?\\s+${ch}(?:\\s*$|\\s*[:.,]\\s*\\d)`);
+    if (re.test(n)) return true;
+  }
+  return false;
+}
+
+function extractPassageSliceFromVolume(volume, book, chapter, verse) {
+  const pages = (volume && Array.isArray(volume.pages)) ? volume.pages : [];
+  if (!pages.length || !book) {
+    return { found: false, mode: "full", quality: 0, startIdx: 0, endIdx: Math.max(0, pages.length - 1), pages, totalPages: pages.length, firstPageNum: 1, lastPageNum: pages.length };
+  }
+  const ch = Math.max(1, parseInt(chapter, 10) || 1);
+  const v = Math.max(1, parseInt(verse, 10) || 1);
+  const isSingleBook = Array.isArray(volume.books) && volume.books.length === 1 && volume.books[0] === book.id;
+  const aliases = localCommBookAliases(book).map(a => localCommEscapeRe(a).replace(/\s+/g, "\\s+"));
+  const aliasReStr = aliases.join("|");
+  const tocFlags = pages.map(pg => isTocLikePage(pg.text));
+
+  let startIdx = -1;
+  let quality = 0;
+
+  // Passe 1a: Cabeçalhos correntes nas primeiras 3 linhas (prioridade máxima — zero falsos positivos em prosa/rodapé)
+  for (let i = 0; i < pages.length; i++) {
+    if (tocFlags[i]) continue;
+    const topLines = String(pages[i].text || "").split("\n").slice(0, 3);
+    for (let li = 0; li < topLines.length; li++) {
+      const h = lcIsLineBoundaryHeader(topLines[li], aliasReStr, true);
+      if (h && h.ch === ch && v >= h.v1 && v <= h.v2) {
+        startIdx = i;
+        quality = 1;
+        break;
+      }
+    }
+    if (startIdx >= 0) break;
+  }
+
+  // Passe 1b: Títulos de seção no corpo da página ("O MISTÉRIO... – João 1.1-5" ou "JOAO 1.1-5")
+  if (startIdx < 0) {
+    for (let i = 0; i < pages.length; i++) {
+      if (tocFlags[i]) continue;
+      const lines = String(pages[i].text || "").split("\n");
+      for (let li = 0; li < lines.length; li++) {
+        const h = lcIsLineBoundaryHeader(lines[li], aliasReStr, false);
+        if (h && h.ch === ch && v >= h.v1 && v <= h.v2) {
+          startIdx = i;
+          quality = 1;
+          break;
+        }
+      }
+      if (startIdx >= 0) break;
+    }
+  }
+
+  // Passe 2: Para comentários de livro único, linha curta começando com "<cap>.<v>" / "<cap>:<v>" sem repetir o nome do livro
+  if (startIdx < 0 && isSingleBook) {
+    for (let i = 0; i < pages.length; i++) {
+      if (tocFlags[i]) continue;
+      const lines = String(pages[i].text || "").split("\n");
+      for (let li = 0; li < lines.length; li++) {
+        const h = lcParseSingleBookLineHeader(lines[li]);
+        if (h && h.ch === ch && v >= h.v1 && v <= h.v2) {
+          startIdx = i;
+          quality = 2;
+          break;
+        }
+      }
+      if (startIdx >= 0) break;
+    }
+  }
+
+  // Passe 2b: Comentários multi-livro (Keener / Walton): busca "8.28." dentro da seção já localizada do mesmo livro e capítulo
+  if (startIdx < 0 && !isSingleBook) {
+    let bookChStart = -1;
+    let bookChEnd = pages.length - 1;
+    for (let i = 0; i < pages.length; i++) {
+      if (tocFlags[i]) continue;
+      const topLines = String(pages[i].text || "").split("\n").slice(0, 3);
+      for (const tl of topLines) {
+        const h = lcIsLineBoundaryHeader(tl, aliasReStr, true);
+        if (h && h.ch === ch) {
+          if (bookChStart < 0) bookChStart = i;
+          bookChEnd = Math.min(pages.length - 1, i + 4);
+        } else if (bookChStart >= 0 && h && h.ch !== ch) {
+          bookChEnd = i - 1;
+          break;
+        }
+      }
+      if (bookChStart >= 0 && i > bookChEnd) break;
+    }
+    if (bookChStart >= 0) {
+      const vInlineRe = new RegExp(`(?:^|\\n)\\s*${ch}[.:]\\s*${v}(?:\\s*[-–—,]\\s*\\d{1,3})?\\s*[.:]`, "m");
+      for (let i = bookChStart; i <= bookChEnd; i++) {
+        if (vInlineRe.test(String(pages[i].text || ""))) {
+          startIdx = i;
+          quality = 2;
+          break;
+        }
+      }
+      if (startIdx < 0) {
+        startIdx = bookChStart;
+        quality = 3;
+      }
+    }
+  }
+
+  // Passe 3: Abertura do capítulo (inclusive "C a pít u l o 1" com letras espaçadas de PDFs como Hendriksen)
+  if (startIdx < 0) {
+    for (let i = 0; i < pages.length; i++) {
+      if (tocFlags[i]) continue;
+      if ((isSingleBook && lcMatchesSpacedChapter(pages[i].text, ch)) || lcMatchesAliasChapter(pages[i].text, ch, aliasReStr)) {
+        startIdx = i;
+        quality = 3;
+        break;
+      }
+    }
+  }
+
+  // Passe 3b: Fallback no chapterMap salvo no JSON, somente se não for sumário
+  if (startIdx < 0 && isSingleBook && volume.chapterMap && Object.prototype.hasOwnProperty.call(volume.chapterMap, String(ch))) {
+    const mapped = parseInt(volume.chapterMap[String(ch)], 10);
+    if (Number.isInteger(mapped) && mapped >= 0 && mapped < pages.length && !tocFlags[mapped]) {
+      startIdx = mapped;
+      quality = 3;
+    }
+  }
+
+  if (startIdx < 0) {
+    return {
+      found: false,
+      mode: "full",
+      quality: 0,
+      startIdx: 0,
+      endIdx: Math.min(pages.length - 1, 2),
+      pages: [],
+      totalPages: pages.length,
+      firstPageNum: 0,
+      lastPageNum: 0
+    };
+  }
+
+  // Calcula onde o trecho termina: para ao detectar cabeçalho de outro capítulo ou de versículos posteriores
+  let endIdx = startIdx;
+  const maxEnd = Math.min(pages.length - 1, startIdx + LOCAL_COMM_SLICE_MAX_PAGES - 1);
+  for (let i = startIdx + 1; i <= maxEnd; i++) {
+    if (tocFlags[i]) break;
+    const lines = String(pages[i].text || "").split("\n").slice(0, 6);
+    let stopBefore = false;
+    for (const ln of lines) {
+      const h = lcIsLineBoundaryHeader(ln, aliasReStr) || (isSingleBook ? lcParseSingleBookLineHeader(ln) : null);
+      if (h) {
+        if (h.ch !== ch) { stopBefore = true; break; }
+        if (quality <= 2 && h.v1 > v) { stopBefore = true; break; }
+      }
+      if (quality === 3 && isSingleBook && lcMatchesSpacedChapter(ln, ch + 1)) {
+        stopBefore = true;
+        break;
+      }
+    }
+    if (stopBefore) break;
+    endIdx = i;
+  }
+
+  const sliced = pages.slice(startIdx, endIdx + 1);
+  return {
+    found: true,
+    mode: "passage",
+    quality,
+    startIdx,
+    endIdx,
+    pages: sliced,
+    totalPages: pages.length,
+    firstPageNum: sliced[0] ? sliced[0].p : (startIdx + 1),
+    lastPageNum: sliced[sliced.length - 1] ? sliced[sliced.length - 1].p : (endIdx + 1)
+  };
+}
+
 function searchLocalCommVolumePages(volume, query, limit) {
   const maxHits = Number.isInteger(limit) && limit > 0 ? limit : 40;
   const qn = localCommNorm(query).trim();
@@ -143,6 +449,13 @@ function localCommMatchingMeta(bookId, test) {
   return { bookMatches, generalMatches };
 }
 
+function localCommSyncedMetaForBook(book) {
+  const { bookMatches, generalMatches } = localCommMatchingMeta(book.id, book.test);
+  const histMulti = generalMatches.filter(m => /hist[óo]rico-cultural/i.test(m.series || m.title || "") && (!m.scope || m.scope === "ALL" || m.scope === book.test));
+  return [...bookMatches, ...histMulti];
+}
+
+// ---------- IndexedDB ----------
 function openLocalCommDb() {
   if (localCommDb) return Promise.resolve(localCommDb);
   return new Promise((resolve, reject) => {
@@ -228,6 +541,7 @@ function idbClearLocalCommAll() {
   }));
 }
 
+// ---------- Importação (.json / .json.gz) ----------
 async function readUploadedJsonText(file) {
   const name = String((file && file.name) || "").toLowerCase();
   if (name.endsWith(".gz") && typeof DecompressionStream !== "undefined" && file.stream) {
@@ -266,10 +580,7 @@ async function importFullTextCommentaries(input) {
       const txt = await readUploadedJsonText(f);
       const data = JSON.parse(txt);
       const entries = parseLocalCommPayload(data);
-      if (!entries || !entries.length) {
-        failedFiles++;
-        continue;
-      }
+      if (!entries || !entries.length) { failedFiles++; continue; }
       await idbPutLocalCommEntries(entries);
       importedCount += entries.length;
     } catch (e) {
@@ -278,6 +589,8 @@ async function importFullTextCommentaries(input) {
     }
   }
   if (input) input.value = "";
+  localCommInlineState.cache = {};
+  localCommInlineState.cacheOrder = [];
   await ensureLocalCommMeta(true);
   if (typeof renderInductivePanel === "function") renderInductivePanel();
   const tab = document.body && document.body.getAttribute ? document.body.getAttribute("data-tab") : "";
@@ -295,8 +608,12 @@ async function clearFullTextCommentaries() {
     await idbClearLocalCommAll();
     localCommMeta = [];
     localCommMetaLoaded = true;
+    localCommInlineState.cache = {};
+    localCommInlineState.cacheOrder = [];
+    localCommInlineState.selectedVolId = "";
     localCommReaderState.volume = null;
     localCommReaderState.volId = "";
+    localCommReaderState.sliceRange = null;
     updateLocalCommSettingsUi();
     if (typeof renderInductivePanel === "function") renderInductivePanel();
     const tab = document.body && document.body.getAttribute ? document.body.getAttribute("data-tab") : "";
@@ -308,39 +625,121 @@ async function clearFullTextCommentaries() {
   }
 }
 
-function renderLocalCommPanelSection(book, chapter) {
+// ---------- Painel Inline Sincronizado com a Passagem ----------
+function lcPutSliceCache(key, slice) {
+  if (Object.prototype.hasOwnProperty.call(localCommInlineState.cache, key)) return;
+  localCommInlineState.cache[key] = slice;
+  localCommInlineState.cacheOrder.push(key);
+  while (localCommInlineState.cacheOrder.length > LOCAL_COMM_CACHE_MAX) {
+    const oldKey = localCommInlineState.cacheOrder.shift();
+    delete localCommInlineState.cache[oldKey];
+  }
+}
+
+async function loadInlineLocalCommSlice(volId, book, chapter, verse) {
+  const key = `${volId}:${book.id}:${chapter}:${verse}`;
+  if (localCommInlineState.cache[key] || localCommInlineState.loadingKey === key) return;
+  localCommInlineState.loadingKey = key;
+  try {
+    const vol = await idbGetLocalCommVolume(volId);
+    const slice = vol ? extractPassageSliceFromVolume(vol, book, chapter, verse) : { found: false, pages: [], totalPages: 0 };
+    lcPutSliceCache(key, slice);
+  } catch (e) {
+    logWarn("extrair trecho do comentário offline", e);
+    lcPutSliceCache(key, { found: false, pages: [], totalPages: 0, error: true });
+  } finally {
+    if (localCommInlineState.loadingKey === key) localCommInlineState.loadingKey = "";
+    const slot = document.getElementById("local-comm-inline-slot");
+    if (slot && state.inductiveTab === "comm" && state.bookId === book.id && state.chapter === chapter && (state.selectedVerseForComm || 1) === verse) {
+      slot.innerHTML = renderLocalCommPanelSection(book, chapter, verse);
+    }
+  }
+}
+
+function selectInlineLocalComm(volId) {
+  localCommInlineState.selectedVolId = String(volId || "");
+  const book = (typeof BOOKS !== "undefined" ? BOOKS : []).find(b => b.id === state.bookId);
+  const v = state.selectedVerseForComm || 1;
+  const slot = document.getElementById("local-comm-inline-slot");
+  if (slot && book) slot.innerHTML = renderLocalCommPanelSection(book, state.chapter, v);
+}
+
+function renderLocalCommPanelSection(book, chapter, verse) {
+  const vNum = parseInt(verse, 10) || (typeof state !== "undefined" && state.selectedVerseForComm) || 1;
   if (!localCommMetaLoaded) {
     setTimeout(() => ensureLocalCommMeta().then(() => {
       if (state.inductiveTab === "comm" && typeof renderInductivePanel === "function") renderInductivePanel();
     }), 0);
   }
   if (!localCommMeta.length) return "";
-  const { bookMatches, generalMatches } = localCommMatchingMeta(book.id, book.test);
-  const shown = bookMatches.length ? bookMatches : generalMatches.slice(0, 4);
-  if (!shown.length) return "";
+  const syncedList = localCommSyncedMetaForBook(book);
+  if (!syncedList.length) return "";
+
+  let active = syncedList.find(m => m.id === localCommInlineState.selectedVolId);
+  if (!active) {
+    active = syncedList[0];
+    localCommInlineState.selectedVolId = active.id;
+  }
+
+  const key = `${active.id}:${book.id}:${chapter}:${vNum}`;
+  const slice = localCommInlineState.cache[key];
+  if (!slice && localCommInlineState.loadingKey !== key) {
+    setTimeout(() => loadInlineLocalCommSlice(active.id, book, chapter, vNum), 0);
+  }
+
+  const pills = syncedList.map(m => {
+    const shortLabel = m.series === "Histórico-Cultural" ? "Hist.-Cult." : (m.series || m.title.slice(0, 14));
+    const isSel = m.id === active.id;
+    return `<button type="button" data-click="${act([["selectInlineLocalComm", String(m.id)]])}" class="px-2 py-1 rounded-md text-[11px] font-semibold transition ${isSel ? "bg-emerald-700 text-white" : "bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-50"}">${esc(shortLabel)}</button>`;
+  }).join("");
+
+  let bodyHtml = "";
+  if (!slice) {
+    bodyHtml = `<div class="py-4 text-center text-xs text-emerald-800 dark:text-emerald-300">Localizando ${esc(book.name)} ${chapter}:${vNum} em ${esc(active.title)}…</div>`;
+  } else if (!slice.found || !slice.pages.length) {
+    bodyHtml = `
+      <div class="p-3 rounded-lg bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-2">
+        <p>Não encontrei um bloco separado especificamente para <strong>${esc(book.name)} ${chapter}:${vNum}</strong> em <strong>${esc(active.title)}</strong>.</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-click="${act([["openLocalCommReader", String(active.id), chapter, -1]])}" class="ve-btn ve-btn-sm">Abrir livro (${active.pageCount} pág.)</button>
+          <button type="button" data-click="${act([["openLocalCommGlobalSearch"]])}" class="ve-chip">Buscar em todos</button>
+        </div>
+      </div>`;
+  } else {
+    const firstPg = slice.pages[0];
+    const previewParas = String(firstPg.text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean).slice(0, 6);
+    const pgLbl = slice.firstPageNum === slice.lastPageNum
+      ? `pág. ${slice.firstPageNum}`
+      : `págs. ${slice.firstPageNum}–${slice.lastPageNum}`;
+    const qualityTag = slice.quality <= 2 ? "Passagem exata" : `Cap. ${chapter}`;
+    bodyHtml = `
+      <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+          <span>${esc(qualityTag)} · ${esc(pgLbl)} (de ${slice.totalPages})</span>
+          <span class="truncate">${esc(active.title)}</span>
+        </div>
+        <div class="max-h-56 overflow-y-auto space-y-2 text-xs leading-relaxed text-slate-800 dark:text-slate-200 pr-1">
+          ${previewParas.map(p => `<p class="whitespace-pre-line">${typeof veLinkRefs === "function" ? veLinkRefs(p) : esc(p)}</p>`).join("")}
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-stone-100 dark:border-slate-800">
+          <button type="button" data-click="${act([["openLocalCommPassage", String(active.id), book.id, chapter, vNum]])}" class="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">Ler trecho completo (${slice.pages.length} pág.)</button>
+          <button type="button" data-click="${act([["openLocalCommReader", String(active.id), chapter, -1]])}" class="ve-chip">Livro inteiro</button>
+        </div>
+      </div>`;
+  }
+
   return `
-    <div class="space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">Texto Completo Offline — ${esc(book.name)} (${bookMatches.length})</div>
+    <div class="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Seus Comentários Offline — ${esc(book.name)} ${chapter}:${vNum}</div>
         <button type="button" data-click="${act([["openLocalCommGlobalSearch"]])}" class="ve-chip text-[10px]">Buscar em todos</button>
       </div>
-      <div class="space-y-1.5">
-        ${shown.map(m => {
-          const hasCh = m.chapterMap && Object.prototype.hasOwnProperty.call(m.chapterMap, String(chapter));
-          const btnLbl = hasCh ? `Ler Cap. ${chapter}` : "Ler Texto";
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20">
-              <div class="min-w-0">
-                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(m.title)}</div>
-                <div class="text-[10px] text-emerald-800 dark:text-emerald-300 font-medium">${esc(m.series)} · ${m.pageCount} pág.</div>
-              </div>
-              <button type="button" data-click="${act([["openLocalCommReader", String(m.id), hasCh ? chapter : 0, -1]])}" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shrink-0">${esc(btnLbl)}</button>
-            </div>`;
-        }).join("")}
-      </div>
+      <div class="flex flex-wrap gap-1.5">${pills}</div>
+      ${bodyHtml}
     </div>`;
 }
 
+// ---------- Modal Leitor (Trecho Sincronizado ou Livro Inteiro) ----------
 function renderLocalCommModalBody() {
   const modal = document.getElementById("comm-text-modal");
   const titleEl = document.getElementById("comm-text-modal-title");
@@ -379,13 +778,22 @@ function renderLocalCommModalBody() {
     body.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Carregando volume…</p>`;
     return;
   }
-  const idx = Math.max(0, Math.min(vol.pages.length - 1, localCommReaderState.pageIdx));
+  const range = localCommReaderState.sliceRange;
+  const minIdx = range ? range.startIdx : 0;
+  const maxIdx = range ? range.endIdx : (vol.pages.length - 1);
+  const idx = Math.max(minIdx, Math.min(maxIdx, localCommReaderState.pageIdx));
   localCommReaderState.pageIdx = idx;
   const pg = vol.pages[idx];
-  if (titleEl) titleEl.textContent = vol.title;
-  if (seriesEl) seriesEl.textContent = `${vol.series} · Página ${pg.p} (${idx + 1}/${vol.pages.length})`;
+  const relIdx = idx - minIdx + 1;
+  const relTotal = maxIdx - minIdx + 1;
+  if (titleEl) titleEl.textContent = range ? `${vol.title} — ${range.label}` : vol.title;
+  if (seriesEl) {
+    seriesEl.textContent = range
+      ? `${vol.series} · Trecho ${relIdx}/${relTotal} (pág. ${pg.p} do livro)`
+      : `${vol.series} · Página ${pg.p} (${idx + 1}/${vol.pages.length})`;
+  }
 
-  const chKeys = Object.keys(vol.chapterMap || {}).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+  const chKeys = !range ? Object.keys(vol.chapterMap || {}).map(Number).filter(n => n > 0).sort((a, b) => a - b) : [];
   const chSelect = chKeys.length
     ? `<select data-change="${act([["jumpLocalCommChapter", "$:value"]])}" aria-label="Ir para capítulo" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs">
          <option value="">Cap…</option>
@@ -409,17 +817,53 @@ function renderLocalCommModalBody() {
   body.innerHTML = `
     <div class="space-y-3">
       <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" data-click="${act([["stepLocalCommPage", -1]])}" class="ve-btn ve-btn-sm" ${idx <= 0 ? "disabled" : ""}>← Ant.</button>
-        <input type="number" min="1" max="${vol.pages.length}" value="${idx + 1}" data-change="${act([["jumpLocalCommPage", "$:value"]])}" aria-label="Página" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs text-center" />
-        <button type="button" data-click="${act([["stepLocalCommPage", 1]])}" class="ve-btn ve-btn-sm" ${idx >= vol.pages.length - 1 ? "disabled" : ""}>Próx. →</button>
+        <button type="button" data-click="${act([["stepLocalCommPage", -1]])}" class="ve-btn ve-btn-sm" ${idx <= minIdx ? "disabled" : ""}>← Ant.</button>
+        <input type="number" min="1" max="${relTotal}" value="${relIdx}" data-change="${act([["jumpLocalCommPage", "$:value"]])}" aria-label="Página" class="w-16 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs text-center" />
+        <button type="button" data-click="${act([["stepLocalCommPage", 1]])}" class="ve-btn ve-btn-sm" ${idx >= maxIdx ? "disabled" : ""}>Próx. →</button>
         ${chSelect}
+        ${range ? `<button type="button" data-click="${act([["toggleLocalCommFullBook"]])}" class="ve-chip">Ver livro inteiro (${vol.pages.length} pág.)</button>` : ""}
         <button type="button" data-click="${act([["copyLocalCommPage"]])}" class="ve-chip ml-auto">Copiar página</button>
         <button type="button" data-click="${act([["openLocalCommGlobalSearch"]])}" class="ve-chip">Todos</button>
       </div>
-      <input type="search" value="${esc(localCommReaderState.searchQuery)}" data-input="${act([["onLocalCommVolSearch", "$:value"]])}" placeholder="Buscar dentro deste volume…" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-600" />
+      ${!range ? `<input type="search" value="${esc(localCommReaderState.searchQuery)}" data-input="${act([["onLocalCommVolSearch", "$:value"]])}" placeholder="Buscar dentro deste volume…" class="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-600" />` : ""}
       ${hitsHtml}
       <div class="p-4 rounded-xl bg-stone-50/70 dark:bg-slate-950/60 border border-stone-200 dark:border-slate-800 space-y-3 scripture-text text-sm sm:text-base max-h-[56vh] overflow-y-auto">${parasHtml}</div>
     </div>`;
+}
+
+async function openLocalCommPassage(volId, bookId, chapter, verse) {
+  const modal = document.getElementById("comm-text-modal");
+  if (!modal) return;
+  const book = (typeof BOOKS !== "undefined" ? BOOKS : []).find(b => b.id === (parseInt(bookId, 10) || state.bookId));
+  localCommReaderState.globalMode = false;
+  localCommReaderState.volId = volId;
+  localCommReaderState.searchQuery = "";
+  localCommReaderState.searchHits = [];
+  localCommReaderState.sliceRange = null;
+  localCommReaderState.volume = null;
+  modal.classList.remove("hidden");
+  renderLocalCommModalBody();
+  try {
+    const vol = await idbGetLocalCommVolume(volId);
+    if (!vol) { closeLocalCommReader(); showToast("Volume não encontrado neste aparelho."); return; }
+    localCommReaderState.volume = vol;
+    const ch = parseInt(chapter, 10) || state.chapter;
+    const v = parseInt(verse, 10) || (state.selectedVerseForComm || 1);
+    const slice = extractPassageSliceFromVolume(vol, book, ch, v);
+    if (slice.found) {
+      localCommReaderState.sliceRange = { startIdx: slice.startIdx, endIdx: slice.endIdx, label: `${book.name} ${ch}:${v}` };
+      localCommReaderState.pageIdx = slice.startIdx;
+    } else {
+      localCommReaderState.sliceRange = null;
+      localCommReaderState.pageIdx = 0;
+      showToast("Trecho exato não identificado; abrindo o volume completo.");
+    }
+    renderLocalCommModalBody();
+    if (window.lucide) lucide.createIcons();
+  } catch (e) {
+    logWarn("abrir trecho do comentário offline", e);
+    showToast("Erro ao ler volume do IndexedDB.");
+  }
 }
 
 async function openLocalCommReader(volId, targetChapter, targetPageIdx) {
@@ -429,6 +873,7 @@ async function openLocalCommReader(volId, targetChapter, targetPageIdx) {
   localCommReaderState.volId = volId;
   localCommReaderState.searchQuery = "";
   localCommReaderState.searchHits = [];
+  localCommReaderState.sliceRange = null;
   localCommReaderState.volume = null;
   modal.classList.remove("hidden");
   renderLocalCommModalBody();
@@ -445,8 +890,11 @@ async function openLocalCommReader(volId, targetChapter, targetPageIdx) {
     const tc = parseInt(targetChapter, 10);
     if (Number.isInteger(tp) && tp >= 0 && tp < vol.pages.length) {
       idx = tp;
-    } else if (Number.isInteger(tc) && tc > 0 && vol.chapterMap && Object.prototype.hasOwnProperty.call(vol.chapterMap, String(tc))) {
-      idx = vol.chapterMap[String(tc)];
+    } else if (Number.isInteger(tc) && tc > 0) {
+      const book = (typeof BOOKS !== "undefined" ? BOOKS : []).find(b => b.id === state.bookId);
+      const slice = book ? extractPassageSliceFromVolume(vol, book, tc, state.selectedVerseForComm || 1) : null;
+      if (slice && slice.found) idx = slice.startIdx;
+      else if (vol.chapterMap && Object.prototype.hasOwnProperty.call(vol.chapterMap, String(tc))) idx = vol.chapterMap[String(tc)];
     }
     localCommReaderState.pageIdx = idx;
     renderLocalCommModalBody();
@@ -457,6 +905,11 @@ async function openLocalCommReader(volId, targetChapter, targetPageIdx) {
   }
 }
 
+function toggleLocalCommFullBook() {
+  localCommReaderState.sliceRange = null;
+  renderLocalCommModalBody();
+}
+
 function closeLocalCommReader() {
   const modal = document.getElementById("comm-text-modal");
   if (modal) modal.classList.add("hidden");
@@ -464,24 +917,34 @@ function closeLocalCommReader() {
 
 function stepLocalCommPage(delta) {
   if (!localCommReaderState.volume) return;
-  localCommReaderState.pageIdx = Math.max(0, Math.min(localCommReaderState.volume.pages.length - 1, localCommReaderState.pageIdx + (parseInt(delta, 10) || 0)));
+  const r = localCommReaderState.sliceRange;
+  const minIdx = r ? r.startIdx : 0;
+  const maxIdx = r ? r.endIdx : (localCommReaderState.volume.pages.length - 1);
+  localCommReaderState.pageIdx = Math.max(minIdx, Math.min(maxIdx, localCommReaderState.pageIdx + (parseInt(delta, 10) || 0)));
   renderLocalCommModalBody();
 }
 
 function jumpLocalCommPageIdx(idx) {
   if (!localCommReaderState.volume) return;
+  localCommReaderState.sliceRange = null;
   localCommReaderState.pageIdx = Math.max(0, Math.min(localCommReaderState.volume.pages.length - 1, parseInt(idx, 10) || 0));
   renderLocalCommModalBody();
 }
 
 function jumpLocalCommPage(pageNum) {
-  jumpLocalCommPageIdx((parseInt(pageNum, 10) || 1) - 1);
+  const r = localCommReaderState.sliceRange;
+  const offset = r ? r.startIdx : 0;
+  const maxIdx = r ? r.endIdx : ((localCommReaderState.volume && localCommReaderState.volume.pages.length - 1) || 0);
+  const target = offset + Math.max(0, (parseInt(pageNum, 10) || 1) - 1);
+  localCommReaderState.pageIdx = Math.max(offset, Math.min(maxIdx, target));
+  renderLocalCommModalBody();
 }
 
 function jumpLocalCommChapter(ch) {
   const vol = localCommReaderState.volume;
   const k = String(parseInt(ch, 10) || "");
   if (!vol || !vol.chapterMap || !Object.prototype.hasOwnProperty.call(vol.chapterMap, k)) return;
+  localCommReaderState.sliceRange = null;
   localCommReaderState.pageIdx = vol.chapterMap[k];
   renderLocalCommModalBody();
 }

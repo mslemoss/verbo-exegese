@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=63"></script>
+  <script src="./js/theme-boot.js?v=64"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=63" />
-  <script src="./js/vendor/lucide.min.js?v=63"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=64" />
+  <script src="./js/vendor/lucide.min.js?v=64"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=63" />
-  <link rel="stylesheet" href="./css/theme.css?v=63" />
+  <link rel="stylesheet" href="./css/styles.css?v=64" />
+  <link rel="stylesheet" href="./css/theme.css?v=64" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -287,13 +287,13 @@
             <div class="text-[11px] text-slate-400">toque para ligar ou desligar</div>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;deity&quot;]]" id="btn-kw-deity" class="ve-chip kw-deity">👑 Divindade</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;connective&quot;]]" id="btn-kw-connective" class="ve-chip kw-connective">⚡ Conectivos</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;action&quot;]]" id="btn-kw-action" class="ve-chip kw-action">📌 Mandamentos</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;promise&quot;]]" id="btn-kw-promise" class="ve-chip kw-promise">✨ Promessa</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;time&quot;]]" id="btn-kw-time" class="ve-chip kw-time">⏱️ Tempo</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;place&quot;]]" id="btn-kw-place" class="ve-chip kw-place">📍 Lugar</button>
-            <button data-click="[[&quot;toggleKwCat&quot;,&quot;warning&quot;]]" id="btn-kw-warning" class="ve-chip kw-warning">⚠️ Alertas</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;deity&quot;]]" id="btn-kw-deity" class="ve-chip kw-deity"><span class="ve-kw-emoji">👑</span><span class="ve-kw-glyph">✦</span> Divindade</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;connective&quot;]]" id="btn-kw-connective" class="ve-chip kw-connective"><span class="ve-kw-emoji">⚡</span><span class="ve-kw-glyph">→</span> Conectivos</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;action&quot;]]" id="btn-kw-action" class="ve-chip kw-action"><span class="ve-kw-emoji">📌</span><span class="ve-kw-glyph">▸</span> Mandamentos</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;promise&quot;]]" id="btn-kw-promise" class="ve-chip kw-promise"><span class="ve-kw-emoji">✨</span><span class="ve-kw-glyph">◇</span> Promessa</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;time&quot;]]" id="btn-kw-time" class="ve-chip kw-time"><span class="ve-kw-emoji">⏱️</span><span class="ve-kw-glyph">◷</span> Tempo</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;place&quot;]]" id="btn-kw-place" class="ve-chip kw-place"><span class="ve-kw-emoji">📍</span><span class="ve-kw-glyph">⌖</span> Lugar</button>
+            <button data-click="[[&quot;toggleKwCat&quot;,&quot;warning&quot;]]" id="btn-kw-warning" class="ve-chip kw-warning"><span class="ve-kw-emoji">⚠️</span><span class="ve-kw-glyph">!</span> Alertas</button>
             <button data-click="[[&quot;toggleKwCat&quot;,&quot;verb&quot;]]" id="btn-kw-verb" class="ve-chip kw-verb bg-teal-50/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200">Verbos</button>
           </div>
           <div class="flex items-center gap-2">
@@ -1195,55 +1195,55 @@
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=63"></script>
-  <script src="./js/storage.js?v=63"></script>
-  <script src="./js/events.js?v=63"></script>
-  <script src="./js/data-loader.js?v=63"></script>
-  <script src="./js/orig-lang.js?v=63"></script>
-  <script src="./js/xrefs.js?v=63"></script>
-  <script src="./js/versions.js?v=63"></script>
-  <script src="./js/homiletics.js?v=63"></script>
-  <script src="./js/measures.js?v=63"></script>
-  <script src="./js/confessions.js?v=63"></script>
-  <script src="./js/liturgy.js?v=63"></script>
-<script src="./js/hymns.js?v=63"></script>
-  <script src="./js/lectionary.js?v=63"></script>
-  <script src="./js/concilio.js?v=63"></script>
-  <script src="./js/auth-gdocs.js?v=63"></script>
-  <script src="./js/offline-bible.js?v=63"></script>
-  <script src="./js/state.js?v=63"></script>
-  <script src="./js/sync.js?v=63"></script>
-  <script src="./js/init.js?v=63"></script>
-  <script src="./js/reader.js?v=63"></script>
-  <script src="./js/commentary-format.js?v=63"></script>
-  <script src="./js/commentary.js?v=63"></script>
-  <script src="./js/local-commentaries.js?v=63"></script>
-  <script src="./js/wordstudy.js?v=63"></script>
-  <script src="./js/inductive-panel.js?v=63"></script>
-  <script src="./js/reformed.js?v=63"></script>
-  <script src="./js/systheo.js?v=63"></script>
-  <script src="./js/sermons.js?v=63"></script>
-  <script src="./js/search.js?v=63"></script>
-  <script src="./js/tools-common.js?v=63"></script>
-  <script src="./js/guide.js?v=63"></script>
-  <script src="./js/plans.js?v=63"></script>
-  <script src="./js/topics.js?v=63"></script>
-  <script src="./js/atlas.js?v=63"></script>
-  <script src="./js/refs.js?v=63"></script>
-  <script src="./js/lexicon.js?v=63"></script>
-  <script src="./js/command-palette.js?v=63"></script>
-  <script src="./js/home.js?v=63"></script>
-  <script src="./js/share.js?v=63"></script>
-  <script src="./js/phrasing.js?v=63"></script>
-  <script src="./js/pulpit.js?v=63"></script>
-  <script src="./js/memory.js?v=63"></script>
-  <script src="./js/prayer.js?v=63"></script>
-  <script src="./js/sermon-review.js?v=63"></script>
-  <script src="./js/harmony.js?v=63"></script>
-  <script src="./js/group-study.js?v=63"></script>
-  <script src="./js/projector.js?v=63"></script>
-  <script src="./js/notebook.js?v=63"></script>
-  <script src="./js/bottomnav.js?v=63"></script>
-  <script src="./js/navigation.js?v=63"></script>
+    <script src="./js/security.js?v=64"></script>
+  <script src="./js/storage.js?v=64"></script>
+  <script src="./js/events.js?v=64"></script>
+  <script src="./js/data-loader.js?v=64"></script>
+  <script src="./js/orig-lang.js?v=64"></script>
+  <script src="./js/xrefs.js?v=64"></script>
+  <script src="./js/versions.js?v=64"></script>
+  <script src="./js/homiletics.js?v=64"></script>
+  <script src="./js/measures.js?v=64"></script>
+  <script src="./js/confessions.js?v=64"></script>
+  <script src="./js/liturgy.js?v=64"></script>
+<script src="./js/hymns.js?v=64"></script>
+  <script src="./js/lectionary.js?v=64"></script>
+  <script src="./js/concilio.js?v=64"></script>
+  <script src="./js/auth-gdocs.js?v=64"></script>
+  <script src="./js/offline-bible.js?v=64"></script>
+  <script src="./js/state.js?v=64"></script>
+  <script src="./js/sync.js?v=64"></script>
+  <script src="./js/init.js?v=64"></script>
+  <script src="./js/reader.js?v=64"></script>
+  <script src="./js/commentary-format.js?v=64"></script>
+  <script src="./js/commentary.js?v=64"></script>
+  <script src="./js/local-commentaries.js?v=64"></script>
+  <script src="./js/wordstudy.js?v=64"></script>
+  <script src="./js/inductive-panel.js?v=64"></script>
+  <script src="./js/reformed.js?v=64"></script>
+  <script src="./js/systheo.js?v=64"></script>
+  <script src="./js/sermons.js?v=64"></script>
+  <script src="./js/search.js?v=64"></script>
+  <script src="./js/tools-common.js?v=64"></script>
+  <script src="./js/guide.js?v=64"></script>
+  <script src="./js/plans.js?v=64"></script>
+  <script src="./js/topics.js?v=64"></script>
+  <script src="./js/atlas.js?v=64"></script>
+  <script src="./js/refs.js?v=64"></script>
+  <script src="./js/lexicon.js?v=64"></script>
+  <script src="./js/command-palette.js?v=64"></script>
+  <script src="./js/home.js?v=64"></script>
+  <script src="./js/share.js?v=64"></script>
+  <script src="./js/phrasing.js?v=64"></script>
+  <script src="./js/pulpit.js?v=64"></script>
+  <script src="./js/memory.js?v=64"></script>
+  <script src="./js/prayer.js?v=64"></script>
+  <script src="./js/sermon-review.js?v=64"></script>
+  <script src="./js/harmony.js?v=64"></script>
+  <script src="./js/group-study.js?v=64"></script>
+  <script src="./js/projector.js?v=64"></script>
+  <script src="./js/notebook.js?v=64"></script>
+  <script src="./js/bottomnav.js?v=64"></script>
+  <script src="./js/navigation.js?v=64"></script>
 </body>
 </html>
