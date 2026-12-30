@@ -244,4 +244,5 @@ function toHebrewNumeral(n) {
       renderScripture();
       renderSideVersionsPanel(verseNum);
       if (state.inductiveTab === "comm" || state.inductiveTab === "xref") renderInductivePanel();
+      if (typeof renderFloatingVerseBar === "function") renderFloatingVerseBar(state.activeVerseMenu);
     }

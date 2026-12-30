@@ -379,3 +379,161 @@ html, body { overflow-x: clip; }
   color: #a9c9a0 !important;
   border-bottom-color: #8db083 !important;
 }
+
+/* ---------- v59: 4 Superfícies Editoriais, Tipografia, Indutivo Sutil, Barra Flutuante & 5 Pilares ---------- */
+[data-surface="paper"] {
+  --ve-paper: #F6F4EF;
+  --ve-surface: #FCFBF8;
+  --ve-surface-2: #EEEBE3;
+  --ve-line: #E5E0D5;
+  --ve-line-strong: #D4CEC0;
+  --ve-ink: #1F211E;
+  --ve-muted: #63645D;
+  --ve-brand: #3D5A38;
+  --ve-brand-strong: #263923;
+  --ve-brand-soft: #E6EFE3;
+  --ve-accent-warm: #9A6B2F;
+}
+[data-surface="sepia"] {
+  --ve-paper: #EFE6D5;
+  --ve-surface: #F7F0E2;
+  --ve-surface-2: #E6D9C2;
+  --ve-line: #DDD0B8;
+  --ve-line-strong: #C8B79A;
+  --ve-ink: #2E2419;
+  --ve-muted: #6E5D4B;
+  --ve-brand: #5C4A28;
+  --ve-brand-strong: #3E3119;
+  --ve-brand-soft: #E8DEC8;
+  --ve-accent-warm: #8C5319;
+}
+[data-surface="sepia"] header,
+[data-surface="sepia"] #reader-sticky-head,
+[data-surface="sepia"] .ve-card,
+[data-surface="sepia"] #reading-settings .ve-pop,
+[data-surface="sepia"] #data-center-modal > div {
+  background-color: var(--ve-surface) !important;
+  border-color: var(--ve-line) !important;
+}
+[data-surface="sepia"] .ve-bottomnav {
+  background: color-mix(in srgb, var(--ve-surface) 94%, transparent);
+}
+[data-surface="slate"] {
+  --ve-paper: #121513;
+  --ve-surface: #191D1A;
+  --ve-surface-2: #232924;
+  --ve-line: #282F29;
+  --ve-line-strong: #3B443C;
+  --ve-ink: #E7EBE6;
+  --ve-muted: #919A91;
+  --ve-brand: #8FB684;
+  --ve-brand-strong: #B0D1A6;
+  --ve-brand-soft: rgba(143, 182, 132, .15);
+  --ve-accent-warm: #D6A85C;
+}
+[data-surface="oled"] {
+  --ve-paper: #000000;
+  --ve-surface: #0C0E0D;
+  --ve-surface-2: #161A17;
+  --ve-line: #222723;
+  --ve-line-strong: #343B35;
+  --ve-ink: #F3F5F1;
+  --ve-muted: #9AA399;
+  --ve-brand: #A7CE9C;
+  --ve-brand-strong: #C3E2B9;
+  --ve-brand-soft: rgba(167, 206, 156, .16);
+  --ve-accent-warm: #E8BE72;
+}
+[data-surface="oled"] header,
+[data-surface="oled"] #reader-sticky-head,
+[data-surface="oled"] .ve-card,
+[data-surface="oled"] #reading-settings .ve-pop,
+[data-surface="oled"] #data-center-modal > div {
+  background-color: var(--ve-surface) !important;
+  border-color: var(--ve-line) !important;
+}
+
+.scripture-text { line-height: var(--ve-lh, 1.82); }
+.ve-reader-measure { max-width: 64ch; margin-inline: auto; }
+.ve-reading-dropcap::first-letter {
+  float: left;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 3.1rem;
+  line-height: 0.86;
+  font-weight: 700;
+  color: var(--ve-brand);
+  margin-right: 0.45rem;
+  margin-top: 0.1rem;
+}
+
+/* Marcações indutivas editoriais */
+.ve-kw-glyph { display: none; font-size: 0.68em; opacity: 0.82; vertical-align: super; margin-right: 1px; font-family: system-ui, sans-serif; font-weight: 700; }
+html.ve-ind-subtle .ve-kw-emoji,
+html.ve-ind-glyph .ve-kw-emoji { display: none; }
+html.ve-ind-glyph .ve-kw-glyph { display: inline; }
+html.ve-ind-subtle .kw-deity, html.ve-ind-glyph .kw-deity { background: rgba(180, 122, 32, .10); border-bottom: 1.5px solid #B47A20; border-radius: 2px; padding: 0 1px; }
+html.ve-ind-subtle .kw-connective, html.ve-ind-glyph .kw-connective { background: rgba(43, 108, 176, .08); border-bottom: 1.5px dashed #2B6CB0; border-radius: 2px; padding: 0 1px; font-weight: 600; }
+html.ve-ind-subtle .kw-action, html.ve-ind-glyph .kw-action { background: rgba(45, 122, 82, .09); border-bottom: 1.5px solid #2D7A52; border-radius: 2px; padding: 0 1px; }
+html.ve-ind-subtle .kw-promise, html.ve-ind-glyph .kw-promise { background: rgba(109, 68, 176, .08); border-bottom: 2px double #6D44B0; border-radius: 2px; padding: 0 1px; }
+html.ve-ind-subtle .kw-warning, html.ve-ind-glyph .kw-warning { background: rgba(185, 56, 72, .09); border-bottom: 1.5px wavy #B93848; border-radius: 2px; padding: 0 1px; }
+html.ve-ind-subtle .kw-time, html.ve-ind-glyph .kw-time { background: transparent; border-bottom: 1.5px dotted #0E7490; }
+html.ve-ind-subtle .kw-place, html.ve-ind-glyph .kw-place { background: transparent; border-bottom: 1.5px dotted #7E4EAC; }
+
+/* Barra Flutuante Contextual do Versículo (Zero Layout Shift) */
+#floating-verse-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--ve-nav-h) + env(safe-area-inset-bottom) + .5rem);
+  z-index: 48;
+  width: min(calc(100vw - 1.25rem), 34rem);
+  background: color-mix(in srgb, var(--ve-surface) 95%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ve-brand);
+  border-radius: 1rem;
+  box-shadow: 0 16px 40px -10px rgba(10, 18, 10, .34);
+  animation: ve-pop-in .18s cubic-bezier(.16, 1, .3, 1);
+}
+@media (min-width: 768px) {
+  #floating-verse-bar { bottom: 1rem; }
+}
+body:not([data-tab="bible"]) #floating-verse-bar { display: none !important; }
+body.panel-open #floating-verse-bar { display: none !important; }
+
+/* Barra de 5 Pilares (desktop/tablet) */
+.ve-pillar-btn {
+  padding: .35rem .75rem;
+  border-radius: .6rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--ve-muted);
+  transition: background-color .15s, color .15s;
+}
+.ve-pillar-btn:hover { background: var(--ve-surface-2); color: var(--ve-ink); }
+.ve-pillar-btn[data-active="true"] { background: var(--ve-brand-soft); color: var(--ve-brand-strong); }
+.ve-subtab-pill {
+  padding: .25rem .65rem;
+  border-radius: 9999px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--ve-muted);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.ve-subtab-pill:hover { background: var(--ve-surface-2); color: var(--ve-ink); }
+.ve-subtab-pill[data-active="true"] { background: var(--ve-surface); color: var(--ve-brand-strong); border-color: var(--ve-brand); }
+
+/* Hero Card na Mesa de Hoje Bento */
+.ve-hero-card {
+  background: linear-gradient(135deg, var(--ve-brand-soft), var(--ve-surface));
+  border: 1px solid color-mix(in srgb, var(--ve-brand) 30%, var(--ve-line));
+  border-radius: .875rem;
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .07);
+}
+#nav-return-pill {
+  border-color: var(--ve-brand);
+  background: var(--ve-brand-soft);
+  color: var(--ve-brand-strong);
+}

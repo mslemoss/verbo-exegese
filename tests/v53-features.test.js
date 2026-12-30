@@ -603,7 +603,7 @@ function load(ctx, rel) {
   await tAsync("v58 mobile: menu do versículo quebra linha, overflow-x:clip e Tailwind atualizado", () => {
     const readerJs = fs.readFileSync(path.join(root, "js/reader.js"), "utf8");
     const openIdx = readerJs.indexOf("openVerseCommentary");
-    assert.ok(readerJs.includes('<div class="flex flex-wrap items-center gap-1.5">\n            <button data-click="${act([["openVerseCommentary"') || /flex flex-wrap items-center gap-1\.5">\s*<button[^>]*openVerseCommentary/.test(readerJs), "barra de ações do versículo precisa de flex-wrap");
+    assert.ok(/flex flex-wrap items-center gap-1\.5[^"]*">\s*<button[^>]*openVerseCommentary/.test(readerJs), "barra de ações do versículo precisa de flex-wrap");
     assert.ok(openIdx > 0);
 
     const themeCss = fs.readFileSync(path.join(root, "css/theme.css"), "utf8");

@@ -11,8 +11,32 @@ const pulpitState = {
   timer: null,
   wakeLock: null,
   done: {},
-  refToken: 0
+  refToken: 0,
+  paneTab: "ref"
 };
+
+function setPulpitPaneTab(tab) {
+  pulpitState.paneTab = tab === "liturgy" ? "liturgy" : "ref";
+  const refBtn = document.getElementById("btn-pulpit-pane-ref");
+  const litBtn = document.getElementById("btn-pulpit-pane-liturgy");
+  if (refBtn) refBtn.setAttribute("aria-pressed", pulpitState.paneTab === "ref" ? "true" : "false");
+  if (litBtn) litBtn.setAttribute("aria-pressed", pulpitState.paneTab === "liturgy" ? "true" : "false");
+  const refBody = document.getElementById("pulpit-ref-body");
+  const refTitle = document.getElementById("pulpit-ref-title");
+  if (!refBody) return;
+  const s = (state.sermons || []).find(x => x.id === pulpitState.sermonId);
+  if (pulpitState.paneTab === "liturgy") {
+    if (refTitle) refTitle.textContent = "Ordem do Culto";
+    refBody.className = "text-xs leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap font-mono";
+    refBody.textContent = (s && s.liturgy && s.liturgy.bulletin)
+      ? s.liturgy.bulletin
+      : "Nenhuma liturgia vinculada a esta pregação ainda. Use 'Liturgia do Culto' no acervo de pregações e salve na pregação.";
+  } else {
+    refBody.className = "text-sm leading-relaxed text-slate-700 dark:text-slate-200";
+    if (refTitle) refTitle.textContent = (s && s.ref) || "Referência";
+    refBody.textContent = "Toque em qualquer referência bíblica sublinhada no esboço para ler o texto aqui sem perder o ponto da mensagem.";
+  }
+}
 
 function parsePulpitSections(content) {
   const raw = String(content || "").replace(/\r\n/g, "\n").trim();
@@ -127,6 +151,7 @@ function openPulpitMode(sermonId) {
   if (!s) { showToast("Selecione uma pregação primeiro."); return; }
   pulpitState.sermonId = s.id;
   pulpitState.done = {};
+  pulpitState.paneTab = "ref";
   const modal = document.getElementById("pulpit-modal");
   if (!modal) return;
   modal.classList.remove("hidden");
@@ -194,6 +219,7 @@ function pulpitToggleSection(idx) {
 }
 
 async function openPulpitRef(bookId, ch, v1, v2) {
+  if (pulpitState.paneTab !== "ref") setPulpitPaneTab("ref");
   const ref = [parseInt(bookId, 10), parseInt(ch, 10), parseInt(v1, 10) || 0, parseInt(v2, 10) || 0];
   const tok = ++pulpitState.refToken;
   const titleEl = document.getElementById("pulpit-ref-title");

@@ -2,8 +2,46 @@
 // (Parte do antigo app.js. Os scripts compartilham o escopo global; a ordem de carga está em index.html.)
 
 // ==================== 14. RIGHT PANEL (OBS / INT / APP / COMMENTARIES / WORD STUDY) ====================
+const IND_MODE_GROUPS = {
+  indutivo: ["obs", "int", "app", "phrasing"],
+  exegese: ["comm", "xref", "lex"],
+  sermao: ["struct", "hom"]
+};
+let commSourceFilter = "ALL";
+
+function indModeOfTab(tab) {
+  for (const m of Object.keys(IND_MODE_GROUPS)) {
+    if (IND_MODE_GROUPS[m].includes(tab)) return m;
+  }
+  return "indutivo";
+}
+
+function syncInductiveModeUi(tab) {
+  const mode = indModeOfTab(tab);
+  document.querySelectorAll("#inductive-mode-bar [data-ind-mode]").forEach(b => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-ind-mode") === mode ? "true" : "false");
+  });
+  const allowed = IND_MODE_GROUPS[mode] || [];
+  ["obs", "int", "app", "comm", "xref", "struct", "phrasing", "hom", "lex"].forEach(t => {
+    const btn = document.getElementById(`ind-tab-${t}`);
+    if (btn) btn.classList.toggle("hidden", !allowed.includes(t));
+  });
+}
+
+function switchInductiveMode(mode) {
+  const list = IND_MODE_GROUPS[mode];
+  if (!list || !list.length) return;
+  switchInductiveTab(list.includes(state.inductiveTab) ? state.inductiveTab : list[0]);
+}
+
+function setCommSourceFilter(src) {
+  commSourceFilter = src || "ALL";
+  renderInductivePanel(true);
+}
+
 function switchInductiveTab(tab) {
   state.inductiveTab = tab;
+  syncInductiveModeUi(tab);
   ["obs", "int", "app", "comm", "xref", "struct", "phrasing", "hom", "lex"].forEach(t => {
     const btn = document.getElementById(`ind-tab-${t}`);
     if (btn) {
@@ -201,8 +239,13 @@ function renderInductivePanel(force) {
           </div>
         </div>
 
+        <!-- Filtro rápido de fontes -->
+        <div class="flex flex-wrap gap-1">
+          ${[["ALL","Tudo"],["classics","Clássicos"],["drive","Drive"],["conf","Confissões"],["articles","Artigos"]].map(([k, lbl]) => `<button data-click="${act([["setCommSourceFilter", k]])}" class="ve-chip${commSourceFilter === k ? " ring-1 ring-amber-600 font-bold" : ""}">${lbl}</button>`).join("")}
+        </div>
+
         <!-- Curated Portuguese Reformed Exegesis (Instant) -->
-        ${curated ? `
+        ${curated && (commSourceFilter === "ALL" || commSourceFilter === "classics") ? `
           <div class="p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Síntese Reformada (Português)</span>
@@ -214,7 +257,7 @@ function renderInductivePanel(force) {
         ` : ""}
 
         <!-- Live Verse-by-Verse Reformed Commentaries (Auto-Translated to PT-BR) -->
-        <div class="space-y-2">
+        <div class="space-y-2${(commSourceFilter === "ALL" || commSourceFilter === "classics") ? "" : " hidden"}">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comentários Clássicos Versículo por Versículo (Português)</div>
           <div class="flex flex-wrap gap-1">
             ${state.availableLiveComms.map(c => `
@@ -273,7 +316,7 @@ function renderInductivePanel(force) {
         </div>
 
         <!-- In-App Embedded Reader for User's Imported Drive Volumes (Files Only — No Folders) -->
-        <div>
+        <div class="${(commSourceFilter === "ALL" || commSourceFilter === "drive") ? "" : " hidden"}">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Seus Volumes do Drive Aqui no App — ${esc(book.name)} (${bookDocs.length})</div>
           ${DRIVE_LIBRARY.length ? `
           <div class="space-y-1.5">
@@ -294,10 +337,10 @@ function renderInductivePanel(force) {
         </div>
 
         <!-- 5 Reformed Confessions Cross-Reference for this Verse -->
-        ${renderVerseConfessionsHtml(state.bookId, state.chapter, vNum)}
+        ${(commSourceFilter === "ALL" || commSourceFilter === "conf") ? renderVerseConfessionsHtml(state.bookId, state.chapter, vNum) : ""}
 
         <!-- In-App Reformed Articles (Ligonier PT fetched via Apps Script, read inside the system) -->
-        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2${(commSourceFilter === "ALL" || commSourceFilter === "articles") ? "" : " hidden"}">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Artigos Reformados (Ligonier PT — Ler no Sistema)</div>
             <button data-click="${act([["fetchLigonierArticlesInApp", String(book.name), state.chapter, true]])}" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
@@ -323,7 +366,7 @@ function renderInductivePanel(force) {
         </div>
 
         <!-- Site do Pastor (esboços, ilustrações e sermões): lido no sistema, com link da fonte -->
-        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2">
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 space-y-2${(commSourceFilter === "ALL" || commSourceFilter === "articles") ? "" : " hidden"}">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Esboços e Sermões (Site do Pastor — Ler no Sistema)</div>
             <button data-click="${act([["fetchSitePastorArticles", String(book.name), state.chapter, true]])}" class="text-[10px] px-2 py-0.5 rounded border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-amber-600 font-semibold">Atualizar</button>
@@ -553,17 +596,41 @@ function quickMarkWord(w) {
   }
 }
 
+function buildCompiledStudyText(book, chapter, notes, opts) {
+  const o = opts || { central: true, phrasing: true, oia: true, marks: true };
+  const parts = [`Texto-Base: ${book.name} ${chapter} (${state.ptVersion})`];
+  if (o.central) {
+    parts.push(`Ideia Central: ${notes.centralIdea || "(Defina a ideia central)"}`);
+    if (notes.keyVerse) parts.push(`Versículo-Chave: ${notes.keyVerse}`);
+  }
+  if (o.phrasing && notes.phrasing && Array.isArray(notes.phrasing.clauses) && notes.phrasing.clauses.length && typeof buildPhrasingOutline === "function") {
+    parts.push("", buildPhrasingOutline(book.name, chapter, notes.phrasing.from || 1, notes.phrasing.to || 1, notes.phrasing.clauses));
+  }
+  if (o.oia) {
+    parts.push("", "# 1. Observação do Texto", notes.obs || "(Anotações de observação)");
+    parts.push("", "# 2. Interpretação e Contexto", notes.int || "(Síntese exegética)");
+    parts.push("", "# 3. Aplicação Prática", notes.app || "(Aplicação para a igreja)");
+  }
+  if (o.marks && state.verseMarks) {
+    const prefix = `${book.id}:${chapter}:`;
+    const vNotes = Object.keys(state.verseMarks)
+      .filter(k => k.startsWith(prefix) && state.verseMarks[k] && String(state.verseMarks[k].note || "").trim())
+      .map(k => `- v.${k.split(":")[2]}: ${String(state.verseMarks[k].note).trim()}`);
+    if (vNotes.length) parts.push("", "# Notas por Versículo", vNotes.join("\n"));
+  }
+  return parts.join("\n");
+}
+
 function createSermonFromStudy() {
   const book = BOOKS.find(b => b.id === state.bookId);
   const notes = getNoteData();
-  const { topWords } = analyzeCurrentChapter();
-  const template = `Texto-Base: ${book.name} ${state.chapter} (${state.ptVersion})\nIdeia Central: ${notes.centralIdea || "(Defina a ideia central)"}\nVersículo-Chave: ${notes.keyVerse || "-"}\nPalavras-chave: ${topWords.slice(0, 5).map(x => x[0]).join(", ")}\n\n# 1. Observação do Texto\n${notes.obs || "(Anotações de observação)"}\n\n# 2. Interpretação e Contexto\n${notes.int || "(Síntese exegética)"}\n\n# 3. Aplicação Prática\n${notes.app || "(Aplicação para a igreja)"}`;
+  const template = buildCompiledStudyText(book, state.chapter, notes, { central: true, phrasing: true, oia: true, marks: true });
   openSermonModal(null, {
     title: notes.title || `Estudo Indutivo — ${book.name} ${state.chapter}`,
     ref: `${book.name} ${state.chapter}`,
     type: "Esboço",
     date: new Date().toLocaleDateString("pt-BR"),
-    church: "IB do Paiva",
+    church: "",
     content: template
   });
 }

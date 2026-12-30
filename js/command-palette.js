@@ -4,6 +4,7 @@ const RECENT_REFS_KEY = "ve_recent_refs";
 const RECENT_REFS_MAX = 6;
 let cmdPaletteItems = [];
 let cmdPaletteQuery = "";
+let cmdPaletteActiveIdx = 0;
 
 function cmdNorm(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -206,12 +207,14 @@ function renderCommandPaletteResults() {
   const box = document.getElementById("cmd-palette-results");
   if (!box) return;
   cmdPaletteItems = buildCommandItems(cmdPaletteQuery);
+  if (cmdPaletteActiveIdx >= cmdPaletteItems.length) cmdPaletteActiveIdx = 0;
+  if (cmdPaletteActiveIdx < 0) cmdPaletteActiveIdx = Math.max(0, cmdPaletteItems.length - 1);
   if (!cmdPaletteItems.length) {
     box.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Nenhum atalho encontrado. Tente “rm 8:28”, “G26”, “hcc 72”, “púlpito” ou “1689”.</p>`;
     return;
   }
   box.innerHTML = cmdPaletteItems.map((it, idx) => `
-    <button type="button" data-click="${act([["execCommandPaletteItem", idx]])}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2 transition">
+    <button type="button" data-cmd-idx="${idx}" data-click="${act([["execCommandPaletteItem", idx]])}" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition ${idx === cmdPaletteActiveIdx ? "bg-amber-50 dark:bg-amber-950/40 ring-1 ring-amber-500/60" : "hover:bg-stone-100 dark:hover:bg-slate-800"}">
       <div class="min-w-0">
         <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(it.title)}</div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(it.sub)}</div>
@@ -219,12 +222,21 @@ function renderCommandPaletteResults() {
       <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-semibold shrink-0">${esc(it.badge)}</span>
     </button>
   `).join("");
+  const activeEl = box.querySelector(`[data-cmd-idx="${cmdPaletteActiveIdx}"]`);
+  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: "nearest" });
+}
+
+function stepCommandPaletteSelection(delta) {
+  if (!cmdPaletteItems.length) return;
+  cmdPaletteActiveIdx = (cmdPaletteActiveIdx + (parseInt(delta, 10) || 0) + cmdPaletteItems.length) % cmdPaletteItems.length;
+  renderCommandPaletteResults();
 }
 
 function openCommandPalette() {
   const modal = document.getElementById("cmd-palette-modal");
   if (!modal) return;
   cmdPaletteQuery = "";
+  cmdPaletteActiveIdx = 0;
   modal.classList.remove("hidden");
   const inp = document.getElementById("cmd-palette-input");
   if (inp) {
@@ -241,6 +253,7 @@ function closeCommandPalette() {
 
 function onCommandPaletteInput(val) {
   cmdPaletteQuery = String(val || "");
+  cmdPaletteActiveIdx = 0;
   renderCommandPaletteResults();
 }
 
@@ -252,7 +265,7 @@ function execCommandPaletteItem(idx) {
 }
 
 function runCommandPaletteFirst() {
-  if (cmdPaletteItems.length) execCommandPaletteItem(0);
+  if (cmdPaletteItems.length) execCommandPaletteItem(cmdPaletteActiveIdx >= 0 && cmdPaletteActiveIdx < cmdPaletteItems.length ? cmdPaletteActiveIdx : 0);
 }
 
 if (typeof document !== "undefined" && document.addEventListener) {
@@ -264,12 +277,16 @@ if (typeof document !== "undefined" && document.addEventListener) {
       else openCommandPalette();
       return;
     }
-    if (ev.key === "Enter") {
-      const modal = document.getElementById("cmd-palette-modal");
-      const inp = document.getElementById("cmd-palette-input");
-      if (modal && !modal.classList.contains("hidden") && inp && document.activeElement === inp) {
-        ev.preventDefault();
-        runCommandPaletteFirst();
+    const modal = document.getElementById("cmd-palette-modal");
+    if (modal && !modal.classList.contains("hidden")) {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); stepCommandPaletteSelection(1); return; }
+      if (ev.key === "ArrowUp") { ev.preventDefault(); stepCommandPaletteSelection(-1); return; }
+      if (ev.key === "Enter") {
+        const inp = document.getElementById("cmd-palette-input");
+        if (inp && document.activeElement === inp) {
+          ev.preventDefault();
+          runCommandPaletteFirst();
+        }
       }
     }
   });

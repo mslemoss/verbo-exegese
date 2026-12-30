@@ -165,6 +165,16 @@ const KW_SYMBOL_MAP = {
   "kw-place": "📍",
   "kw-warning": "⚠️"
 };
+const KW_GLYPH_MAP = {
+  "kw-deity": "✦",
+  "kw-connective": "→",
+  "kw-action": "▸",
+  "kw-promise": "◇",
+  "kw-time": "◷",
+  "kw-place": "⌖",
+  "kw-warning": "!"
+};
+let floatingDrawerKind = "";
 
 function classifyPtWord(cleanWord) {
   const lower = cleanWord.toLowerCase();
@@ -180,14 +190,23 @@ function classifyPtWord(cleanWord) {
   return "";
 }
 
-// Tokenize Portuguese text so EVERY word is clickable for Word Study AND shows inductive symbols beside keywords
+// Tokenize Portuguese text so EVERY word is clickable for Word Study AND shows inductive symbols/micro-glyphs
 function renderClickablePtText(text) {
   const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return safe.replace(/([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)/g, (match) => {
     const cls = classifyPtWord(match);
-    const sym = (state.showWordSymbols && KW_SYMBOL_MAP[cls]) ? `<span class="text-[0.72em] mr-0.5 select-none align-baseline">${KW_SYMBOL_MAP[cls]}</span>` : "";
-    return `<span class="pt-word ${cls}" data-click="${act([["$stop"], ["studyPortugueseWord", String(match)]])}">${sym}${match}</span>`;
+    const emo = (state.showWordSymbols && KW_SYMBOL_MAP[cls]) ? `<span class="ve-kw-emoji text-[0.72em] mr-0.5 select-none align-baseline">${KW_SYMBOL_MAP[cls]}</span>` : "";
+    const gl = (state.showWordSymbols && KW_GLYPH_MAP[cls]) ? `<span class="ve-kw-glyph select-none">${KW_GLYPH_MAP[cls]}</span>` : "";
+    return `<span class="pt-word ${cls}" data-click="${act([["$stop"], ["studyPortugueseWord", String(match)]])}">${emo}${gl}${match}</span>`;
   });
+}
+
+function setInductiveStyle(mode) {
+  const st = (mode === "glyph" || mode === "classic" || mode === "subtle") ? mode : "subtle";
+  try { localStorage.setItem("ve_ind_style", st); } catch (e) { logWarn("guardar estilo indutivo", e); }
+  if (typeof window.veApplyIndStyle === "function") window.veApplyIndStyle(st);
+  document.querySelectorAll("#ind-style-seg [data-ind-style]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-ind-style") === st ? "true" : "false"));
+  renderScripture();
 }
 
 function toggleControlsBar() {
@@ -213,7 +232,7 @@ function toggleLegendPanel() {
 function syncLegendPanel() {
   let saved = null;
   try { saved = localStorage.getItem("ve_legend_open"); } catch (e) { logWarn("ler a legenda aberta", e); }
-  setLegendOpen(saved === null ? window.innerWidth >= 1024 : saved === "1", false);
+  setLegendOpen(saved === "1", false);
 }
 
 function toggleWordSymbols() {
@@ -238,6 +257,12 @@ function syncReadingUi() {
   updateFontUi();
   const mode = typeof window.veThemeMode === "function" ? window.veThemeMode() : "auto";
   document.querySelectorAll("#theme-seg [data-theme-mode]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-theme-mode") === mode ? "true" : "false"));
+  const surf = typeof window.veSurfaceMode === "function" ? window.veSurfaceMode() : "paper";
+  document.querySelectorAll("#surface-seg [data-surface-mode]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-surface-mode") === surf ? "true" : "false"));
+  const lh = typeof window.veLineHeight === "function" ? window.veLineHeight() : "1.82";
+  document.querySelectorAll("#lh-seg [data-lh]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-lh") === lh ? "true" : "false"));
+  const indSt = typeof window.veIndStyle === "function" ? window.veIndStyle() : "subtle";
+  document.querySelectorAll("#ind-style-seg [data-ind-style]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-ind-style") === indSt ? "true" : "false"));
   syncLegendPanel();
 }
 
@@ -361,9 +386,72 @@ function saveVerseNote(verseNum, text) {
   scheduleCloudSync();
 }
 
+function renderFloatingVerseBar(verseNum) {
+  const bar = document.getElementById("floating-verse-bar");
+  if (!bar) return;
+  const v = parseInt(verseNum, 10);
+  if (!v) {
+    bar.classList.add("hidden");
+    bar.innerHTML = "";
+    floatingDrawerKind = "";
+    return;
+  }
+  const bk = BOOKS.find(b => b.id === state.bookId);
+  const mark = getVerseMark(v);
+  const inMulti = typeof shareState !== "undefined" && shareState.verses.includes(v);
+  const colorDots = ["yellow", "green", "blue", "purple", "rose"].map(c =>
+    `<button data-click="${act([["setVerseColor", v, String(c)]])}" aria-label="Cor ${esc(c)}" class="ve-color-dot ${mark.color === c ? "ring-2 ring-amber-700" : ""} ${c === "yellow" ? "bg-yellow-200" : c === "green" ? "bg-emerald-200" : c === "blue" ? "bg-blue-200" : c === "purple" ? "bg-violet-200" : "bg-rose-200"}"></button>`
+  ).join("");
+  const noteDrawer = floatingDrawerKind === "note" ? `
+    <div class="pt-2 mt-2 border-t border-stone-200 dark:border-slate-700">
+      <textarea data-input="${act([["saveVerseNote", v, "$:value"]])}" rows="2" placeholder="Nota exegética para ${esc(bk ? bk.name : "")} ${state.chapter}:${v}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
+    </div>` : "";
+  const symDrawer = floatingDrawerKind === "symbols" ? `
+    <div class="pt-2 mt-2 border-t border-stone-200 dark:border-slate-700 flex flex-wrap gap-1">
+      ${INDUCTIVE_SYMBOLS.map(s => `<button data-click="${act([["toggleVerseSymbol", v, String(s.id)]])}" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols || []).includes(s.id) ? "bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold" : "bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700"}">${esc(s.icon)} ${esc(String(s.label || "").split(" ")[0])}</button>`).join("")}
+    </div>` : "";
+  bar.innerHTML = `
+    <div class="p-2.5 sm:p-3 text-xs font-sans">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-200 dark:border-slate-700">
+        <span class="font-bold text-amber-800 dark:text-amber-300">${esc(bk ? bk.name : "")} ${state.chapter}:${v}</span>
+        <div class="flex items-center gap-1">
+          ${colorDots}
+          ${mark.color ? `<button data-click="${act([["setVerseColor", v, ""]])}" class="text-[11px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
+        </div>
+        <button data-click="${act([["closeFloatingVerseBar"]])}" aria-label="Fechar barra do versículo" class="px-1.5 py-0.5 rounded hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 pt-2">
+        <button data-click="${act([["openVerseCommentary", v]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Comentários</button>
+        <button data-click="${act([["toggleFloatingBarDrawer", "note"]])}" class="ve-chip${floatingDrawerKind === "note" ? " ring-1 ring-amber-600" : ""}">Nota</button>
+        <button data-click="${act([["toggleFloatingBarDrawer", "symbols"]])}" class="ve-chip${floatingDrawerKind === "symbols" ? " ring-1 ring-amber-600" : ""}">Símbolos</button>
+        <button data-click="${act([["toggleVerseMultiSelect", v]])}" class="ve-chip">${inMulti ? "Na faixa ✓" : "+ Faixa"}</button>
+        <button data-click="${act([["openShareModal", v]])}" class="ve-chip">Cartão / Zap</button>
+        <button data-click="${act([["copyVerseWithRef", v]])}" class="ve-chip">Copiar</button>
+        <button data-click="${act([["sendVerseToSermon", v]])}" class="ve-chip">Pregação</button>
+        <button data-click="${act([["openCompareVerse", v]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Versões</button>
+      </div>
+      ${noteDrawer}${symDrawer}
+    </div>`;
+  bar.classList.remove("hidden");
+}
+
+function closeFloatingVerseBar() {
+  state.activeVerseMenu = null;
+  floatingDrawerKind = "";
+  const bar = document.getElementById("floating-verse-bar");
+  if (bar) { bar.classList.add("hidden"); bar.innerHTML = ""; }
+  renderScripture();
+}
+
+function toggleFloatingBarDrawer(kind) {
+  floatingDrawerKind = floatingDrawerKind === kind ? "" : kind;
+  if (state.activeVerseMenu) renderFloatingVerseBar(state.activeVerseMenu);
+}
+
 function renderScripture() {
   const container = document.getElementById("scripture-container");
   container.style.fontSize = `${state.fontSize}px`;
+  container.classList.toggle("ve-reader-measure", !state.sideVersionsOpen);
   const showParallel = state.parallelVersion !== "NONE" && state.versesParallel.length > 0;
   const parIsOrig = isOriginalLang(state.parallelVersion);
   const parIsHeb = isHebrewLang(state.parallelVersion);
@@ -375,11 +463,20 @@ function renderScripture() {
 
   if (state.readerFocus) {
     const readingV = (typeof ttsState !== "undefined" && ttsState.active && state.versesPrimary[ttsState.idx]) ? state.versesPrimary[ttsState.idx].verse : 0;
-    container.innerHTML = `<div class="scripture-text leading-loose px-2 sm:px-6 py-2 text-slate-900 dark:text-slate-100">${state.versesPrimary.map(v => {
-      const cleanPt = stripHtml(v.text);
-      const isRead = readingV === v.verse;
-      return `<span data-verse="${v.verse}" data-click="${act([["toggleVerseMultiSelect", v.verse]])}" class="cursor-pointer rounded px-0.5${isRead ? " ve-verse-reading" : ""}"><sup class="font-sans text-[10px] font-semibold text-slate-400 mr-1">${v.verse}</sup>${esc(cleanPt)} </span>`;
+    const groups = [];
+    for (let i = 0; i < state.versesPrimary.length; i += 4) groups.push(state.versesPrimary.slice(i, i + 4));
+    container.innerHTML = `<div class="scripture-text ve-reader-measure px-2 sm:px-6 py-2 space-y-4 text-slate-900 dark:text-slate-100">${groups.map((grp, gi) => {
+      const spans = grp.map((v, vi) => {
+        const cleanPt = stripHtml(v.text);
+        const mark = getVerseMark(v.verse);
+        const hlCls = mark.color ? ` v-hl-${mark.color} rounded px-0.5` : "";
+        const isRead = readingV === v.verse;
+        const sup = (gi === 0 && vi === 0) ? "" : `<sup class="font-sans text-[10px] font-semibold text-slate-400 mr-0.5">${v.verse}</sup>`;
+        return `<span data-verse="${v.verse}" data-click="${act([["toggleVerseMenu", v.verse]])}" class="cursor-pointer rounded px-0.5${hlCls}${isRead ? " ve-verse-reading" : ""}">${sup}${esc(cleanPt)} </span>`;
+      }).join("");
+      return `<p class="${gi === 0 ? "ve-reading-dropcap" : ""}">${spans}</p>`;
     }).join("")}</div>`;
+    if (state.activeVerseMenu) renderFloatingVerseBar(state.activeVerseMenu);
     return;
   }
 
@@ -449,34 +546,7 @@ function renderScripture() {
       return s ? `<span title="${esc(s.label)}" class="text-xs px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">${esc(s.icon)}</span>` : "";
     }).join("");
 
-    const notePreview = mark.note && !isOpen ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${esc(mark.note)}</div>` : "";
-
-    const actionBar = isOpen ? `
-      <div data-click="[[&quot;$stop&quot;]]" class="mt-2.5 p-2.5 rounded-lg bg-stone-100/90 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs font-sans space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1">
-            <span class="text-[11px] font-semibold text-slate-500 mr-1">Cor:</span>
-            ${["yellow","green","blue","purple","rose"].map(c => `<button data-click="${act([["setVerseColor", v.verse, String(c)]])}" aria-label="Cor ${esc(c)}" class="ve-color-dot ${mark.color===c?'ring-2 ring-amber-700':''} ${c==='yellow'?'bg-yellow-200':c==='green'?'bg-emerald-200':c==='blue'?'bg-blue-200':c==='purple'?'bg-violet-200':'bg-rose-200'}"></button>`).join("")}
-            ${mark.color ? `<button data-click="${act([["setVerseColor", v.verse, ""]])}" class="text-[10px] text-slate-500 hover:underline ml-1">Limpar</button>` : ""}
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button data-click="${act([["openVerseCommentary", v.verse]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
-            <button data-click="${act([["toggleVerseMultiSelect", v.verse]])}" class="ve-chip" title="Selecionar faixa de versículos">${(typeof shareState !== "undefined" && shareState.verses.includes(v.verse)) ? "Na faixa ✓" : "+ Faixa"}</button>
-            <button data-click="${act([["openShareModal", v.verse]])}" class="ve-chip" title="Gerar cartão PNG ou texto para WhatsApp">Cartão / Zap</button>
-            <button data-click="${act([["copyVerseWithRef", v.verse]])}" class="ve-chip" title="Copiar o versículo com a referência">Copiar</button>
-            <button data-click="${act([["sendVerseToSermon", v.verse]])}" class="ve-chip" title="Levar para um esboço de pregação">Pregação</button>
-            <button data-click="${act([["openCompareVerse", v.verse]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Comparar Versões</button>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="text-[11px] font-semibold text-slate-500 mr-1">Símbolos:</span>
-          ${INDUCTIVE_SYMBOLS.map(s => `<button data-click="${act([["toggleVerseSymbol", v.verse, String(s.id)]])}" class="px-1.5 py-0.5 rounded border text-[11px] ${(mark.symbols||[]).includes(s.id)?'bg-amber-100 dark:bg-amber-900/50 border-amber-500 font-semibold':'bg-white dark:bg-slate-900 border-stone-300 dark:border-slate-700'}">${esc(s.icon)} ${esc(String(s.label || "").split(' ')[0])}</button>`).join("")}
-        </div>
-        <div>
-          <textarea data-input="${act([["saveVerseNote", v.verse, "$:value"]])}" rows="2" placeholder="Nota exegética para o versículo ${v.verse}..." class="w-full rounded-md border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-600">${esc(mark.note)}</textarea>
-        </div>
-      </div>
-    ` : "";
+    const notePreview = mark.note ? `<div class="mt-1.5 text-xs font-sans text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200/70 dark:border-amber-900">📝 ${esc(mark.note)}</div>` : "";
 
     const isMulti = typeof shareState !== "undefined" && shareState.verses.includes(v.verse);
     const isReading = typeof ttsState !== "undefined" && ttsState.active && state.versesPrimary[ttsState.idx] && state.versesPrimary[ttsState.idx].verse === v.verse;
@@ -489,12 +559,16 @@ function renderScripture() {
             ${footerLinksHtml}
             ${origBelowHtml}
             ${notePreview}
-            ${actionBar}
           </div>
         </div>
       </div>
     `;
   }).join("");
+  if (state.activeVerseMenu) renderFloatingVerseBar(state.activeVerseMenu);
+  else {
+    const bar = document.getElementById("floating-verse-bar");
+    if (bar) { bar.classList.add("hidden"); bar.innerHTML = ""; }
+  }
 }
 
 let compareVerseSeq = 0;

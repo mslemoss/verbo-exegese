@@ -186,6 +186,7 @@ function selectSermon(id) {
   const btn = "px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium";
   const buttons = [];
   if (s.content && (!s._drive || s._loaded)) buttons.push(`<button data-click="${act([["openPulpitMode", String(s.id)]])}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> Modo Púlpito</button>`);
+  if (!s._community && !s._drive) buttons.push(`<button data-click="${act([["openSermonLiturgy", String(s.id)]])}" class="px-2.5 py-1.5 rounded-lg border border-amber-600 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-950/30">${s.liturgy ? "Abrir Liturgia ✓" : "Liturgia do Culto"}</button>`);
   if (s.bookId) buttons.push(`<button data-click="${act([["openBibleAt", Number(s.bookId) || 1, Number(s.chapter) || 1]])}" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Estudar Texto</button>`);
   if (safeUrl(s.driveUrl)) buttons.push(`<a href="${esc(safeUrl(s.driveUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir no Drive</a>`);
   if (s._drive) {
@@ -214,6 +215,26 @@ function selectSermon(id) {
 }
 
 function openSermonFromBible(id) { switchTab("sermons"); selectSermon(id); }
+
+function openSermonLiturgy(id) {
+  const s = (state.sermons || []).find(x => x.id === id);
+  if (!s) return;
+  if (typeof liturgyPlan !== "undefined") {
+    liturgyPlan.linkedSermonId = s.id;
+    if (s.church) liturgyPlan.church = s.church;
+    if (s.date) liturgyPlan.date = s.date;
+    if (s.liturgy && s.liturgy.slots) {
+      liturgyPlan.slots = JSON.parse(JSON.stringify(s.liturgy.slots));
+      liturgyPlan.verses = s.liturgy.verses || "";
+    }
+  }
+  if (s.bookId) {
+    state.bookId = Number(s.bookId) || state.bookId;
+    state.chapter = Number(s.chapter) || 1;
+  }
+  switchTab("liturgy");
+  showToast(`Liturgia vinculada a “${s.title}”.`);
+}
 
 function openSermonModal(id, prefill) {
   state.editingSermonId = id;

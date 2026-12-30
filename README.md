@@ -11,12 +11,18 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `data/` — 19 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, atlas, tópicos, estruturas literárias etc.)
 - `js/` — 44 módulos separados em escopo global compartilhado
 - `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
-- `tests/` — 19 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `tests/` — 20 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v59 (Onda 1 — Design Editorial, Organização & Dossiê do Domingo)
+- **4 superfícies editoriais + entrelinha + indutivo sutil** (`js/theme-boot.js`, `css/theme.css`, `index.html`): **Papel**, **Pergaminho (Sépia)**, **Noite (Ardósia)** e **OLED Púlpito** (`#000000`), entrelinha ajustável (`1.62` / `1.82` / `2.02`), medida tipográfica de `64ch` e estilo indutivo **Sutil** (padrão), **Micro-glífos** (`✦ → ▸ ◇ ◷ ⌖ !`) ou **Clássico**.
+- **Leitor Dual-Mode & Barra Flutuante (Zero Layout Shift)** (`js/reader.js`, `js/orig-lang.js`): modo **Bíblia de Leitura** em parágrafos reais com capitular e grifos preservados; no modo **Estudo**, tocar no versículo abre a barra flutuante compacta (cores, nota, símbolos, comentários, `+ Faixa`, cartão PNG, copiar, pregação e versões) sem empurrar o texto. Contexto histórico e legenda iniciam recolhidos.
+- **5 Pilares, Centro de Dados, Pílula de Retorno & `Ctrl+K` com setas** (`js/navigation.js`, `js/command-palette.js`, `index.html`): barra superior de 5 pilares (*Hoje · Estudar · Pregar & Culto · Biblioteca · Dados*) com sub-abas contextuais, **Centro de Dados** separado do menu `Aa`, pílula `← Voltar para Livro C:V` preservando rolagem, e setas `↑/↓` na paleta `Ctrl+K`.
+- **Painel em 3 Modos, Dossiê do Domingo & Mesa de Hoje Bento** (`js/inductive-panel.js`, `js/sermons.js`, `js/liturgy.js`, `js/pulpit.js`, `js/home.js`): agrupamento *Indutivo · Exegese · Sermão*, filtro rápido de fontes em Comentários, compilador unificado (`Ideia Central + Phrasing + O/I/A + notas`), vínculo real **Pregação ↔ Liturgia ↔ Modo Púlpito (aba Ordem do Culto)** e nova **Mesa de Hoje** assimétrica.
 
 ## Melhorias da v58
 - **Correção de paginação / overflow horizontal no celular** (`js/reader.js`, `index.html`, `css/theme.css`, `css/tailwind.css`): barra de ações do versículo agora usa `flex-wrap`, modal **Compartilhar & Cartão Visual** recebeu grade `2×2` no celular, `break-words` e `overflow-x-hidden`, `html, body` receberam `overflow-x: clip` (preservando cabeçalhos `sticky`), `#share-card-canvas` ganhou `max-width: 100%`, e `css/tailwind.css` foi regenerado para incluir as classes das versões `v53`–`v58`.

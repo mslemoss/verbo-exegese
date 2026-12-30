@@ -20,6 +20,7 @@ const LITURGY_SLOTS = [
 ];
 
 const liturgyPlan = {
+  linkedSermonId: "",
   verses: "",
   church: "",
   date: "",
@@ -27,6 +28,27 @@ const liturgyPlan = {
   includeLyrics: false,
   slots: { adoracao: null, resposta: null, preparacao: null, consagracao: null, final: null }
 };
+
+function saveLiturgyToSermon() {
+  const sid = liturgyPlan.linkedSermonId || (state.selectedSermonId || "");
+  const s = (state.sermons || []).find(x => x.id === sid && !x._community && !x._drive);
+  if (!s) { showToast("Abra a liturgia a partir de uma pregação sua para vincular."); return; }
+  const preview = document.getElementById("liturgy-bulletin-preview");
+  const text = preview ? preview.value : "";
+  s.liturgy = {
+    savedAt: new Date().toISOString(),
+    verses: liturgyPlan.verses || "",
+    church: liturgyPlan.church || "",
+    date: liturgyPlan.date || "",
+    preacher: liturgyPlan.preacher || "",
+    slots: JSON.parse(JSON.stringify(liturgyPlan.slots || {})),
+    bulletin: text
+  };
+  s._ts = typeof nowTs === "function" ? nowTs() : Date.now();
+  if (typeof persistSermons === "function") persistSermons();
+  if (typeof scheduleCloudSync === "function") scheduleCloudSync();
+  showToast(`Liturgia salva no Dossiê de “${s.title}”!`);
+}
 let liturgyMetaLoaded = false;
 const litPickerState = { slotId: "", q: "", num: "", hymnal: "ALL" };
 
@@ -737,6 +759,7 @@ function renderLiturgyView() {
           <div class="flex flex-wrap gap-1.5">
             <button data-click="[[&quot;regenerateLiturgyBulletin&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Regerar</button>
             <button data-click="[[&quot;copyBulletinText&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md border border-stone-300 dark:border-slate-600 hover:bg-stone-100 dark:hover:bg-slate-800 font-semibold">Copiar</button>
+            <button data-click="[[&quot;saveLiturgyToSermon&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Salvar na Pregação</button>
             <button data-click="[[&quot;saveBulletinToGDocs&quot;]]" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white font-semibold">Google Docs</button>
           </div>
         </div>

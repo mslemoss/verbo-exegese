@@ -137,55 +137,58 @@ function renderHomeView() {
   const book = (typeof BOOKS !== "undefined" ? BOOKS : []).find(b => b.id === state.bookId) || { id: 1, name: "Gênesis" };
   const actCount = homeChapterActivityCount(book.id, state.chapter);
   const sermon = (state.sermons || []).find(s => s.id === state.selectedSermonId) || (state.sermons || []).find(s => !s._drive) || (state.sermons || [])[0] || null;
+  const firstV = state.versesPrimary && state.versesPrimary[0] ? stripHtml(state.versesPrimary[0].text || "").slice(0, 140) : "";
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? "Bom dia" : (hour < 18 ? "Boa tarde" : "Boa noite");
+  const dateLbl = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
   area.innerHTML = `
     <div class="space-y-4">
-      <div id="votd-home"></div>
+      <div class="px-1 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight">${greet}</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 capitalize">${esc(dateLbl)} · Semana ${getHomeWeekIndex(new Date()) + 1} do ciclo de Heidelberg</p>
+        </div>
+        <button data-click="${act([["openCommandPalette"]])}" class="ve-chip">Busca rápida (Ctrl+K)</button>
+      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-4 ve-card p-4 space-y-2.5 flex flex-col justify-between">
-          <div class="space-y-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Continuar Estudo</span>
-            <div class="text-base font-bold text-slate-900 dark:text-white">${esc(book.name)} ${state.chapter} <span class="text-xs font-normal text-slate-500">(${esc(state.ptVersion)})</span></div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${actCount ? `${actCount} anotação(ões) ou marcação(ões) neste capítulo.` : "Retome sua leitura exegética exatamente onde parou."}</p>
+        <div class="lg:col-span-8 ve-hero-card p-5 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Continuar Estudo</span>
+              ${actCount ? `<span class="px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/60 text-[11px] font-semibold text-amber-900 dark:text-amber-200">${actCount} registro(s)</span>` : ""}
+            </div>
+            <div class="font-serif text-2xl font-bold text-slate-900 dark:text-white">${esc(book.name)} ${state.chapter} <span class="text-sm font-sans font-normal text-slate-500">(${esc(state.ptVersion)})</span></div>
+            ${firstV ? `<p class="font-serif italic text-sm text-slate-700 dark:text-slate-200 leading-relaxed">“${esc(firstV)}${firstV.length >= 140 ? "…" : ""}”</p>` : `<p class="text-xs text-slate-600 dark:text-slate-300">Retome sua leitura exegética exatamente onde parou.</p>`}
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button data-click="${act([["switchTab", "bible"]])}" class="ve-btn ve-btn-primary ve-btn-sm">Continuar leitura</button>
-            <button data-click="${act([["homeOpenPhrasing"]])}" class="ve-btn ve-btn-sm">Diagramar</button>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button data-click="${act([["switchTab", "bible"]])}" class="ve-btn ve-btn-primary">Continuar leitura →</button>
+            <button data-click="${act([["homeOpenPhrasing"]])}" class="ve-btn">Diagramar (Fluxo)</button>
+            <button data-click="${act([["switchTab", "notebook"]])}" class="ve-btn">Caderno</button>
           </div>
         </div>
 
         <div class="lg:col-span-4">${homeActivePlanCardHtml()}</div>
+      </div>
 
-        <div class="lg:col-span-4 ve-card p-4 space-y-2.5 flex flex-col justify-between">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6" id="votd-home"></div>
+        <div class="lg:col-span-6 ve-card p-4 space-y-2.5 flex flex-col justify-between">
           <div class="space-y-1.5">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Pregação em Destaque</span>
             <div class="text-base font-bold text-slate-900 dark:text-white truncate">${esc(sermon ? sermon.title : "Nenhuma pregação ainda")}</div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(sermon ? `${sermon.ref || "Geral"} · ${sermon.type || "Sermão"}` : "Crie seu primeiro esboço ou abra o Gerador de Liturgia.")}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(sermon ? `${sermon.ref || "Geral"} · ${sermon.type || "Sermão"}${sermon.liturgy ? " · Liturgia vinculada ✓" : ""}` : "Crie seu primeiro esboço ou abra o Gerador de Liturgia.")}</p>
           </div>
           <div class="flex flex-wrap gap-2">
             ${sermon ? `<button data-click="${act([["homeOpenPulpit", String(sermon.id)]])}" class="ve-btn ve-btn-primary ve-btn-sm">Modo Púlpito</button>` : ""}
-            <button data-click="${act([["switchTab", sermon ? "sermons" : "liturgy"]])}" class="ve-btn ve-btn-sm">${sermon ? "Abrir Pregações" : "Liturgia"}</button>
+            ${sermon && !sermon._community && !sermon._drive ? `<button data-click="${act([["openSermonLiturgy", String(sermon.id)]])}" class="ve-btn ve-btn-sm">Liturgia</button>` : ""}
+            <button data-click="${act([["switchTab", sermon ? "sermons" : "liturgy"]])}" class="ve-btn ve-btn-sm">${sermon ? "Acervo" : "Gerar Liturgia"}</button>
           </div>
         </div>
       </div>
 
       <div id="home-heidelberg-slot"></div>
-
-      <div class="ve-card p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Atalhos rápidos</span>
-          <button data-click="${act([["openCommandPalette"]])}" class="ve-chip">Busca rápida (Ctrl+K)</button>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-click="${act([["switchTab", "notebook"]])}" class="ve-btn ve-btn-sm">Caderno de Estudos</button>
-          <button data-click="${act([["switchTab", "liturgy"]])}" class="ve-btn ve-btn-sm">Gerador de Liturgia</button>
-          <button data-click="${act([["switchTab", "hymnals"]])}" class="ve-btn ve-btn-sm">Hinários (HCC &amp; CC)</button>
-          <button data-click="${act([["switchTab", "systheo"]])}" class="ve-btn ve-btn-sm">Teologia Sistemática</button>
-          <button data-click="${act([["switchTab", "lexicon"]])}" class="ve-btn ve-btn-sm">Léxico Strong</button>
-          <button data-click="${act([["switchTab", "guide"]])}" class="ve-btn ve-btn-sm">Guia da Passagem</button>
-        </div>
-      </div>
     </div>`;
 
   if (typeof renderVotd === "function") renderVotd("votd-home");

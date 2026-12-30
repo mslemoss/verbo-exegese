@@ -30,7 +30,7 @@ let state = {
   panelExpanded: false,
   sideVersionsOpen: true,
   scriptureCollapsed: false,
-  bookContextCollapsed: false,
+  bookContextCollapsed: true,
   showVersionDiffs: true,
   sideVersionsCache: {},
   customKeywords: [],
