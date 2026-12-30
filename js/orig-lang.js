@@ -126,6 +126,80 @@ function toHebrewNumeral(n) {
       }).filter(t => t.word);
     }
 
+    function decodeMorphPt(code) {
+      const c = String(code || "").trim();
+      if (!c) return "";
+      const posMap = { N: "Substantivo", V: "Verbo", A: "Adjetivo", P: "Pronome", T: "Artigo", R: "Pronome relativo", D: "Advérbio", C: "Conjunção", I: "Interjeição", PREP: "Preposição" };
+      const tenseMap = { P: "Presente", I: "Imperfeito", F: "Futuro", A: "Aoristo", X: "Perfeito", Y: "Mais-que-perfeito" };
+      const voiceMap = { A: "Ativo", M: "Médio", P: "Passivo", E: "Médio/Passivo" };
+      const moodMap = { I: "Indicativo", S: "Subjuntivo", O: "Optativo", M: "Imperativo", N: "Infinitivo", P: "Particípio" };
+      const caseMap = { N: "Nominativo", G: "Genitivo", D: "Dativo", A: "Acusativo", V: "Vocativo" };
+      const numMap = { S: "Singular", P: "Plural" };
+      const genMap = { M: "Masculino", F: "Feminino", N: "Neutro" };
+      const parts = c.split("-");
+      const head = parts[0].toUpperCase();
+      if (head === "V" && parts[1] && parts[1].length >= 3) {
+        const tv = parts[1].toUpperCase();
+        const out = [posMap.V, tenseMap[tv[0]], voiceMap[tv[1]], moodMap[tv[2]]].filter(Boolean);
+        if (parts[2]) {
+          const p2 = parts[2].toUpperCase();
+          if (/^[123][SP]$/.test(p2)) out.push(`${p2[0]}ª pessoa`, numMap[p2[1]]);
+          else if (/^[NGDAV][SP][MFN]$/.test(p2)) out.push(caseMap[p2[0]], numMap[p2[1]], genMap[p2[2]]);
+        }
+        return out.join(" · ");
+      }
+      if ((head === "N" || head === "A" || head === "T" || head === "P" || head === "R") && parts[1] && /^[NGDAV][SP][MFN]$/i.test(parts[1])) {
+        const p1 = parts[1].toUpperCase();
+        return [posMap[head], caseMap[p1[0]], numMap[p1[1]], genMap[p1[2]]].filter(Boolean).join(" · ");
+      }
+      return posMap[head] ? `${posMap[head]} (${c})` : c;
+    }
+
+    let activeOrigInspect = null;
+
+    function inspectOrigWord(tok, translit, strong, morph, isHeb, rootKey) {
+      activeOrigInspect = { tok, translit, strong, morph, isHeb: !!isHeb, rootKey: rootKey || strong || tok };
+      const bar = document.getElementById("orig-instant-bar");
+      if (!bar) {
+        studyOriginalWord(strong || tok);
+        return;
+      }
+      const morphPt = decodeMorphPt(morph);
+      const isGlowing = state.highlightedRoot && state.highlightedRoot === activeOrigInspect.rootKey;
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="${isHeb ? "hebrew-text text-base" : "greek-text text-base"} font-bold text-slate-900 dark:text-white">${esc(tok)}</span>
+              <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">${esc(translit)}</span>
+              ${strong ? `<span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-bold">${esc(strong)}</span>` : ""}
+            </div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${morphPt ? esc(morphPt) : "Toque em Léxico Strong para ver a definição completa."}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button data-click="${act([["toggleHighlightRoot", String(activeOrigInspect.rootKey)]])}" class="ve-chip">${isGlowing ? "Tirar realce" : "Realçar raiz"}</button>
+            <button data-click="${act([["studyOriginalWord", String(strong || tok)]])}" class="ve-chip">Estudo</button>
+            ${strong ? `<button data-click="${act([["openLexicon", String(strong)]])}" class="ve-chip">Léxico Strong</button>` : ""}
+            <button data-click="${act([["closeOrigInstantBar"]])}" class="ve-chip" aria-label="Fechar barra morfológica">✕</button>
+          </div>
+        </div>`;
+      bar.classList.remove("hidden");
+    }
+
+    function closeOrigInstantBar() {
+      activeOrigInspect = null;
+      const bar = document.getElementById("orig-instant-bar");
+      if (bar) { bar.classList.add("hidden"); bar.innerHTML = ""; }
+    }
+
+    function toggleHighlightRoot(rootKey) {
+      state.highlightedRoot = state.highlightedRoot === rootKey ? "" : rootKey;
+      renderScripture();
+      if (activeOrigInspect) {
+        inspectOrigWord(activeOrigInspect.tok, activeOrigInspect.translit, activeOrigInspect.strong, activeOrigInspect.morph, activeOrigInspect.isHeb, activeOrigInspect.rootKey);
+      }
+    }
+
     function renderOrigWords(rawText, isHeb, verseNum) {
       const tokens = parseOrigTokens(rawText, isHeb);
       const badge = isHeb
@@ -137,9 +211,10 @@ function toHebrewNumeral(n) {
         const translit = isHeb
           ? tok.split("־").map(part => transliterateHebrewWord(part)).filter(Boolean).join("-")
           : transliterateGreekWord(tok);
-        const queryTerm = t.strong || tok;
-        const tip = [t.strong, t.morph].filter(Boolean).join(" · ");
-        return `<button type="button" title="${esc(tip || 'Clique para abrir o léxico')}" data-click="${act([["$stop"], ["studyOriginalWord", String(queryTerm)]])}" class="orig-word inline-flex flex-col items-center px-1.5 py-0.5 rounded-md hover:bg-amber-200/40 dark:hover:bg-amber-900/40 transition text-center">
+        const rootKey = t.strong || tok;
+        const tip = [t.strong, decodeMorphPt(t.morph) || t.morph].filter(Boolean).join(" · ");
+        const glow = state.highlightedRoot && state.highlightedRoot === rootKey ? " ve-root-glow" : "";
+        return `<button type="button" title="${esc(tip || 'Clique para inspecionar morfologia e léxico')}" data-click="${act([["$stop"], ["inspectOrigWord", String(tok), String(translit), String(t.strong || ""), String(t.morph || ""), !!isHeb, String(rootKey)]])}" class="orig-word${glow} inline-flex flex-col items-center px-1.5 py-0.5 rounded-md hover:bg-amber-200/40 dark:hover:bg-amber-900/40 transition text-center">
           <span class="${isHeb ? "hebrew-text text-[1.22em]" : "greek-text text-[1.08em]"} leading-snug text-slate-900 dark:text-slate-100">${esc(tok)}</span>
           <span dir="ltr" class="font-sans text-[11px] leading-tight text-slate-500 dark:text-slate-400 mt-0.5 tracking-tight">${esc(translit)}</span>
         </button>`;

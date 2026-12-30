@@ -4,7 +4,7 @@
 // ==================== 14. RIGHT PANEL (OBS / INT / APP / COMMENTARIES / WORD STUDY) ====================
 function switchInductiveTab(tab) {
   state.inductiveTab = tab;
-  ["obs", "int", "app", "comm", "xref", "struct", "hom", "lex"].forEach(t => {
+  ["obs", "int", "app", "comm", "xref", "struct", "phrasing", "hom", "lex"].forEach(t => {
     const btn = document.getElementById(`ind-tab-${t}`);
     if (btn) {
       btn.classList.toggle("is-active", t === tab);
@@ -435,6 +435,8 @@ function renderInductivePanel() {
     `;
   } else if (state.inductiveTab === "struct") {
     body.innerHTML = renderStructureTabHtml(state.bookId, state.chapter);
+  } else if (state.inductiveTab === "phrasing") {
+    body.innerHTML = typeof renderPhrasingTabHtml === "function" ? renderPhrasingTabHtml() : "";
   } else if (state.inductiveTab === "hom") {
     body.innerHTML = renderHomileticsTabHtml(state.bookId, state.chapter);
   } else {

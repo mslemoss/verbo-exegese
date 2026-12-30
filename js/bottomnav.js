@@ -3,7 +3,9 @@
 // A escolha vale só para este aparelho (localStorage "ve_bnav"): o celular costuma pedir botões diferentes do computador.
 
 const BNAV_ITEMS = {
+  home: ["Hoje", "home"],
   bible: ["Bíblia", "book-open-check"],
+  notebook: ["Caderno", "notebook-pen"],
   guide: ["Guia", "compass"],
   sermons: ["Pregações", "library"],
   reformed: ["Biblioteca", "scroll-text"],

@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v52";
+const CACHE_NAME = "verbo-exegese-v53";
 const RUNTIME_CACHE = "verbo-exegese-runtime-v1";
 const MAX_RUNTIME_ENTRIES = 160;
 const APP_SHELL = [
@@ -68,6 +68,12 @@ const APP_SHELL = [
   "./js/atlas.js",
   "./js/refs.js",
   "./js/lexicon.js",
+  "./js/command-palette.js",
+  "./js/home.js",
+  "./js/share.js",
+  "./js/phrasing.js",
+  "./js/pulpit.js",
+  "./js/notebook.js",
   "./js/bottomnav.js",
   "./js/navigation.js"
 ];

@@ -52,6 +52,11 @@ async function loadChapter() {
   state.ptVersion = document.getElementById("select-pt-version").value;
   state.parallelVersion = document.getElementById("select-parallel-version").value;
   saveNavState();
+  if (typeof stopReaderTts === "function") stopReaderTts();
+  if (typeof recordRecentRef === "function") recordRecentRef(state.bookId, state.chapter);
+  state.highlightedRoot = "";
+  if (typeof closeOrigInstantBar === "function") closeOrigInstantBar();
+  if (typeof clearVerseSelection === "function") clearVerseSelection(true);
   const chapterKey = `${state.bookId}:${state.chapter}`;
   if (state.loadedChapterKey !== chapterKey) {     // outro capítulo (ex.: pelo seletor): o versículo/menu de antes não vale mais
     state.loadedChapterKey = chapterKey;
@@ -368,6 +373,16 @@ function renderScripture() {
   const book = BOOKS.find(b => b.id === state.bookId);
   const bookNameEsc = esc(book ? book.name : "");
 
+  if (state.readerFocus) {
+    const readingV = (typeof ttsState !== "undefined" && ttsState.active && state.versesPrimary[ttsState.idx]) ? state.versesPrimary[ttsState.idx].verse : 0;
+    container.innerHTML = `<div class="scripture-text leading-loose px-2 sm:px-6 py-2 text-slate-900 dark:text-slate-100">${state.versesPrimary.map(v => {
+      const cleanPt = stripHtml(v.text);
+      const isRead = readingV === v.verse;
+      return `<span data-verse="${v.verse}" data-click="${act([["toggleVerseMultiSelect", v.verse]])}" class="cursor-pointer rounded px-0.5${isRead ? " ve-verse-reading" : ""}"><sup class="font-sans text-[10px] font-semibold text-slate-400 mr-1">${v.verse}</sup>${esc(cleanPt)} </span>`;
+    }).join("")}</div>`;
+    return;
+  }
+
   container.innerHTML = state.versesPrimary.map(v => {
     const cleanPt = stripHtml(v.text);
     const highlightedPt = renderClickablePtText(cleanPt);
@@ -446,6 +461,8 @@ function renderScripture() {
           </div>
           <div class="flex items-center gap-1.5">
             <button data-click="${act([["openVerseCommentary", v.verse]])}" class="px-2.5 py-1 rounded-md border border-amber-600 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[11px] font-semibold">Ver Comentários</button>
+            <button data-click="${act([["toggleVerseMultiSelect", v.verse]])}" class="ve-chip" title="Selecionar faixa de versículos">${(typeof shareState !== "undefined" && shareState.verses.includes(v.verse)) ? "Na faixa ✓" : "+ Faixa"}</button>
+            <button data-click="${act([["openShareModal", v.verse]])}" class="ve-chip" title="Gerar cartão PNG ou texto para WhatsApp">Cartão / Zap</button>
             <button data-click="${act([["copyVerseWithRef", v.verse]])}" class="ve-chip" title="Copiar o versículo com a referência">Copiar</button>
             <button data-click="${act([["sendVerseToSermon", v.verse]])}" class="ve-chip" title="Levar para um esboço de pregação">Pregação</button>
             <button data-click="${act([["openCompareVerse", v.verse]])}" class="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold">Comparar Versões</button>
@@ -461,8 +478,10 @@ function renderScripture() {
       </div>
     ` : "";
 
+    const isMulti = typeof shareState !== "undefined" && shareState.verses.includes(v.verse);
+    const isReading = typeof ttsState !== "undefined" && ttsState.active && state.versesPrimary[ttsState.idx] && state.versesPrimary[ttsState.idx].verse === v.verse;
     return `
-      <div data-verse="${v.verse}" data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
+      <div data-verse="${v.verse}" data-click="${act([["toggleVerseMenu", v.verse]])}" class="ve-verse${(isOpen || origExpanded) ? " ve-verse-open" : ""}${isMulti ? " ve-verse-multi" : ""}${isReading ? " ve-verse-reading" : ""} cursor-pointer px-2 sm:px-2.5 py-2 hover:bg-stone-50 dark:hover:bg-slate-800/50 border ${hlClass}">
         <div class="flex items-start gap-2.5">
           <button data-click="${act([["$stop"], ["openVerseCommentary", v.verse]])}" title="Abrir comentários de ${bookNameEsc} ${state.chapter}:${v.verse}" class="ve-vnum">${v.verse}</button>
           <div class="flex-1 min-w-0">

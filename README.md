@@ -9,14 +9,24 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `fonts/` — Fonte `OpenDyslexic` hospedada localmente (licença OFL incluída)
 - `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
 - `data/` — 19 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, atlas, tópicos, estruturas literárias etc.)
-- `js/` — 38 módulos separados em escopo global compartilhado
+- `js/` — 44 módulos separados em escopo global compartilhado
 - `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
-- `tests/` — 18 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
+- `tests/` — 19 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v53
+- **Mesa de Hoje** (`js/home.js`): painel inicial reunindo retomada de estudo, plano de leitura / Kalendar, pregação em destaque (atalho para Modo Púlpito), Versículo do Dia e cartão semanal do Catecismo de Heidelberg.
+- **Paleta Rápida `Ctrl+K` / `Cmd+K`** (`js/command-palette.js`): navegação instantânea por passagens (tolerante a abreviações), histórico recente (`ve_recent_refs`), Strong (`G26`), hinários (`hcc 72`), confissões (`1689`), pregações e ações.
+- **Leitura Limpa (Foco), Áudio TTS, Faixa Multi-versículo e Cartão PNG / WhatsApp** (`js/share.js`): modo leitura sem ruído visual, leitura em voz alta via Web Speech API, seleção contígua/múltipla de versículos e geração offline de cartões em Canvas (3 paletas, formato quadrado ou story) com cópia/download e texto pronto para WhatsApp.
+- **Diagramação Visual / Phrasing** (`js/phrasing.js`): nova aba no painel indutivo estilo BibleArc para quebrar cláusulas por conectivos, indentar (níveis 0–3), rotular funções lógicas, gerar esboço numerado e enviar direto para uma pregação. Persistido dentro de `studyNotes` (sincroniza automaticamente com o backend v5).
+- **Modo Púlpito** (`js/pulpit.js`): modal em tela cheia com Screen Wake Lock API, cronômetro regressivo, modo palco, ajuste de fonte (`A−`/`A+`), seções marcáveis e referências clicáveis abrindo no painel lateral.
+- **Caderno Central de Estudos** (`js/notebook.js`): mapa de calor clicável dos 66 livros, busca/filtros sem perda de foco agregando notas, phrasing e marcações, e exportação em Markdown.
+- **Morfologia Instantânea (Originais)** (`js/orig-lang.js`): `decodeMorphPt()` traduz códigos morfológicos para português, barra de inspeção instantânea com destaque de raiz (`ve-root-glow`) e atalho para o léxico Strong.
+- **Sidebar agrupada**: navegação organizada em *Leitura & Estudo*, *Pregação & Culto* e *Biblioteca & Referência*. Não exige atualização do `google-apps-script/Code.gs`.
 
 
 ## Segurança (v22)

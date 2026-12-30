@@ -3,7 +3,9 @@
 
 // ==================== 18. NAVIGATION & THEME ====================
 const TAB_LABELS = {
+  home: "Mesa de Hoje",
   bible: "Estudo Bíblico",
+  notebook: "Caderno de Estudos",
   sermons: "Acervo de Pregações",
   reformed: "Teologia & Biblioteca",
   systheo: "Teologia Sistemática",
@@ -34,6 +36,8 @@ function switchTab(tab) {
   saveNavState();
   const sub =document.getElementById("active-page-subtitle");
   if (sub) sub.textContent = TAB_LABELS[tab] || "Estudo Bíblico";
+  if (tab === "home") renderHomeView();
+  if (tab === "notebook") renderNotebookView();
   if (tab === "reformed") whenDataset("confessions", renderReformedTab);
   if (tab === "systheo") renderSysTheoView();
   if (tab === "homiletics") renderHomileticsView();
@@ -50,7 +54,7 @@ function switchTab(tab) {
   if (tab === "search") { searchLoadOpts(); searchSyncControls(); if (!searchState.q) renderVotd("votd-search"); }
   if (tab !== "bible" && state.panelExpanded) setPanelExpanded(false);
   document.body.setAttribute("data-tab", tab);
-  ["bible", "guide", "sermons", "reformed", "systheo", "homiletics", "liturgy", "hymnals", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
+  ["home", "bible", "guide", "notebook", "sermons", "reformed", "systheo", "homiletics", "liturgy", "hymnals", "lectionary", "concilio", "plans", "topics", "atlas", "lexicon", "search"].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
     const btn = document.getElementById("tab-btn-" + t);
     if (btn) btn.setAttribute("data-active", t === tab ? "true" : "false");
@@ -146,6 +150,9 @@ document.addEventListener("keydown", (ev) => {
   const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); };
   if (isOpen("ve-ref-pop") && typeof closeRefPopup === "function") { closeRefPopup(); return; }
   const modals = [
+    ["cmd-palette-modal", typeof closeCommandPalette === "function" ? closeCommandPalette : null],
+    ["pulpit-modal", typeof closePulpitMode === "function" ? closePulpitMode : null],
+    ["share-card-modal", typeof closeShareModal === "function" ? closeShareModal : null],
     ["liturgy-hymn-modal", typeof closeLiturgyHymnPicker === "function" ? closeLiturgyHymnPicker : null],
     ["doc-text-modal", typeof closeDocTextModal === "function" ? closeDocTextModal : null],
     ["pdf-reader-modal", typeof closePdfReaderModal === "function" ? closePdfReaderModal : null],

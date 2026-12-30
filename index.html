@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bolls.life https://bible.helloao.org https://api.mymemory.translated.net https://pt.ligonier.org https://sitedopastor.com.br https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#F6F7F5" />
-  <script src="./js/theme-boot.js?v=52"></script>
+  <script src="./js/theme-boot.js?v=53"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Verbo &amp; Exegese" />
@@ -13,13 +13,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Verbo &amp; Exegese — Estudo Bíblico Indutivo, Comentários e Teologia Batista Reformada</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=52" />
-  <script src="./js/vendor/lucide.min.js?v=52"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=53" />
+  <script src="./js/vendor/lucide.min.js?v=53"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=52" />
-  <link rel="stylesheet" href="./css/theme.css?v=52" />
+  <link rel="stylesheet" href="./css/styles.css?v=53" />
+  <link rel="stylesheet" href="./css/theme.css?v=53" />
 </head>
 <body data-tab="bible" class="min-h-screen flex flex-col transition-colors duration-200">
 
@@ -38,6 +38,10 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-cmd-palette" data-click="[[&quot;openCommandPalette&quot;]]" title="Ir rápido para qualquer passagem, nota, hino ou tela (Ctrl+K)" aria-label="Busca rápida" class="ve-btn ve-btn-sm">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ir para…</span>
+        </button>
         <button id="btn-pwa-install" data-click="[[&quot;triggerPwaInstall&quot;]]" title="Instalar aplicativo no dispositivo" class="hidden ve-btn ve-btn-primary ve-btn-sm">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Instalar</span>
@@ -70,7 +74,11 @@
         </div>
 
         <nav class="p-3 pl-4 space-y-0.5">
-          <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-slate-400">Navegação</div>
+          <div class="px-2 pb-1 text-[11px] font-bold uppercase tracking-[.08em] text-slate-400">Leitura &amp; Estudo</div>
+          <button id="tab-btn-home" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;home&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="home" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Mesa de Hoje</span>
+          </button>
           <button id="tab-btn-bible" data-active="true" data-click="[[&quot;switchTab&quot;,&quot;bible&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="book-open-check" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Estudo Bíblico</span>
@@ -79,22 +87,24 @@
             <i data-lucide="compass" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Guia da Passagem</span>
           </button>
+          <button id="tab-btn-notebook" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;notebook&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="notebook-pen" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Caderno de Estudos</span>
+          </button>
+          <button id="tab-btn-plans" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;plans&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="calendar-check" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Planos de Leitura</span>
+          </button>
+          <button id="tab-btn-search" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;search&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="search" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Busca Global</span>
+          </button>
+
+          <div class="px-2 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[.08em] text-slate-400">Pregação &amp; Culto</div>
           <button id="tab-btn-sermons" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;sermons&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="library" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Pregações</span>
             <span id="sermon-count-badge" class="ml-auto text-[11px] bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-semibold">28</span>
-          </button>
-          <button id="tab-btn-reformed" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;reformed&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
-            <i data-lucide="scroll-text" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Teologia &amp; Biblioteca</span>
-          </button>
-          <button id="tab-btn-systheo" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;systheo&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
-            <i data-lucide="book-open" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Teologia Sistemática</span>
-          </button>
-          <button id="tab-btn-homiletics" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;homiletics&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
-            <i data-lucide="sparkles" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Estrutura &amp; Homilética</span>
           </button>
           <button id="tab-btn-liturgy" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;liturgy&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="file-text" class="w-[18px] h-[18px] shrink-0"></i>
@@ -104,17 +114,27 @@
             <i data-lucide="music" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Hinários (HCC &amp; CC)</span>
           </button>
+          <button id="tab-btn-homiletics" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;homiletics&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="sparkles" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Estrutura &amp; Homilética</span>
+          </button>
           <button id="tab-btn-lectionary" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;lectionary&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="calendar-heart" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Lecionário (IECLB)</span>
           </button>
+
+          <div class="px-2 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[.08em] text-slate-400">Biblioteca &amp; Referência</div>
+          <button id="tab-btn-reformed" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;reformed&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="scroll-text" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Teologia &amp; Biblioteca</span>
+          </button>
+          <button id="tab-btn-systheo" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;systheo&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
+            <i data-lucide="book-open" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Teologia Sistemática</span>
+          </button>
           <button id="tab-btn-concilio" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;concilio&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="graduation-cap" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Concílio Batista</span>
-          </button>
-          <button id="tab-btn-plans" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;plans&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
-            <i data-lucide="calendar-check" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Planos de Leitura</span>
           </button>
           <button id="tab-btn-topics" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;topics&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="tags" class="w-[18px] h-[18px] shrink-0"></i>
@@ -127,10 +147,6 @@
           <button id="tab-btn-atlas" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;atlas&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
             <i data-lucide="map" class="w-[18px] h-[18px] shrink-0"></i>
             <span>Atlas &amp; Linha do Tempo</span>
-          </button>
-          <button id="tab-btn-search" data-active="false" data-click="[[&quot;switchTab&quot;,&quot;search&quot;],[&quot;toggleSidebar&quot;,false]]" class="ve-nav">
-            <i data-lucide="search" class="w-[18px] h-[18px] shrink-0"></i>
-            <span>Busca Global</span>
           </button>
         </nav>
       </div>
@@ -157,6 +173,24 @@
 
   <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- ==================== TAB: MESA DE HOJE ==================== -->
+    <section id="view-home" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Mesa de Hoje</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Retomada do estudo, leitura do dia, sermão em destaque, Versículo do Dia e ciclo semanal do Catecismo de Heidelberg.</p>
+      </div>
+      <div id="home-content-area"></div>
+    </section>
+
+    <!-- ==================== TAB: CADERNO CENTRAL DE ESTUDOS ==================== -->
+    <section id="view-notebook" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Caderno Central de Estudos</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Todas as suas notas de capítulo, diagramações e versículos marcados reunidos em um só lugar, com mapa dos 66 livros e exportação Markdown.</p>
+      </div>
+      <div id="notebook-content-area"></div>
+    </section>
 
     <!-- ==================== TAB 1: ESTUDO BÍBLICO ==================== -->
     <section id="view-bible" class="space-y-3 sm:space-y-4">
@@ -250,11 +284,42 @@
             </div>
           </div>
 
-          <div class="px-4 py-2 flex items-center justify-between gap-2 border-b border-stone-100 dark:border-slate-800/70">
-            <button data-click="[[&quot;toggleAllOriginals&quot;]]" id="btn-toggle-all-orig" aria-pressed="false" class="ve-pill" title="Mostrar o texto original (hebraico ou grego) sob cada versículo">
-              <i data-lucide="languages" class="w-3.5 h-3.5"></i><span>Mostrar original</span>
-            </button>
+          <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 dark:border-slate-800/70">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-click="[[&quot;toggleAllOriginals&quot;]]" id="btn-toggle-all-orig" aria-pressed="false" class="ve-pill" title="Mostrar o texto original (hebraico ou grego) sob cada versículo">
+                <i data-lucide="languages" class="w-3.5 h-3.5"></i><span>Original</span>
+              </button>
+              <button data-click="[[&quot;toggleReaderFocus&quot;]]" id="btn-reader-focus" aria-pressed="false" class="ve-pill" title="Modo leitura limpa sem ruído visual">
+                <span>Leitura limpa</span>
+              </button>
+              <button data-click="[[&quot;toggleReaderTts&quot;]]" id="btn-reader-tts" class="ve-pill" title="Ouvir o capítulo em voz alta">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i><span>Ouvir</span>
+              </button>
+            </div>
             <button data-click="[[&quot;toggleScriptureCollapse&quot;]]" id="btn-collapse-scripture" class="ve-link">Recolher ▴</button>
+          </div>
+          <div id="reader-tts-bar" class="hidden px-4 py-2 border-b border-stone-100 dark:border-slate-800/70 bg-amber-50/70 dark:bg-amber-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="reader-tts-status" class="font-semibold text-amber-900 dark:text-amber-200 truncate"></span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-click="[[&quot;ttsStep&quot;,-1]]" class="ve-chip">Ant.</button>
+              <button id="btn-tts-play" data-click="[[&quot;ttsPlayPause&quot;]]" class="ve-btn ve-btn-primary ve-btn-sm">Pausar</button>
+              <button data-click="[[&quot;ttsStep&quot;,1]]" class="ve-chip">Próx.</button>
+              <select data-change="[[&quot;ttsSetRate&quot;,&quot;$:value&quot;]]" aria-label="Velocidade" class="rounded border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs">
+                <option value="1">1.0x</option>
+                <option value="1.25" selected>1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+              <button data-click="[[&quot;stopReaderTts&quot;]]" class="ve-chip" aria-label="Parar áudio">✕</button>
+            </div>
+          </div>
+          <div id="orig-instant-bar" class="hidden px-4 py-2.5 border-b border-stone-100 dark:border-slate-800/70 bg-stone-50 dark:bg-slate-800/70"></div>
+          <div id="multi-select-bar" class="hidden px-4 py-2 border-b border-stone-100 dark:border-slate-800/70 bg-amber-50/80 dark:bg-amber-950/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-amber-900 dark:text-amber-200">Faixa: <span id="multi-select-label"></span></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-click="[[&quot;copySelectedVersesWhatsApp&quot;]]" class="ve-chip">Copiar Zap</button>
+              <button data-click="[[&quot;openShareModal&quot;,0]]" class="ve-btn ve-btn-primary ve-btn-sm">Gerar Cartão</button>
+              <button data-click="[[&quot;clearVerseSelection&quot;,false]]" class="ve-chip">Limpar</button>
+            </div>
           </div>
 
           <!-- Sermões sobre o capítulo, no site do SermonAudio (só links; o endereço é montado em loadChapter) -->
@@ -778,6 +843,7 @@
       <button data-click="[[&quot;switchInductiveTab&quot;,&quot;comm&quot;]]" id="ind-tab-comm" class="ve-tab">Comentários</button>
       <button data-click="[[&quot;switchInductiveTab&quot;,&quot;xref&quot;]]" id="ind-tab-xref" class="ve-tab">Referências</button>
       <button data-click="[[&quot;switchInductiveTab&quot;,&quot;struct&quot;]]" id="ind-tab-struct" class="ve-tab">Estrutura</button>
+      <button data-click="[[&quot;switchInductiveTab&quot;,&quot;phrasing&quot;]]" id="ind-tab-phrasing" class="ve-tab">Fluxo</button>
       <button data-click="[[&quot;switchInductiveTab&quot;,&quot;hom&quot;]]" id="ind-tab-hom" class="ve-tab">Homilética</button>
       <button data-click="[[&quot;switchInductiveTab&quot;,&quot;lex&quot;]]" id="ind-tab-lex" class="ve-tab">Léxico / Notas</button>
     </div>
@@ -813,45 +879,144 @@
     </div>
   </div>
 
+  <!-- Modal: Paleta de Comando Rápido (Ctrl+K) -->
+  <div id="cmd-palette-modal" role="dialog" aria-modal="true" aria-label="Paleta de comando rápido" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden mt-10">
+      <div class="p-3 border-b border-stone-200 dark:border-slate-800 flex items-center gap-2">
+        <i data-lucide="search" class="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0"></i>
+        <input id="cmd-palette-input" type="text" data-input="[[&quot;onCommandPaletteInput&quot;,&quot;$:value&quot;]]" placeholder="Ir para: rm 8:28, G26, hcc 72, 1689, púlpito, caderno…" class="flex-1 bg-transparent text-sm outline-none text-slate-900 dark:text-white" autocomplete="off" />
+        <button data-click="[[&quot;closeCommandPalette&quot;]]" aria-label="Fechar" class="ve-chip shrink-0">Esc</button>
+      </div>
+      <div id="cmd-palette-results" class="p-2 space-y-1 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Compartilhar Versículo (Cartão PNG + WhatsApp) -->
+  <div id="share-card-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-slate-800 pb-2.5">
+        <div class="min-w-0">
+          <h3 id="share-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Compartilhar &amp; Cartão Visual</h3>
+          <p id="share-modal-ref" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button data-click="[[&quot;closeShareModal&quot;]]" aria-label="Fechar" class="p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-slate-500 font-semibold mr-1">Tema:</span>
+        <button data-share-theme="sage" aria-pressed="true" data-click="[[&quot;setShareCardTheme&quot;,&quot;sage&quot;]]" class="ve-pill">Papel Sálvia</button>
+        <button data-share-theme="night" aria-pressed="false" data-click="[[&quot;setShareCardTheme&quot;,&quot;night&quot;]]" class="ve-pill">Noite</button>
+        <button data-share-theme="parchment" aria-pressed="false" data-click="[[&quot;setShareCardTheme&quot;,&quot;parchment&quot;]]" class="ve-pill">Pergaminho</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-slate-500 font-semibold mr-1">Formato:</span>
+        <button data-share-fmt="square" aria-pressed="true" data-click="[[&quot;setShareCardFmt&quot;,&quot;square&quot;]]" class="ve-pill">1:1 Grupo</button>
+        <button data-share-fmt="story" aria-pressed="false" data-click="[[&quot;setShareCardFmt&quot;,&quot;story&quot;]]" class="ve-pill">9:16 Status</button>
+        <label class="inline-flex items-center gap-1.5 ml-auto cursor-pointer text-xs">
+          <input id="share-include-note" type="checkbox" data-change="[[&quot;toggleShareIncludeNote&quot;]]" class="rounded border-stone-300 text-amber-700" />
+          <span>Incluir nota</span>
+        </label>
+      </div>
+      <div class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3 flex justify-center">
+        <canvas id="share-card-canvas" class="max-w-full rounded-lg shadow-sm"></canvas>
+      </div>
+      <pre id="share-wa-preview" class="p-2.5 rounded-lg bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 text-xs whitespace-pre-wrap font-sans leading-relaxed"></pre>
+      <div class="flex flex-wrap gap-2">
+        <button data-click="[[&quot;copyShareWhatsApp&quot;]]" class="ve-btn ve-btn-primary flex-1">Copiar Zap</button>
+        <button data-click="[[&quot;copySharePng&quot;]]" class="ve-btn flex-1">Copiar PNG</button>
+        <button data-click="[[&quot;downloadSharePng&quot;]]" class="ve-btn flex-1">Baixar PNG</button>
+        <button data-click="[[&quot;nativeShareText&quot;]]" class="ve-btn">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Modo Púlpito / Pregação ao Vivo -->
+  <div id="pulpit-modal" role="dialog" aria-modal="true" aria-labelledby="pulpit-title" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Modo Púlpito</div>
+          <h3 id="pulpit-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Pregação</h3>
+          <div id="pulpit-sub" class="text-[11px] text-slate-500 truncate"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span id="pulpit-timer-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700">00:00 / 40:00</span>
+          <select id="pulpit-goal-select" data-change="[[&quot;pulpitSetGoal&quot;,&quot;$:value&quot;]]" aria-label="Meta de tempo" class="rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs">
+            <option value="30">30m</option>
+            <option value="40" selected>40m</option>
+            <option value="50">50m</option>
+            <option value="60">60m</option>
+          </select>
+          <button id="btn-pulpit-timer" data-click="[[&quot;pulpitTimerToggle&quot;]]" class="ve-btn ve-btn-primary ve-btn-sm">Iniciar</button>
+          <button data-click="[[&quot;pulpitTimerReset&quot;]]" class="ve-chip">Zerar</button>
+          <button data-click="[[&quot;pulpitAdjustFont&quot;,-2]]" class="ve-chip" aria-label="Diminuir fonte">A−</button>
+          <button data-click="[[&quot;pulpitAdjustFont&quot;,2]]" class="ve-chip" aria-label="Aumentar fonte">A+</button>
+          <button data-click="[[&quot;pulpitToggleStage&quot;]]" class="ve-chip">Palco</button>
+          <button data-click="[[&quot;closePulpitMode&quot;]]" aria-label="Fechar" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div id="pulpit-body" class="lg:col-span-7 space-y-3"></div>
+        <aside id="pulpit-ref-pane" class="lg:col-span-5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/70 p-4 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Texto de Apoio</div>
+          <h4 id="pulpit-ref-title" class="text-sm font-bold text-slate-900 dark:text-white">Referência</h4>
+          <p id="pulpit-ref-body" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">Toque em qualquer referência bíblica no esboço para ler o texto aqui.</p>
+        </aside>
+      </div>
+      <div class="px-4 py-2.5 border-t border-stone-200 dark:border-slate-800 space-y-1 shrink-0">
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>Progresso da mensagem</span>
+          <span id="pulpit-progress-label" class="font-mono font-semibold">0 / 0 seções</span>
+        </div>
+        <div class="ve-progress"><span id="pulpit-progress-bar" style="width:0%"></span></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white dark:bg-amber-700 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script src="./js/security.js?v=52"></script>
-  <script src="./js/storage.js?v=52"></script>
-  <script src="./js/events.js?v=52"></script>
-  <script src="./js/data-loader.js?v=52"></script>
-  <script src="./js/orig-lang.js?v=52"></script>
-  <script src="./js/xrefs.js?v=52"></script>
-  <script src="./js/versions.js?v=52"></script>
-  <script src="./js/homiletics.js?v=52"></script>
-  <script src="./js/measures.js?v=52"></script>
-  <script src="./js/confessions.js?v=52"></script>
-  <script src="./js/liturgy.js?v=52"></script>
-<script src="./js/hymns.js?v=52"></script>
-  <script src="./js/lectionary.js?v=52"></script>
-  <script src="./js/concilio.js?v=52"></script>
-  <script src="./js/auth-gdocs.js?v=52"></script>
-  <script src="./js/offline-bible.js?v=52"></script>
-  <script src="./js/state.js?v=52"></script>
-  <script src="./js/sync.js?v=52"></script>
-  <script src="./js/init.js?v=52"></script>
-  <script src="./js/reader.js?v=52"></script>
-  <script src="./js/commentary-format.js?v=52"></script>
-  <script src="./js/commentary.js?v=52"></script>
-  <script src="./js/wordstudy.js?v=52"></script>
-  <script src="./js/inductive-panel.js?v=52"></script>
-  <script src="./js/reformed.js?v=52"></script>
-  <script src="./js/systheo.js?v=52"></script>
-  <script src="./js/sermons.js?v=52"></script>
-  <script src="./js/search.js?v=52"></script>
-  <script src="./js/tools-common.js?v=52"></script>
-  <script src="./js/guide.js?v=52"></script>
-  <script src="./js/plans.js?v=52"></script>
-  <script src="./js/topics.js?v=52"></script>
-  <script src="./js/atlas.js?v=52"></script>
-  <script src="./js/refs.js?v=52"></script>
-  <script src="./js/lexicon.js?v=52"></script>
-  <script src="./js/bottomnav.js?v=52"></script>
-  <script src="./js/navigation.js?v=52"></script>
+    <script src="./js/security.js?v=53"></script>
+  <script src="./js/storage.js?v=53"></script>
+  <script src="./js/events.js?v=53"></script>
+  <script src="./js/data-loader.js?v=53"></script>
+  <script src="./js/orig-lang.js?v=53"></script>
+  <script src="./js/xrefs.js?v=53"></script>
+  <script src="./js/versions.js?v=53"></script>
+  <script src="./js/homiletics.js?v=53"></script>
+  <script src="./js/measures.js?v=53"></script>
+  <script src="./js/confessions.js?v=53"></script>
+  <script src="./js/liturgy.js?v=53"></script>
+<script src="./js/hymns.js?v=53"></script>
+  <script src="./js/lectionary.js?v=53"></script>
+  <script src="./js/concilio.js?v=53"></script>
+  <script src="./js/auth-gdocs.js?v=53"></script>
+  <script src="./js/offline-bible.js?v=53"></script>
+  <script src="./js/state.js?v=53"></script>
+  <script src="./js/sync.js?v=53"></script>
+  <script src="./js/init.js?v=53"></script>
+  <script src="./js/reader.js?v=53"></script>
+  <script src="./js/commentary-format.js?v=53"></script>
+  <script src="./js/commentary.js?v=53"></script>
+  <script src="./js/wordstudy.js?v=53"></script>
+  <script src="./js/inductive-panel.js?v=53"></script>
+  <script src="./js/reformed.js?v=53"></script>
+  <script src="./js/systheo.js?v=53"></script>
+  <script src="./js/sermons.js?v=53"></script>
+  <script src="./js/search.js?v=53"></script>
+  <script src="./js/tools-common.js?v=53"></script>
+  <script src="./js/guide.js?v=53"></script>
+  <script src="./js/plans.js?v=53"></script>
+  <script src="./js/topics.js?v=53"></script>
+  <script src="./js/atlas.js?v=53"></script>
+  <script src="./js/refs.js?v=53"></script>
+  <script src="./js/lexicon.js?v=53"></script>
+  <script src="./js/command-palette.js?v=53"></script>
+  <script src="./js/home.js?v=53"></script>
+  <script src="./js/share.js?v=53"></script>
+  <script src="./js/phrasing.js?v=53"></script>
+  <script src="./js/pulpit.js?v=53"></script>
+  <script src="./js/notebook.js?v=53"></script>
+  <script src="./js/bottomnav.js?v=53"></script>
+  <script src="./js/navigation.js?v=53"></script>
 </body>
 </html>

@@ -312,3 +312,63 @@ html.font-dyslexic .greek-text { font-family: 'Times New Roman', 'SBL Greek', se
 @media (min-width: 1024px) {
   #liturgy-bulletin-col { position: sticky; top: 4.5rem; }
 }
+
+/* ---------- v53: Foco, Áudio TTS, Multi-seleção, Morfologia, Mapa 66 e Púlpito ---------- */
+.ve-reader-focus #link-sermonaudio,
+.ve-reader-focus #book-context-banner,
+.ve-reader-focus #chapter-measures-banner { display: none !important; }
+.ve-reader-focus .ve-vfoot { display: none !important; }
+.ve-verse-reading {
+  background: color-mix(in srgb, #eab308 18%, transparent) !important;
+  box-shadow: inset 3px 0 0 #d97706;
+  border-radius: .65rem;
+}
+.ve-verse-multi {
+  background: color-mix(in srgb, var(--ve-brand) 14%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--ve-brand);
+}
+.ve-root-glow {
+  background: color-mix(in srgb, #eab308 26%, transparent) !important;
+  outline: 1.5px solid #ca8a04;
+}
+.ve-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: .3rem;
+}
+.ve-heat-cell {
+  height: 2rem;
+  border-radius: .45rem;
+  border: 1px solid var(--ve-line-strong);
+  font-size: .6875rem;
+  font-weight: 600;
+  transition: transform .1s, border-color .15s;
+}
+.ve-heat-cell:hover { transform: translateY(-1px); border-color: var(--ve-brand); }
+.ve-heat-0 { background: var(--ve-surface-2); color: var(--ve-muted); }
+.ve-heat-1 { background: color-mix(in srgb, var(--ve-brand) 22%, var(--ve-surface)); color: var(--ve-ink); }
+.ve-heat-2 { background: color-mix(in srgb, var(--ve-brand) 48%, var(--ve-surface)); color: var(--ve-ink); }
+.ve-heat-3 { background: var(--ve-brand); color: #fff; }
+.dark .ve-heat-3 { color: #111311; }
+.ve-heat-active { outline: 2px solid var(--ve-ink); outline-offset: 1px; }
+#pulpit-modal.pulpit-stage > div {
+  background: #0d100d !important;
+  color: #f1f4f0 !important;
+  border-color: #2f3b2e !important;
+}
+#pulpit-modal.pulpit-stage #pulpit-body > div {
+  background: #171c16 !important;
+  border-color: #2e382d !important;
+}
+#pulpit-modal.pulpit-stage #pulpit-body * {
+  color: #eef2ed !important;
+}
+#pulpit-modal.pulpit-stage #pulpit-ref-pane {
+  background: #141914 !important;
+  border-color: #2e382d !important;
+  color: #eef2ed !important;
+}
+#pulpit-modal.pulpit-stage .ve-ref {
+  color: #a9c9a0 !important;
+  border-bottom-color: #8db083 !important;
+}
