@@ -2,11 +2,23 @@
 // Segurança: a senha NUNCA sai do aparelho. O navegador deriva uma chave com PBKDF2 (lenta de propósito)
 // e envia só essa chave, por POST. O servidor devolve um token assinado, enviado em toda chamada seguinte.
 const authState = {
-  user: null,      // { email, name, driveFolderUrl, mode: 'sheets' | 'local' }
+  user: null,      // { email, name, driveFolderUrl, isAdmin, mode: 'sheets' | 'local' }
   token: "",
   tokenExp: 0,
   sheetsApiUrl: "",
-  authTab: "login"
+  authTab: "login",
+  pendingMessage: ""
+};
+
+const adminState = {
+  loaded: false,
+  loading: false,
+  isAdmin: false,
+  users: [],
+  allowedEmails: [],
+  registrationOpen: false,
+  error: "",
+  needsBackendUpdate: false
 };
 
 const PBKDF2_ITERATIONS = 150000;
@@ -84,6 +96,13 @@ function clearSession() {
   authState.user = null;
   authState.token = "";
   authState.tokenExp = 0;
+  adminState.loaded = false;
+  adminState.loading = false;
+  adminState.isAdmin = false;
+  adminState.users = [];
+  adminState.allowedEmails = [];
+  adminState.error = "";
+  adminState.needsBackendUpdate = false;
   try { localStorage.removeItem("ve_auth_user"); localStorage.removeItem("ve_auth_token"); } catch (e) { logWarn("limpar a sessão", e); }
 }
 
@@ -143,7 +162,181 @@ function renderAuthHeaderBadge() {
 function openAccountModal() {
   document.getElementById("account-modal").classList.remove("hidden");
   renderAccountModal();
+  if (authState.user && authState.user.mode === "sheets" && authState.token) {
+    loadAdminUsers(false);
+  }
   if (window.lucide) lucide.createIcons();
+}
+
+function applyAdminPayload(resp) {
+  adminState.loaded = true;
+  adminState.loading = false;
+  adminState.isAdmin = true;
+  adminState.users = Array.isArray(resp.users) ? resp.users : [];
+  adminState.allowedEmails = Array.isArray(resp.allowedEmails) ? resp.allowedEmails : [];
+  adminState.registrationOpen = !!resp.registrationOpen;
+  adminState.error = "";
+  adminState.needsBackendUpdate = false;
+  if (authState.user && !authState.user.isAdmin) {
+    authState.user.isAdmin = true;
+    try { localStorage.setItem("ve_auth_user", JSON.stringify(authState.user)); } catch (e) { logWarn("salvar flag admin", e); }
+  }
+}
+
+async function loadAdminUsers(force) {
+  if (!authState.sheetsApiUrl || !authState.token || !authState.user || authState.user.mode !== "sheets") return;
+  if (adminState.loading || (adminState.loaded && !force)) return;
+  adminState.loading = true;
+  adminState.error = "";
+  renderAccountModal();
+  const resp = await callSheetsApi({ action: "admin_list_users" });
+  adminState.loading = false;
+  if (resp && resp.ok) {
+    applyAdminPayload(resp);
+  } else if (resp && resp.code === "FORBIDDEN") {
+    adminState.loaded = true;
+    adminState.isAdmin = false;
+  } else if (resp && String(resp.error || "").includes("Ação inválida")) {
+    adminState.loaded = true;
+    adminState.needsBackendUpdate = true;
+    adminState.error = "Atualize o Code.gs na planilha para a versão 6 para ativar o Painel de Administração.";
+  } else {
+    adminState.error = (resp && resp.error) || "Não foi possível carregar os usuários.";
+  }
+  renderAccountModal();
+}
+
+async function adminApproveUser(email) {
+  const resp = await callSheetsApi({ action: "admin_approve_user", targetEmail: email });
+  if (!resp || !resp.ok) { showToast((resp && resp.error) || "Erro ao aprovar usuário."); return; }
+  applyAdminPayload(resp);
+  renderAccountModal();
+  showToast(`${email} aprovado!`);
+}
+
+async function adminRejectUser(email) {
+  const target = adminState.users.find(u => u.email === email);
+  const label = target && target.status === "pending" ? "Recusar e apagar o pedido de" : (target && target.status === "blocked" ? "Reativar" : "Bloquear");
+  if (target && target.status === "blocked") {
+    return adminApproveUser(email);
+  }
+  if (!confirm(`${label} ${email}?`)) return;
+  const resp = await callSheetsApi({ action: "admin_reject_user", targetEmail: email });
+  if (!resp || !resp.ok) { showToast((resp && resp.error) || "Erro ao atualizar usuário."); return; }
+  applyAdminPayload(resp);
+  renderAccountModal();
+  showToast(target && target.status === "pending" ? `Pedido de ${email} recusado.` : `${email} bloqueado.`);
+}
+
+async function adminAddAllowedEmail() {
+  const inp = document.getElementById("admin-allow-email-input");
+  const email = (inp ? inp.value : "").trim().toLowerCase();
+  if (!email) { showToast("Digite o e-mail para liberar."); return; }
+  const resp = await callSheetsApi({ action: "admin_allow_email", targetEmail: email });
+  if (!resp || !resp.ok) { showToast((resp && resp.error) || "Erro ao liberar e-mail."); return; }
+  if (inp) inp.value = "";
+  applyAdminPayload(resp);
+  renderAccountModal();
+  showToast(`${email} pré-liberado para criar conta!`);
+}
+
+async function adminRemoveAllowedEmail(email) {
+  const resp = await callSheetsApi({ action: "admin_remove_allowed_email", targetEmail: email });
+  if (!resp || !resp.ok) { showToast((resp && resp.error) || "Erro ao remover e-mail."); return; }
+  applyAdminPayload(resp);
+  renderAccountModal();
+  showToast(`${email} removido da lista de pré-liberados.`);
+}
+
+async function adminToggleRegistration(open) {
+  const resp = await callSheetsApi({ action: "admin_set_registration_open", open: !!open });
+  if (!resp || !resp.ok) { showToast((resp && resp.error) || "Erro ao mudar modo de cadastro."); return; }
+  applyAdminPayload(resp);
+  renderAccountModal();
+  showToast(open ? "Cadastro ABERTO para novos usuários." : "Cadastro FECHADO (exige aprovação).");
+}
+
+function renderAdminPanelHtml() {
+  if (!authState.user || authState.user.mode !== "sheets") return "";
+  if (adminState.needsBackendUpdate) {
+    return `
+      <div class="p-3 rounded-xl bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-900 text-[11px] text-yellow-900 dark:text-yellow-200">
+        <strong>Administração:</strong> ${esc(adminState.error)}
+      </div>`;
+  }
+  if (!adminState.isAdmin) return "";
+  const pending = adminState.users.filter(x => x.status === "pending");
+  const others = adminState.users.filter(x => x.status !== "pending");
+  const myEmail = String(authState.user.email || "").toLowerCase();
+
+  const pendingHtml = pending.length ? pending.map(x => `
+    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800">
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(x.name || x.email)}</div>
+        <div class="text-[11px] text-amber-900/80 dark:text-amber-300 truncate">${esc(x.email)}</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" data-click="${act([["adminApproveUser", String(x.email)]])}" class="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">Aprovar</button>
+        <button type="button" data-click="${act([["adminRejectUser", String(x.email)]])}" class="px-2.5 py-1 rounded-md border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Recusar</button>
+      </div>
+    </div>`).join("") : `<p class="text-[11px] text-slate-500">Nenhuma solicitação pendente no momento.</p>`;
+
+  const allowedHtml = adminState.allowedEmails.length ? adminState.allowedEmails.map(em => `
+    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-[11px]">
+      <span>${esc(em)}</span>
+      <button type="button" data-click="${act([["adminRemoveAllowedEmail", String(em)]])}" aria-label="Remover ${esc(em)}" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+    </span>`).join("") : `<span class="text-[11px] text-slate-400">Nenhum e-mail pré-liberado.</span>`;
+
+  const othersHtml = others.map(x => {
+    const isSelf = x.email === myEmail;
+    const stBadge = x.status === "blocked"
+      ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-semibold">Bloqueado</span>`
+      : (x.isAdmin ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold">Admin</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold">Ativo</span>`);
+    const actBtn = isSelf ? "" : (x.status === "blocked"
+      ? `<button type="button" data-click="${act([["adminApproveUser", String(x.email)]])}" class="ve-chip text-[10px]">Reativar</button>`
+      : `<button type="button" data-click="${act([["adminRejectUser", String(x.email)]])}" class="ve-chip text-[10px] text-rose-700 dark:text-rose-400">Bloquear</button>`);
+    return `
+      <div class="flex items-center justify-between gap-2 py-1.5 border-b border-stone-100 dark:border-slate-800 last:border-0 text-xs">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-900 dark:text-white truncate">${esc(x.name || x.email)}</div>
+          <div class="text-[10px] text-slate-500 truncate">${esc(x.email)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">${stBadge}${actBtn}</div>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Painel de Administração${pending.length ? ` <span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px]">${pending.length}</span>` : ""}</div>
+          <div class="text-[10px] text-slate-500">Aprove solicitações, pré-libere e-mails ou bloqueie contas.</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-click="${act([["adminToggleRegistration", !adminState.registrationOpen]])}" class="ve-chip text-[10px]">${adminState.registrationOpen ? "Cadastro: Aberto" : "Cadastro: Com aprovação"}</button>
+          <button type="button" data-click="${act([["loadAdminUsers", true]])}" class="ve-chip text-[10px]">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Pendentes de aprovação (${pending.length})</div>
+        ${pendingHtml}
+      </div>
+
+      <div class="space-y-1.5 pt-2 border-t border-stone-200 dark:border-slate-800">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pré-liberar e-mail</div>
+        <div class="flex gap-1.5">
+          <input id="admin-allow-email-input" type="email" placeholder="email@exemplo.com" class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none" />
+          <button type="button" data-click="${act([["adminAddAllowedEmail"]])}" class="ve-btn ve-btn-primary ve-btn-sm shrink-0">Liberar</button>
+        </div>
+        <div class="flex flex-wrap gap-1 pt-0.5">${allowedHtml}</div>
+      </div>
+
+      <div class="space-y-1 pt-2 border-t border-stone-200 dark:border-slate-800">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Usuários (${others.length})</div>
+        <div class="max-h-48 overflow-y-auto pr-1">${othersHtml}</div>
+      </div>
+    </div>`;
 }
 
 function closeAccountModal() {
@@ -187,8 +380,10 @@ function renderAccountModal() {
             <button data-click="[[&quot;saveStudyNotesToGoogleDocs&quot;]]" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">Gravar Estudo no Google Docs</button>
           </div>
         </div>
+        ${renderAdminPanelHtml()}
       ` : `
         <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 space-y-3">
+          ${authState.pendingMessage ? `<div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200">${esc(authState.pendingMessage)}</div>` : ""}
           <div class="flex gap-1 bg-stone-200/70 dark:bg-slate-900 p-1 rounded-lg text-xs font-semibold">
             <button data-click="[[&quot;switchAuthModalTab&quot;,&quot;login&quot;]]" class="flex-1 py-1.5 rounded-md ${authState.authTab==='login'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Entrar</button>
             <button data-click="[[&quot;switchAuthModalTab&quot;,&quot;register&quot;]]" class="flex-1 py-1.5 rounded-md ${authState.authTab==='register'?'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm':'text-slate-600 dark:text-slate-400'}">Criar Conta</button>
@@ -224,7 +419,23 @@ async function submitRegister() {
   if (authState.sheetsApiUrl) {
     showToast("Criando sua conta...");
     const resp = await callSheetsApi({ action: "register", name, email, pwKey, driveFolderUrl });
-    if (!resp.ok) { showToast(resp.error || "Erro ao cadastrar."); return; }
+    if (!resp.ok) {
+      if (resp.code === "CLOSED" || /fechado/i.test(resp.error || "")) {
+        const reqResp = await callSheetsApi({ action: "request_access", name, email, pwKey, driveFolderUrl });
+        if (reqResp && reqResp.ok && reqResp.pending) {
+          authState.pendingMessage = reqResp.message || "Solicitação enviada! Assim que o administrador aprovar, você poderá entrar com seu e-mail e senha.";
+          authState.authTab = "login";
+          renderAccountModal();
+          showToast("Solicitação enviada! Aguarde a aprovação do administrador.");
+          return;
+        }
+        showToast((reqResp && reqResp.error) || resp.error || "Cadastro fechado.");
+        return;
+      }
+      showToast(resp.error || "Erro ao cadastrar.");
+      return;
+    }
+    authState.pendingMessage = "";
     startSession(resp);
   } else {
     const locals = JSON.parse(localStorage.getItem("ve_local_users") || "{}");
@@ -236,6 +447,7 @@ async function submitRegister() {
   renderAuthHeaderBadge();
   renderAccountModal();
   renderDriveFolderEmbed();
+  if (authState.user && authState.user.mode === "sheets" && authState.token) loadAdminUsers(true);
   showToast(`Conta criada! Bem-vindo, ${authState.user.name}.`);
 }
 

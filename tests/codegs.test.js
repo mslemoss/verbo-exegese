@@ -597,7 +597,7 @@ t("ping responde sem chamar SpreadsheetApp.openById (BE-17)", () => {
   try {
     const r = E.call({ action: "ping" });
     assert.strictEqual(r.ok, true);
-    assert.strictEqual(r.version, 5);
+    assert.strictEqual(r.version, 6);
     assert.ok(r.serverTime > 0);
   } finally {
     E.ctx.SpreadsheetApp.openById = origOpen;
@@ -636,6 +636,64 @@ t("fetch_ligonier trata resposta não-JSON com mensagem amigável (BE-17)", () =
     if (prevLig !== undefined) E.cache.lig = prevLig;
     else delete E.cache.lig;
   }
+});
+
+console.log("\n== Administração e Aprovação de Usuários (v6) ==");
+t("request_access cria conta pendente sem token e só informa pendência com a senha certa", () => {
+  E.props.REGISTRATION_OPEN = "false";
+  E.props.ALLOWED_EMAILS = "";
+  E.props.ADMIN_EMAILS = "ana@x.com";
+  const r = E.call({ action: "request_access", email: "esposa@x.com", name: "Esposa", pwKey: pwKeyFor("esposa@x.com", "senha1234") });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.pending, true);
+  assert.strictEqual(r.token, undefined);
+  const wrong = E.call({ action: "login", email: "esposa@x.com", pwKey: pwKeyFor("esposa@x.com", "errada999"), legacyHash: "" });
+  assert.strictEqual(wrong.ok, false);
+  assert.match(wrong.error, /inválidos/i);
+  const right = E.call({ action: "login", email: "esposa@x.com", pwKey: pwKeyFor("esposa@x.com", "senha1234"), legacyHash: "" });
+  assert.strictEqual(right.ok, false);
+  assert.match(right.error, /aprovação/i);
+});
+t("não-admin recebe FORBIDDEN nas ações administrativas", () => {
+  E.props.ALLOWED_EMAILS = "comum@x.com";
+  const reg = E.call({ action: "register", email: "comum@x.com", name: "Comum", pwKey: pwKeyFor("comum@x.com", "senha1234") });
+  assert.strictEqual(reg.ok, true);
+  assert.strictEqual(reg.user.isAdmin, false);
+  const list = E.call({ action: "admin_list_users", token: reg.token });
+  assert.strictEqual(list.ok, false);
+  assert.strictEqual(list.code, "FORBIDDEN");
+  const app = E.call({ action: "admin_approve_user", token: reg.token, targetEmail: "esposa@x.com" });
+  assert.strictEqual(app.ok, false);
+  assert.strictEqual(app.code, "FORBIDDEN");
+});
+t("admin lista sem vazar hashes, aprova pendente, bloqueia ativo e não bloqueia a si mesmo", () => {
+  const list = E.call({ action: "admin_list_users", token: tokAna });
+  assert.strictEqual(list.ok, true);
+  assert.ok(list.users.some(u => u.email === "esposa@x.com" && u.status === "pending"));
+  assert.ok(list.users.every(u => u.passwordHash === undefined && u.salt === undefined));
+  const selfBlk = E.call({ action: "admin_reject_user", token: tokAna, targetEmail: "ana@x.com" });
+  assert.strictEqual(selfBlk.ok, false);
+  const app = E.call({ action: "admin_approve_user", token: tokAna, targetEmail: "esposa@x.com" });
+  assert.strictEqual(app.ok, true);
+  const logOk = E.call({ action: "login", email: "esposa@x.com", pwKey: pwKeyFor("esposa@x.com", "senha1234"), legacyHash: "" });
+  assert.strictEqual(logOk.ok, true);
+  assert.ok(logOk.token);
+  const blk = E.call({ action: "admin_reject_user", token: tokAna, targetEmail: "esposa@x.com" });
+  assert.strictEqual(blk.ok, true);
+  const logBlk = E.call({ action: "login", email: "esposa@x.com", pwKey: pwKeyFor("esposa@x.com", "senha1234"), legacyHash: "" });
+  assert.strictEqual(logBlk.ok, false);
+  assert.match(logBlk.error, /suspensa/i);
+});
+t("admin pré-libera e-mail e alterna cadastro aberto/fechado", () => {
+  const allow = E.call({ action: "admin_allow_email", token: tokAna, targetEmail: "amigo@x.com" });
+  assert.strictEqual(allow.ok, true);
+  assert.ok(allow.allowedEmails.includes("amigo@x.com"));
+  const reg = E.call({ action: "register", email: "amigo@x.com", name: "Amigo", pwKey: pwKeyFor("amigo@x.com", "senha1234") });
+  assert.strictEqual(reg.ok, true);
+  const openRes = E.call({ action: "admin_set_registration_open", token: tokAna, open: true });
+  assert.strictEqual(openRes.registrationOpen, true);
+  const closeRes = E.call({ action: "admin_set_registration_open", token: tokAna, open: false });
+  assert.strictEqual(closeRes.registrationOpen, false);
 });
 
 console.log(`\n${passed} verificações passaram.`);

@@ -24,7 +24,7 @@ const MAX_LOGIN_FAILS = 5;
 const LOCKOUT_SECONDS = 900;
 
 const HEADERS = {
-  Users: ["email", "name", "passwordHash", "driveFolderUrl", "createdAt", "salt", "scheme"],
+  Users: ["email", "name", "passwordHash", "driveFolderUrl", "createdAt", "salt", "scheme", "status"],
   Sermons: ["id", "userEmail", "authorName", "title", "ref", "type", "date", "church", "driveUrl", "visibility", "content", "updatedAt"],
   UserData: ["email", "notesJson", "marksJson", "illustrationsJson", "updatedAt"],
   Blobs: ["email", "key", "part", "data"]      // textos longos divididos em pedaços (notes, marks, illus, sermon:<id>)
@@ -32,7 +32,7 @@ const HEADERS = {
 const CHUNK = 45000;               // o Google Sheets aceita 50.000 caracteres por célula; dados maiores são divididos
 const MAX_USER_DATA = 3000000;     // teto de segurança para notas + marcações + ilustrações de uma conta
 const MAX_SERMON = 400000;         // teto de uma pregação
-const BACKEND_VERSION = 5;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
+const BACKEND_VERSION = 6;         // sobe quando o backend muda; o site compara com o que espera (selo de sincronização)
 const BACKUP_KEEP = 8;             // quantas cópias da planilha guardar (as mais antigas vão para a lixeira)
 const BACKUP_FOLDER_NAME = "Verbo & Exegese — Backups da planilha";
 const BACKUP_PREFIX = "Backup Verbo & Exegese — ";
@@ -50,6 +50,12 @@ function configurarSeguranca() {
   secret_("PEPPER");
   if (prop_("SESSION_EPOCH") === null) setProp_("SESSION_EPOCH", "1");
   if (prop_("REGISTRATION_OPEN") === null) setProp_("REGISTRATION_OPEN", "false");
+  if (!prop_("ADMIN_EMAILS")) {
+    try {
+      const eff = typeof Session !== "undefined" && Session.getEffectiveUser && Session.getEffectiveUser().getEmail ? String(Session.getEffectiveUser().getEmail() || "").trim().toLowerCase() : "";
+      if (eff) setProp_("ADMIN_EMAILS", eff);
+    } catch (e) { Logger.log("ADMIN_EMAILS auto: " + e.message); }
+  }
   DriveApp.getRootFolder().getName();          // força a autorização do Drive
   Logger.log("Segurança configurada. Cadastro aberto? " + prop_("REGISTRATION_OPEN") +
              " | E-mails permitidos: " + (prop_("ALLOWED_EMAILS") || "(nenhum)"));
@@ -217,21 +223,75 @@ function findUser_(usersSh, email) {
   const rows = usersSh.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]).trim().toLowerCase() === email) {
+      const st = String(rows[i][7] || "active").trim().toLowerCase() || "active";
       return {
         row: i + 1, email: email, name: String(rows[i][1] || ""), hash: String(rows[i][2] || ""),
-        driveFolderUrl: String(rows[i][3] || ""), salt: String(rows[i][5] || ""), scheme: String(rows[i][6] || "")
+        driveFolderUrl: String(rows[i][3] || ""), salt: String(rows[i][5] || ""), scheme: String(rows[i][6] || ""),
+        status: st
       };
     }
   }
   return null;
 }
 
-/** Exige token válido e usuário existente. Devolve o usuário. */
+function allowedEmailsList_() {
+  return String(prop_("ALLOWED_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+}
+
+function saveAllowedEmails_(list) {
+  const seen = {};
+  const clean = [];
+  (list || []).forEach(function (em) {
+    const e = String(em || "").trim().toLowerCase();
+    if (e && !seen[e]) { seen[e] = true; clean.push(e); }
+  });
+  setProp_("ALLOWED_EMAILS", clean.join(", "));
+  return clean;
+}
+
+function adminEmailList_(ss) {
+  const configured = String(prop_("ADMIN_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  if (configured.length) return configured;
+  const fallback = [];
+  try {
+    if (typeof Session !== "undefined" && Session.getEffectiveUser && Session.getEffectiveUser().getEmail) {
+      const eff = String(Session.getEffectiveUser().getEmail() || "").trim().toLowerCase();
+      if (eff) fallback.push(eff);
+    }
+  } catch (e) { /* ignora se Session indisponível */ }
+  if (ss) {
+    const usersSh = getSheet_(ss, "Users");
+    const rows = usersSh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const em = String(rows[i][0] || "").trim().toLowerCase();
+      const st = String(rows[i][7] || "active").trim().toLowerCase() || "active";
+      if (em && st === "active") {
+        if (fallback.indexOf(em) < 0) fallback.push(em);
+        break;
+      }
+    }
+  }
+  return fallback;
+}
+
+function isAdmin_(email, ss) {
+  const em = String(email || "").trim().toLowerCase();
+  return !!em && adminEmailList_(ss).indexOf(em) >= 0;
+}
+
+/** Exige token válido, usuário existente e ativo. Devolve o usuário. */
 function requireUser_(body, ss) {
   const email = readToken_(body.token);
   if (!email) throw authError_();
   const u = findUser_(getSheet_(ss, "Users"), email);
-  if (!u) throw authError_();
+  if (!u || u.status !== "active") throw authError_();
+  return u;
+}
+
+/** Exige usuário administrador autenticado. */
+function requireAdmin_(body, ss) {
+  const u = requireUser_(body, ss);
+  if (!isAdmin_(u.email, ss)) throw userError_("Acesso restrito ao administrador.", "FORBIDDEN");
   return u;
 }
 
@@ -382,6 +442,7 @@ function handleAction_(body) {
 
     // ---- Sem login ----
     if (action === "register") return withLock_(function () { return register_(body, ss); });
+    if (action === "request_access") return withLock_(function () { return requestAccess_(body, ss); });
     if (action === "login") return withLock_(function () { return login_(body, ss); });
 
     // ---- Exigem login (e-mail vem do token) ----
@@ -395,6 +456,14 @@ function handleAction_(body) {
     if (action === "save_user_data") return withLock_(function () { return saveUserData_(body, user, ss); });
     if (action === "save_sermon") return withLock_(function () { return saveSermon_(body, user, ss); });
 
+    // ---- Administração (exige admin) ----
+    if (action === "admin_list_users") { requireAdmin_(body, ss); return jsonOut(adminListPayload_(ss)); }
+    if (action === "admin_approve_user") return withLock_(function () { return adminApproveUser_(body, ss); });
+    if (action === "admin_reject_user") return withLock_(function () { return adminRejectUser_(body, ss); });
+    if (action === "admin_allow_email") return withLock_(function () { return adminAllowEmail_(body, ss); });
+    if (action === "admin_remove_allowed_email") return withLock_(function () { return adminRemoveAllowedEmail_(body, ss); });
+    if (action === "admin_set_registration_open") return withLock_(function () { return adminSetRegistrationOpen_(body, ss); });
+
     return jsonOut({ ok: false, error: "Ação inválida." });
   } catch (err) {
     return fail_(err);
@@ -407,8 +476,7 @@ function handleAction_(body) {
 
 function registrationAllowed_(email) {
   if (prop_("REGISTRATION_OPEN") === "true") return true;
-  const list = String(prop_("ALLOWED_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
-  return list.indexOf(email) >= 0;
+  return allowedEmailsList_().indexOf(email) >= 0;
 }
 
 function register_(body, ss) {
@@ -418,7 +486,7 @@ function register_(body, ss) {
   if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(email) || email.length > 120) throw userError_("E-mail inválido.");
   if (!name) throw userError_("Informe seu nome.");
   if (!/^[0-9a-f]{64}$/.test(pwKey)) throw userError_("Atualize o aplicativo (recarregue a página) e tente de novo.");
-  if (!registrationAllowed_(email)) throw userError_("Cadastro fechado. Peça ao administrador para liberar o seu e-mail.");
+  if (!registrationAllowed_(email)) throw userError_("Cadastro fechado. Peça ao administrador para liberar o seu e-mail.", "CLOSED");
   if (!rateLimit_("reg", 10, 3600)) throw userError_("Muitos cadastros em pouco tempo. Tente mais tarde.");
 
   const usersSh = getSheet_(ss, "Users");
@@ -433,9 +501,51 @@ function register_(body, ss) {
     if (!userCanRegisterDriveFolder_(folder, email)) throw userError_("Esta pasta do Drive não está compartilhada com a sua conta.");
     folderUrl = "https://drive.google.com/drive/folders/" + folderId;
   }
-  appendRow_(usersSh, [email, name, hashV2_(pwKey, salt), folderUrl, new Date().toISOString(), salt, "v2"]);
+  appendRow_(usersSh, [email, name, hashV2_(pwKey, salt), folderUrl, new Date().toISOString(), salt, "v2", "active"]);
   const t = makeToken_(email);
-  return jsonOut({ ok: true, user: { email: email, name: name, driveFolderUrl: folderUrl }, token: t.token, expiresAt: t.expiresAt });
+  return jsonOut({ ok: true, user: { email: email, name: name, driveFolderUrl: folderUrl, isAdmin: isAdmin_(email, ss) }, token: t.token, expiresAt: t.expiresAt });
+}
+
+function requestAccess_(body, ss) {
+  const email = String(body.email || "").trim().toLowerCase();
+  const name = cleanText_(body.name, 80);
+  const pwKey = String(body.pwKey || "");
+  if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(email) || email.length > 120) throw userError_("E-mail inválido.");
+  if (!name) throw userError_("Informe seu nome.");
+  if (!/^[0-9a-f]{64}$/.test(pwKey)) throw userError_("Atualize o aplicativo (recarregue a página) e tente de novo.");
+  if (!rateLimit_("reqacc", 15, 3600)) throw userError_("Muitas solicitações em pouco tempo. Tente mais tarde.");
+
+  const usersSh = getSheet_(ss, "Users");
+  const existing = findUser_(usersSh, email);
+  if (existing) {
+    if (existing.status === "pending") {
+      return jsonOut({ ok: true, pending: true, message: "Seu pedido já está aguardando aprovação do administrador." });
+    }
+    throw userError_("Este e-mail já está cadastrado.");
+  }
+
+  const rows = usersSh.getDataRange().getValues();
+  let pendingCount = 0;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][7] || "").trim().toLowerCase() === "pending") pendingCount++;
+  }
+  if (pendingCount >= 30) throw userError_("Há muitas solicitações pendentes no momento. Avise o administrador.");
+
+  const salt = Utilities.getUuid();
+  const folderId = folderIdFromUrl_(body.driveFolderUrl);
+  let folderUrl = "";
+  if (folderId) {
+    let folder;
+    try { folder = DriveApp.getFolderById(folderId); } catch (e) { throw userError_("Pasta do Google Drive não encontrada."); }
+    if (!userCanRegisterDriveFolder_(folder, email)) throw userError_("Esta pasta do Drive não está compartilhada com a sua conta.");
+    folderUrl = "https://drive.google.com/drive/folders/" + folderId;
+  }
+  appendRow_(usersSh, [email, name, hashV2_(pwKey, salt), folderUrl, new Date().toISOString(), salt, "v2", "pending"]);
+  return jsonOut({
+    ok: true,
+    pending: true,
+    message: "Solicitação enviada! Assim que o administrador aprovar, você poderá entrar com seu e-mail e senha."
+  });
 }
 
 function login_(body, ss) {
@@ -471,15 +581,96 @@ function login_(body, ss) {
   }
   cache.remove(failKey);
 
+  if (u.status === "pending") throw userError_("Sua conta ainda aguarda aprovação do administrador.");
+  if (u.status === "blocked") throw userError_("Esta conta foi suspensa pelo administrador.");
+
   const t = makeToken_(email);
   return jsonOut({
     ok: true,
-    user: { email: email, name: u.name, driveFolderUrl: u.driveFolderUrl },
+    user: { email: email, name: u.name, driveFolderUrl: u.driveFolderUrl, isAdmin: isAdmin_(email, ss) },
     token: t.token, expiresAt: t.expiresAt,
     serverTime: Date.now(),
     userData: loadUserData_(ss, email),
     sermons: listSermons_(ss, email)
   });
+}
+
+// ---------- Administração de Usuários ----------
+function adminListPayload_(ss) {
+  const usersSh = getSheet_(ss, "Users");
+  const rows = usersSh.getDataRange().getValues();
+  const admins = adminEmailList_(ss);
+  const users = [];
+  for (let i = 1; i < rows.length; i++) {
+    const email = String(rows[i][0] || "").trim().toLowerCase();
+    if (!email) continue;
+    users.push({
+      email: email,
+      name: String(rows[i][1] || ""),
+      createdAt: String(rows[i][4] || ""),
+      status: String(rows[i][7] || "active").trim().toLowerCase() || "active",
+      isAdmin: admins.indexOf(email) >= 0
+    });
+  }
+  return {
+    ok: true,
+    users: users,
+    allowedEmails: allowedEmailsList_(),
+    registrationOpen: prop_("REGISTRATION_OPEN") === "true"
+  };
+}
+
+function adminApproveUser_(body, ss) {
+  requireAdmin_(body, ss);
+  const target = String(body.targetEmail || "").trim().toLowerCase();
+  if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(target)) throw userError_("E-mail inválido.");
+  const usersSh = getSheet_(ss, "Users");
+  const u = findUser_(usersSh, target);
+  if (u) {
+    writeCells_(usersSh, u.row, 8, ["active"]);
+  } else {
+    const allowed = allowedEmailsList_();
+    if (allowed.indexOf(target) < 0) { allowed.push(target); saveAllowedEmails_(allowed); }
+  }
+  return jsonOut(adminListPayload_(ss));
+}
+
+function adminRejectUser_(body, ss) {
+  const admin = requireAdmin_(body, ss);
+  const target = String(body.targetEmail || "").trim().toLowerCase();
+  if (!target) throw userError_("Informe o e-mail.");
+  if (target === admin.email) throw userError_("Você não pode bloquear sua própria conta.");
+  const usersSh = getSheet_(ss, "Users");
+  const u = findUser_(usersSh, target);
+  if (!u) throw userError_("Usuário não encontrado.");
+  if (u.status === "pending") {
+    usersSh.deleteRow(u.row);
+  } else {
+    writeCells_(usersSh, u.row, 8, ["blocked"]);
+  }
+  return jsonOut(adminListPayload_(ss));
+}
+
+function adminAllowEmail_(body, ss) {
+  requireAdmin_(body, ss);
+  const target = String(body.targetEmail || "").trim().toLowerCase();
+  if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(target) || target.length > 120) throw userError_("E-mail inválido.");
+  const list = allowedEmailsList_();
+  if (list.indexOf(target) < 0) { list.push(target); saveAllowedEmails_(list); }
+  return jsonOut(adminListPayload_(ss));
+}
+
+function adminRemoveAllowedEmail_(body, ss) {
+  requireAdmin_(body, ss);
+  const target = String(body.targetEmail || "").trim().toLowerCase();
+  saveAllowedEmails_(allowedEmailsList_().filter(function (e) { return e !== target; }));
+  return jsonOut(adminListPayload_(ss));
+}
+
+function adminSetRegistrationOpen_(body, ss) {
+  requireAdmin_(body, ss);
+  setProp_("REGISTRATION_OPEN", body.open ? "true" : "false");
+  return jsonOut(adminListPayload_(ss));
 }
 
 // ============================================================================

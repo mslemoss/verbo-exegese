@@ -10,13 +10,17 @@ Projeto estático sem dependências em runtime e sem build obrigatório (o Node 
 - `js/vendor/` — `lucide.min.js` e `leaflet.js` servidos localmente (sem CDN de scripts)
 - `data/` — 20 bases em JSON (livros, contexto, confissões, lecionário, kalendar, liturgia, hinários, harmonias, atlas, tópicos, estruturas literárias etc.)
 - `js/` — 51 módulos separados em escopo global compartilhado
-- `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 5`)
+- `google-apps-script/Code.gs` — Backend opcional na planilha do Google (`BACKEND_VERSION = 6`)
 - `tests/` — 23 suítes de verificação executadas com `npm test` (e no CI em `.github/workflows/ci.yml`)
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — Licença MIT do código próprio e créditos das bibliotecas/serviços de terceiros
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll` — Suporte completo a PWA instalável
 
 ## Publicação (GitHub Pages)
 O repositório publica automaticamente no GitHub Pages a partir da branch `main`, **somente depois que o CI (`npm test`) passar** (`.github/workflows/ci.yml`). Sempre que alterar qualquer arquivo em `js/` ou `css/`, aumente juntos o número `?v=N` no `index.html` e o `CACHE_NAME` em `sw.js` (`verbo-exegese-vN`). A suíte `npm test` verifica esse sincronismo.
+
+## Melhorias da v66
+- **Painel de Administração e aprovação de novos usuários** (`google-apps-script/Code.gs` v6, `js/auth-gdocs.js`): quando o cadastro está fechado, quem tentar criar conta envia automaticamente uma **solicitação de acesso** (`status: pending`, sem token). O administrador gerencia solicitações (**Aprovar / Recusar**), pré-libera e-mails (`ALLOWED_EMAILS`), bloqueia/reativa contas e alterna o modo aberto/fechado direto em **Conta → Painel de Administração**.
+- **Instalação no iPhone/iPad** (`js/navigation.js`): o botão **Instalar** agora exibe o passo a passo exato do Safari (*Compartilhar ↑ → Adicionar à Tela de Início*).
 
 ## Melhorias da v65
 - **Formatação editorial dos comentários offline** (`js/local-commentaries.js`): limpeza automática de aspas quebradas de PDF/OCR (`―...‖`, `—...||` → `“...”`), hifenizações de fim de linha (`\u00AD`, `dou-\ntrina`), números de página soltos e cabeçalhos correntes, com reflow fluido em blocos (títulos, citações bíblicas em blockquote, selos `v. X` e parágrafos corridos) tanto no painel quanto no leitor em tela cheia e na cópia de página — sem precisar reimportar os JSONs.

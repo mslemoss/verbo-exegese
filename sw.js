@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-exegese-v65";
+const CACHE_NAME = "verbo-exegese-v66";
 const RUNTIME_CACHE = "verbo-exegese-runtime-v1";
 const MAX_RUNTIME_ENTRIES = 160;
 const APP_SHELL = [

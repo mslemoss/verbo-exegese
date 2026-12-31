@@ -5,7 +5,7 @@
 
 const SYNC_DEBOUNCE_MS = 8000;    // espera depois da última edição antes de enviar
 const SYNC_MIN_PULL_MS = 60000;   // ao voltar para a aba, só busca de novo se faz mais de 1 minuto
-const EXPECTED_BACKEND_VERSION = 5;   // versão do Code.gs que este site espera (ping da planilha)
+const EXPECTED_BACKEND_VERSION = 6;   // versão do Code.gs que este site espera (ping da planilha)
 let syncTimer = null, syncRunning = false, syncAgain = false, syncAgainWithSermons = false, syncPromise = null;
 let lastSyncAt = 0, lastSyncError = "";
 let syncFailures = 0, backendVersion = 0, clockSkew = 0, backendWarned = false;

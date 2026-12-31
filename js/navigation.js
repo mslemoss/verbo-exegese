@@ -167,6 +167,8 @@ async function triggerPwaInstall() {
     const choice = await deferredInstallPrompt.userChoice;
     if (choice && choice.outcome === "accepted") showToast("Instalando Verbo & Exegese...");
     deferredInstallPrompt = null;
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent || "")) {
+    showToast("No iPhone/iPad: abra no Safari, toque em Compartilhar (↑) e em 'Adicionar à Tela de Início'.");
   } else {
     showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
   }
