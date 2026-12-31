@@ -19,6 +19,7 @@
 
 const SPREADSHEET_ID = "15YUjfutO9F9vk2Qem1iK3oCQtav35crZCLMaLXjsito";
 const DEFAULT_FOLDER_ID = "12ceUNqZhH1GHDBuxF7bkbDPRZHafmLTY";   // pasta padrão do acervo
+const DEFAULT_ADMIN_EMAILS = "matheuscacador144@gmail.com";    // admin padrão quando ADMIN_EMAILS não está definido
 const SESSION_DAYS = 14;
 const MAX_LOGIN_FAILS = 5;
 const LOCKOUT_SECONDS = 900;
@@ -51,10 +52,12 @@ function configurarSeguranca() {
   if (prop_("SESSION_EPOCH") === null) setProp_("SESSION_EPOCH", "1");
   if (prop_("REGISTRATION_OPEN") === null) setProp_("REGISTRATION_OPEN", "false");
   if (!prop_("ADMIN_EMAILS")) {
+    const admins = DEFAULT_ADMIN_EMAILS.toLowerCase().split(/[\s,;]+/).filter(Boolean);
     try {
       const eff = typeof Session !== "undefined" && Session.getEffectiveUser && Session.getEffectiveUser().getEmail ? String(Session.getEffectiveUser().getEmail() || "").trim().toLowerCase() : "";
-      if (eff) setProp_("ADMIN_EMAILS", eff);
+      if (eff && admins.indexOf(eff) < 0) admins.push(eff);
     } catch (e) { Logger.log("ADMIN_EMAILS auto: " + e.message); }
+    if (admins.length) setProp_("ADMIN_EMAILS", admins.join(", "));
   }
   DriveApp.getRootFolder().getName();          // força a autorização do Drive
   Logger.log("Segurança configurada. Cadastro aberto? " + prop_("REGISTRATION_OPEN") +
@@ -252,11 +255,11 @@ function saveAllowedEmails_(list) {
 function adminEmailList_(ss) {
   const configured = String(prop_("ADMIN_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
   if (configured.length) return configured;
-  const fallback = [];
+  const fallback = DEFAULT_ADMIN_EMAILS.toLowerCase().split(/[\s,;]+/).filter(Boolean);
   try {
     if (typeof Session !== "undefined" && Session.getEffectiveUser && Session.getEffectiveUser().getEmail) {
       const eff = String(Session.getEffectiveUser().getEmail() || "").trim().toLowerCase();
-      if (eff) fallback.push(eff);
+      if (eff && fallback.indexOf(eff) < 0) fallback.push(eff);
     }
   } catch (e) { /* ignora se Session indisponível */ }
   if (ss) {
